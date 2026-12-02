@@ -249,7 +249,7 @@ namespace Pchp.Core
         /// <summary>
         /// Gets script according to its relative path as it was declared in <see cref="Context"/>.
         /// </summary>
-        /// <param name="relpath">Relative script path.</param>
+        /// <param name="relpath">Document-root-relative script path without a leading slash, using '/' separators (for example, "dir/index.php").</param>
         /// <returns>Script descriptor, can be invalid if script was not declared.</returns>
         public static ScriptInfo TryGetDeclaredScript(string relpath) => ScriptsMap.GetDeclaredScript(relpath);
 

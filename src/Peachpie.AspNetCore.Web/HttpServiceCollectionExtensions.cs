@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Pchp.Core;
 using Pchp.Core.Utilities;
@@ -37,6 +39,33 @@ namespace Microsoft.Extensions.DependencyInjection
             ConfigurePhp(services, configureOptions);
 
             //
+            return services;
+        }
+
+        /// <summary>
+        /// Registers a singleton runner for already resolved, compiled PHP scripts.
+        /// Uses the same host setup, configuration and script assembly loading as UsePhp.
+        /// </summary>
+        /// <remarks>
+        /// The root defaults to the host's web root, or content root when absent.
+        /// Set RootPath to the host's document root. Resolve the runner before calling
+        /// Context.TryGetDeclaredScript so that script assemblies have been loaded.
+        /// The host is responsible for authorization and trusted server variables.
+        /// </remarks>
+        /// <param name="services">The service collection.</param>
+        /// <param name="options">Optional PHP host settings.</param>
+        /// <returns>The service collection.</returns>
+        public static IServiceCollection AddPhpScriptRunner(this IServiceCollection services, PhpRequestOptions options = null)
+        {
+            if (services == null)
+            {
+                throw new ArgumentNullException(nameof(services));
+            }
+
+            services.AddSingleton<IPhpScriptRunner>(provider => new PhpScriptRunner(new PhpRequestHost(
+                provider.GetRequiredService<IWebHostEnvironment>(), provider,
+                new PhpHandlerConfiguration { LegacyOptions = options })));
+
             return services;
         }
 

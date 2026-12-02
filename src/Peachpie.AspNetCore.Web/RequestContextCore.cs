@@ -305,13 +305,9 @@ namespace Peachpie.AspNetCore.Web
         /// Performs the request lifecycle, invokes given entry script and cleanups the context.
         /// </summary>
         /// <param name="script">Entry script.</param>
-        /// <param name="path_info">The <c>PATH_INFO</c> component.</param>
-        public void ProcessScript(ScriptInfo script, string path_info = null)
+        public void ProcessScript(ScriptInfo script)
         {
             Debug.Assert(script.IsValid);
-
-            // set additional $_SERVER items
-            AddServerScriptItems(script, path_info);
 
             // remember the initial script file
             this.MainScriptFile = script;
@@ -342,14 +338,14 @@ namespace Peachpie.AspNetCore.Web
             }
         }
 
-        void AddServerScriptItems(ScriptInfo script, string path_info)
+        internal void AddServerScriptItems(ScriptInfo script, string path_info, string scriptName = null, string scriptFilename = null)
         {
             var array = this.Server;
 
-            var script_name = "/" + script.Path.Replace('\\', '/');  // address of the script;
+            var script_name = scriptName ?? "/" + script.Path.Replace('\\', '/');  // address of the script;
 
             array[CommonPhpArrayKeys.SCRIPT_NAME] = script_name;
-            array[CommonPhpArrayKeys.SCRIPT_FILENAME] = RootPath + CurrentPlatform.NormalizeSlashes("/" + script.Path);
+            array[CommonPhpArrayKeys.SCRIPT_FILENAME] = scriptFilename ?? (RootPath + CurrentPlatform.NormalizeSlashes("/" + script.Path));
             array[CommonPhpArrayKeys.PHP_SELF] = script_name + path_info;
 
             if (path_info != null)
@@ -543,9 +539,9 @@ namespace Peachpie.AspNetCore.Web
             array[CommonPhpArrayKeys.SERVER_PORT] = (PhpValue)(host.Port ?? connection.LocalPort);
             array[CommonPhpArrayKeys.REQUEST_URI] = (PhpValue)request.RawTarget;
             array[CommonPhpArrayKeys.REQUEST_METHOD] = (PhpValue)request.Method;
-            array[CommonPhpArrayKeys.SCRIPT_NAME] = PhpValue.Null;  // set in ProcessScript // "/path_to_script.php"
-            array[CommonPhpArrayKeys.SCRIPT_FILENAME] = PhpValue.Null; // set in ProcessScript
-            array[CommonPhpArrayKeys.PHP_SELF] = PhpValue.Null; // set in ProcessScript
+            array[CommonPhpArrayKeys.SCRIPT_NAME] = PhpValue.Null;  // set before request handlers // "/path_to_script.php"
+            array[CommonPhpArrayKeys.SCRIPT_FILENAME] = PhpValue.Null; // set before request handlers
+            array[CommonPhpArrayKeys.PHP_SELF] = PhpValue.Null; // set before request handlers
             array[CommonPhpArrayKeys.QUERY_STRING] = (PhpValue)(!string.IsNullOrEmpty(request.QueryString) ? request.QueryString.Substring(1) : string.Empty);
             foreach (KeyValuePair<string, StringValues> header in request.Headers)
             {
