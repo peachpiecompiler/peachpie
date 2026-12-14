@@ -1,4 +1,4 @@
-using Devsense.PHP.Syntax;
+﻿using Devsense.PHP.Syntax;
 using Devsense.PHP.Syntax.Ast;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeGen;
