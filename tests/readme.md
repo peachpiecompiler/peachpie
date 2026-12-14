@@ -32,6 +32,11 @@ Most `.expect` files come from PHP 8.4.23 (static build from static-php.dev). Ex
   They also have a `name.expect` from PHP 8.4.23, so the script is checked at the default level too; where PeachPie still behaves the old way, that file fails.
   Exception: `hash/password_hash_001` has only `password_hash_001.lang-7.4.expect`, because its PHP 8 output is random (PHP 8 ignores the `salt` option).
 
+- `ftp/ftp_test`: PHP 8.4.23 against a local FTP server (pyftpdlib, plain FTP and explicit FTPS) on a port other than 21.
+  The script needs `PEACHPIE_FTP_TEST_SERVER`, `PEACHPIE_FTP_TEST_USER`, `PEACHPIE_FTP_TEST_PASSWORD` and optionally `PEACHPIE_FTP_TEST_PORT` (default 21), and prints `***SKIP***` without them.
+  `Peachpie.ScriptTests` starts its own in-process FTP server (FubarDev.FtpServer with an in-memory file system, 127.0.0.1, free port, login generated at startup)
+  and sets these variables itself, replacing any set outside, so the test always runs and never touches an external server.
+
 ## How to add a test
 
 1. Write `tests/<area>/<name>.php` (see the guidelines below).

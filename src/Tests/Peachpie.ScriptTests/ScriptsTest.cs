@@ -54,6 +54,9 @@ namespace ScriptsTest
 
             _output.WriteLine("Testing {0} with {1} ...", fname, expect);
 
+            // in-process FTP server for tests/ftp, started once; it replaces any PEACHPIE_FTP_TEST_* set outside
+            FtpTestServer.EnsureStarted();
+
             // test script compilation and run it
             var result = CompileAndRun(path, languageVersion);
 
