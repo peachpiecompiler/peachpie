@@ -32,7 +32,7 @@ function test($locale, $domain, $dir) {
 
   if ($dir) {
     $res = bindtextdomain($domain ?: "messages", $dir);
-    echo ($res === false) ? "false" : strtolower($res);
+    echo ($res === false) ? "false" : strtolower(str_replace(getcwd() . DIRECTORY_SEPARATOR, "", $res)); // no machine-specific path in the expected output
     echo " ";
   }
 
