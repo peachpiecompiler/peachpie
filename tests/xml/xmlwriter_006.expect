@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!ENTITY name "a">
+<!ENTITY % name "elem2*">
+<!ENTITY % name "<a">
+<!ENTITY name PUBLIC "b" "c">
+<!ENTITY name PUBLIC "b" "c" NDATA d>
+<!ELEMENT sxe (elem1+, elem11, elem22*)>
+<!ATTLIST sxe id     CDATA  #implied>
+<!ELEMENT elem1 elem2*elem2+>
+<!ATTLIST elem1 attr1  CDATA  #required
+attr2  CDATA  #implied>
+<!ELEMENT sxe (elem1+, elem11, elem22*)>

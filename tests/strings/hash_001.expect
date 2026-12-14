@@ -1,0 +1,52 @@
+
+adler32, incremental: (copying state) 4b9120bf
+adler32, from copied state: 96871060
+adler32, HMAC, incremental: (copying state) 60ac20bf
+adler32, HMAC, from copied state: 9fdd109f
+adler32, at once, short data: 3c400c64
+crc32, incremental: (copying state) c86e287c
+crc32, from copied state: 5e694e71
+crc32, HMAC, incremental: (copying state) c4595d61
+crc32, HMAC, from copied state: 655a06b6
+crc32, at once, short data: 484c861b
+crc32b, incremental: (copying state) c87db6dc
+crc32b, from copied state: 295b1d37
+crc32b, HMAC, incremental: (copying state) 758d8434
+crc32b, HMAC, from copied state: 0b54ac8a
+crc32b, at once, short data: e2a8f65b
+md2, incremental: (copying state) 689cf50c3524910da961163598f28e08
+md2, from copied state: 722ef8aef874d1f9956d9305d140408b
+md2, HMAC, incremental: (copying state) 39767bd073fb5bdff6e33f3378feb510
+md2, HMAC, from copied state: ad995df8aade7e3c9549b0e58affebfb
+md2, at once, short data: d5912ae2a8a28bdf1eead1e90de88f10
+md2, at once, HMAC: 7396ff0cbbd87e71ca34c24a2400b1c1
+md4, incremental: (copying state) d63221a3dbb72c2bd95faf1d16f03658
+md4, from copied state: d4dd362b96f9fe1ec979eb7b31bf5274
+md4, HMAC, incremental: (copying state) a1bda7a8f9d4a0e6bc803774e596d8c8
+md4, HMAC, from copied state: 92530d1446769e5d41b8678a34d777b5
+md4, at once, short data: e6bc961298cad43fc4799c8f805da4bc
+md4, at once, HMAC: 050ac2e2c20a4bb5c21939fa2ccd1e27
+md5, incremental: (copying state) 8346e023076872b5b89449f87b625ff8
+md5, from copied state: 7b3c04c976e75e7159f4788c6f6c0d9c
+md5, HMAC, incremental: (copying state) 2a8cc86c431570b8ae6f4854c89a9b3e
+md5, HMAC, from copied state: 917ae5d0c062aa88e26257524f30779d
+md5, at once, short data: c0be1bce59b78274c2bf748104c37ae7
+md5, at once, HMAC: 726c0cecf06ef31154597de00bcb6e83
+sha1, incremental: (copying state) 85ed4ebe72be39f90ea2346d54a92617761bc9f6
+sha1, from copied state: 569056cd880c04b2d9396b6a6ec4e66ed807feb9
+sha1, HMAC, incremental: (copying state) 7274637933eb90fc5101f4e46702095428d32acd
+sha1, HMAC, from copied state: ecfb392979596da1e9d979228d40e416b1a9b69f
+sha1, at once, short data: d3b0d2da8c0c5c4fc48f02bd75a43089456cabc4
+sha1, at once, HMAC: ebbd4c9da310e3a654a68225934ea1646855a641
+sha256, incremental: (copying state) 13307dce5f9937da0e8818aef3cf51541b4bbaeb9108f701f9a5a40faff7bcb9
+sha256, from copied state: fd8207abb4d6f75c5ea68df62cde65517d85bf5b4ded1f5261b36e095846233d
+sha256, HMAC, incremental: (copying state) 2079f304c2a41caa81d6392575e54a43af6620bfb1bc5096ed08f2f5db876714
+sha256, HMAC, from copied state: e473fd1704615aef23d1fae560b5c67c045e6afc2ed6f3aaabab42def607f327
+sha256, at once, short data: d341ebe1cfaabfd234bd2e018a68547032caa18c042b9fb0adfc4bb159c0f1f2
+sha256, at once, HMAC: 580554c0a118da9d4d4d8e4b5312590e33a3737865fe7cec57bd3d9ca704dfb5
+sha512, incremental: (copying state) 75c242cf0357dc3c89276fc75074a76df15926a5a7232f04e2318fe0aad2774a706f220c87eca4597d7bb7d21592fadee1698005a7f7c8838c0caa41233b7f89
+sha512, from copied state: c7fd9b1bdde26d5d8d61081d254788165f28cf80c62c7fbc8ec0fa7d6bbea5813773489d6d04d0153cffba60d930c807a45de85c68bb24a10024f908e97ab5d6
+sha512, HMAC, incremental: (copying state) 7fed4b5c6822d4a881ece87d0cba62d581d5552a7eb14bee5c185c20f17b9fb32cdd588588b621babad998f19edffa0d098d1e433a8b095aa4f3ebbe9f35471c
+sha512, HMAC, from copied state: 7acf33cd2fa14ce34e3fae34931a342a658db4340e2a652310b04121ba1d120a3c2a83f6ac06eaa179f9767840ea43a24836a7a5a106d087b8a338366f25dc74
+sha512, at once, short data: d2acd41a54f9e7969ed8f308442f296af091bb6f50ad6c6b57054de539cac8e991964192ab58d9484a8e5b9bcedb541e7c3c5ae63429a2524c3bdea46110aa37
+sha512, at once, HMAC: c1ae885fdac0a7b2a174886e67aa960414c83d575e7da7d85962e4e2ab720880a4d0700725cbc01cc83b71e548f14996a1bd222258c157f8ab705c312be965ea

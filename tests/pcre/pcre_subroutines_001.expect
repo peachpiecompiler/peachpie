@@ -1,0 +1,55 @@
+1
+Array
+(
+    [0] => abc
+    [1] => a
+)
+1
+Array
+(
+    [0] => adcdbd
+    [1] => ad
+    [2] => d
+)
+1
+Array
+(
+    [0] => adcdbd
+    [1] => ad
+    [2] => d
+)
+1
+Array
+(
+    [0] => 2001:0db8:85a3:0000:0000:8a2e:0370:7334
+    [1] => 2001:
+    [2] => 
+    [3] => 
+    [4] => 2001:
+    [5] => :
+    [6] => 0370:7334
+)
+1
+Array
+(
+    [0] => (((lorem)ipsum()))
+    [1] => (((lorem)ipsum()))
+)
+1
+Array
+(
+    [0] => racecar
+    [1] => racecar
+    [2] => r
+)
+0
+Array
+(
+)
+1
+Array
+(
+    [0] => Name: John Doe Born: 17-Jan-1964 Admitted: 30-Jul-2013 Released: 3-Aug-2013
+    [1] => John Doe
+    [2] => 17-Jan-1964
+)

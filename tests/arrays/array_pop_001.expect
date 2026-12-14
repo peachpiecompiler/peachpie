@@ -1,0 +1,31 @@
+Array
+(
+    [0] => last
+)
+Array
+(
+    [0] => foo
+    [1] => last
+)
+Array
+(
+    [3] => foo
+    [8] => last
+)
+Array
+(
+    [foo] => foo
+    [0] => last
+)
+Array
+(
+    [foo] => foo
+    [4] => bar
+    [8] => last
+)
+Array
+(
+    [foo] => foo
+    [8] => baz
+    [9] => last
+)

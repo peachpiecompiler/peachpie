@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<root xmlns:xi="http://www.w3.org/2001/XInclude">
+<p>Include tag in root:</p>
+<IncludingFile no="b">Ok</IncludingFile>
+<p>IncludeTag in some other tag:</p>
+<p>
+<IncludingFile no="c">
+<p>Ok</p>
+</IncludingFile>
+</p>
+</root>

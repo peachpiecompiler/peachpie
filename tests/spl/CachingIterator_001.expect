@@ -1,0 +1,78 @@
+Current:  =>   INVALID
+Inner: 0 => 1  VALID
+HasNext: 1
+Count: 0
+Cache:
+Array
+(
+)
+
+Vars: 0 => 1
+Current: 0 => 1  VALID
+Inner: bla => 5  VALID
+HasNext: 1
+Count: 1
+Cache:
+Array
+(
+    [0] => 1
+)
+
+Vars: bla => 5
+Current: bla => 5  VALID
+Inner: 1 => 2  VALID
+HasNext: 1
+Count: 2
+Cache:
+Array
+(
+    [0] => 1
+    [bla] => 5
+)
+
+Vars: 1 => 2
+Current: 1 => 2  VALID
+Inner: 2 =>   VALID
+HasNext: 1
+Count: 3
+Cache:
+Array
+(
+    [0] => 1
+    [bla] => 5
+    [1] => 2
+)
+
+Vars: 2 => 
+Current: 2 =>   VALID
+Inner:  =>   INVALID
+HasNext: 0
+Count: 4
+Cache:
+Array
+(
+    [0] => 1
+    [bla] => 5
+    [1] => 2
+    [2] => 
+)
+
+Current:  =>   INVALID
+Inner:  =>   INVALID
+HasNext: 0
+Count: 4
+Cache:
+Array
+(
+    [0] => 1
+    [bla] => 5
+    [1] => 2
+    [2] => 
+)
+
+Array
+(
+    [0] => 1
+    [bla] => 5
+    [1] => 2
+)

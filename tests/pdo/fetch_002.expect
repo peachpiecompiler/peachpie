@@ -1,0 +1,59 @@
+Test PDO::FETCH_CLASS with setFetchMode + fetch
+pdo\fetch_002\PdoFetchClassTest Object
+(
+    [a] => 1
+    [b] => 
+    [notmapped] => 42
+)
+Test PDO::FETCH_CLASS with setFetchMode + fetchAll
+Array
+(
+    [0] => pdo\fetch_002\PdoFetchClassTest Object
+        (
+            [a] => 1
+            [b] => 
+            [notmapped] => 74
+        )
+
+    [1] => pdo\fetch_002\PdoFetchClassTest Object
+        (
+            [a] => 2
+            [b] => 3
+            [notmapped] => 74
+        )
+
+)
+Test PDO::FETCH_CLASS with fetchAll only
+Array
+(
+    [0] => pdo\fetch_002\PdoFetchClassTest Object
+        (
+            [a] => 1
+            [b] => 
+            [notmapped] => 74
+        )
+
+    [1] => pdo\fetch_002\PdoFetchClassTest Object
+        (
+            [a] => 2
+            [b] => 3
+            [notmapped] => 74
+        )
+
+)
+Test PDO::FETCH_CLASS with setFetchMode + fetchAll with another class name
+Array
+(
+    [0] => pdo\fetch_002\PdoFetchClassTest2 Object
+        (
+            [a] => 1
+            [b] => 
+        )
+
+    [1] => pdo\fetch_002\PdoFetchClassTest2 Object
+        (
+            [a] => 2
+            [b] => 3
+        )
+
+)

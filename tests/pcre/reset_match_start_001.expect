@@ -1,0 +1,216 @@
+Array
+(
+    [0] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+)
+Array
+(
+    [0] => foo
+    [1] => 
+)
+foopub
+Array
+(
+    [0] => bar
+    [1] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+    [1] => Array
+        (
+            [0] => bar
+        )
+
+)
+Array
+(
+    [0] => foo
+    [1] => 
+)
+foopub
+Array
+(
+    [0] => bar
+    [1] => foo
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+    [1] => Array
+        (
+            [0] => foo
+        )
+
+)
+Array
+(
+    [0] => foo
+    [1] => 
+)
+foopub
+Array
+(
+    [0] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+)
+Array
+(
+    [0] => hafoo
+    [1] => 
+)
+hafoopub
+Array
+(
+    [0] => bar
+    [1] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+    [1] => Array
+        (
+            [0] => bar
+        )
+
+)
+Array
+(
+    [0] => hafoo
+    [1] => 
+)
+hafoopub
+Array
+(
+    [0] => bar
+    [1] => foo
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+    [1] => Array
+        (
+            [0] => foo
+        )
+
+)
+Array
+(
+    [0] => hafoo
+    [1] => 
+)
+hafoopub
+Array
+(
+    [0] => bar
+    [1] => foobar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+    [1] => Array
+        (
+            [0] => foobar
+        )
+
+)
+Array
+(
+    [0] => hafoo
+    [1] => 
+)
+hafoopub
+Array
+(
+    [0] => bar
+    [1] => foobar
+    [2] => foob
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+    [1] => Array
+        (
+            [0] => foobar
+        )
+
+    [2] => Array
+        (
+            [0] => foob
+        )
+
+)
+Array
+(
+    [0] => hafoo
+    [1] => 
+)
+hafoopub
+Array
+(
+    [0] => bar
+    [1] => foobar
+    [2] => obar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => bar
+        )
+
+    [1] => Array
+        (
+            [0] => foobar
+        )
+
+    [2] => Array
+        (
+            [0] => obar
+        )
+
+)
+Array
+(
+    [0] => hafoo
+    [1] => 
+)
+hafoopub

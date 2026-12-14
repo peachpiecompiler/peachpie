@@ -1,0 +1,75 @@
+Array
+(
+    [path] => www.example.com/multimedia/item_list.php
+    [query] => something=1
+)
+Array
+(
+    [host] => www.example.com
+    [port] => 12345
+    [path] => /multimedia/item_list.php
+    [query] => is=1
+)
+Array
+(
+    [scheme] => file
+    [host] => C
+    [path] => /windows/php.ini
+)
+Array
+(
+    [scheme] => mailto
+    [path] => info@example.com
+    [query] => subject=[test]
+)
+Array
+(
+    [scheme] => hxxp
+    [host] => domain.com
+    [query] => query
+    [fragment] => fragment
+)
+Array
+(
+    [path] => /include/file.php
+    [query] => xx=1
+)
+Array
+(
+    [scheme] => http
+    [host] => domain
+    [port] => 123
+    [path] => /path1/path2
+    [fragment] => fragment
+)
+Array
+(
+    [scheme] => something
+    [path] => /domain:123/path1/path2
+    [fragment] => fragment
+)
+Array
+(
+    [path] => /directory/multimedia/item_list.php
+    [query] => id=1
+    [fragment] => fragment
+)
+Array
+(
+    [scheme] => http
+    [host] => example.com
+    [user] => user
+    [pass] => password
+    [path] => /path1/path2/item_list.php
+    [query] => id=1$
+    [fragment] => position
+)
+Array
+(
+    [scheme] => https
+    [host] => [2001:0db8:85a3:08d3:1319:8a2e:0370:7344]
+    [port] => 443
+    [path] => /dir/dir/dir/dir/file.aspx
+    [query] => param1
+    [fragment] => frag
+)

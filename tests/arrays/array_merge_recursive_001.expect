@@ -1,0 +1,12 @@
+Array
+(
+    [sub] => Array
+        (
+            [sub] => Array
+                (
+                    [foo] => 0
+                )
+
+        )
+
+)

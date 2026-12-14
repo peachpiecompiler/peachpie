@@ -1,0 +1,24 @@
+array enumeration using current(), next(), reset(), end():
+0: 1
+2: 3
+first: 2
+end: end
+Array
+(
+    [1] => 2
+    [3] => Array
+        (
+            [0] => 4
+            [1] => 5
+            [2] => 6
+            [3] => Array
+                (
+                    [0] => 7
+                    [1] => 8
+                    [2] => 9
+                )
+
+        )
+
+    [4] => end
+)

@@ -1,0 +1,17 @@
+A match was found.A match was found.A match was not found.Array
+(
+    [0] => foobar: 2008
+    [name] => foobar
+    [1] => foobar
+    [digit] => 2008
+    [2] => 2008
+)
+Array
+(
+    [0] => foobar: 2008
+    [name] => foobar
+    [1] => foobar
+    [digit] => 2008
+    [2] => 2008
+)
+domain name is: php.net

@@ -1,0 +1,33 @@
+Array
+(
+    [scheme] => http
+    [host] => subdomain.host.com
+    [path] => /path
+    [query] => 
+)
+Array
+(
+    [scheme] => http
+    [host] => subdomain.host.com
+    [path] => /path
+    [query] => 
+    [fragment] => arg1=1&q=arg2.com
+)
+Array
+(
+    [scheme] => http
+    [host] => www.somehost.com
+    [path] => //
+)
+Array
+(
+    [scheme] => http
+    [host] => www.somehost.com
+    [path] => ////
+)
+Array
+(
+    [scheme] => http
+    [path] => \a.b.c\d\e\f
+    [query] => x
+)

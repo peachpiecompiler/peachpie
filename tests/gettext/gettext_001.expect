@@ -1,0 +1,11 @@
+messages Hi Goodbye Bug Hi Bugs Bugs Goodbye Bugs
+nonexisting_domain Hi Goodbye Bug Hi Bugs Bugs Goodbye Bugs
+false nonexisting_domain Hi Goodbye Bug Hi Bugs Bugs Goodbye Bugs
+translations gettext_001_invalid Hi Goodbye Bug Hi Bugs Bugs Goodbye Bugs
+translations gettext_001_default Hi Goodbye Bug Hi Bugs Bugs Goodbye Bugs
+gettext_001_default Ahoj Nashledanou Brouk Hi Bugs Bugs Goodbye Bugs
+translations gettext_001_alternate Čau Tě péro Chyba Čau Chyby Chyb Goodbye Bugs
+gettext_001_alternate Čau Tě péro Chyba Čau Chyby Chyb Goodbye Bugs
+translations gettext_001_default Hi Goodbye Bug Hi Bugs Bugs Goodbye Bugs
+gettext_001_default Ahoj Nashledanou Brouk Čau Chyby Chyb Goodbye Bugs
+translations2 gettext_001_default Zduř Páčko Chybka Čau Chyby Chyb Goodbye Bugs

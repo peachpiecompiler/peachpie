@@ -1,0 +1,30 @@
+__construct:
+ - isConstructor
+ - isPublic
+beginTransaction:
+ - isPublic
+commit:
+ - isPublic
+errorCode:
+ - isPublic
+errorInfo:
+ - isPublic
+exec:
+ - isPublic
+getAttribute:
+ - isPublic
+getAvailableDrivers:
+ - isPublic
+lastInsertId:
+ - isPublic
+prepare:
+ - isPublic
+query:
+ - isPublic
+quote:
+ - isPublic
+rollBack:
+ - isPublic
+setAttribute:
+ - isPublic
+Done.

@@ -1,0 +1,18 @@
+Array
+(
+    [product_id] => libgd%3Cscript%3E
+    [component] => Array
+        (
+            [0] => 10
+        )
+
+    [versions] => 2.0.33
+    [doesnotexist] => 
+    [testscalar] => 
+    [testarray] => Array
+        (
+            [0] => 2
+        )
+
+)
+Done.

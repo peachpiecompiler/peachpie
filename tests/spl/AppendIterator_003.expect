@@ -1,0 +1,25 @@
+append it1
+it1 rewind
+append it2
+iterate
+it1 rewind
+foo
+it1 next
+bar
+it1 next
+it2 rewind
+baz
+it2 next
+boo
+it2 next
+iterate
+it1 rewind
+foo
+it1 next
+bar
+it1 next
+it2 rewind
+baz
+it2 next
+boo
+it2 next
