@@ -58,6 +58,7 @@ function expected(callable $fn, $value): string {
             return 's:' . $r;
         }
         if (is_array($r)) return 'a:' . count($r);
+        if (is_resource($r)) return '?resource';
         return '?' . gettype($r);
     } catch (\Throwable $e) {
         return '!' . get_class($e);
@@ -71,6 +72,16 @@ function c_float(float $x) { return $x; }
 function c_string(string $x) { return $x; }
 function c_bool(bool $x) { return $x; }
 function c_array(array $x) { return $x; }
+function c_nint(?int $x) { return $x; }
+function c_nstring(?string $x) { return $x; }
+function c_narray(?array $x) { return $x; }
+function c_int_string(int|string $x) { return $x; }
+function c_int_float(int|float $x) { return $x; }
+function c_float_string(float|string $x) { return $x; }
+function c_string_bool(string|bool $x) { return $x; }
+function c_int_float_null(int|float|null $x) { return $x; }
+function c_object(object $x) { return $x; }
+function c_class(S $x) { return $x; }
 
 function tables(): array {
     return [
@@ -83,6 +94,21 @@ function tables(): array {
         'Coerce_String' => fn($v) => c_string($v),
         'Coerce_Boolean' => fn($v) => c_bool($v),
         'Coerce_PhpArray' => fn($v) => c_array($v),
+        // declared types on a PhpValue (nullable, union) and class types
+        'Coerce_NullableLong' => fn($v) => c_nint($v),
+        'Coerce_NullableString' => fn($v) => c_nstring($v),
+        'Coerce_NullablePhpArray' => fn($v) => c_narray($v),
+        'Coerce_IntString' => fn($v) => c_int_string($v),
+        'Coerce_IntFloat' => fn($v) => c_int_float($v),
+        'Coerce_FloatString' => fn($v) => c_float_string($v),
+        'Coerce_StringBool' => fn($v) => c_string_bool($v),
+        'Coerce_IntFloatNull' => fn($v) => c_int_float_null($v),
+        'Coerce_Object' => fn($v) => c_object($v),
+        'Coerce_Class' => fn($v) => c_class($v),
+        // parameters of library functions (null converts to a scalar)
+        'CoerceInternal_Long' => fn($v) => intdiv($v, 1),
+        'CoerceInternal_Double' => fn($v) => fdiv($v, 1),
+        'CoerceInternal_String' => fn($v) => str_pad($v, 0),
     ];
 }
 

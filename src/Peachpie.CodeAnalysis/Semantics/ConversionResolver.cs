@@ -1,0 +1,641 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+
+// Shared by the compiler (over TypeSymbol/MethodSymbol) and the runtime (over System.Type/MethodInfo).
+// The file is linked into Peachpie.Runtime; it must not use Roslyn or reflection types.
+
+namespace Pchp.CodeAnalysis.Semantics
+{
+    /// <summary>
+    /// How a value is converted, decided by the place of the conversion.
+    /// </summary>
+    internal enum ConversionMode
+    {
+        /// <summary>PHP cast, as in <c>(int)$x</c>, and conversions inside operators and language constructs. Does not throw <c>TypeError</c> for scalars.</summary>
+        Cast,
+
+        /// <summary>Coercive typing mode: typed parameters, return values of user routines (no <c>strict_types</c>). May throw <c>TypeError</c>.</summary>
+        Coerce,
+
+        /// <summary>Coercive typing mode for a parameter of a library routine: like <see cref="Coerce"/>, but <c>null</c> converts to a scalar silently (PHP 8.1+ deprecates it).</summary>
+        CoerceInternal,
+
+        /// <summary><c>declare(strict_types=1)</c>: only the declared type, or <c>int</c> widened to <c>float</c>.</summary>
+        Strict,
+    }
+
+    /// <summary>
+    /// What a CLR type represents for PHP conversions.
+    /// </summary>
+    internal enum PhpKind
+    {
+        /// <summary>Anything the resolver does not handle (CLR interop types, other numerics, delegates, ...).</summary>
+        Other,
+        Void,
+        Boolean,
+        Long,
+        Double,
+        String,
+        PhpString,
+        PhpNumber,
+        PhpValue,
+        PhpAlias,
+        PhpArray,
+        /// <summary><see cref="System.Object"/>, PHP <c>object</c>.</summary>
+        Object,
+        /// <summary>A class or interface type, PHP or CLR.</summary>
+        Class,
+        Resource,
+        /// <summary><c>Pchp.Core.Context</c>, an implicit parameter of conversion methods.</summary>
+        Context,
+    }
+
+    internal enum PlanKind
+    {
+        /// <summary>No conversion exists; the caller reports an error or uses another way.</summary>
+        None,
+        /// <summary>Nothing to emit.</summary>
+        Identity,
+        /// <summary>IL numeric conversion (<c>conv.r8</c>, <c>conv.i8</c>): widening only.</summary>
+        NumericIL,
+        /// <summary>Reference conversion that cannot fail (upcast).</summary>
+        ReferenceCast,
+        /// <summary>Call of <see cref="ConversionPlan{TType, TMethod}.Method"/> with the value (and <c>Context</c> when <see cref="ConversionPlan{TType, TMethod}.TakesContext"/>).</summary>
+        Call,
+        /// <summary><see cref="ConversionPlan{TType, TMethod}.Steps"/> one after another.</summary>
+        Sequence,
+        /// <summary>
+        /// <c>null</c> stays <c>null</c> (the default value of the target), anything else goes through <c>Steps[0]</c>.
+        /// </summary>
+        NullCheck,
+        /// <summary>
+        /// Union type on a <c>PhpValue</c>. Each step is a <c>Try*</c> call (<c>bool Try(PhpValue value, [Context,] out T result)</c>);
+        /// the first that succeeds gives the result (converted back to <c>PhpValue</c> by <c>Steps[i].Steps[0]</c>).
+        /// When none succeeds, <see cref="ConversionPlan{TType, TMethod}.Method"/> (<c>Exception UnionTypeError(PhpValue, string)</c>) is called with <see cref="ConversionPlan{TType, TMethod}.TypeName"/> and its result thrown.
+        /// </summary>
+        UnionDispatch,
+    }
+
+    /// <summary>
+    /// How good a conversion is. For overload ranking (stage 5); no numeric costs.
+    /// </summary>
+    internal enum ConversionRank { Identity, Lossless, Coercive, Cast, None }
+
+    /// <summary>
+    /// A conversion method or operator, as seen by the resolver.
+    /// </summary>
+    internal sealed class ConversionMethod<TType, TMethod>
+        where TType : class
+        where TMethod : class
+    {
+        public TMethod Method { get; }
+        public string Name { get; }
+        /// <summary>The converted value type: the return type, or the type of the <c>out</c> parameter of a <c>Try*</c> method.</summary>
+        public TType ResultType { get; }
+        /// <summary>Type of the value parameter. A generic parameter is represented by the facts as it likes; see <see cref="IsGenericDefinition"/>.</summary>
+        public TType ParameterType { get; }
+        public bool TakesContext { get; }
+        /// <summary><c>bool TryX(value, [ctx,] out T)</c>.</summary>
+        public bool IsTry { get; }
+        /// <summary>Generic method definition with one type argument, which is the result type (<c>CoerceToClass&lt;T&gt;</c>).</summary>
+        public bool IsGenericDefinition { get; }
+        /// <summary>From <c>[PhpLanguageVersion(Min, Max)]</c>; <c>null</c> means no bound.</summary>
+        public Version? MinVersion { get; }
+        public Version? MaxVersion { get; }
+
+        /// <summary>Number of parameters after the value (and <c>Context</c>), other than the <c>out</c> result. Conversions have none.</summary>
+        public int ExtraParameters { get; }
+
+        public ConversionMethod(TMethod method, string name, TType resultType, TType parameterType, bool takesContext, bool isTry, bool isGenericDefinition, Version? minVersion, Version? maxVersion, int extraParameters = 0)
+        {
+            ExtraParameters = extraParameters;
+            Method = method;
+            Name = name;
+            ResultType = resultType;
+            ParameterType = parameterType;
+            TakesContext = takesContext;
+            IsTry = isTry;
+            IsGenericDefinition = isGenericDefinition;
+            MinVersion = minVersion;
+            MaxVersion = maxVersion;
+        }
+
+        public bool IsOperator => Name == OpImplicit || Name == OpExplicit;
+
+        internal const string OpImplicit = "op_Implicit";
+        internal const string OpExplicit = "op_Explicit";
+
+        /// <summary>
+        /// Whether the method implements the given language version. No version means the latest one: only methods without an upper bound apply.
+        /// </summary>
+        public bool AppliesTo(Version? language) =>
+            language == null
+                ? MaxVersion == null
+                : (MinVersion == null || language >= MinVersion) && (MaxVersion == null || language <= MaxVersion);
+
+        public override string ToString() => Name;
+    }
+
+    /// <summary>
+    /// What the resolver needs to know about types; implemented over symbols by the compiler and over <see cref="Type"/> by the runtime.
+    /// </summary>
+    internal interface ITypeFacts<TType, TMethod>
+        where TType : class
+        where TMethod : class
+    {
+        PhpKind Classify(TType type);
+
+        /// <summary>Reference conversion that cannot fail (same type, base class, interface).</summary>
+        bool IsAssignableTo(TType from, TType to);
+
+        /// <summary>Whether <paramref name="type"/> is a reference type (can be <c>null</c>).</summary>
+        bool IsReferenceType(TType type);
+
+        /// <summary><c>Pchp.Core.PhpValue</c>.</summary>
+        TType PhpValue { get; }
+
+        /// <summary>Public static methods of <c>Pchp.Core.Conversions</c>.</summary>
+        IReadOnlyList<ConversionMethod<TType, TMethod>> ConversionMethods { get; }
+
+        /// <summary>Public conversion operators (<c>op_Implicit</c>, <c>op_Explicit</c>) declared on <paramref name="type"/>.</summary>
+        IReadOnlyList<ConversionMethod<TType, TMethod>> Operators(TType type);
+
+        /// <summary>Constructs a generic method definition with the given type argument.</summary>
+        TMethod MakeGeneric(TMethod definition, TType typeArgument);
+
+        /// <summary>PHP name of the type for <c>TypeError</c> messages.</summary>
+        string PhpTypeName(TType type);
+    }
+
+    /// <summary>
+    /// The PHP declared type a value is converted to.
+    /// </summary>
+    internal readonly struct TargetType<TType> where TType : class
+    {
+        /// <summary>CLR type of the parameter, return value or local.</summary>
+        public TType Clr { get; }
+
+        /// <summary><c>null</c> is a valid value (<c>?T</c>, <c>T|null</c>, a default value of <c>null</c>, or a library parameter without <c>[NotNull]</c>).</summary>
+        public bool AllowsNull { get; }
+
+        /// <summary>
+        /// The PHP types when <see cref="Clr"/> is <c>PhpValue</c> and the PHP type is narrower (<c>?int</c>, <c>int|string</c>).
+        /// Empty otherwise.
+        /// </summary>
+        public TType[] Members { get; }
+
+        public TargetType(TType clr, bool allowsNull, TType[]? members = null)
+        {
+            Clr = clr;
+            AllowsNull = allowsNull;
+            Members = members ?? Array.Empty<TType>();
+        }
+
+        public static implicit operator TargetType<TType>(TType clr) => new TargetType<TType>(clr, allowsNull: true);
+    }
+
+    internal sealed class ConversionPlan<TType, TMethod>
+        where TType : class
+        where TMethod : class
+    {
+        public PlanKind Kind { get; }
+        public ConversionRank Rank { get; }
+        public TType From { get; }
+        public TType To { get; }
+        public TMethod? Method { get; }
+        public bool TakesContext { get; }
+        public ConversionPlan<TType, TMethod>[] Steps { get; }
+        /// <summary>PHP type name for <see cref="PlanKind.UnionDispatch"/> errors.</summary>
+        public string? TypeName { get; }
+
+        public ConversionPlan(PlanKind kind, ConversionRank rank, TType from, TType to, TMethod? method = null, bool takesContext = false, ConversionPlan<TType, TMethod>[]? steps = null, string? typeName = null)
+        {
+            Kind = kind;
+            Rank = rank;
+            From = from;
+            To = to;
+            Method = method;
+            TakesContext = takesContext;
+            Steps = steps ?? Array.Empty<ConversionPlan<TType, TMethod>>();
+            TypeName = typeName;
+        }
+
+        public bool Exists => Kind != PlanKind.None;
+
+        public override string ToString() => Kind switch
+        {
+            PlanKind.Call => $"{Kind}({Method})",
+            PlanKind.None or PlanKind.Identity or PlanKind.NumericIL or PlanKind.ReferenceCast => Kind.ToString(),
+            _ => $"{Kind}[{string.Join(", ", (IEnumerable<ConversionPlan<TType, TMethod>>)Steps)}]",
+        };
+    }
+
+    /// <summary>
+    /// Thrown when two conversion methods match a conversion equally well. This is an error in the set of conversion methods, never tie-broken.
+    /// </summary>
+    internal sealed class AmbiguousConversionException : InvalidOperationException
+    {
+        public AmbiguousConversionException(string message) : base(message) { }
+    }
+
+    /// <summary>
+    /// Finds how a value of one type is converted to a target type in a given mode.
+    /// The rules, in order:
+    /// 1. identity, reference upcast, <c>long -> double</c> widening;
+    /// 2. a target that allows <c>null</c>: <see cref="PlanKind.NullCheck"/> around the plan for a non-null value;
+    /// 3. union and nullable targets on a <c>PhpValue</c>: see <see cref="PlanKind.UnionDispatch"/>;
+    /// 4. class targets: <c>{prefix}Class&lt;T&gt;</c> (not in <see cref="ConversionMode.Cast"/>);
+    /// 5. a method by rule: <c>op_Implicit</c> on the source or target type; in <see cref="ConversionMode.Cast"/> then <c>op_Explicit</c>;
+    ///    then a method of <c>Pchp.Core.Conversions</c> named by the mode prefix (<c>CastTo</c>, <c>CoerceTo</c>, <c>CoerceInternalTo</c> then <c>CoerceTo</c>, <c>StrictTo</c>),
+    ///    returning the target type and taking the source type (exactly, then as a reference upcast), optionally followed by <c>Context</c>;
+    /// 6. otherwise, once: the source to <c>PhpValue</c> (an implicit operator), then the rules above from <c>PhpValue</c>.
+    /// Two methods matching in the same step make an <see cref="AmbiguousConversionException"/>.
+    /// </summary>
+    internal static class ConversionResolver<TType, TMethod>
+        where TType : class
+        where TMethod : class
+    {
+        static readonly EqualityComparer<TType> s_eq = EqualityComparer<TType>.Default;
+
+        public static ConversionPlan<TType, TMethod> Resolve(TType from, TargetType<TType> to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            if (to.Members.Length != 0)
+            {
+                return ResolveDeclared(from, to, mode, language, facts);
+            }
+
+            return ResolveSingle(from, to.Clr, to.AllowsNull, mode, language, facts);
+        }
+
+        static ConversionPlan<TType, TMethod> None(TType from, TType to) => new ConversionPlan<TType, TMethod>(PlanKind.None, ConversionRank.None, from, to);
+
+        static ConversionRank CallRank(ConversionMode mode) => mode == ConversionMode.Cast ? ConversionRank.Cast : ConversionRank.Coercive;
+
+        static ConversionPlan<TType, TMethod> ResolveSingle(TType from, TType to, bool allowsNull, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            if (s_eq.Equals(from, to))
+            {
+                return new ConversionPlan<TType, TMethod>(PlanKind.Identity, ConversionRank.Identity, from, to);
+            }
+
+            var fk = facts.Classify(from);
+            var tk = facts.Classify(to);
+
+            if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void || fk == PhpKind.Context || tk == PhpKind.Context)
+            {
+                return None(from, to);
+            }
+
+            // 1. reference upcast; (PHP) string, array, alias, resource are not objects
+            if (facts.IsReferenceType(from) && facts.IsReferenceType(to) && facts.IsAssignableTo(from, to) &&
+                !(tk == PhpKind.Object && (fk == PhpKind.String || fk == PhpKind.PhpArray || fk == PhpKind.Resource || fk == PhpKind.PhpAlias)))
+            {
+                return new ConversionPlan<TType, TMethod>(PlanKind.ReferenceCast, ConversionRank.Lossless, from, to);
+            }
+
+            // 1. widening
+            if ((fk == PhpKind.Long && tk == PhpKind.Double) ||
+                (fk == PhpKind.Boolean && (tk == PhpKind.Long || tk == PhpKind.Double) && mode != ConversionMode.Strict))
+            {
+                return new ConversionPlan<TType, TMethod>(PlanKind.NumericIL, fk == PhpKind.Long ? ConversionRank.Lossless : CallRank(mode), from, to);
+            }
+
+            var plan = ResolveNonNull(from, fk, to, tk, mode, language, facts);
+
+            // 2. null stays null
+            if (plan.Exists && allowsNull && facts.IsReferenceType(to) && mode != ConversionMode.Cast &&
+                (fk == PhpKind.PhpValue || fk == PhpKind.PhpAlias || facts.IsReferenceType(from)) &&
+                plan.Kind != PlanKind.ReferenceCast)
+            {
+                return new ConversionPlan<TType, TMethod>(PlanKind.NullCheck, plan.Rank, from, to, steps: new[] { plan });
+            }
+
+            return plan;
+        }
+
+        static ConversionPlan<TType, TMethod> ResolveNonNull(TType from, PhpKind fk, TType to, PhpKind tk, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            // 4. class types
+            if (tk == PhpKind.Class && mode != ConversionMode.Cast)
+            {
+                if (fk != PhpKind.PhpValue)
+                {
+                    return ViaPhpValue(from, fk, to, tk, mode, language, facts);
+                }
+
+                foreach (var prefix in Prefixes(mode))
+                {
+                    var def = FindUnique(facts.ConversionMethods, m => m.IsGenericDefinition && !m.IsTry && m.ExtraParameters == 0 && NameIs(m.Name, prefix + "Class") && s_eq.Equals(m.ParameterType, from) && m.AppliesTo(language), from, to);
+                    if (def != null)
+                    {
+                        return new ConversionPlan<TType, TMethod>(PlanKind.Call, CallRank(mode), from, to, facts.MakeGeneric(def.Method, to), def.TakesContext);
+                    }
+                }
+
+                return None(from, to);
+            }
+
+            // 5. operators and methods
+            var found = FindMethod(from, to, mode, language, facts);
+            if (found != null)
+            {
+                var rank = found.Name == ConversionMethod<TType, TMethod>.OpImplicit ? ConversionRank.Lossless : CallRank(mode);
+                return new ConversionPlan<TType, TMethod>(PlanKind.Call, rank, from, to, found.Method, found.TakesContext);
+            }
+
+            // 6. via PhpValue
+            if (fk != PhpKind.PhpValue)
+            {
+                return ViaPhpValue(from, fk, to, tk, mode, language, facts);
+            }
+
+            return None(from, to);
+        }
+
+        static ConversionPlan<TType, TMethod> ViaPhpValue(TType from, PhpKind fk, TType to, PhpKind tk, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            var phpvalue = facts.PhpValue;
+            // the value as PhpValue: an implicit operator, or CastToPhpValue for class instances; never fails
+            var box = FindMethod(from, phpvalue, ConversionMode.Cast, language, facts);
+            if (box == null || (box.Name != ConversionMethod<TType, TMethod>.OpImplicit && !box.Name.StartsWith("CastTo", StringComparison.Ordinal)))
+            {
+                return None(from, to);
+            }
+
+            var rest = ResolveNonNull(phpvalue, PhpKind.PhpValue, to, tk, mode, language, facts);
+            if (!rest.Exists)
+            {
+                return rest;
+            }
+
+            return new ConversionPlan<TType, TMethod>(PlanKind.Sequence, rest.Rank, from, to, steps: new[]
+            {
+                new ConversionPlan<TType, TMethod>(PlanKind.Call, ConversionRank.Lossless, from, phpvalue, box.Method, box.TakesContext),
+                rest,
+            });
+        }
+
+        static string[] Prefixes(ConversionMode mode) => mode switch
+        {
+            ConversionMode.Cast => new[] { "CastTo" },
+            ConversionMode.Coerce => new[] { "CoerceTo" },
+            ConversionMode.CoerceInternal => new[] { "CoerceInternalTo", "CoerceTo" },
+            ConversionMode.Strict => new[] { "StrictTo" },
+            _ => throw new ArgumentOutOfRangeException(nameof(mode)),
+        };
+
+        static IEnumerable<ConversionMethod<TType, TMethod>> Candidates(TType from, TType to, ITypeFacts<TType, TMethod> facts)
+        {
+            foreach (var m in facts.Operators(from)) yield return m;
+            if (!s_eq.Equals(from, to))
+            {
+                foreach (var m in facts.Operators(to)) yield return m;
+            }
+        }
+
+        static bool Matches(ConversionMethod<TType, TMethod> m, TType from, TType to, bool exact, Version? language) =>
+            !m.IsTry && !m.IsGenericDefinition && m.ExtraParameters == 0 && s_eq.Equals(m.ResultType, to) && m.AppliesTo(language) &&
+            (exact ? s_eq.Equals(m.ParameterType, from) : true);
+
+        static ConversionMethod<TType, TMethod>? FindMethod(TType from, TType to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            // op_Implicit, in all modes
+            var op = FindUnique(Candidates(from, to, facts), m => m.Name == ConversionMethod<TType, TMethod>.OpImplicit && Matches(m, from, to, true, language), from, to);
+            if (op != null) return op;
+
+            if (mode == ConversionMode.Cast)
+            {
+                op = FindUnique(Candidates(from, to, facts), m => m.Name == ConversionMethod<TType, TMethod>.OpExplicit && Matches(m, from, to, true, language), from, to);
+                if (op != null) return op;
+            }
+
+            foreach (var prefix in Prefixes(mode))
+            {
+                var name = prefix + Suffix(to, facts);
+                var exact = FindUnique(facts.ConversionMethods, m => NameIs(m.Name, name) && Matches(m, from, to, true, language), from, to);
+                if (exact != null) return exact;
+
+                if (facts.Classify(from) == PhpKind.Class)
+                {
+                    // a class instance to a method taking a base type (object); not PHP strings, arrays, aliases or resources
+                    var upcast = FindUnique(facts.ConversionMethods, m => NameIs(m.Name, name) && Matches(m, from, to, false, language) && facts.IsReferenceType(m.ParameterType) && facts.IsAssignableTo(from, m.ParameterType), from, to);
+                    if (upcast != null) return upcast;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Method name suffix for a target type: the CLR name of the PHP kind.</summary>
+        static string Suffix(TType to, ITypeFacts<TType, TMethod> facts) => facts.Classify(to) switch
+        {
+            PhpKind.Boolean => "Boolean",
+            PhpKind.Long => "Long",
+            PhpKind.Double => "Double",
+            PhpKind.String => "String",
+            PhpKind.PhpString => "PhpString",
+            PhpKind.PhpNumber => "PhpNumber",
+            PhpKind.PhpValue => "PhpValue",
+            PhpKind.PhpArray => "PhpArray",
+            PhpKind.Object => "Object",
+            PhpKind.Resource => "Resource",
+            PhpKind.Class => "Class",
+            _ => "?",
+        };
+
+        static ConversionMethod<TType, TMethod>? FindUnique(IEnumerable<ConversionMethod<TType, TMethod>> candidates, Func<ConversionMethod<TType, TMethod>, bool> predicate, TType from, TType to)
+        {
+            ConversionMethod<TType, TMethod>? found = null;
+            foreach (var m in candidates)
+            {
+                if (predicate(m))
+                {
+                    if (found != null && !ReferenceEquals(found.Method, m.Method) && !Equals(found.Method, m.Method))
+                    {
+                        throw new AmbiguousConversionException($"Ambiguous conversion from '{from}' to '{to}': '{found.Method}' and '{m.Method}'.");
+                    }
+
+                    found = m;
+                }
+            }
+
+            return found;
+        }
+
+        // 3. declared PHP types on a PhpValue: ?int, int|string, ?S
+
+        static ConversionPlan<TType, TMethod> ResolveDeclared(TType from, TargetType<TType> to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            var phpvalue = facts.PhpValue;
+
+            if (!s_eq.Equals(to.Clr, phpvalue) || mode == ConversionMode.Cast)
+            {
+                // declared types are only checked on a PhpValue, and never in casts
+                return ResolveSingle(from, to.Clr, to.AllowsNull, mode, language, facts);
+            }
+
+            if (!s_eq.Equals(from, phpvalue))
+            {
+                var box = ResolveSingle(from, phpvalue, true, ConversionMode.Cast, language, facts);
+                if (box.Kind != PlanKind.Call && box.Kind != PlanKind.Identity)
+                {
+                    return None(from, to.Clr);
+                }
+
+                var rest = ResolveDeclared(phpvalue, to, mode, language, facts);
+                return rest.Exists
+                    ? new ConversionPlan<TType, TMethod>(PlanKind.Sequence, rest.Rank, from, to.Clr, steps: new[] { box, rest })
+                    : rest;
+            }
+
+            foreach (var m in to.Members)
+            {
+                var k = facts.Classify(m);
+                if (k == PhpKind.PhpValue || k == PhpKind.Other || k == PhpKind.PhpAlias || k == PhpKind.Void)
+                {
+                    // mixed, or a type the resolver does not check: no conversion
+                    return new ConversionPlan<TType, TMethod>(PlanKind.Identity, ConversionRank.Identity, from, to.Clr);
+                }
+            }
+
+            ConversionPlan<TType, TMethod> plan;
+
+            if (to.Members.Length == 1)
+            {
+                // T: PhpValue -> T -> PhpValue
+                var member = to.Members[0];
+                var conv = ResolveNonNull(phpvalue, PhpKind.PhpValue, member, facts.Classify(member), mode, language, facts);
+                var back = Box(member, facts, language);
+                if (!conv.Exists || back == null)
+                {
+                    return None(from, to.Clr);
+                }
+
+                plan = new ConversionPlan<TType, TMethod>(PlanKind.Sequence, conv.Rank, phpvalue, phpvalue, steps: new[] { conv, back });
+            }
+            else
+            {
+                plan = ResolveUnion(to, mode, language, facts);
+                if (!plan.Exists)
+                {
+                    return plan;
+                }
+            }
+
+            return to.AllowsNull
+                ? new ConversionPlan<TType, TMethod>(PlanKind.NullCheck, plan.Rank, phpvalue, phpvalue, steps: new[] { plan })
+                : plan;
+        }
+
+        /// <summary>Member type back to <c>PhpValue</c>: an implicit operator, or <c>CastToPhpValue</c> for reference types.</summary>
+        static ConversionPlan<TType, TMethod>? Box(TType member, ITypeFacts<TType, TMethod> facts, Version? language)
+        {
+            var phpvalue = facts.PhpValue;
+            var box = ResolveSingle(member, phpvalue, true, ConversionMode.Cast, language, facts);
+            return box.Kind == PlanKind.Call || box.Kind == PlanKind.Identity ? box : null;
+        }
+
+        static ConversionPlan<TType, TMethod> ResolveUnion(TargetType<TType> to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            var phpvalue = facts.PhpValue;
+            var steps = new List<ConversionPlan<TType, TMethod>>();
+            var kinds = new HashSet<PhpKind>();
+            var names = new List<string>();
+
+            foreach (var m in to.Members)
+            {
+                kinds.Add(facts.Classify(m));
+                names.Add(facts.PhpTypeName(m));
+            }
+
+            if (to.AllowsNull) names.Add("null");
+
+            // a) the value is of one of the member types (strict test)
+            foreach (var m in to.Members)
+            {
+                var step = TryStep(phpvalue, m, "TryStrictTo", language, facts);
+                if (step == null) return None(phpvalue, to.Clr);
+                steps.Add(step);
+            }
+
+            // b) coercion, in PHP's order of preference: int, float, string, bool
+            if (mode != ConversionMode.Strict)
+            {
+                var order = new List<PhpKind>();
+                if (kinds.Contains(PhpKind.Long) && kinds.Contains(PhpKind.Double))
+                {
+                    // int|float: numeric strings decide between int and float
+                    order.Add(PhpKind.PhpNumber);
+                }
+                else
+                {
+                    if (kinds.Contains(PhpKind.Long)) order.Add(PhpKind.Long);
+                    if (kinds.Contains(PhpKind.Double)) order.Add(PhpKind.Double);
+                }
+                if (kinds.Contains(PhpKind.String)) order.Add(PhpKind.String);
+                if (kinds.Contains(PhpKind.Boolean)) order.Add(PhpKind.Boolean);
+
+                foreach (var k in order)
+                {
+                    var step = FindTry(phpvalue, k, "TryCoerceTo", language, facts);
+                    if (step == null) return None(phpvalue, to.Clr);
+                    steps.Add(step);
+                }
+            }
+
+            var error = FindUnique(facts.ConversionMethods, m => m.Name == "UnionTypeError" && m.ExtraParameters == 1 && s_eq.Equals(m.ParameterType, phpvalue), phpvalue, to.Clr);
+            if (error == null) return None(phpvalue, to.Clr);
+
+            return new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, CallRank(mode), phpvalue, phpvalue, error.Method, false, steps.ToArray(), string.Join("|", names));
+        }
+
+        static ConversionPlan<TType, TMethod>? TryStep(TType phpvalue, TType member, string prefix, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            var k = facts.Classify(member);
+            ConversionMethod<TType, TMethod>? m;
+            TMethod? method;
+
+            if (k == PhpKind.Class)
+            {
+                m = FindUnique(facts.ConversionMethods, c => c.IsTry && c.IsGenericDefinition && c.ExtraParameters == 0 && NameIs(c.Name, prefix + "Class") && s_eq.Equals(c.ParameterType, phpvalue) && c.AppliesTo(language), phpvalue, member);
+                method = m != null ? facts.MakeGeneric(m.Method, member) : null;
+            }
+            else
+            {
+                m = FindUnique(facts.ConversionMethods, c => c.IsTry && !c.IsGenericDefinition && c.ExtraParameters == 0 && NameIs(c.Name, prefix + Suffix(member, facts)) && s_eq.Equals(c.ParameterType, phpvalue) && s_eq.Equals(c.ResultType, member) && c.AppliesTo(language), phpvalue, member);
+                method = m?.Method;
+            }
+
+            var back = Box(member, facts, language);
+            if (m == null || method == null || back == null) return null;
+
+            return new ConversionPlan<TType, TMethod>(PlanKind.Call, ConversionRank.Coercive, phpvalue, member, method, m.TakesContext, new[] { back });
+        }
+
+        static ConversionPlan<TType, TMethod>? FindTry(TType phpvalue, PhpKind kind, string prefix, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            foreach (var c in facts.ConversionMethods)
+            {
+                if (c.IsTry && !c.IsGenericDefinition && c.ExtraParameters == 0 && facts.Classify(c.ResultType) == kind && NameIs(c.Name, prefix + KindName(kind)) && s_eq.Equals(c.ParameterType, phpvalue) && c.AppliesTo(language))
+                {
+                    return TryStep(phpvalue, c.ResultType, prefix, language, facts);
+                }
+            }
+
+            return null;
+        }
+
+        static string KindName(PhpKind kind) => kind.ToString();
+
+        /// <summary>
+        /// The method name is <paramref name="name"/>, or <paramref name="name"/> followed by <c>_</c> and a tag of a language version variant
+        /// (<c>CoerceToLong_Php7</c>); variants are told apart by <c>[PhpLanguageVersion]</c> only.
+        /// </summary>
+        static bool NameIs(string methodName, string name) =>
+            methodName.Length == name.Length
+                ? methodName == name
+                : methodName.Length > name.Length + 1 && methodName[name.Length] == '_' && methodName.StartsWith(name, StringComparison.Ordinal);
+    }
+}

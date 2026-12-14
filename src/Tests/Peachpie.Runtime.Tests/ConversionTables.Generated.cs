@@ -763,6 +763,981 @@ namespace Peachpie.Runtime.Tests
                 "!TypeError", // S __toString
                 "!TypeError", // resource
             }),
+            ("Coerce_NullableLong", new[] {
+                "?NULL", // null
+                "i:1", // true
+                "i:0", // false
+                "i:0", // int 0
+                "i:42", // int 42
+                "i:-1", // int -1
+                "i:9223372036854775807", // int max
+                "i:-9223372036854775808", // int min
+                "i:0", // float 0.0
+                "i:0", // float -0.0
+                "i:1", // float 1.0
+                "i:1", // float 1.5
+                "i:-1", // float -1.5
+                "i:0", // float 0.1+0.2
+                "i:0", // float 1e-5
+                "i:0", // float 0.0001
+                "i:100000000000000", // float 1e14
+                "i:1000000000000000", // float 1e15
+                "i:123456789012345", // float 123456789012345.0
+                "!TypeError", // float 1e19
+                "!TypeError", // float 1e20
+                "!TypeError", // float -1e20
+                "!TypeError", // float 1e30
+                "!TypeError", // float -1e30
+                "!TypeError", // float 2^63
+                "i:-9223372036854775808", // float -2^63
+                "!TypeError", // float NAN
+                "!TypeError", // float INF
+                "!TypeError", // float -INF
+                "i:42", // str "42"
+                "i:-42", // str "-42"
+                "i:42", // str "+42"
+                "i:1", // str "1.5"
+                "i:42", // str " 42"
+                "i:42", // str "42 "
+                "i:42", // str "\n42\t"
+                "i:42", // str "\u000b42"
+                "i:42", // str "42\f"
+                "i:1000", // str "1e3"
+                "i:1500", // str "1.5e3"
+                "i:1000", // str "1E3"
+                "i:0", // str ".5"
+                "i:5", // str "5."
+                "i:0", // str "-0"
+                "i:0", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "i:12", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "i:0", // str "0"
+                "i:9223372036854775807", // str "9223372036854775807"
+                "!TypeError", // str "9223372036854775808"
+                "i:-9223372036854775808", // str "-9223372036854775808"
+                "i:-9223372036854775808", // str "-9223372036854775809"
+                "!TypeError", // str "1e30"
+                "!TypeError", // str "1e1000"
+                "!TypeError", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_NullableString", new[] {
+                "?NULL", // null
+                "s:1", // true
+                "s:", // false
+                "s:0", // int 0
+                "s:42", // int 42
+                "s:-1", // int -1
+                "s:9223372036854775807", // int max
+                "s:-9223372036854775808", // int min
+                "s:0", // float 0.0
+                "s:-0", // float -0.0
+                "s:1", // float 1.0
+                "s:1.5", // float 1.5
+                "s:-1.5", // float -1.5
+                "s:0.3", // float 0.1+0.2
+                "s:1.0E-5", // float 1e-5
+                "s:0.0001", // float 0.0001
+                "s:1.0E+14", // float 1e14
+                "s:1.0E+15", // float 1e15
+                "s:1.2345678901234E+14", // float 123456789012345.0
+                "s:1.0E+19", // float 1e19
+                "s:1.0E+20", // float 1e20
+                "s:-1.0E+20", // float -1e20
+                "s:1.0E+30", // float 1e30
+                "s:-1.0E+30", // float -1e30
+                "s:9.2233720368548E+18", // float 2^63
+                "s:-9.2233720368548E+18", // float -2^63
+                "s:NAN", // float NAN
+                "s:INF", // float INF
+                "s:-INF", // float -INF
+                "s:42", // str "42"
+                "s:-42", // str "-42"
+                "s:+42", // str "+42"
+                "s:1.5", // str "1.5"
+                "s: 42", // str " 42"
+                "s:42 ", // str "42 "
+                "s:\n42\t", // str "\n42\t"
+                "s:\u000b42", // str "\u000b42"
+                "s:42\f", // str "42\f"
+                "s:1e3", // str "1e3"
+                "s:1.5e3", // str "1.5e3"
+                "s:1E3", // str "1E3"
+                "s:.5", // str ".5"
+                "s:5.", // str "5."
+                "s:-0", // str "-0"
+                "s:-0.0", // str "-0.0"
+                "s:0x1A", // str "0x1A"
+                "s:012", // str "012"
+                "s:42abc", // str "42abc"
+                "s:1.5abc", // str "1.5abc"
+                "s:42 abc", // str "42 abc"
+                "s:1e", // str "1e"
+                "s:1e+", // str "1e+"
+                "s:abc", // str "abc"
+                "s:", // str ""
+                "s: ", // str " "
+                "s:.", // str "."
+                "s:-", // str "-"
+                "s:INF", // str "INF"
+                "s:NAN", // str "NAN"
+                "s:0", // str "0"
+                "s:9223372036854775807", // str "9223372036854775807"
+                "s:9223372036854775808", // str "9223372036854775808"
+                "s:-9223372036854775808", // str "-9223372036854775808"
+                "s:-9223372036854775809", // str "-9223372036854775809"
+                "s:1e30", // str "1e30"
+                "s:1e1000", // str "1e1000"
+                "s:9223372036854775807.0", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "s:7", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_NullablePhpArray", new[] {
+                "?NULL", // null
+                "!TypeError", // true
+                "!TypeError", // false
+                "!TypeError", // int 0
+                "!TypeError", // int 42
+                "!TypeError", // int -1
+                "!TypeError", // int max
+                "!TypeError", // int min
+                "!TypeError", // float 0.0
+                "!TypeError", // float -0.0
+                "!TypeError", // float 1.0
+                "!TypeError", // float 1.5
+                "!TypeError", // float -1.5
+                "!TypeError", // float 0.1+0.2
+                "!TypeError", // float 1e-5
+                "!TypeError", // float 0.0001
+                "!TypeError", // float 1e14
+                "!TypeError", // float 1e15
+                "!TypeError", // float 123456789012345.0
+                "!TypeError", // float 1e19
+                "!TypeError", // float 1e20
+                "!TypeError", // float -1e20
+                "!TypeError", // float 1e30
+                "!TypeError", // float -1e30
+                "!TypeError", // float 2^63
+                "!TypeError", // float -2^63
+                "!TypeError", // float NAN
+                "!TypeError", // float INF
+                "!TypeError", // float -INF
+                "!TypeError", // str "42"
+                "!TypeError", // str "-42"
+                "!TypeError", // str "+42"
+                "!TypeError", // str "1.5"
+                "!TypeError", // str " 42"
+                "!TypeError", // str "42 "
+                "!TypeError", // str "\n42\t"
+                "!TypeError", // str "\u000b42"
+                "!TypeError", // str "42\f"
+                "!TypeError", // str "1e3"
+                "!TypeError", // str "1.5e3"
+                "!TypeError", // str "1E3"
+                "!TypeError", // str ".5"
+                "!TypeError", // str "5."
+                "!TypeError", // str "-0"
+                "!TypeError", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "!TypeError", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "!TypeError", // str "0"
+                "!TypeError", // str "9223372036854775807"
+                "!TypeError", // str "9223372036854775808"
+                "!TypeError", // str "-9223372036854775808"
+                "!TypeError", // str "-9223372036854775809"
+                "!TypeError", // str "1e30"
+                "!TypeError", // str "1e1000"
+                "!TypeError", // str "9223372036854775807.0"
+                "a:0", // array []
+                "a:1", // array [1]
+                "a:2", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_IntString", new[] {
+                "!TypeError", // null
+                "i:1", // true
+                "i:0", // false
+                "i:0", // int 0
+                "i:42", // int 42
+                "i:-1", // int -1
+                "i:9223372036854775807", // int max
+                "i:-9223372036854775808", // int min
+                "i:0", // float 0.0
+                "i:0", // float -0.0
+                "i:1", // float 1.0
+                "i:1", // float 1.5
+                "i:-1", // float -1.5
+                "i:0", // float 0.1+0.2
+                "i:0", // float 1e-5
+                "i:0", // float 0.0001
+                "i:100000000000000", // float 1e14
+                "i:1000000000000000", // float 1e15
+                "i:123456789012345", // float 123456789012345.0
+                "s:1.0E+19", // float 1e19
+                "s:1.0E+20", // float 1e20
+                "s:-1.0E+20", // float -1e20
+                "s:1.0E+30", // float 1e30
+                "s:-1.0E+30", // float -1e30
+                "s:9.2233720368548E+18", // float 2^63
+                "i:-9223372036854775808", // float -2^63
+                "s:NAN", // float NAN
+                "s:INF", // float INF
+                "s:-INF", // float -INF
+                "s:42", // str "42"
+                "s:-42", // str "-42"
+                "s:+42", // str "+42"
+                "s:1.5", // str "1.5"
+                "s: 42", // str " 42"
+                "s:42 ", // str "42 "
+                "s:\n42\t", // str "\n42\t"
+                "s:\u000b42", // str "\u000b42"
+                "s:42\f", // str "42\f"
+                "s:1e3", // str "1e3"
+                "s:1.5e3", // str "1.5e3"
+                "s:1E3", // str "1E3"
+                "s:.5", // str ".5"
+                "s:5.", // str "5."
+                "s:-0", // str "-0"
+                "s:-0.0", // str "-0.0"
+                "s:0x1A", // str "0x1A"
+                "s:012", // str "012"
+                "s:42abc", // str "42abc"
+                "s:1.5abc", // str "1.5abc"
+                "s:42 abc", // str "42 abc"
+                "s:1e", // str "1e"
+                "s:1e+", // str "1e+"
+                "s:abc", // str "abc"
+                "s:", // str ""
+                "s: ", // str " "
+                "s:.", // str "."
+                "s:-", // str "-"
+                "s:INF", // str "INF"
+                "s:NAN", // str "NAN"
+                "s:0", // str "0"
+                "s:9223372036854775807", // str "9223372036854775807"
+                "s:9223372036854775808", // str "9223372036854775808"
+                "s:-9223372036854775808", // str "-9223372036854775808"
+                "s:-9223372036854775809", // str "-9223372036854775809"
+                "s:1e30", // str "1e30"
+                "s:1e1000", // str "1e1000"
+                "s:9223372036854775807.0", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "s:7", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_IntFloat", new[] {
+                "!TypeError", // null
+                "i:1", // true
+                "i:0", // false
+                "i:0", // int 0
+                "i:42", // int 42
+                "i:-1", // int -1
+                "i:9223372036854775807", // int max
+                "i:-9223372036854775808", // int min
+                "d:0", // float 0.0
+                "d:-9223372036854775808", // float -0.0
+                "d:4607182418800017408", // float 1.0
+                "d:4609434218613702656", // float 1.5
+                "d:-4613937818241073152", // float -1.5
+                "d:4599075939470750516", // float 0.1+0.2
+                "d:4532020583610935537", // float 1e-5
+                "d:4547007122018943789", // float 0.0001
+                "d:4816244402031689728", // float 1e14
+                "d:4831355200913801216", // float 1e15
+                "d:4817745636528479808", // float 123456789012345.0
+                "d:4891288408196988160", // float 1e19
+                "d:4906019910204099648", // float 1e20
+                "d:-4317352126650676160", // float -1e20
+                "d:5055640609639927018", // float 1e30
+                "d:-4167731427214848790", // float -1e30
+                "d:4890909195324358656", // float 2^63
+                "d:-4332462841530417152", // float -2^63
+                "d:9221120237041090560", // float NAN
+                "d:9218868437227405312", // float INF
+                "d:-4503599627370496", // float -INF
+                "i:42", // str "42"
+                "i:-42", // str "-42"
+                "i:42", // str "+42"
+                "d:4609434218613702656", // str "1.5"
+                "i:42", // str " 42"
+                "i:42", // str "42 "
+                "i:42", // str "\n42\t"
+                "i:42", // str "\u000b42"
+                "i:42", // str "42\f"
+                "d:4652007308841189376", // str "1e3"
+                "d:4654311885213007872", // str "1.5e3"
+                "d:4652007308841189376", // str "1E3"
+                "d:4602678819172646912", // str ".5"
+                "d:4617315517961601024", // str "5."
+                "i:0", // str "-0"
+                "d:-9223372036854775808", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "i:12", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "i:0", // str "0"
+                "i:9223372036854775807", // str "9223372036854775807"
+                "d:4890909195324358656", // str "9223372036854775808"
+                "i:-9223372036854775808", // str "-9223372036854775808"
+                "d:-4332462841530417152", // str "-9223372036854775809"
+                "d:5055640609639927018", // str "1e30"
+                "d:9218868437227405312", // str "1e1000"
+                "d:4890909195324358656", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_FloatString", new[] {
+                "!TypeError", // null
+                "d:4607182418800017408", // true
+                "d:0", // false
+                "d:0", // int 0
+                "d:4631107791820423168", // int 42
+                "d:-4616189618054758400", // int -1
+                "d:4890909195324358656", // int max
+                "d:-4332462841530417152", // int min
+                "d:0", // float 0.0
+                "d:-9223372036854775808", // float -0.0
+                "d:4607182418800017408", // float 1.0
+                "d:4609434218613702656", // float 1.5
+                "d:-4613937818241073152", // float -1.5
+                "d:4599075939470750516", // float 0.1+0.2
+                "d:4532020583610935537", // float 1e-5
+                "d:4547007122018943789", // float 0.0001
+                "d:4816244402031689728", // float 1e14
+                "d:4831355200913801216", // float 1e15
+                "d:4817745636528479808", // float 123456789012345.0
+                "d:4891288408196988160", // float 1e19
+                "d:4906019910204099648", // float 1e20
+                "d:-4317352126650676160", // float -1e20
+                "d:5055640609639927018", // float 1e30
+                "d:-4167731427214848790", // float -1e30
+                "d:4890909195324358656", // float 2^63
+                "d:-4332462841530417152", // float -2^63
+                "d:9221120237041090560", // float NAN
+                "d:9218868437227405312", // float INF
+                "d:-4503599627370496", // float -INF
+                "s:42", // str "42"
+                "s:-42", // str "-42"
+                "s:+42", // str "+42"
+                "s:1.5", // str "1.5"
+                "s: 42", // str " 42"
+                "s:42 ", // str "42 "
+                "s:\n42\t", // str "\n42\t"
+                "s:\u000b42", // str "\u000b42"
+                "s:42\f", // str "42\f"
+                "s:1e3", // str "1e3"
+                "s:1.5e3", // str "1.5e3"
+                "s:1E3", // str "1E3"
+                "s:.5", // str ".5"
+                "s:5.", // str "5."
+                "s:-0", // str "-0"
+                "s:-0.0", // str "-0.0"
+                "s:0x1A", // str "0x1A"
+                "s:012", // str "012"
+                "s:42abc", // str "42abc"
+                "s:1.5abc", // str "1.5abc"
+                "s:42 abc", // str "42 abc"
+                "s:1e", // str "1e"
+                "s:1e+", // str "1e+"
+                "s:abc", // str "abc"
+                "s:", // str ""
+                "s: ", // str " "
+                "s:.", // str "."
+                "s:-", // str "-"
+                "s:INF", // str "INF"
+                "s:NAN", // str "NAN"
+                "s:0", // str "0"
+                "s:9223372036854775807", // str "9223372036854775807"
+                "s:9223372036854775808", // str "9223372036854775808"
+                "s:-9223372036854775808", // str "-9223372036854775808"
+                "s:-9223372036854775809", // str "-9223372036854775809"
+                "s:1e30", // str "1e30"
+                "s:1e1000", // str "1e1000"
+                "s:9223372036854775807.0", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "s:7", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_StringBool", new[] {
+                "!TypeError", // null
+                "b:1", // true
+                "b:0", // false
+                "s:0", // int 0
+                "s:42", // int 42
+                "s:-1", // int -1
+                "s:9223372036854775807", // int max
+                "s:-9223372036854775808", // int min
+                "s:0", // float 0.0
+                "s:-0", // float -0.0
+                "s:1", // float 1.0
+                "s:1.5", // float 1.5
+                "s:-1.5", // float -1.5
+                "s:0.3", // float 0.1+0.2
+                "s:1.0E-5", // float 1e-5
+                "s:0.0001", // float 0.0001
+                "s:1.0E+14", // float 1e14
+                "s:1.0E+15", // float 1e15
+                "s:1.2345678901234E+14", // float 123456789012345.0
+                "s:1.0E+19", // float 1e19
+                "s:1.0E+20", // float 1e20
+                "s:-1.0E+20", // float -1e20
+                "s:1.0E+30", // float 1e30
+                "s:-1.0E+30", // float -1e30
+                "s:9.2233720368548E+18", // float 2^63
+                "s:-9.2233720368548E+18", // float -2^63
+                "s:NAN", // float NAN
+                "s:INF", // float INF
+                "s:-INF", // float -INF
+                "s:42", // str "42"
+                "s:-42", // str "-42"
+                "s:+42", // str "+42"
+                "s:1.5", // str "1.5"
+                "s: 42", // str " 42"
+                "s:42 ", // str "42 "
+                "s:\n42\t", // str "\n42\t"
+                "s:\u000b42", // str "\u000b42"
+                "s:42\f", // str "42\f"
+                "s:1e3", // str "1e3"
+                "s:1.5e3", // str "1.5e3"
+                "s:1E3", // str "1E3"
+                "s:.5", // str ".5"
+                "s:5.", // str "5."
+                "s:-0", // str "-0"
+                "s:-0.0", // str "-0.0"
+                "s:0x1A", // str "0x1A"
+                "s:012", // str "012"
+                "s:42abc", // str "42abc"
+                "s:1.5abc", // str "1.5abc"
+                "s:42 abc", // str "42 abc"
+                "s:1e", // str "1e"
+                "s:1e+", // str "1e+"
+                "s:abc", // str "abc"
+                "s:", // str ""
+                "s: ", // str " "
+                "s:.", // str "."
+                "s:-", // str "-"
+                "s:INF", // str "INF"
+                "s:NAN", // str "NAN"
+                "s:0", // str "0"
+                "s:9223372036854775807", // str "9223372036854775807"
+                "s:9223372036854775808", // str "9223372036854775808"
+                "s:-9223372036854775808", // str "-9223372036854775808"
+                "s:-9223372036854775809", // str "-9223372036854775809"
+                "s:1e30", // str "1e30"
+                "s:1e1000", // str "1e1000"
+                "s:9223372036854775807.0", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "s:7", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_IntFloatNull", new[] {
+                "?NULL", // null
+                "i:1", // true
+                "i:0", // false
+                "i:0", // int 0
+                "i:42", // int 42
+                "i:-1", // int -1
+                "i:9223372036854775807", // int max
+                "i:-9223372036854775808", // int min
+                "d:0", // float 0.0
+                "d:-9223372036854775808", // float -0.0
+                "d:4607182418800017408", // float 1.0
+                "d:4609434218613702656", // float 1.5
+                "d:-4613937818241073152", // float -1.5
+                "d:4599075939470750516", // float 0.1+0.2
+                "d:4532020583610935537", // float 1e-5
+                "d:4547007122018943789", // float 0.0001
+                "d:4816244402031689728", // float 1e14
+                "d:4831355200913801216", // float 1e15
+                "d:4817745636528479808", // float 123456789012345.0
+                "d:4891288408196988160", // float 1e19
+                "d:4906019910204099648", // float 1e20
+                "d:-4317352126650676160", // float -1e20
+                "d:5055640609639927018", // float 1e30
+                "d:-4167731427214848790", // float -1e30
+                "d:4890909195324358656", // float 2^63
+                "d:-4332462841530417152", // float -2^63
+                "d:9221120237041090560", // float NAN
+                "d:9218868437227405312", // float INF
+                "d:-4503599627370496", // float -INF
+                "i:42", // str "42"
+                "i:-42", // str "-42"
+                "i:42", // str "+42"
+                "d:4609434218613702656", // str "1.5"
+                "i:42", // str " 42"
+                "i:42", // str "42 "
+                "i:42", // str "\n42\t"
+                "i:42", // str "\u000b42"
+                "i:42", // str "42\f"
+                "d:4652007308841189376", // str "1e3"
+                "d:4654311885213007872", // str "1.5e3"
+                "d:4652007308841189376", // str "1E3"
+                "d:4602678819172646912", // str ".5"
+                "d:4617315517961601024", // str "5."
+                "i:0", // str "-0"
+                "d:-9223372036854775808", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "i:12", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "i:0", // str "0"
+                "i:9223372036854775807", // str "9223372036854775807"
+                "d:4890909195324358656", // str "9223372036854775808"
+                "i:-9223372036854775808", // str "-9223372036854775808"
+                "d:-4332462841530417152", // str "-9223372036854775809"
+                "d:5055640609639927018", // str "1e30"
+                "d:9218868437227405312", // str "1e1000"
+                "d:4890909195324358656", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_Object", new[] {
+                "!TypeError", // null
+                "!TypeError", // true
+                "!TypeError", // false
+                "!TypeError", // int 0
+                "!TypeError", // int 42
+                "!TypeError", // int -1
+                "!TypeError", // int max
+                "!TypeError", // int min
+                "!TypeError", // float 0.0
+                "!TypeError", // float -0.0
+                "!TypeError", // float 1.0
+                "!TypeError", // float 1.5
+                "!TypeError", // float -1.5
+                "!TypeError", // float 0.1+0.2
+                "!TypeError", // float 1e-5
+                "!TypeError", // float 0.0001
+                "!TypeError", // float 1e14
+                "!TypeError", // float 1e15
+                "!TypeError", // float 123456789012345.0
+                "!TypeError", // float 1e19
+                "!TypeError", // float 1e20
+                "!TypeError", // float -1e20
+                "!TypeError", // float 1e30
+                "!TypeError", // float -1e30
+                "!TypeError", // float 2^63
+                "!TypeError", // float -2^63
+                "!TypeError", // float NAN
+                "!TypeError", // float INF
+                "!TypeError", // float -INF
+                "!TypeError", // str "42"
+                "!TypeError", // str "-42"
+                "!TypeError", // str "+42"
+                "!TypeError", // str "1.5"
+                "!TypeError", // str " 42"
+                "!TypeError", // str "42 "
+                "!TypeError", // str "\n42\t"
+                "!TypeError", // str "\u000b42"
+                "!TypeError", // str "42\f"
+                "!TypeError", // str "1e3"
+                "!TypeError", // str "1.5e3"
+                "!TypeError", // str "1E3"
+                "!TypeError", // str ".5"
+                "!TypeError", // str "5."
+                "!TypeError", // str "-0"
+                "!TypeError", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "!TypeError", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "!TypeError", // str "0"
+                "!TypeError", // str "9223372036854775807"
+                "!TypeError", // str "9223372036854775808"
+                "!TypeError", // str "-9223372036854775808"
+                "!TypeError", // str "-9223372036854775809"
+                "!TypeError", // str "1e30"
+                "!TypeError", // str "1e1000"
+                "!TypeError", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "?object", // stdClass
+                "?object", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Coerce_Class", new[] {
+                "!TypeError", // null
+                "!TypeError", // true
+                "!TypeError", // false
+                "!TypeError", // int 0
+                "!TypeError", // int 42
+                "!TypeError", // int -1
+                "!TypeError", // int max
+                "!TypeError", // int min
+                "!TypeError", // float 0.0
+                "!TypeError", // float -0.0
+                "!TypeError", // float 1.0
+                "!TypeError", // float 1.5
+                "!TypeError", // float -1.5
+                "!TypeError", // float 0.1+0.2
+                "!TypeError", // float 1e-5
+                "!TypeError", // float 0.0001
+                "!TypeError", // float 1e14
+                "!TypeError", // float 1e15
+                "!TypeError", // float 123456789012345.0
+                "!TypeError", // float 1e19
+                "!TypeError", // float 1e20
+                "!TypeError", // float -1e20
+                "!TypeError", // float 1e30
+                "!TypeError", // float -1e30
+                "!TypeError", // float 2^63
+                "!TypeError", // float -2^63
+                "!TypeError", // float NAN
+                "!TypeError", // float INF
+                "!TypeError", // float -INF
+                "!TypeError", // str "42"
+                "!TypeError", // str "-42"
+                "!TypeError", // str "+42"
+                "!TypeError", // str "1.5"
+                "!TypeError", // str " 42"
+                "!TypeError", // str "42 "
+                "!TypeError", // str "\n42\t"
+                "!TypeError", // str "\u000b42"
+                "!TypeError", // str "42\f"
+                "!TypeError", // str "1e3"
+                "!TypeError", // str "1.5e3"
+                "!TypeError", // str "1E3"
+                "!TypeError", // str ".5"
+                "!TypeError", // str "5."
+                "!TypeError", // str "-0"
+                "!TypeError", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "!TypeError", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "!TypeError", // str "0"
+                "!TypeError", // str "9223372036854775807"
+                "!TypeError", // str "9223372036854775808"
+                "!TypeError", // str "-9223372036854775808"
+                "!TypeError", // str "-9223372036854775809"
+                "!TypeError", // str "1e30"
+                "!TypeError", // str "1e1000"
+                "!TypeError", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "?object", // S __toString
+                "!TypeError", // resource
+            }),
+            ("CoerceInternal_Long", new[] {
+                "i:0", // null
+                "i:1", // true
+                "i:0", // false
+                "i:0", // int 0
+                "i:42", // int 42
+                "i:-1", // int -1
+                "i:9223372036854775807", // int max
+                "i:-9223372036854775808", // int min
+                "i:0", // float 0.0
+                "i:0", // float -0.0
+                "i:1", // float 1.0
+                "i:1", // float 1.5
+                "i:-1", // float -1.5
+                "i:0", // float 0.1+0.2
+                "i:0", // float 1e-5
+                "i:0", // float 0.0001
+                "i:100000000000000", // float 1e14
+                "i:1000000000000000", // float 1e15
+                "i:123456789012345", // float 123456789012345.0
+                "!TypeError", // float 1e19
+                "!TypeError", // float 1e20
+                "!TypeError", // float -1e20
+                "!TypeError", // float 1e30
+                "!TypeError", // float -1e30
+                "!TypeError", // float 2^63
+                "i:-9223372036854775808", // float -2^63
+                "!TypeError", // float NAN
+                "!TypeError", // float INF
+                "!TypeError", // float -INF
+                "i:42", // str "42"
+                "i:-42", // str "-42"
+                "i:42", // str "+42"
+                "i:1", // str "1.5"
+                "i:42", // str " 42"
+                "i:42", // str "42 "
+                "i:42", // str "\n42\t"
+                "i:42", // str "\u000b42"
+                "i:42", // str "42\f"
+                "i:1000", // str "1e3"
+                "i:1500", // str "1.5e3"
+                "i:1000", // str "1E3"
+                "i:0", // str ".5"
+                "i:5", // str "5."
+                "i:0", // str "-0"
+                "i:0", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "i:12", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "i:0", // str "0"
+                "i:9223372036854775807", // str "9223372036854775807"
+                "!TypeError", // str "9223372036854775808"
+                "i:-9223372036854775808", // str "-9223372036854775808"
+                "i:-9223372036854775808", // str "-9223372036854775809"
+                "!TypeError", // str "1e30"
+                "!TypeError", // str "1e1000"
+                "!TypeError", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("CoerceInternal_Double", new[] {
+                "d:0", // null
+                "d:4607182418800017408", // true
+                "d:0", // false
+                "d:0", // int 0
+                "d:4631107791820423168", // int 42
+                "d:-4616189618054758400", // int -1
+                "d:4890909195324358656", // int max
+                "d:-4332462841530417152", // int min
+                "d:0", // float 0.0
+                "d:-9223372036854775808", // float -0.0
+                "d:4607182418800017408", // float 1.0
+                "d:4609434218613702656", // float 1.5
+                "d:-4613937818241073152", // float -1.5
+                "d:4599075939470750516", // float 0.1+0.2
+                "d:4532020583610935537", // float 1e-5
+                "d:4547007122018943789", // float 0.0001
+                "d:4816244402031689728", // float 1e14
+                "d:4831355200913801216", // float 1e15
+                "d:4817745636528479808", // float 123456789012345.0
+                "d:4891288408196988160", // float 1e19
+                "d:4906019910204099648", // float 1e20
+                "d:-4317352126650676160", // float -1e20
+                "d:5055640609639927018", // float 1e30
+                "d:-4167731427214848790", // float -1e30
+                "d:4890909195324358656", // float 2^63
+                "d:-4332462841530417152", // float -2^63
+                "d:9221120237041090560", // float NAN
+                "d:9218868437227405312", // float INF
+                "d:-4503599627370496", // float -INF
+                "d:4631107791820423168", // str "42"
+                "d:-4592264245034352640", // str "-42"
+                "d:4631107791820423168", // str "+42"
+                "d:4609434218613702656", // str "1.5"
+                "d:4631107791820423168", // str " 42"
+                "d:4631107791820423168", // str "42 "
+                "d:4631107791820423168", // str "\n42\t"
+                "d:4631107791820423168", // str "\u000b42"
+                "d:4631107791820423168", // str "42\f"
+                "d:4652007308841189376", // str "1e3"
+                "d:4654311885213007872", // str "1.5e3"
+                "d:4652007308841189376", // str "1E3"
+                "d:4602678819172646912", // str ".5"
+                "d:4617315517961601024", // str "5."
+                "d:0", // str "-0"
+                "d:-9223372036854775808", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "d:4622945017495814144", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "d:0", // str "0"
+                "d:4890909195324358656", // str "9223372036854775807"
+                "d:4890909195324358656", // str "9223372036854775808"
+                "d:-4332462841530417152", // str "-9223372036854775808"
+                "d:-4332462841530417152", // str "-9223372036854775809"
+                "d:5055640609639927018", // str "1e30"
+                "d:9218868437227405312", // str "1e1000"
+                "d:4890909195324358656", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("CoerceInternal_String", new[] {
+                "s:", // null
+                "s:1", // true
+                "s:", // false
+                "s:0", // int 0
+                "s:42", // int 42
+                "s:-1", // int -1
+                "s:9223372036854775807", // int max
+                "s:-9223372036854775808", // int min
+                "s:0", // float 0.0
+                "s:-0", // float -0.0
+                "s:1", // float 1.0
+                "s:1.5", // float 1.5
+                "s:-1.5", // float -1.5
+                "s:0.3", // float 0.1+0.2
+                "s:1.0E-5", // float 1e-5
+                "s:0.0001", // float 0.0001
+                "s:1.0E+14", // float 1e14
+                "s:1.0E+15", // float 1e15
+                "s:1.2345678901234E+14", // float 123456789012345.0
+                "s:1.0E+19", // float 1e19
+                "s:1.0E+20", // float 1e20
+                "s:-1.0E+20", // float -1e20
+                "s:1.0E+30", // float 1e30
+                "s:-1.0E+30", // float -1e30
+                "s:9.2233720368548E+18", // float 2^63
+                "s:-9.2233720368548E+18", // float -2^63
+                "s:NAN", // float NAN
+                "s:INF", // float INF
+                "s:-INF", // float -INF
+                "s:42", // str "42"
+                "s:-42", // str "-42"
+                "s:+42", // str "+42"
+                "s:1.5", // str "1.5"
+                "s: 42", // str " 42"
+                "s:42 ", // str "42 "
+                "s:\n42\t", // str "\n42\t"
+                "s:\u000b42", // str "\u000b42"
+                "s:42\f", // str "42\f"
+                "s:1e3", // str "1e3"
+                "s:1.5e3", // str "1.5e3"
+                "s:1E3", // str "1E3"
+                "s:.5", // str ".5"
+                "s:5.", // str "5."
+                "s:-0", // str "-0"
+                "s:-0.0", // str "-0.0"
+                "s:0x1A", // str "0x1A"
+                "s:012", // str "012"
+                "s:42abc", // str "42abc"
+                "s:1.5abc", // str "1.5abc"
+                "s:42 abc", // str "42 abc"
+                "s:1e", // str "1e"
+                "s:1e+", // str "1e+"
+                "s:abc", // str "abc"
+                "s:", // str ""
+                "s: ", // str " "
+                "s:.", // str "."
+                "s:-", // str "-"
+                "s:INF", // str "INF"
+                "s:NAN", // str "NAN"
+                "s:0", // str "0"
+                "s:9223372036854775807", // str "9223372036854775807"
+                "s:9223372036854775808", // str "9223372036854775808"
+                "s:-9223372036854775808", // str "-9223372036854775808"
+                "s:-9223372036854775809", // str "-9223372036854775809"
+                "s:1e30", // str "1e30"
+                "s:1e1000", // str "1e1000"
+                "s:9223372036854775807.0", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "s:7", // S __toString
+                "!TypeError", // resource
+            }),
             ("Strict_Long", new[] {
                 "!TypeError", // null
                 "!TypeError", // true
@@ -1136,6 +2111,381 @@ namespace Peachpie.Runtime.Tests
                 "a:2", // array [1,2]
                 "!TypeError", // stdClass
                 "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Strict_NullableLong", new[] {
+                "?NULL", // null
+                "!TypeError", // true
+                "!TypeError", // false
+                "i:0", // int 0
+                "i:42", // int 42
+                "i:-1", // int -1
+                "i:9223372036854775807", // int max
+                "i:-9223372036854775808", // int min
+                "!TypeError", // float 0.0
+                "!TypeError", // float -0.0
+                "!TypeError", // float 1.0
+                "!TypeError", // float 1.5
+                "!TypeError", // float -1.5
+                "!TypeError", // float 0.1+0.2
+                "!TypeError", // float 1e-5
+                "!TypeError", // float 0.0001
+                "!TypeError", // float 1e14
+                "!TypeError", // float 1e15
+                "!TypeError", // float 123456789012345.0
+                "!TypeError", // float 1e19
+                "!TypeError", // float 1e20
+                "!TypeError", // float -1e20
+                "!TypeError", // float 1e30
+                "!TypeError", // float -1e30
+                "!TypeError", // float 2^63
+                "!TypeError", // float -2^63
+                "!TypeError", // float NAN
+                "!TypeError", // float INF
+                "!TypeError", // float -INF
+                "!TypeError", // str "42"
+                "!TypeError", // str "-42"
+                "!TypeError", // str "+42"
+                "!TypeError", // str "1.5"
+                "!TypeError", // str " 42"
+                "!TypeError", // str "42 "
+                "!TypeError", // str "\n42\t"
+                "!TypeError", // str "\u000b42"
+                "!TypeError", // str "42\f"
+                "!TypeError", // str "1e3"
+                "!TypeError", // str "1.5e3"
+                "!TypeError", // str "1E3"
+                "!TypeError", // str ".5"
+                "!TypeError", // str "5."
+                "!TypeError", // str "-0"
+                "!TypeError", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "!TypeError", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "!TypeError", // str "0"
+                "!TypeError", // str "9223372036854775807"
+                "!TypeError", // str "9223372036854775808"
+                "!TypeError", // str "-9223372036854775808"
+                "!TypeError", // str "-9223372036854775809"
+                "!TypeError", // str "1e30"
+                "!TypeError", // str "1e1000"
+                "!TypeError", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Strict_IntString", new[] {
+                "!TypeError", // null
+                "!TypeError", // true
+                "!TypeError", // false
+                "i:0", // int 0
+                "i:42", // int 42
+                "i:-1", // int -1
+                "i:9223372036854775807", // int max
+                "i:-9223372036854775808", // int min
+                "!TypeError", // float 0.0
+                "!TypeError", // float -0.0
+                "!TypeError", // float 1.0
+                "!TypeError", // float 1.5
+                "!TypeError", // float -1.5
+                "!TypeError", // float 0.1+0.2
+                "!TypeError", // float 1e-5
+                "!TypeError", // float 0.0001
+                "!TypeError", // float 1e14
+                "!TypeError", // float 1e15
+                "!TypeError", // float 123456789012345.0
+                "!TypeError", // float 1e19
+                "!TypeError", // float 1e20
+                "!TypeError", // float -1e20
+                "!TypeError", // float 1e30
+                "!TypeError", // float -1e30
+                "!TypeError", // float 2^63
+                "!TypeError", // float -2^63
+                "!TypeError", // float NAN
+                "!TypeError", // float INF
+                "!TypeError", // float -INF
+                "s:42", // str "42"
+                "s:-42", // str "-42"
+                "s:+42", // str "+42"
+                "s:1.5", // str "1.5"
+                "s: 42", // str " 42"
+                "s:42 ", // str "42 "
+                "s:\n42\t", // str "\n42\t"
+                "s:\u000b42", // str "\u000b42"
+                "s:42\f", // str "42\f"
+                "s:1e3", // str "1e3"
+                "s:1.5e3", // str "1.5e3"
+                "s:1E3", // str "1E3"
+                "s:.5", // str ".5"
+                "s:5.", // str "5."
+                "s:-0", // str "-0"
+                "s:-0.0", // str "-0.0"
+                "s:0x1A", // str "0x1A"
+                "s:012", // str "012"
+                "s:42abc", // str "42abc"
+                "s:1.5abc", // str "1.5abc"
+                "s:42 abc", // str "42 abc"
+                "s:1e", // str "1e"
+                "s:1e+", // str "1e+"
+                "s:abc", // str "abc"
+                "s:", // str ""
+                "s: ", // str " "
+                "s:.", // str "."
+                "s:-", // str "-"
+                "s:INF", // str "INF"
+                "s:NAN", // str "NAN"
+                "s:0", // str "0"
+                "s:9223372036854775807", // str "9223372036854775807"
+                "s:9223372036854775808", // str "9223372036854775808"
+                "s:-9223372036854775808", // str "-9223372036854775808"
+                "s:-9223372036854775809", // str "-9223372036854775809"
+                "s:1e30", // str "1e30"
+                "s:1e1000", // str "1e1000"
+                "s:9223372036854775807.0", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Strict_IntFloat", new[] {
+                "!TypeError", // null
+                "!TypeError", // true
+                "!TypeError", // false
+                "i:0", // int 0
+                "i:42", // int 42
+                "i:-1", // int -1
+                "i:9223372036854775807", // int max
+                "i:-9223372036854775808", // int min
+                "d:0", // float 0.0
+                "d:-9223372036854775808", // float -0.0
+                "d:4607182418800017408", // float 1.0
+                "d:4609434218613702656", // float 1.5
+                "d:-4613937818241073152", // float -1.5
+                "d:4599075939470750516", // float 0.1+0.2
+                "d:4532020583610935537", // float 1e-5
+                "d:4547007122018943789", // float 0.0001
+                "d:4816244402031689728", // float 1e14
+                "d:4831355200913801216", // float 1e15
+                "d:4817745636528479808", // float 123456789012345.0
+                "d:4891288408196988160", // float 1e19
+                "d:4906019910204099648", // float 1e20
+                "d:-4317352126650676160", // float -1e20
+                "d:5055640609639927018", // float 1e30
+                "d:-4167731427214848790", // float -1e30
+                "d:4890909195324358656", // float 2^63
+                "d:-4332462841530417152", // float -2^63
+                "d:9221120237041090560", // float NAN
+                "d:9218868437227405312", // float INF
+                "d:-4503599627370496", // float -INF
+                "!TypeError", // str "42"
+                "!TypeError", // str "-42"
+                "!TypeError", // str "+42"
+                "!TypeError", // str "1.5"
+                "!TypeError", // str " 42"
+                "!TypeError", // str "42 "
+                "!TypeError", // str "\n42\t"
+                "!TypeError", // str "\u000b42"
+                "!TypeError", // str "42\f"
+                "!TypeError", // str "1e3"
+                "!TypeError", // str "1.5e3"
+                "!TypeError", // str "1E3"
+                "!TypeError", // str ".5"
+                "!TypeError", // str "5."
+                "!TypeError", // str "-0"
+                "!TypeError", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "!TypeError", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "!TypeError", // str "0"
+                "!TypeError", // str "9223372036854775807"
+                "!TypeError", // str "9223372036854775808"
+                "!TypeError", // str "-9223372036854775808"
+                "!TypeError", // str "-9223372036854775809"
+                "!TypeError", // str "1e30"
+                "!TypeError", // str "1e1000"
+                "!TypeError", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Strict_FloatString", new[] {
+                "!TypeError", // null
+                "!TypeError", // true
+                "!TypeError", // false
+                "d:0", // int 0
+                "d:4631107791820423168", // int 42
+                "d:-4616189618054758400", // int -1
+                "d:4890909195324358656", // int max
+                "d:-4332462841530417152", // int min
+                "d:0", // float 0.0
+                "d:-9223372036854775808", // float -0.0
+                "d:4607182418800017408", // float 1.0
+                "d:4609434218613702656", // float 1.5
+                "d:-4613937818241073152", // float -1.5
+                "d:4599075939470750516", // float 0.1+0.2
+                "d:4532020583610935537", // float 1e-5
+                "d:4547007122018943789", // float 0.0001
+                "d:4816244402031689728", // float 1e14
+                "d:4831355200913801216", // float 1e15
+                "d:4817745636528479808", // float 123456789012345.0
+                "d:4891288408196988160", // float 1e19
+                "d:4906019910204099648", // float 1e20
+                "d:-4317352126650676160", // float -1e20
+                "d:5055640609639927018", // float 1e30
+                "d:-4167731427214848790", // float -1e30
+                "d:4890909195324358656", // float 2^63
+                "d:-4332462841530417152", // float -2^63
+                "d:9221120237041090560", // float NAN
+                "d:9218868437227405312", // float INF
+                "d:-4503599627370496", // float -INF
+                "s:42", // str "42"
+                "s:-42", // str "-42"
+                "s:+42", // str "+42"
+                "s:1.5", // str "1.5"
+                "s: 42", // str " 42"
+                "s:42 ", // str "42 "
+                "s:\n42\t", // str "\n42\t"
+                "s:\u000b42", // str "\u000b42"
+                "s:42\f", // str "42\f"
+                "s:1e3", // str "1e3"
+                "s:1.5e3", // str "1.5e3"
+                "s:1E3", // str "1E3"
+                "s:.5", // str ".5"
+                "s:5.", // str "5."
+                "s:-0", // str "-0"
+                "s:-0.0", // str "-0.0"
+                "s:0x1A", // str "0x1A"
+                "s:012", // str "012"
+                "s:42abc", // str "42abc"
+                "s:1.5abc", // str "1.5abc"
+                "s:42 abc", // str "42 abc"
+                "s:1e", // str "1e"
+                "s:1e+", // str "1e+"
+                "s:abc", // str "abc"
+                "s:", // str ""
+                "s: ", // str " "
+                "s:.", // str "."
+                "s:-", // str "-"
+                "s:INF", // str "INF"
+                "s:NAN", // str "NAN"
+                "s:0", // str "0"
+                "s:9223372036854775807", // str "9223372036854775807"
+                "s:9223372036854775808", // str "9223372036854775808"
+                "s:-9223372036854775808", // str "-9223372036854775808"
+                "s:-9223372036854775809", // str "-9223372036854775809"
+                "s:1e30", // str "1e30"
+                "s:1e1000", // str "1e1000"
+                "s:9223372036854775807.0", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "!TypeError", // S __toString
+                "!TypeError", // resource
+            }),
+            ("Strict_Class", new[] {
+                "!TypeError", // null
+                "!TypeError", // true
+                "!TypeError", // false
+                "!TypeError", // int 0
+                "!TypeError", // int 42
+                "!TypeError", // int -1
+                "!TypeError", // int max
+                "!TypeError", // int min
+                "!TypeError", // float 0.0
+                "!TypeError", // float -0.0
+                "!TypeError", // float 1.0
+                "!TypeError", // float 1.5
+                "!TypeError", // float -1.5
+                "!TypeError", // float 0.1+0.2
+                "!TypeError", // float 1e-5
+                "!TypeError", // float 0.0001
+                "!TypeError", // float 1e14
+                "!TypeError", // float 1e15
+                "!TypeError", // float 123456789012345.0
+                "!TypeError", // float 1e19
+                "!TypeError", // float 1e20
+                "!TypeError", // float -1e20
+                "!TypeError", // float 1e30
+                "!TypeError", // float -1e30
+                "!TypeError", // float 2^63
+                "!TypeError", // float -2^63
+                "!TypeError", // float NAN
+                "!TypeError", // float INF
+                "!TypeError", // float -INF
+                "!TypeError", // str "42"
+                "!TypeError", // str "-42"
+                "!TypeError", // str "+42"
+                "!TypeError", // str "1.5"
+                "!TypeError", // str " 42"
+                "!TypeError", // str "42 "
+                "!TypeError", // str "\n42\t"
+                "!TypeError", // str "\u000b42"
+                "!TypeError", // str "42\f"
+                "!TypeError", // str "1e3"
+                "!TypeError", // str "1.5e3"
+                "!TypeError", // str "1E3"
+                "!TypeError", // str ".5"
+                "!TypeError", // str "5."
+                "!TypeError", // str "-0"
+                "!TypeError", // str "-0.0"
+                "!TypeError", // str "0x1A"
+                "!TypeError", // str "012"
+                "!TypeError", // str "42abc"
+                "!TypeError", // str "1.5abc"
+                "!TypeError", // str "42 abc"
+                "!TypeError", // str "1e"
+                "!TypeError", // str "1e+"
+                "!TypeError", // str "abc"
+                "!TypeError", // str ""
+                "!TypeError", // str " "
+                "!TypeError", // str "."
+                "!TypeError", // str "-"
+                "!TypeError", // str "INF"
+                "!TypeError", // str "NAN"
+                "!TypeError", // str "0"
+                "!TypeError", // str "9223372036854775807"
+                "!TypeError", // str "9223372036854775808"
+                "!TypeError", // str "-9223372036854775808"
+                "!TypeError", // str "-9223372036854775809"
+                "!TypeError", // str "1e30"
+                "!TypeError", // str "1e1000"
+                "!TypeError", // str "9223372036854775807.0"
+                "!TypeError", // array []
+                "!TypeError", // array [1]
+                "!TypeError", // array [1,2]
+                "!TypeError", // stdClass
+                "?object", // S __toString
                 "!TypeError", // resource
             }),
         };

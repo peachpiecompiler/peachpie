@@ -348,6 +348,29 @@ namespace Pchp.Core
         /// </summary>
         public static object CastToObject(PhpValue value) => value.ToClass();
 
+        /// <summary><c>(string)$int</c>.</summary>
+        public static string CastToString(long value) => value.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary><c>(string)$bool</c>: <c>"1"</c> or <c>""</c>.</summary>
+        public static string CastToString(bool value) => value ? "1" : string.Empty;
+
+        /// <summary><c>(string)</c> of a PHP string; byte strings are decoded with <see cref="Context.StringEncoding"/>.</summary>
+        public static string CastToString(PhpString value, Context ctx) => value.ToString(ctx);
+
+        /// <summary><c>(bool)$int</c>.</summary>
+        public static bool CastToBoolean(long value) => value != 0;
+
+        /// <summary><c>(bool)$float</c>; <c>NAN</c> is <c>true</c>.</summary>
+        public static bool CastToBoolean(double value) => value != 0.0;
+
+        /// <summary><c>(string)$value</c> keeping a byte string as it is.</summary>
+        public static PhpString CastToPhpString(PhpValue value, Context ctx) => Convert.ToPhpString(value, ctx);
+
+        /// <summary>
+        /// A class instance (or <c>null</c>) as a <see cref="PhpValue"/>.
+        /// </summary>
+        public static PhpValue CastToPhpValue(object? value) => value != null ? PhpValue.FromClass(value) : PhpValue.Null;
+
         #endregion
 
         #region Coercive mode
@@ -361,99 +384,208 @@ namespace Pchp.Core
         /// <summary>
         /// Coercive float to int: the value must be finite and in range; a fractional part is truncated (PHP 8.1+ deprecates it).
         /// </summary>
-        public static long CoerceToLong(double value)
+        public static bool TryCoerceToLong(double value, out long result)
         {
             if (value >= -TwoPow63 && value < TwoPow63)
             {
                 // CONSIDER: E_DEPRECATED "Implicit conversion from float to int loses precision" when value has a fractional part
-                return (long)value;
+                result = (long)value;
+                return true;
             }
 
-            throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameFloat);
+            result = 0;
+            return false;
         }
 
         /// <summary>
         /// Coercive string to int: the whole string must be numeric (surrounding whitespace allowed).
         /// </summary>
-        public static long CoerceToLong(string value)
+        public static bool TryCoerceToLong(string value, out long result)
         {
             if (ParseNumericString(value.AsSpan(), out var isDouble, out var l, out var d) == NumericStringKind.Whole)
             {
-                return isDouble ? CoerceToLong(d) : l;
+                if (!isDouble)
+                {
+                    result = l;
+                    return true;
+                }
+
+                return TryCoerceToLong(d, out result);
             }
 
-            throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
+            result = 0;
+            return false;
         }
 
         /// <summary>
         /// Coercive string to float: the whole string must be numeric (surrounding whitespace allowed).
         /// </summary>
-        public static double CoerceToDouble(string value)
+        public static bool TryCoerceToDouble(string value, out double result)
         {
-            if (ParseNumericString(value.AsSpan(), out _, out _, out var d) == NumericStringKind.Whole)
+            if (ParseNumericString(value.AsSpan(), out _, out _, out result) == NumericStringKind.Whole)
             {
-                return d;
+                return true;
             }
 
-            throw TypeError(PhpVariable.TypeNameFloat, PhpVariable.TypeNameString);
+            result = 0.0;
+            return false;
         }
+
+        /// <summary>Coercive conversion to <c>int</c>; <c>false</c> instead of <c>TypeError</c>.</summary>
+        public static bool TryCoerceToLong(PhpValue value, out long result)
+        {
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.Long: result = value.Long; return true;
+                case PhpTypeCode.Boolean: result = value.Boolean ? 1L : 0L; return true;
+                case PhpTypeCode.Double: return TryCoerceToLong(value.Double, out result);
+                case PhpTypeCode.String: return TryCoerceToLong(value.String, out result);
+                case PhpTypeCode.MutableString: return TryCoerceToLong(value.MutableStringBlob.ToString(), out result);
+                case PhpTypeCode.Alias: return TryCoerceToLong(value.Alias.Value, out result);
+                default: result = 0; return false;
+            }
+        }
+
+        /// <summary>Coercive conversion to <c>float</c>; <c>false</c> instead of <c>TypeError</c>.</summary>
+        public static bool TryCoerceToDouble(PhpValue value, out double result)
+        {
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.Double: result = value.Double; return true;
+                case PhpTypeCode.Long: result = value.Long; return true;
+                case PhpTypeCode.Boolean: result = value.Boolean ? 1.0 : 0.0; return true;
+                case PhpTypeCode.String: return TryCoerceToDouble(value.String, out result);
+                case PhpTypeCode.MutableString: return TryCoerceToDouble(value.MutableStringBlob.ToString(), out result);
+                case PhpTypeCode.Alias: return TryCoerceToDouble(value.Alias.Value, out result);
+                default: result = 0.0; return false;
+            }
+        }
+
+        /// <summary>Coercive conversion to <c>bool</c>, scalars only; <c>false</c> instead of <c>TypeError</c>.</summary>
+        public static bool TryCoerceToBoolean(PhpValue value, out bool result)
+        {
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.Boolean: result = value.Boolean; return true;
+                case PhpTypeCode.Long: result = value.Long != 0; return true;
+                case PhpTypeCode.Double: result = value.Double != 0.0; return true;
+                case PhpTypeCode.String: result = CastToBoolean(value.String); return true;
+                case PhpTypeCode.MutableString: result = value.MutableStringBlob.ToBoolean(); return true;
+                case PhpTypeCode.Alias: return TryCoerceToBoolean(value.Alias.Value, out result);
+                default: result = false; return false;
+            }
+        }
+
+        /// <summary>
+        /// Coercive conversion to <c>int|float</c>: a numeric string gives <c>int</c> or <c>float</c> by its form (<c>"1.5"</c>, <c>"1e3"</c> are floats);
+        /// other values try <c>int</c>, then <c>float</c>.
+        /// </summary>
+        public static bool TryCoerceToPhpNumber(PhpValue value, out PhpNumber result)
+        {
+            string? s = value.TypeCode switch
+            {
+                PhpTypeCode.String => value.String,
+                PhpTypeCode.MutableString => value.MutableStringBlob.ToString(),
+                _ => null,
+            };
+
+            if (s != null)
+            {
+                if (ParseNumericString(s.AsSpan(), out var isDouble, out var l, out var d) == NumericStringKind.Whole)
+                {
+                    result = isDouble ? PhpNumber.Create(d) : PhpNumber.Create(l);
+                    return true;
+                }
+            }
+            else if (value.TypeCode == PhpTypeCode.Alias)
+            {
+                return TryCoerceToPhpNumber(value.Alias.Value, out result);
+            }
+            else if (TryCoerceToLong(value, out var l))
+            {
+                result = PhpNumber.Create(l);
+                return true;
+            }
+            else if (TryCoerceToDouble(value, out var d))
+            {
+                result = PhpNumber.Create(d);
+                return true;
+            }
+
+            result = default;
+            return false;
+        }
+
+        /// <summary>
+        /// Coercive float to int: the value must be finite and in range; a fractional part is truncated (PHP 8.1+ deprecates it).
+        /// </summary>
+        public static long CoerceToLong(double value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameFloat);
+
+        /// <summary>
+        /// Coercive string to int: the whole string must be numeric (surrounding whitespace allowed).
+        /// </summary>
+        public static long CoerceToLong(string value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
+
+        /// <summary>
+        /// Coercive string to float: the whole string must be numeric (surrounding whitespace allowed).
+        /// </summary>
+        public static double CoerceToDouble(string value) => TryCoerceToDouble(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameFloat, PhpVariable.TypeNameString);
+
+        /// <summary>Coercive string to bool (same as the cast).</summary>
+        public static bool CoerceToBoolean(string value) => CastToBoolean(value);
+
+        /// <summary>Coercive int to bool (same as the cast).</summary>
+        public static bool CoerceToBoolean(long value) => value != 0;
+
+        /// <summary>Coercive float to bool (same as the cast).</summary>
+        public static bool CoerceToBoolean(double value) => value != 0.0;
+
+        /// <summary>Coercive int to string (same as the cast).</summary>
+        public static string CoerceToString(long value) => CastToString(value);
+
+        /// <summary>Coercive float to string (same as the cast).</summary>
+        public static string CoerceToString(double value) => CastToString(value);
+
+        /// <summary>Coercive bool to string (same as the cast).</summary>
+        public static string CoerceToString(bool value) => CastToString(value);
 
         /// <summary>
         /// Coercive conversion to <c>int</c>.
         /// </summary>
-        public static long CoerceToLong(PhpValue value) => value.TypeCode switch
-        {
-            PhpTypeCode.Long => value.Long,
-            PhpTypeCode.Boolean => value.Boolean ? 1L : 0L,
-            PhpTypeCode.Double => CoerceToLong(value.Double),
-            PhpTypeCode.String => CoerceToLong(value.String),
-            PhpTypeCode.MutableString => CoerceToLong(value.MutableStringBlob.ToString()),
-            PhpTypeCode.Alias => CoerceToLong(value.Alias.Value),
-            _ => throw TypeError(PhpVariable.TypeNameInt, value),
-        };
+        public static long CoerceToLong(PhpValue value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, value);
 
         /// <summary>
         /// Coercive conversion to <c>float</c>.
         /// </summary>
-        public static double CoerceToDouble(PhpValue value) => value.TypeCode switch
-        {
-            PhpTypeCode.Double => value.Double,
-            PhpTypeCode.Long => value.Long,
-            PhpTypeCode.Boolean => value.Boolean ? 1.0 : 0.0,
-            PhpTypeCode.String => CoerceToDouble(value.String),
-            PhpTypeCode.MutableString => CoerceToDouble(value.MutableStringBlob.ToString()),
-            PhpTypeCode.Alias => CoerceToDouble(value.Alias.Value),
-            _ => throw TypeError(PhpVariable.TypeNameFloat, value),
-        };
+        public static double CoerceToDouble(PhpValue value) => TryCoerceToDouble(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameFloat, value);
 
         /// <summary>
         /// Coercive conversion to <c>bool</c>. Scalars only.
         /// </summary>
-        public static bool CoerceToBoolean(PhpValue value) => value.TypeCode switch
+        public static bool CoerceToBoolean(PhpValue value) => TryCoerceToBoolean(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameBool, value);
+
+        /// <summary>
+        /// Coercive conversion to <c>string</c>; <c>false</c> instead of <c>TypeError</c>.
+        /// </summary>
+        public static bool TryCoerceToString(PhpValue value, Context ctx, out string result)
         {
-            PhpTypeCode.Boolean => value.Boolean,
-            PhpTypeCode.Long => value.Long != 0,
-            PhpTypeCode.Double => value.Double != 0.0,
-            PhpTypeCode.String => CastToBoolean(value.String),
-            PhpTypeCode.MutableString => value.MutableStringBlob.ToBoolean(),
-            PhpTypeCode.Alias => CoerceToBoolean(value.Alias.Value),
-            _ => throw TypeError(PhpVariable.TypeNameBool, value),
-        };
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.String: result = value.String; return true;
+                case PhpTypeCode.MutableString: result = value.MutableStringBlob.ToString(ctx.StringEncoding); return true;
+                case PhpTypeCode.Long: result = CastToString(value.Long); return true;
+                case PhpTypeCode.Double: result = CastToString(value.Double); return true;
+                case PhpTypeCode.Boolean: result = CastToString(value.Boolean); return true;
+                case PhpTypeCode.Object when value.Object is not PhpResource && CanConvertToString(value.Object): result = CastToString(value.Object); return true;
+                case PhpTypeCode.Alias: return TryCoerceToString(value.Alias.Value, ctx, out result);
+                default: result = string.Empty; return false;
+            }
+        }
 
         /// <summary>
         /// Coercive conversion to <c>string</c>. Scalars and objects with <c>__toString()</c>.
         /// </summary>
-        public static string CoerceToString(PhpValue value, Context ctx) => value.TypeCode switch
-        {
-            PhpTypeCode.String => value.String,
-            PhpTypeCode.MutableString => value.MutableStringBlob.ToString(ctx.StringEncoding),
-            PhpTypeCode.Long => Convert.ToString(value.Long),
-            PhpTypeCode.Double => CastToString(value.Double),
-            PhpTypeCode.Boolean => Convert.ToString(value.Boolean),
-            PhpTypeCode.Object => value.Object is not PhpResource && CanConvertToString(value.Object) ? CastToString(value.Object) : throw TypeError(PhpVariable.TypeNameString, value),
-            PhpTypeCode.Alias => CoerceToString(value.Alias.Value, ctx),
-            _ => throw TypeError(PhpVariable.TypeNameString, value),
-        };
+        public static string CoerceToString(PhpValue value, Context ctx) => TryCoerceToString(value, ctx, out var result) ? result : throw TypeError(PhpVariable.TypeNameString, value);
 
         /// <summary>
         /// Coercive conversion to a PHP string; keeps a byte string as it is.
@@ -498,6 +630,27 @@ namespace Pchp.Core
         /// </summary>
         public static PhpResource CoerceToResource(PhpValue value) =>
             value.AsObject() as PhpResource ?? throw TypeError(PhpResource.PhpTypeName, value);
+
+        #endregion
+
+        #region Coercive mode, library routines
+
+        // null converts to a scalar parameter of a library routine silently (PHP 8.1+: E_DEPRECATED, not implemented); otherwise as coercive mode.
+
+        /// <summary>Coercive conversion to <c>int</c> for a library routine: <c>null</c> is <c>0</c>.</summary>
+        public static long CoerceInternalToLong(PhpValue value) => value.IsNull ? 0L : CoerceToLong(value);
+
+        /// <summary>Coercive conversion to <c>float</c> for a library routine: <c>null</c> is <c>0.0</c>.</summary>
+        public static double CoerceInternalToDouble(PhpValue value) => value.IsNull ? 0.0 : CoerceToDouble(value);
+
+        /// <summary>Coercive conversion to <c>bool</c> for a library routine: <c>null</c> is <c>false</c>.</summary>
+        public static bool CoerceInternalToBoolean(PhpValue value) => !value.IsNull && CoerceToBoolean(value);
+
+        /// <summary>Coercive conversion to <c>string</c> for a library routine: <c>null</c> is <c>""</c>.</summary>
+        public static string CoerceInternalToString(PhpValue value, Context ctx) => value.IsNull ? string.Empty : CoerceToString(value, ctx);
+
+        /// <summary>Coercive conversion to a PHP string for a library routine: <c>null</c> is <c>""</c>.</summary>
+        public static PhpString CoerceInternalToPhpString(PhpValue value, Context ctx) => value.IsNull ? new PhpString(string.Empty) : CoerceToPhpString(value, ctx);
 
         #endregion
 
@@ -554,6 +707,113 @@ namespace Pchp.Core
         /// <c>strict_types</c> conversion to <c>object</c> (same as coercive).
         /// </summary>
         public static object StrictToObject(PhpValue value) => CoerceToObject(value);
+
+        /// <summary>
+        /// <c>strict_types</c> conversion to a PHP string: strings only.
+        /// </summary>
+        public static PhpString StrictToPhpString(PhpValue value, Context ctx) => value.TypeCode switch
+        {
+            PhpTypeCode.MutableString => value.MutableString,
+            PhpTypeCode.Alias => StrictToPhpString(value.Alias.Value, ctx),
+            _ => new PhpString(StrictToString(value, ctx)),
+        };
+
+        /// <summary>
+        /// <c>strict_types</c> conversion to a resource (same as coercive).
+        /// </summary>
+        public static PhpResource StrictToResource(PhpValue value) => CoerceToResource(value);
+
+        /// <summary>
+        /// <c>strict_types</c> conversion to a class type (same as coercive).
+        /// </summary>
+        public static T StrictToClass<T>(PhpValue value) where T : class => CoerceToClass<T>(value);
+
+        #endregion
+
+        #region Union types
+
+        // TryStrictTo*: the value is of the type (int widens to float); used first for every member of a union.
+        // TryCoerceTo*: coercive conversion; used for int, float (int|float: TryCoerceToPhpNumber), string, bool, in this order.
+
+        /// <summary>The value is an <c>int</c>.</summary>
+        public static bool TryStrictToLong(PhpValue value, out long result)
+        {
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.Long: result = value.Long; return true;
+                case PhpTypeCode.Alias: return TryStrictToLong(value.Alias.Value, out result);
+                default: result = 0; return false;
+            }
+        }
+
+        /// <summary>The value is a <c>float</c>, or an <c>int</c> widened to <c>float</c>.</summary>
+        public static bool TryStrictToDouble(PhpValue value, out double result)
+        {
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.Double: result = value.Double; return true;
+                case PhpTypeCode.Long: result = value.Long; return true;
+                case PhpTypeCode.Alias: return TryStrictToDouble(value.Alias.Value, out result);
+                default: result = 0.0; return false;
+            }
+        }
+
+        /// <summary>The value is a <c>bool</c>.</summary>
+        public static bool TryStrictToBoolean(PhpValue value, out bool result)
+        {
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.Boolean: result = value.Boolean; return true;
+                case PhpTypeCode.Alias: return TryStrictToBoolean(value.Alias.Value, out result);
+                default: result = false; return false;
+            }
+        }
+
+        /// <summary>The value is a <c>string</c>.</summary>
+        public static bool TryStrictToString(PhpValue value, Context ctx, out string result)
+        {
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.String: result = value.String; return true;
+                case PhpTypeCode.MutableString: result = value.MutableStringBlob.ToString(ctx.StringEncoding); return true;
+                case PhpTypeCode.Alias: return TryStrictToString(value.Alias.Value, ctx, out result);
+                default: result = string.Empty; return false;
+            }
+        }
+
+        /// <summary>The value is an <c>array</c>.</summary>
+        public static bool TryStrictToPhpArray(PhpValue value, out PhpArray result)
+        {
+            result = value.AsArray()!;
+            return result != null;
+        }
+
+        /// <summary>The value is an object (not a resource).</summary>
+        public static bool TryStrictToObject(PhpValue value, out object result)
+        {
+            var obj = value.AsObject();
+            result = obj!;
+            return obj != null && obj is not PhpResource;
+        }
+
+        /// <summary>The value is a resource.</summary>
+        public static bool TryStrictToResource(PhpValue value, out PhpResource result)
+        {
+            result = (value.AsObject() as PhpResource)!;
+            return result != null;
+        }
+
+        /// <summary>The value is an instance of <typeparamref name="T"/>.</summary>
+        public static bool TryStrictToClass<T>(PhpValue value, out T result) where T : class
+        {
+            result = (value.AsObject() as T)!;
+            return result != null;
+        }
+
+        /// <summary>
+        /// <c>TypeError</c> for a value that does not convert to any member of a union type.
+        /// </summary>
+        public static Exception UnionTypeError(PhpValue value, string expected) => TypeError(expected, value);
 
         #endregion
     }
