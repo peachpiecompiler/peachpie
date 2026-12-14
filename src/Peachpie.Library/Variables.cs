@@ -1079,7 +1079,15 @@ namespace Pchp.Library
 
             public override void Accept(long obj) => _output.Append(Core.Convert.ToString(obj));
 
-            public override void Accept(double obj) => _output.Append(Core.Convert.ToString(obj));
+            public override void Accept(double obj)
+            {
+                // serialize_precision = -1, always a float literal
+                var str = Core.Conversions.FormatDouble(obj, -1);
+                _output.Append(str);
+                if (str.IndexOfAny(s_floatChars) < 0) _output.Append(".0");
+            }
+
+            static readonly char[] s_floatChars = new[] { '.', 'E', 'N', 'I' };
 
             public override void Accept(string obj)
             {
@@ -1302,7 +1310,7 @@ namespace Pchp.Library
             {
                 _output.Append(PhpVariable.TypeNameDouble);
                 _output.Append("(");
-                _output.Append(Core.Convert.ToString(obj));
+                _output.Append(Core.Conversions.FormatDouble(obj, -1) /* serialize_precision */);
                 _output.Append(")");
             }
 
