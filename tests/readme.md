@@ -29,6 +29,8 @@ Most `.expect` files come from PHP 8.4.23 (static build from static-php.dev). Ex
   PHP 8.4.28 (Debian packages) with the `xsl` and `gettext` extensions, the OpenSSL legacy provider enabled (DES, MD4),
   the locales `cs_CZ`, `sk_SK`, `en_GB` and no `LANGUAGE` environment variable.
 - `*.lang-7.4.expect`: PHP 7.4.33 (Debian packages); `*.lang-8.0.expect`: PHP 8.0.30 (static build). These tests are about behaviour of that PHP version.
+  They also have a `name.expect` from PHP 8.4.23, so the script is checked at the default level too; where PeachPie still behaves the old way, that file fails.
+  Exception: `hash/password_hash_001` has only `password_hash_001.lang-7.4.expect`, because its PHP 8 output is random (PHP 8 ignores the `salt` option).
 
 ## How to add a test
 
