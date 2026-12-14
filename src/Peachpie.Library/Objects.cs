@@ -1,4 +1,4 @@
-﻿using Pchp.Core;
+using Pchp.Core;
 using Pchp.Core.Reflection;
 using System;
 using System.Collections.Generic;
@@ -121,9 +121,8 @@ namespace Pchp.Library
             var obj = @object.AsObject();
             if (obj == null || obj is PhpResource)
             {
-                // TODO: Warning: get_class() expects parameter 1 to be object, {PhpVariable.GetTypeName(@object)} given 
-                PhpException.InvalidArgumentType(nameof(@object), PhpVariable.TypeNameObject);
-                return null; // FALSE
+                // PHP 8: TypeError (catchable), as for any library parameter of type object
+                throw PhpException.TypeErrorException(string.Format("get_class(): Argument #1 ($object) must be of type object, {0} given", PhpVariable.GetDebugType(@object)));
             }
 
             return PhpVariable.GetClassName(obj);

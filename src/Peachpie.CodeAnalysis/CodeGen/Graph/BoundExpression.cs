@@ -1,4 +1,4 @@
-﻿using Devsense.PHP.Syntax;
+using Devsense.PHP.Syntax;
 using Devsense.PHP.Syntax.Ast;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeGen;
@@ -2328,6 +2328,12 @@ namespace Pchp.CodeAnalysis.Semantics
             {
                 cg.EmitPop(t);
                 return cg.CoreTypes.Void;
+            }
+
+            // PHP casts: (int), (float), (string), (bool), (array), (object)
+            if (cg.TryEmitCast(t, target))
+            {
+                return target;
             }
 
             var conv = cg.DeclaringCompilation.ClassifyExplicitConversion(t, target);

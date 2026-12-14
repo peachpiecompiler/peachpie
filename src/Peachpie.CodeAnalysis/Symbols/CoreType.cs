@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -139,7 +139,7 @@ namespace Pchp.CodeAnalysis.Symbols
         public const string PhpMemberVisibilityAttributeName = "PhpMemberVisibilityAttribute";
 
         public readonly CoreType
-            Context, Operators, Convert, StrictConvert, Comparison, StrictComparison, PhpException, PhpCallableToDelegate_T,
+            Context, Operators, Convert, StrictConvert, Conversions, PhpLanguageVersionAttribute, Comparison, StrictComparison, PhpException, PhpCallableToDelegate_T,
             ScriptAttribute, PhpTraitAttribute, PharAttribute, PhpTypeAttribute, PhpHiddenAttribute, PhpFieldsOnlyCtorAttribute, DefaultValueAttribute, PhpMemberVisibilityAttribute, PhpStaticLocalAttribute, PhpCustomAtribute,
             NullableAttribute, NullableContextAttribute,
             ScriptDiedException,
@@ -193,6 +193,8 @@ namespace Pchp.CodeAnalysis.Symbols
             StrictComparison = Create("StrictComparison");
             Convert = Create("Convert");
             StrictConvert = Create("StrictConvert");
+            Conversions = Create("Conversions");
+            PhpLanguageVersionAttribute = Create("PhpLanguageVersionAttribute");
             PhpException = Create("PhpException");
             PhpCallableToDelegate_T = Create("PhpCallableToDelegate`1"); // Arity 1
             ReadOnlySpan_T = CreateFromFullName("System.ReadOnlySpan`1"); // Arity 1

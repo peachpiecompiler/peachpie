@@ -489,7 +489,17 @@ namespace Pchp.Core
                 _ => null,
             };
 
-            if (s != null)
+            if (value.TypeCode == PhpTypeCode.Long)
+            {
+                result = PhpNumber.Create(value.Long);
+                return true;
+            }
+            else if (value.TypeCode == PhpTypeCode.Double)
+            {
+                result = PhpNumber.Create(value.Double);
+                return true;
+            }
+            else if (s != null)
             {
                 if (ParseNumericString(s.AsSpan(), out var isDouble, out var l, out var d) == NumericStringKind.Whole)
                 {
@@ -530,6 +540,22 @@ namespace Pchp.Core
         /// Coercive string to float: the whole string must be numeric (surrounding whitespace allowed).
         /// </summary>
         public static double CoerceToDouble(string value) => TryCoerceToDouble(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameFloat, PhpVariable.TypeNameString);
+
+        /// <summary>
+        /// Coercive conversion to <c>int|float</c> (<see cref="TryCoerceToPhpNumber(PhpValue, out PhpNumber)"/>).
+        /// </summary>
+        public static PhpNumber CoerceToPhpNumber(PhpValue value) => TryCoerceToPhpNumber(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt + "|" + PhpVariable.TypeNameFloat, value);
+
+        /// <summary>
+        /// <c>strict_types</c> conversion to <c>int|float</c>: integers and floats only.
+        /// </summary>
+        public static PhpNumber StrictToPhpNumber(PhpValue value) => value.TypeCode switch
+        {
+            PhpTypeCode.Long => PhpNumber.Create(value.Long),
+            PhpTypeCode.Double => PhpNumber.Create(value.Double),
+            PhpTypeCode.Alias => StrictToPhpNumber(value.Alias.Value),
+            _ => throw TypeError(PhpVariable.TypeNameInt + "|" + PhpVariable.TypeNameFloat, value),
+        };
 
         /// <summary>Coercive string to bool (same as the cast).</summary>
         public static bool CoerceToBoolean(string value) => CastToBoolean(value);
@@ -648,6 +674,9 @@ namespace Pchp.Core
 
         /// <summary>Coercive conversion to <c>string</c> for a library routine: <c>null</c> is <c>""</c>.</summary>
         public static string CoerceInternalToString(PhpValue value, Context ctx) => value.IsNull ? string.Empty : CoerceToString(value, ctx);
+
+        /// <summary>Coercive conversion to <c>int|float</c> for a library routine: <c>null</c> is <c>0</c>.</summary>
+        public static PhpNumber CoerceInternalToPhpNumber(PhpValue value) => value.IsNull ? PhpNumber.Create(0L) : CoerceToPhpNumber(value);
 
         /// <summary>Coercive conversion to a PHP string for a library routine: <c>null</c> is <c>""</c>.</summary>
         public static PhpString CoerceInternalToPhpString(PhpValue value, Context ctx) => value.IsNull ? new PhpString(string.Empty) : CoerceToPhpString(value, ctx);

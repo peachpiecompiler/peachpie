@@ -1,4 +1,4 @@
-﻿using Devsense.PHP.Syntax;
+using Devsense.PHP.Syntax;
 using Devsense.PHP.Syntax.Ast;
 using Devsense.PHP.Text;
 using Microsoft.CodeAnalysis;
@@ -2681,18 +2681,6 @@ namespace Pchp.CodeAnalysis.CodeGen
             return false;
         }
 
-        static ConversionKind DetermineConversionKind(ParameterSymbol targetp)
-        {
-            if (DetermineStrictSemantic(targetp))
-            {
-                return ConversionKind.Strict;
-            }
-            else
-            {
-                return ConversionKind.Implicit;
-            }
-        }
-
         /// <summary>
         /// Loads argument from bound expression.
         /// </summary>
@@ -2709,9 +2697,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 }
                 else
                 {
-                    EmitConvert(expr, targetp.Type,
-                        conversion: DetermineConversionKind(targetp),
-                        notNull: targetp.HasNotNull);
+                    EmitConvert(expr, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp), notNull: targetp.HasNotNull);
                 }
             }
             else
@@ -2758,7 +2744,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 _il.EmitIntConstant(argindex);
                 _il.EmitOpCode(ILOpCode.Ldelem);
                 EmitSymbolToken(arr_element, null);
-                EmitConvert(CoreTypes.PhpValue, 0, targetp.Type);
+                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp));
             }
             else
             {

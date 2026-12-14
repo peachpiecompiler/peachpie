@@ -155,7 +155,7 @@ Coerce bool -> long: NumericIL
 Coerce bool -> double: NumericIL
 Coerce bool -> string: Conversions.CoerceToString(Boolean)
 Coerce bool -> PhpString: Sequence(PhpValue.op_Implicit(Boolean), Conversions.CoerceToPhpString(PhpValue, Context))
-Coerce bool -> PhpNumber: None
+Coerce bool -> PhpNumber: Sequence(PhpValue.op_Implicit(Boolean), Conversions.CoerceToPhpNumber(PhpValue))
 Coerce bool -> PhpValue: PhpValue.op_Implicit(Boolean)
 Coerce bool -> PhpAlias: None
 Coerce bool -> PhpArray: Sequence(PhpValue.op_Implicit(Boolean), Conversions.CoerceToPhpArray(PhpValue))
@@ -191,7 +191,7 @@ Coerce string -> long: Conversions.CoerceToLong(String)
 Coerce string -> double: Conversions.CoerceToDouble(String)
 Coerce string -> string: Identity
 Coerce string -> PhpString: PhpString.op_Implicit(String)
-Coerce string -> PhpNumber: None
+Coerce string -> PhpNumber: Sequence(PhpValue.op_Implicit(String), Conversions.CoerceToPhpNumber(PhpValue))
 Coerce string -> PhpValue: PhpValue.op_Implicit(String)
 Coerce string -> PhpAlias: None
 Coerce string -> PhpArray: Sequence(PhpValue.op_Implicit(String), Conversions.CoerceToPhpArray(PhpValue))
@@ -203,7 +203,7 @@ Coerce PhpString -> long: Sequence(PhpString.op_Implicit(PhpString), Conversions
 Coerce PhpString -> double: Sequence(PhpString.op_Implicit(PhpString), Conversions.CoerceToDouble(PhpValue))
 Coerce PhpString -> string: Sequence(PhpString.op_Implicit(PhpString), Conversions.CoerceToString(PhpValue, Context))
 Coerce PhpString -> PhpString: Identity
-Coerce PhpString -> PhpNumber: None
+Coerce PhpString -> PhpNumber: Sequence(PhpString.op_Implicit(PhpString), Conversions.CoerceToPhpNumber(PhpValue))
 Coerce PhpString -> PhpValue: PhpString.op_Implicit(PhpString)
 Coerce PhpString -> PhpAlias: None
 Coerce PhpString -> PhpArray: Sequence(PhpString.op_Implicit(PhpString), Conversions.CoerceToPhpArray(PhpValue))
@@ -227,7 +227,7 @@ Coerce PhpValue -> long: Conversions.CoerceToLong(PhpValue)
 Coerce PhpValue -> double: Conversions.CoerceToDouble(PhpValue)
 Coerce PhpValue -> string: Conversions.CoerceToString(PhpValue, Context)
 Coerce PhpValue -> PhpString: Conversions.CoerceToPhpString(PhpValue, Context)
-Coerce PhpValue -> PhpNumber: None
+Coerce PhpValue -> PhpNumber: Conversions.CoerceToPhpNumber(PhpValue)
 Coerce PhpValue -> PhpValue: Identity
 Coerce PhpValue -> PhpAlias: None
 Coerce PhpValue -> PhpArray: Conversions.CoerceToPhpArray(PhpValue)
@@ -239,7 +239,7 @@ Coerce PhpAlias -> long: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.Co
 Coerce PhpAlias -> double: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceToDouble(PhpValue))
 Coerce PhpAlias -> string: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceToString(PhpValue, Context))
 Coerce PhpAlias -> PhpString: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceToPhpString(PhpValue, Context))
-Coerce PhpAlias -> PhpNumber: None
+Coerce PhpAlias -> PhpNumber: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceToPhpNumber(PhpValue))
 Coerce PhpAlias -> PhpValue: PhpAlias.op_Implicit(PhpAlias)
 Coerce PhpAlias -> PhpAlias: Identity
 Coerce PhpAlias -> PhpArray: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceToPhpArray(PhpValue))
@@ -251,7 +251,7 @@ Coerce PhpArray -> long: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.Co
 Coerce PhpArray -> double: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.CoerceToDouble(PhpValue))
 Coerce PhpArray -> string: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.CoerceToString(PhpValue, Context))
 Coerce PhpArray -> PhpString: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.CoerceToPhpString(PhpValue, Context))
-Coerce PhpArray -> PhpNumber: None
+Coerce PhpArray -> PhpNumber: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.CoerceToPhpNumber(PhpValue))
 Coerce PhpArray -> PhpValue: PhpValue.op_Implicit(PhpArray)
 Coerce PhpArray -> PhpAlias: None
 Coerce PhpArray -> PhpArray: Identity
@@ -263,7 +263,7 @@ Coerce object -> long: Sequence(Conversions.CastToPhpValue(Object), Conversions.
 Coerce object -> double: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToDouble(PhpValue))
 Coerce object -> string: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToString(PhpValue, Context))
 Coerce object -> PhpString: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToPhpString(PhpValue, Context))
-Coerce object -> PhpNumber: None
+Coerce object -> PhpNumber: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToPhpNumber(PhpValue))
 Coerce object -> PhpValue: None
 Coerce object -> PhpAlias: None
 Coerce object -> PhpArray: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToPhpArray(PhpValue))
@@ -275,7 +275,7 @@ Coerce stdClass -> long: Sequence(Conversions.CastToPhpValue(Object), Conversion
 Coerce stdClass -> double: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToDouble(PhpValue))
 Coerce stdClass -> string: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToString(PhpValue, Context))
 Coerce stdClass -> PhpString: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToPhpString(PhpValue, Context))
-Coerce stdClass -> PhpNumber: None
+Coerce stdClass -> PhpNumber: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToPhpNumber(PhpValue))
 Coerce stdClass -> PhpValue: None
 Coerce stdClass -> PhpAlias: None
 Coerce stdClass -> PhpArray: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToPhpArray(PhpValue))
@@ -287,7 +287,7 @@ Coerce PhpResource -> long: Sequence(PhpResource.op_Implicit(PhpResource), Conve
 Coerce PhpResource -> double: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceToDouble(PhpValue))
 Coerce PhpResource -> string: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceToString(PhpValue, Context))
 Coerce PhpResource -> PhpString: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceToPhpString(PhpValue, Context))
-Coerce PhpResource -> PhpNumber: None
+Coerce PhpResource -> PhpNumber: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceToPhpNumber(PhpValue))
 Coerce PhpResource -> PhpValue: PhpResource.op_Implicit(PhpResource)
 Coerce PhpResource -> PhpAlias: None
 Coerce PhpResource -> PhpArray: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceToPhpArray(PhpValue))
@@ -299,7 +299,7 @@ CoerceInternal bool -> long: NumericIL
 CoerceInternal bool -> double: NumericIL
 CoerceInternal bool -> string: Conversions.CoerceToString(Boolean)
 CoerceInternal bool -> PhpString: Sequence(PhpValue.op_Implicit(Boolean), Conversions.CoerceInternalToPhpString(PhpValue, Context))
-CoerceInternal bool -> PhpNumber: None
+CoerceInternal bool -> PhpNumber: Sequence(PhpValue.op_Implicit(Boolean), Conversions.CoerceInternalToPhpNumber(PhpValue))
 CoerceInternal bool -> PhpValue: PhpValue.op_Implicit(Boolean)
 CoerceInternal bool -> PhpAlias: None
 CoerceInternal bool -> PhpArray: Sequence(PhpValue.op_Implicit(Boolean), Conversions.CoerceToPhpArray(PhpValue))
@@ -335,7 +335,7 @@ CoerceInternal string -> long: Conversions.CoerceToLong(String)
 CoerceInternal string -> double: Conversions.CoerceToDouble(String)
 CoerceInternal string -> string: Identity
 CoerceInternal string -> PhpString: PhpString.op_Implicit(String)
-CoerceInternal string -> PhpNumber: None
+CoerceInternal string -> PhpNumber: Sequence(PhpValue.op_Implicit(String), Conversions.CoerceInternalToPhpNumber(PhpValue))
 CoerceInternal string -> PhpValue: PhpValue.op_Implicit(String)
 CoerceInternal string -> PhpAlias: None
 CoerceInternal string -> PhpArray: Sequence(PhpValue.op_Implicit(String), Conversions.CoerceToPhpArray(PhpValue))
@@ -347,7 +347,7 @@ CoerceInternal PhpString -> long: Sequence(PhpString.op_Implicit(PhpString), Con
 CoerceInternal PhpString -> double: Sequence(PhpString.op_Implicit(PhpString), Conversions.CoerceInternalToDouble(PhpValue))
 CoerceInternal PhpString -> string: Sequence(PhpString.op_Implicit(PhpString), Conversions.CoerceInternalToString(PhpValue, Context))
 CoerceInternal PhpString -> PhpString: Identity
-CoerceInternal PhpString -> PhpNumber: None
+CoerceInternal PhpString -> PhpNumber: Sequence(PhpString.op_Implicit(PhpString), Conversions.CoerceInternalToPhpNumber(PhpValue))
 CoerceInternal PhpString -> PhpValue: PhpString.op_Implicit(PhpString)
 CoerceInternal PhpString -> PhpAlias: None
 CoerceInternal PhpString -> PhpArray: Sequence(PhpString.op_Implicit(PhpString), Conversions.CoerceToPhpArray(PhpValue))
@@ -371,7 +371,7 @@ CoerceInternal PhpValue -> long: Conversions.CoerceInternalToLong(PhpValue)
 CoerceInternal PhpValue -> double: Conversions.CoerceInternalToDouble(PhpValue)
 CoerceInternal PhpValue -> string: Conversions.CoerceInternalToString(PhpValue, Context)
 CoerceInternal PhpValue -> PhpString: Conversions.CoerceInternalToPhpString(PhpValue, Context)
-CoerceInternal PhpValue -> PhpNumber: None
+CoerceInternal PhpValue -> PhpNumber: Conversions.CoerceInternalToPhpNumber(PhpValue)
 CoerceInternal PhpValue -> PhpValue: Identity
 CoerceInternal PhpValue -> PhpAlias: None
 CoerceInternal PhpValue -> PhpArray: Conversions.CoerceToPhpArray(PhpValue)
@@ -383,7 +383,7 @@ CoerceInternal PhpAlias -> long: Sequence(PhpAlias.op_Implicit(PhpAlias), Conver
 CoerceInternal PhpAlias -> double: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceInternalToDouble(PhpValue))
 CoerceInternal PhpAlias -> string: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceInternalToString(PhpValue, Context))
 CoerceInternal PhpAlias -> PhpString: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceInternalToPhpString(PhpValue, Context))
-CoerceInternal PhpAlias -> PhpNumber: None
+CoerceInternal PhpAlias -> PhpNumber: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceInternalToPhpNumber(PhpValue))
 CoerceInternal PhpAlias -> PhpValue: PhpAlias.op_Implicit(PhpAlias)
 CoerceInternal PhpAlias -> PhpAlias: Identity
 CoerceInternal PhpAlias -> PhpArray: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.CoerceToPhpArray(PhpValue))
@@ -395,7 +395,7 @@ CoerceInternal PhpArray -> long: Sequence(PhpValue.op_Implicit(PhpArray), Conver
 CoerceInternal PhpArray -> double: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.CoerceInternalToDouble(PhpValue))
 CoerceInternal PhpArray -> string: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.CoerceInternalToString(PhpValue, Context))
 CoerceInternal PhpArray -> PhpString: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.CoerceInternalToPhpString(PhpValue, Context))
-CoerceInternal PhpArray -> PhpNumber: None
+CoerceInternal PhpArray -> PhpNumber: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.CoerceInternalToPhpNumber(PhpValue))
 CoerceInternal PhpArray -> PhpValue: PhpValue.op_Implicit(PhpArray)
 CoerceInternal PhpArray -> PhpAlias: None
 CoerceInternal PhpArray -> PhpArray: Identity
@@ -407,7 +407,7 @@ CoerceInternal object -> long: Sequence(Conversions.CastToPhpValue(Object), Conv
 CoerceInternal object -> double: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceInternalToDouble(PhpValue))
 CoerceInternal object -> string: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceInternalToString(PhpValue, Context))
 CoerceInternal object -> PhpString: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceInternalToPhpString(PhpValue, Context))
-CoerceInternal object -> PhpNumber: None
+CoerceInternal object -> PhpNumber: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceInternalToPhpNumber(PhpValue))
 CoerceInternal object -> PhpValue: None
 CoerceInternal object -> PhpAlias: None
 CoerceInternal object -> PhpArray: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToPhpArray(PhpValue))
@@ -419,7 +419,7 @@ CoerceInternal stdClass -> long: Sequence(Conversions.CastToPhpValue(Object), Co
 CoerceInternal stdClass -> double: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceInternalToDouble(PhpValue))
 CoerceInternal stdClass -> string: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceInternalToString(PhpValue, Context))
 CoerceInternal stdClass -> PhpString: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceInternalToPhpString(PhpValue, Context))
-CoerceInternal stdClass -> PhpNumber: None
+CoerceInternal stdClass -> PhpNumber: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceInternalToPhpNumber(PhpValue))
 CoerceInternal stdClass -> PhpValue: None
 CoerceInternal stdClass -> PhpAlias: None
 CoerceInternal stdClass -> PhpArray: Sequence(Conversions.CastToPhpValue(Object), Conversions.CoerceToPhpArray(PhpValue))
@@ -431,7 +431,7 @@ CoerceInternal PhpResource -> long: Sequence(PhpResource.op_Implicit(PhpResource
 CoerceInternal PhpResource -> double: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceInternalToDouble(PhpValue))
 CoerceInternal PhpResource -> string: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceInternalToString(PhpValue, Context))
 CoerceInternal PhpResource -> PhpString: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceInternalToPhpString(PhpValue, Context))
-CoerceInternal PhpResource -> PhpNumber: None
+CoerceInternal PhpResource -> PhpNumber: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceInternalToPhpNumber(PhpValue))
 CoerceInternal PhpResource -> PhpValue: PhpResource.op_Implicit(PhpResource)
 CoerceInternal PhpResource -> PhpAlias: None
 CoerceInternal PhpResource -> PhpArray: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.CoerceToPhpArray(PhpValue))
@@ -443,7 +443,7 @@ Strict bool -> long: Sequence(PhpValue.op_Implicit(Boolean), Conversions.StrictT
 Strict bool -> double: Sequence(PhpValue.op_Implicit(Boolean), Conversions.StrictToDouble(PhpValue))
 Strict bool -> string: Sequence(PhpValue.op_Implicit(Boolean), Conversions.StrictToString(PhpValue, Context))
 Strict bool -> PhpString: Sequence(PhpValue.op_Implicit(Boolean), Conversions.StrictToPhpString(PhpValue, Context))
-Strict bool -> PhpNumber: None
+Strict bool -> PhpNumber: Sequence(PhpValue.op_Implicit(Boolean), Conversions.StrictToPhpNumber(PhpValue))
 Strict bool -> PhpValue: PhpValue.op_Implicit(Boolean)
 Strict bool -> PhpAlias: None
 Strict bool -> PhpArray: Sequence(PhpValue.op_Implicit(Boolean), Conversions.StrictToPhpArray(PhpValue))
@@ -479,7 +479,7 @@ Strict string -> long: Sequence(PhpValue.op_Implicit(String), Conversions.Strict
 Strict string -> double: Sequence(PhpValue.op_Implicit(String), Conversions.StrictToDouble(PhpValue))
 Strict string -> string: Identity
 Strict string -> PhpString: PhpString.op_Implicit(String)
-Strict string -> PhpNumber: None
+Strict string -> PhpNumber: Sequence(PhpValue.op_Implicit(String), Conversions.StrictToPhpNumber(PhpValue))
 Strict string -> PhpValue: PhpValue.op_Implicit(String)
 Strict string -> PhpAlias: None
 Strict string -> PhpArray: Sequence(PhpValue.op_Implicit(String), Conversions.StrictToPhpArray(PhpValue))
@@ -491,7 +491,7 @@ Strict PhpString -> long: Sequence(PhpString.op_Implicit(PhpString), Conversions
 Strict PhpString -> double: Sequence(PhpString.op_Implicit(PhpString), Conversions.StrictToDouble(PhpValue))
 Strict PhpString -> string: Sequence(PhpString.op_Implicit(PhpString), Conversions.StrictToString(PhpValue, Context))
 Strict PhpString -> PhpString: Identity
-Strict PhpString -> PhpNumber: None
+Strict PhpString -> PhpNumber: Sequence(PhpString.op_Implicit(PhpString), Conversions.StrictToPhpNumber(PhpValue))
 Strict PhpString -> PhpValue: PhpString.op_Implicit(PhpString)
 Strict PhpString -> PhpAlias: None
 Strict PhpString -> PhpArray: Sequence(PhpString.op_Implicit(PhpString), Conversions.StrictToPhpArray(PhpValue))
@@ -515,7 +515,7 @@ Strict PhpValue -> long: Conversions.StrictToLong(PhpValue)
 Strict PhpValue -> double: Conversions.StrictToDouble(PhpValue)
 Strict PhpValue -> string: Conversions.StrictToString(PhpValue, Context)
 Strict PhpValue -> PhpString: Conversions.StrictToPhpString(PhpValue, Context)
-Strict PhpValue -> PhpNumber: None
+Strict PhpValue -> PhpNumber: Conversions.StrictToPhpNumber(PhpValue)
 Strict PhpValue -> PhpValue: Identity
 Strict PhpValue -> PhpAlias: None
 Strict PhpValue -> PhpArray: Conversions.StrictToPhpArray(PhpValue)
@@ -527,7 +527,7 @@ Strict PhpAlias -> long: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.St
 Strict PhpAlias -> double: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.StrictToDouble(PhpValue))
 Strict PhpAlias -> string: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.StrictToString(PhpValue, Context))
 Strict PhpAlias -> PhpString: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.StrictToPhpString(PhpValue, Context))
-Strict PhpAlias -> PhpNumber: None
+Strict PhpAlias -> PhpNumber: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.StrictToPhpNumber(PhpValue))
 Strict PhpAlias -> PhpValue: PhpAlias.op_Implicit(PhpAlias)
 Strict PhpAlias -> PhpAlias: Identity
 Strict PhpAlias -> PhpArray: Sequence(PhpAlias.op_Implicit(PhpAlias), Conversions.StrictToPhpArray(PhpValue))
@@ -539,7 +539,7 @@ Strict PhpArray -> long: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.St
 Strict PhpArray -> double: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.StrictToDouble(PhpValue))
 Strict PhpArray -> string: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.StrictToString(PhpValue, Context))
 Strict PhpArray -> PhpString: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.StrictToPhpString(PhpValue, Context))
-Strict PhpArray -> PhpNumber: None
+Strict PhpArray -> PhpNumber: Sequence(PhpValue.op_Implicit(PhpArray), Conversions.StrictToPhpNumber(PhpValue))
 Strict PhpArray -> PhpValue: PhpValue.op_Implicit(PhpArray)
 Strict PhpArray -> PhpAlias: None
 Strict PhpArray -> PhpArray: Identity
@@ -551,7 +551,7 @@ Strict object -> long: Sequence(Conversions.CastToPhpValue(Object), Conversions.
 Strict object -> double: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToDouble(PhpValue))
 Strict object -> string: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToString(PhpValue, Context))
 Strict object -> PhpString: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToPhpString(PhpValue, Context))
-Strict object -> PhpNumber: None
+Strict object -> PhpNumber: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToPhpNumber(PhpValue))
 Strict object -> PhpValue: None
 Strict object -> PhpAlias: None
 Strict object -> PhpArray: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToPhpArray(PhpValue))
@@ -563,7 +563,7 @@ Strict stdClass -> long: Sequence(Conversions.CastToPhpValue(Object), Conversion
 Strict stdClass -> double: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToDouble(PhpValue))
 Strict stdClass -> string: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToString(PhpValue, Context))
 Strict stdClass -> PhpString: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToPhpString(PhpValue, Context))
-Strict stdClass -> PhpNumber: None
+Strict stdClass -> PhpNumber: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToPhpNumber(PhpValue))
 Strict stdClass -> PhpValue: None
 Strict stdClass -> PhpAlias: None
 Strict stdClass -> PhpArray: Sequence(Conversions.CastToPhpValue(Object), Conversions.StrictToPhpArray(PhpValue))
@@ -575,7 +575,7 @@ Strict PhpResource -> long: Sequence(PhpResource.op_Implicit(PhpResource), Conve
 Strict PhpResource -> double: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.StrictToDouble(PhpValue))
 Strict PhpResource -> string: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.StrictToString(PhpValue, Context))
 Strict PhpResource -> PhpString: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.StrictToPhpString(PhpValue, Context))
-Strict PhpResource -> PhpNumber: None
+Strict PhpResource -> PhpNumber: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.StrictToPhpNumber(PhpValue))
 Strict PhpResource -> PhpValue: PhpResource.op_Implicit(PhpResource)
 Strict PhpResource -> PhpAlias: None
 Strict PhpResource -> PhpArray: Sequence(PhpResource.op_Implicit(PhpResource), Conversions.StrictToPhpArray(PhpValue))
