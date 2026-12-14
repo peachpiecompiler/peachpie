@@ -1332,7 +1332,7 @@ namespace Pchp.Core
 
         public long ToLong()
         {
-            return IsLong ? _long : (long)_double;
+            return IsLong ? _long : Conversions.CastToLong(_double);
         }
 
         public bool ToBoolean()

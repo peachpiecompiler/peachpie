@@ -125,6 +125,12 @@ namespace Pchp.Core
 
         public static explicit operator bool(PhpAlias value) => value.ToBoolean();
 
+        /// <summary>PHP cast <c>(int)</c> of the aliased value.</summary>
+        public static explicit operator long(PhpAlias value) => value.ToLong();
+
+        /// <summary>PHP cast <c>(float)</c> of the aliased value.</summary>
+        public static explicit operator double(PhpAlias value) => value.ToDouble();
+
         public static explicit operator IntStringKey(PhpAlias value) => value.Value;
 
         /// <summary>

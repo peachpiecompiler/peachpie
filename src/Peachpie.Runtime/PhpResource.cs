@@ -77,7 +77,7 @@ namespace Pchp.Core
         /// Returns a string that represents the current PhpResource.
         /// </summary>
         /// <returns>'Resource id #{ID}'</returns>
-        public override string ToString() => PhpTypeName + " id #" + _resourceId;
+        public override string ToString() => "Resource id #" + _resourceId;
 
         /// <summary>
         /// Implicit conversion to <see cref="PhpValue"/>.

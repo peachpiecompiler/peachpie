@@ -87,24 +87,14 @@ namespace Pchp.Core
         /// <summary>
         /// Gets string representation of a floating point number value.
         /// </summary>
-        public static string ToString(double value) => value.ToString(Context.InvariantNumberFormatInfo); // format "G" by default
+        public static string ToString(double value) => Conversions.CastToString(value);
 
         public static string ToString(IPhpConvertible value) => value.ToString();
 
         /// <summary>
         /// Converts class instance to a string.
         /// </summary>
-        public static string ToString(object value)
-        {
-            if (value is IPhpConvertible conv)   // TODO: should be sufficient to call just ToString(), implementations of IPhpConvertible override ToString always
-            {
-                return conv.ToString();
-            }
-            else
-            {
-                return value.ToString();
-            }
-        }
+        public static string ToString(object value) => Conversions.CastToString(value);
 
         /// <summary>
         /// Converts mutable string to string.
@@ -543,7 +533,7 @@ namespace Pchp.Core
 
         #region ToInt, ToLong, ToDouble
 
-        public static long ToLong(string value) => StringToLongInteger(value);
+        public static long ToLong(string value) => Conversions.CastToLong(value);
 
         public static long ToLong(object obj)
         {
@@ -563,7 +553,7 @@ namespace Pchp.Core
             }
         }
 
-        public static double ToDouble(string value) => StringToDouble(value);
+        public static double ToDouble(string value) => Conversions.CastToDouble(value);
 
         public static double ToDouble(object obj)
         {
@@ -1166,29 +1156,14 @@ namespace Pchp.Core
         /// </summary>
         /// <param name="str">The string to convert.</param>
         /// <returns>The result of conversion.</returns>
-        public static long StringToLongInteger(string str)
-        {
-            IsNumber(str, (str != null) ? str.Length : 0, 0, out _, out _, out var lval, out _);
-            return lval;
-        }
+        public static long StringToLongInteger(string str) => Conversions.CastToLong(str);
 
         /// <summary>
         /// Converts a string to double using conversion algorithm in a manner of PHP.
         /// </summary>
         /// <param name="str">The string to convert.</param>
         /// <returns>The result of conversion.</returns>
-        public static double StringToDouble(string str)
-        {
-            if (str != null)
-            {
-                IsNumber(str, str.Length, 0, out _, out _, out _, out var dval);
-                return dval;
-            }
-            else
-            {
-                return 0.0;
-            }
-        }
+        public static double StringToDouble(string str) => Conversions.CastToDouble(str);
 
         /// <summary>
         /// Converts a part of a string starting on a specified position to a long integer.
@@ -1424,141 +1399,37 @@ namespace Pchp.Core
     /// </summary>
     [DebuggerNonUserCode]
     //[DebuggerStepperBoundary]
+    /// <summary>
+    /// Coercive-mode conversions (PHP's default for typed parameters), bound by name by the compiler and the runtime binder.
+    /// They forward to <see cref="Conversions"/>; <c>null</c> passes through for the reference-type targets (nullable parameters).
+    /// </summary>
     public static class StrictConvert
     {
-        public static long ToLong(string value)
-        {
-            if (value != null && (Convert.IsNumber(value, value.Length, 0, out _, out _, out var longValue, out _) & Convert.NumberInfo.IsNumber) != 0)
-            {
-                // Notice: A non well formed numeric value encountered
-                return longValue;
-            }
-
-            // TypeError: must be of the type int, null given
-            throw PhpException.TypeErrorException();
-        }
+        public static long ToLong(string value) => value != null ? Conversions.CoerceToLong(value) : throw PhpException.TypeErrorException();
 
         public static long ToLong(PhpString value) => ToLong(value.ToString());
 
-        public static long ToLong(PhpAlias alias) => ToLong(alias.Value);
+        public static long ToLong(PhpAlias alias) => Conversions.CoerceToLong(alias.Value);
 
-        public static long ToLong(PhpValue value)
-        {
-            switch (value.TypeCode)
-            {
-                case PhpTypeCode.Long: return value.Long;
+        public static long ToLong(PhpValue value) => Conversions.CoerceToLong(value);
 
-                case PhpTypeCode.Double: return (long)value.Double;
-
-                case PhpTypeCode.Boolean: return value.Boolean ? 1L : 0L;
-
-                case PhpTypeCode.String: return ToLong(value.String);
-
-                case PhpTypeCode.MutableString: return ToLong(value.MutableStringBlob.ToString());
-
-                //case PhpTypeCode.Object:
-                //    return (value.Object is IPhpConvertible convertible)
-                //        ? convertible.ToLong()
-                //        : throw PhpException.TypeErrorException(string.Format(Resources.ErrResources.object_could_not_be_converted, value.Object.GetPhpTypeInfo().Name, PhpVariable.TypeNameInt));
-
-                case PhpTypeCode.Alias: return ToLong(value.Alias.Value);
-
-                default:
-                    // TypeError: must be of the type int, null given
-                    throw PhpException.TypeErrorException();
-            }
-        }
-
-        public static double ToDouble(string value)
-        {
-            if (value != null && (Convert.IsNumber(value, value.Length, 0, out _, out _, out var _, out var doubleValue) & Convert.NumberInfo.IsNumber) != 0)
-            {
-                // Notice: A non well formed numeric value encountered
-                return doubleValue;
-            }
-
-            // TypeError: must be of the type int, null given
-            throw PhpException.TypeErrorException();
-        }
+        public static double ToDouble(string value) => value != null ? Conversions.CoerceToDouble(value) : throw PhpException.TypeErrorException();
 
         /// <summary>
-        /// Explicit conversion to <see cref="double"/>.
+        /// Coercive conversion to <see cref="double"/>.
         /// </summary>
-        public static double ToDouble(PhpValue value)
-        {
-            switch (value.TypeCode)
-            {
-                case PhpTypeCode.Long: return value.Long;
+        public static double ToDouble(PhpValue value) => Conversions.CoerceToDouble(value);
 
-                case PhpTypeCode.Double: return value.Double;
+        public static PhpArray ToArray(PhpValue value) => value.IsNull ? null : Conversions.CoerceToPhpArray(value);
 
-                case PhpTypeCode.Boolean: return value.Boolean ? 1 : 0;
+        public static object AsObject(PhpValue value) => value.IsNull ? null : Conversions.CoerceToObject(value);
 
-                case PhpTypeCode.String: return ToDouble(value.String);
-
-                case PhpTypeCode.MutableString: return ToDouble(value.MutableStringBlob.ToString());
-
-                //case PhpTypeCode.Object:
-                //    return (value.Object is IPhpConvertible convertible)
-                //        ? convertible.ToLong()
-                //        : throw PhpException.TypeErrorException(string.Format(Resources.ErrResources.object_could_not_be_converted, value.Object.GetPhpTypeInfo().Name, PhpVariable.TypeNameInt));
-
-                case PhpTypeCode.Alias: return ToDouble(value.Alias.Value);
-
-                default:
-                    // TypeError: must be of the type int, null given
-                    throw PhpException.TypeErrorException();
-            }
-        }
-
-        public static PhpArray ToArray(PhpValue value) => value.TypeCode switch
-        {
-            PhpTypeCode.PhpArray => value.Array,
-            PhpTypeCode.Alias => ToArray(value.Alias.Value),
-            PhpTypeCode.Null => null,
-            _ => throw PhpException.TypeErrorException(UsedAsArrayTypeErrorMessage(value)),
-        };
-
-        static string UsedAsArrayTypeErrorMessage(PhpValue value) => value.TypeCode switch
-        {
-            PhpTypeCode.Object => string.Format(Resources.ErrResources.object_used_as_array, PhpVariable.GetClassName(value.Object)),
-            PhpTypeCode.String => string.Format(Resources.ErrResources.string_used_as_array),
-            PhpTypeCode.MutableString => string.Format(Resources.ErrResources.string_used_as_array),
-            _ => string.Format(Resources.ErrResources.scalar_used_as_array, PhpVariable.GetTypeName(value)),
-        };
-
-        public static object AsObject(PhpValue value) => value.TypeCode switch
-        {
-            PhpTypeCode.Object => value.Object is PhpResource ? throw PhpException.TypeErrorException() : value.Object,
-            PhpTypeCode.Alias => AsObject(value.Alias.Value),
-            PhpTypeCode.PhpArray => throw PhpException.TypeErrorException(Resources.ErrResources.array_used_as_object),
-            PhpTypeCode.Null => null,
-            _ => throw PhpException.TypeErrorException(string.Format(Resources.ErrResources.scalar_used_as_object, PhpVariable.GetTypeName(value))),
-        };
-
-        public static object AsResource(PhpValue value) => value.TypeCode switch
-        {
-            PhpTypeCode.Object => value.Object as PhpResource ?? throw PhpException.TypeErrorException(),
-            PhpTypeCode.Alias => AsResource(value.Alias.Value),
-            PhpTypeCode.Null => null,
-            _ => throw PhpException.TypeErrorException(),
-        };
+        public static object AsResource(PhpValue value) => value.IsNull ? null : Conversions.CoerceToResource(value);
 
         /// <summary>
         /// Gets value as a string or throws <c>TypeError</c> exception.
         /// </summary>
-        public static string ToString(PhpValue value, Context ctx) => value.TypeCode switch
-        {
-            PhpTypeCode.Null => null, // TODO: support nullable conversion, target parameter can be either `string` or `string?`
-            PhpTypeCode.Boolean => Convert.ToString(value.Boolean),
-            PhpTypeCode.Long => Convert.ToString(value.Long),
-            PhpTypeCode.Double => Convert.ToString(value.Double),
-            PhpTypeCode.String => value.String,
-            PhpTypeCode.MutableString => value.MutableStringBlob.ToString(ctx.StringEncoding),
-            PhpTypeCode.Object => Convert.ToString(value.Object),
-            PhpTypeCode.Alias => ToString(value.Alias.Value, ctx),
-            _ => throw PhpException.TypeErrorException(),
-        };
+        public static string ToString(PhpValue value, Context ctx) => value.IsNull ? null : Conversions.CoerceToString(value, ctx); // TODO: support nullable conversion, target parameter can be either `string` or `string?`
 
         /// <summary>
         /// Gets value as a string.
@@ -1568,28 +1439,11 @@ namespace Pchp.Core
         /// <summary>
         /// Gets the underlying PHP string if present, a new PHP string representing the value otherwise.
         /// </summary>
-        public static PhpString ToPhpString(PhpValue value, Context ctx) => value.TypeCode switch
-        {
-            PhpTypeCode.Null => default,
-            PhpTypeCode.Boolean => Convert.ToString(value.Boolean),
-            PhpTypeCode.Long => Convert.ToString(value.Long),
-            PhpTypeCode.Double => Convert.ToString(value.Double),
-            PhpTypeCode.String => value.String,
-            PhpTypeCode.MutableString => value.MutableString,
-            PhpTypeCode.Object => Convert.ToString(value.Object),
-            PhpTypeCode.Alias => ToPhpString(value.Alias.Value, ctx),
-            _ => throw PhpException.TypeErrorException(),
-        };
+        public static PhpString ToPhpString(PhpValue value, Context ctx) => value.IsNull ? default : Conversions.CoerceToPhpString(value, ctx);
 
-        public static string ToString(object obj)
-        {
-            if (obj == null)
-            {
-                throw PhpException.TypeErrorException();
-            }
-
-            return Convert.ToString(obj);
-        }
+        public static string ToString(object obj) => obj != null && Conversions.IsStringable(obj) && obj is not PhpResource
+            ? Conversions.CastToString(obj)
+            : throw PhpException.TypeErrorException();
 
         /// <summary>
         /// Unconvertible.
