@@ -1,0 +1,29 @@
+Array
+(
+    [1] => 2
+    [2] => 3
+)
+1231variables\unset_003\X Object
+(
+    [container:variables\unset_003\X:private] => Array
+        (
+            [1] => 2
+            [2] => 3
+        )
+
+)
+Array
+(
+    [0] => 1
+    [2] => 3
+)
+1231variables\unset_003\X Object
+(
+    [container:variables\unset_003\X:private] => Array
+        (
+            [0] => 1
+            [2] => 3
+        )
+
+)
+Done.

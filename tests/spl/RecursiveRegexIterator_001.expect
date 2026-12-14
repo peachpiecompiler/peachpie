@@ -1,0 +1,26 @@
+Array
+(
+    [foo] => spl\RecursiveRegexIterator_001\A Object
+        (
+            [bar] => 88
+            [boo] => bla
+        )
+
+    [0] => Array
+        (
+            [bla] => 856
+            [bal] => no
+        )
+
+    [2] => 832
+    [3] => 8123
+    [4] => 8.12
+)
+Array
+(
+    [bar] => 88
+    [bla] => 856
+    [2] => 832
+    [3] => 8123
+    [4] => 8.12
+)

@@ -27,7 +27,7 @@ function test($filename) {
   $zip->addFromString("testfilephp.txt", "#1 This is a test string added as testfilephp.txt.\n");
   $zip->addFromString("testfilephp2.txt", "#2 This is a test string added as testfilephp2.txt.\n");
   $zip->addFile("ziparchive_001.txt", "ipsum.txt", $ipsumStart, $ipsumLength); // $start and $length must be ignored
-  echo "filename: ". strtolower($zip->filename) ."\n";
+  echo "filename: ". strtolower(basename($zip->filename)) ."\n"; // no machine-specific path in the expected output
   echo "numfiles: " . $zip->numFiles . "\n";
   //echo "status:" . $zip->status . "\n";
   $zip->close();
@@ -68,6 +68,9 @@ function clear_stats($stats) {
   // Currently not supported
   unset($stats['crc']);
   unset($stats['encryption_method']);
+
+  // time of the test run, not comparable with the checked-in expected output
+  unset($stats['mtime']);
 
   // .NET \ZipArchive always uses deflating, even if it's inefficient and no compression would be better
   // (if not specified manually, but it is hard to guess beforehand)

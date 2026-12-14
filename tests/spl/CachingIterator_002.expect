@@ -1,0 +1,27 @@
+ 1
+ 5
+ 2
+ 
+A::__toString() called
+ This is A
+
+ 0
+ bla
+ 1
+ 2
+ 3
+
+ 1
+ 5
+ 2
+ 
+ A::__toString() called
+This is A
+
+ 0:1
+ bla:5
+ 1:2
+ 2:
+A::__toString() called
+ 3:This is A
+

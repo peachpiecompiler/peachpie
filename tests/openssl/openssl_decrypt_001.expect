@@ -1,0 +1,9 @@
+aes-256-cbc : The plaintext message data to be encrypted.
+aes-192-cbc : The plaintext message data to be encrypted.
+aes-128-cbc : The plaintext message data to be encrypted.
+aes-256-ecb : The plaintext message data to be encrypted.
+aes-192-ecb : The plaintext message data to be encrypted.
+aes-128-ecb : The plaintext message data to be encrypted.
+aes-256-ctr : The plaintext message data to be encrypted.
+aes-192-ctr : The plaintext message data to be encrypted.
+aes-128-ctr : The plaintext message data to be encrypted.

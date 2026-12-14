@@ -1,0 +1,33 @@
+"memory"
+php://memory
+"php://memory"
+""
+""
+"php://memory"
+false
+false
+false
+rem Ipsum 
+
+"maxmemory:0"
+php://temp/maxmemory:0
+"php://temp/maxmemory:0"
+""
+""
+"php://temp/maxmemory:0"
+false
+false
+false
+rem Ipsum 
+
+"maxmemory:5"
+php://temp/maxmemory:5
+"php://temp/maxmemory:5"
+""
+""
+"php://temp/maxmemory:5"
+false
+false
+false
+rem Ipsum 
+

@@ -1,0 +1,13 @@
+Array
+(
+    [0] => ReflectionParameter Object
+        (
+            [name] => a
+        )
+
+    [1] => ReflectionParameter Object
+        (
+            [name] => b
+        )
+
+)

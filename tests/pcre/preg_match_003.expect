@@ -1,0 +1,124 @@
+Array
+(
+    [0] => http://www.example.org/
+    [1] => http:
+    [scheme] => http
+    [2] => http
+    [3] => //www.example.org
+    [authority] => www.example.org
+    [4] => www.example.org
+    [path] => /
+    [5] => /
+)
+Array
+(
+    [0] => http://www.example.org/path/file.php
+    [1] => http:
+    [scheme] => http
+    [2] => http
+    [3] => //www.example.org
+    [authority] => www.example.org
+    [4] => www.example.org
+    [path] => /path/file.php
+    [5] => /path/file.php
+)
+Array
+(
+    [0] => http://www.example.org/path/file.php?query1=1&query2=2
+    [1] => http:
+    [scheme] => http
+    [2] => http
+    [3] => //www.example.org
+    [authority] => www.example.org
+    [4] => www.example.org
+    [path] => /path/file.php
+    [5] => /path/file.php
+    [6] => ?query1=1&query2=2
+    [query] => query1=1&query2=2
+    [7] => query1=1&query2=2
+)
+Array
+(
+    [0] => https://www.example.org:8443/path/file.php?query1=1&query2=2
+    [1] => https:
+    [scheme] => https
+    [2] => https
+    [3] => //www.example.org:8443
+    [authority] => www.example.org:8443
+    [4] => www.example.org:8443
+    [path] => /path/file.php
+    [5] => /path/file.php
+    [6] => ?query1=1&query2=2
+    [query] => query1=1&query2=2
+    [7] => query1=1&query2=2
+)
+Array
+(
+    [0] => https://www.example.org:8443/path/file.php?query1=1&query2=2#fragment
+    [1] => https:
+    [scheme] => https
+    [2] => https
+    [3] => //www.example.org:8443
+    [authority] => www.example.org:8443
+    [4] => www.example.org:8443
+    [path] => /path/file.php
+    [5] => /path/file.php
+    [6] => ?query1=1&query2=2
+    [query] => query1=1&query2=2
+    [7] => query1=1&query2=2
+    [8] => #fragment
+    [fragment] => fragment
+    [9] => fragment
+)
+Array
+(
+    [0] => https://www.example.org:8443#fragment
+    [1] => https:
+    [scheme] => https
+    [2] => https
+    [3] => //www.example.org:8443
+    [authority] => www.example.org:8443
+    [4] => www.example.org:8443
+    [path] => 
+    [5] => 
+    [6] => 
+    [query] => 
+    [7] => 
+    [8] => #fragment
+    [fragment] => fragment
+    [9] => fragment
+)
+Array
+(
+    [0] => https://www.example.org:8443/path/file.php#fragment
+    [1] => https:
+    [scheme] => https
+    [2] => https
+    [3] => //www.example.org:8443
+    [authority] => www.example.org:8443
+    [4] => www.example.org:8443
+    [path] => /path/file.php
+    [5] => /path/file.php
+    [6] => 
+    [query] => 
+    [7] => 
+    [8] => #fragment
+    [fragment] => fragment
+    [9] => fragment
+)
+Array
+(
+    [0] => https://www.example.org:8443?query1=1&query2=2
+    [1] => https:
+    [scheme] => https
+    [2] => https
+    [3] => //www.example.org:8443
+    [authority] => www.example.org:8443
+    [4] => www.example.org:8443
+    [path] => 
+    [5] => 
+    [6] => ?query1=1&query2=2
+    [query] => query1=1&query2=2
+    [7] => query1=1&query2=2
+)
+Done

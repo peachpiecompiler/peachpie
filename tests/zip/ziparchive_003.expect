@@ -1,0 +1,16 @@
+Array
+(
+    [0] => .
+    [1] => ..
+    [2] => archive
+)
+Array
+(
+    [0] => .
+    [1] => ..
+    [2] => a_file.txt
+    [3] => added_file.txt
+    [4] => added_folder
+    [5] => another_file.txt
+    [6] => folder
+)

@@ -1,0 +1,110 @@
+Array
+(
+    [0] => Hello
+    [1] => friend
+    [2] => you're
+    [3] => looking
+    [4] => good
+    [5] => today
+)
+Array
+(
+    [0] => Hello
+    [6] => friend
+    [14] => you're
+    [21] => looking
+    [38] => good
+    [43] => today
+)
+6
+5
+6
+5
+7
+-0-
+Array
+(
+    [0] => F0o
+    [1] => B4r
+    [2] => s
+    [3] => bar
+    [4] => foo
+)
+-1-
+Array
+(
+    [0] => F0o
+    [1] => B
+    [2] => r
+    [3] => 1s
+    [4] => bar
+    [5] => foo
+)
+-2-
+Array
+(
+    [0] => F0o
+    [1] => B4r
+    [2] => 1s
+    [3] => bar
+    [4] => foo
+)
+-3-
+Array
+(
+    [0] => F
+    [1] => o
+    [2] => B
+    [3] => r
+    [4] => s
+    [5] => bar
+    [6] => foo
+)
+-4-
+Array
+(
+    [0] => F0o
+    [4] => B4r
+    [9] => s
+    [11] => bar
+    [15] => foo
+)
+-5-
+Array
+(
+    [0] => F0o
+    [4] => B
+    [6] => r
+    [8] => 1s
+    [11] => bar
+    [15] => foo
+)
+-6-
+Array
+(
+    [0] => F0o
+    [4] => B4r
+    [8] => 1s
+    [11] => bar
+    [15] => foo
+)
+-7-
+Array
+(
+    [0] => F
+    [2] => o
+    [4] => B
+    [6] => r
+    [9] => s
+    [11] => bar
+    [15] => foo
+)
+-8-
+Array
+(
+    [0] => foo'0
+    [6] => bar-0var
+    [15] => bar-xvar
+    [24] => bar-
+    [29] => var'
+)

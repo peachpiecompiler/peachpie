@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<root xmlns:xi="http://www.w3.org/2001/XInclude">
+<p>First include:</p>
+<firstInclude xmlns:xi="http://www.w3.org/2001/XInclude">
+<p>Somthing...</p>
+</firstInclude>
+<p>Missing file:</p>
+Substituted text for document...
+</root>

@@ -1,0 +1,43 @@
+Array
+(
+    [0] => Array
+        (
+            [id] => 1
+            [post_id] => 2
+        )
+
+    [1] => Array
+        (
+            [id] => 2
+            [post_id] => 1
+        )
+
+    [2] => Array
+        (
+            [id] => 3
+            [post_id] => 2
+        )
+
+)
+Array
+(
+    [0] => Array
+        (
+            [id] => 1
+            [post_id] => 2
+        )
+
+    [1] => Array
+        (
+            [id] => 2
+            [post_id] => 
+        )
+
+    [2] => Array
+        (
+            [id] => 3
+            [post_id] => 2
+        )
+
+)
+Done.

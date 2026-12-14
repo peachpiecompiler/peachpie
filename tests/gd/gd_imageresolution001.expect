@@ -1,0 +1,41 @@
+Resolution of the image:
+Array
+(
+    [0] => 96
+    [1] => 96
+)
+Set x to 0 and y to 0:
+1New resolution:
+Array
+(
+    [0] => 96
+    [1] => 96
+)
+Set x to 1:
+1New resolution:
+Array
+(
+    [0] => 1
+    [1] => 1
+)
+Set x to 96:
+1Set x to 300 and y to 72:
+1New resolution:
+Array
+(
+    [0] => 300
+    [1] => 72
+)
+Set x to 96:
+1New resolution:
+Array
+(
+    [0] => 96
+    [1] => 96
+)
+New resolution:
+Array
+(
+    [0] => 96
+    [1] => 96
+)

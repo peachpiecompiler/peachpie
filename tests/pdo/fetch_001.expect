@@ -1,0 +1,155 @@
+stringify set: yes
+Test with fetch with assoc
+Array
+(
+    [n] => 
+    [i] => 42
+    [r] => 3.14
+    [t] => Lorem Ipsum
+    [b] => Dolor sit amet
+)
+Test with fetchAll with assoc
+Array
+(
+    [0] => Array
+        (
+            [n] => 
+            [i] => 42
+            [r] => 3.14
+            [t] => Lorem Ipsum
+            [b] => Dolor sit amet
+        )
+
+    [1] => Array
+        (
+            [n] => 1
+            [i] => 74
+            [r] => 3.14
+            [t] => Foo
+            [b] => Bar
+        )
+
+)
+Test with fetch with num
+Array
+(
+    [0] => 
+    [1] => 42
+    [2] => 3.14
+    [3] => Lorem Ipsum
+    [4] => Dolor sit amet
+)
+Test with fetchAll with num
+Array
+(
+    [0] => Array
+        (
+            [0] => 
+            [1] => 42
+            [2] => 3.14
+            [3] => Lorem Ipsum
+            [4] => Dolor sit amet
+        )
+
+    [1] => Array
+        (
+            [0] => 1
+            [1] => 74
+            [2] => 3.14
+            [3] => Foo
+            [4] => Bar
+        )
+
+)
+Test with fetch with both
+Array
+(
+    [n] => 
+    [0] => 
+    [i] => 42
+    [1] => 42
+    [r] => 3.14
+    [2] => 3.14
+    [t] => Lorem Ipsum
+    [3] => Lorem Ipsum
+    [b] => Dolor sit amet
+    [4] => Dolor sit amet
+)
+Test with fetchAll with both
+Array
+(
+    [0] => Array
+        (
+            [n] => 
+            [0] => 
+            [i] => 42
+            [1] => 42
+            [r] => 3.14
+            [2] => 3.14
+            [t] => Lorem Ipsum
+            [3] => Lorem Ipsum
+            [b] => Dolor sit amet
+            [4] => Dolor sit amet
+        )
+
+    [1] => Array
+        (
+            [n] => 1
+            [0] => 1
+            [i] => 74
+            [1] => 74
+            [r] => 3.14
+            [2] => 3.14
+            [t] => Foo
+            [3] => Foo
+            [b] => Bar
+            [4] => Bar
+        )
+
+)
+Test with fetch with both (default)
+Array
+(
+    [n] => 
+    [0] => 
+    [i] => 42
+    [1] => 42
+    [r] => 3.14
+    [2] => 3.14
+    [t] => Lorem Ipsum
+    [3] => Lorem Ipsum
+    [b] => Dolor sit amet
+    [4] => Dolor sit amet
+)
+Test with fetchAll with both (default)
+Array
+(
+    [0] => Array
+        (
+            [n] => 
+            [0] => 
+            [i] => 42
+            [1] => 42
+            [r] => 3.14
+            [2] => 3.14
+            [t] => Lorem Ipsum
+            [3] => Lorem Ipsum
+            [b] => Dolor sit amet
+            [4] => Dolor sit amet
+        )
+
+    [1] => Array
+        (
+            [n] => 1
+            [0] => 1
+            [i] => 74
+            [1] => 74
+            [r] => 3.14
+            [2] => 3.14
+            [t] => Foo
+            [3] => Foo
+            [b] => Bar
+            [4] => Bar
+        )
+
+)

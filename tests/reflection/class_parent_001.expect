@@ -1,0 +1,7 @@
+Array
+(
+    [reflection\class_parent_001\bar] => reflection\class_parent_001\bar
+    [reflection\class_parent_001\foo] => reflection\class_parent_001\foo
+)
+I'm reflection\class_parent_001\dad's son
+I'm 

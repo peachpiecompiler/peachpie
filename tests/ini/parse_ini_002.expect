@@ -1,0 +1,65 @@
+Test RAW
+Array
+(
+    [foo] => also bar
+    [1] => intkey
+    [constant] => PHP_CONST_DEFINED_PREVIOUSLY
+    [result] => PHP_CONST_1 | PHP_CONST_2
+    [testempty] => 
+    [testnull] => null
+    [testwithcomments1] => bar
+    [testwithcomments2] => bar #test
+    [normal] => Hello   World   f
+    [quoted] => Hello World
+    [testnum] => 42
+    [testfloat1] => +1.4E-3
+    [testfloat2] => 0.005
+    [booltrue1] => true
+    [booltrue2] => on
+    [booltrue3] => yes
+    [boolfalse1] => false
+    [boolfalse2] => off
+    [boolfalse3] => no
+    [boolfalse4] => none
+)
+Test RAW with section
+Array
+(
+    [foo] => bar
+    [1] => intkey
+    [constant] => PHP_CONST_DEFINED_PREVIOUSLY
+    [result] => PHP_CONST_1 | PHP_CONST_2
+    [testempty] => 
+    [testnull] => null
+    [testwithcomments1] => bar
+    [testwithcomments2] => bar #test
+    [SECTION_TEST_STRING] => Array
+        (
+            [foo] => also bar
+            [normal] => Hello   World   f
+            [quoted] => Hello World
+        )
+
+    [SECTION_TEST_NUMBER] => Array
+        (
+            [testnum] => 42
+            [testfloat1] => +1.4E-3
+            [testfloat2] => 0.005
+        )
+
+    [SECTION_TEST_TRUTHY] => Array
+        (
+            [booltrue1] => true
+            [booltrue2] => on
+            [booltrue3] => yes
+        )
+
+    [SECTION_TEST_FALSY] => Array
+        (
+            [boolfalse1] => false
+            [boolfalse2] => off
+            [boolfalse3] => no
+            [boolfalse4] => none
+        )
+
+)

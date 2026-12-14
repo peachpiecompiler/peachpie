@@ -1,0 +1,50 @@
+Array
+(
+    [it1] => foo
+    [it2] => bar
+)
+Array
+(
+    [it1] => 123
+    [it2] => 456
+)
+Array
+(
+    [it1] => bar
+    [it2] => baz
+)
+Array
+(
+    [it1] => 456
+    [it2] => 789
+)
+Array
+(
+    [it1] => baz
+    [it2] => 
+)
+Array
+(
+    [it1] => 789
+    [it2] => 
+)
+Array
+(
+    [0] => foo
+    [1] => bar
+)
+Array
+(
+    [0] => 123
+    [1] => 456
+)
+Array
+(
+    [0] => bar
+    [1] => baz
+)
+Array
+(
+    [0] => 456
+    [1] => 789
+)

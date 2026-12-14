@@ -1,0 +1,131 @@
+Array
+(
+    [0] => barbaz
+    [1] => 
+    [2] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => barbaz
+        )
+
+    [1] => Array
+        (
+            [0] => 
+        )
+
+    [2] => Array
+        (
+            [0] => bar
+        )
+
+)
+Array
+(
+    [0] => foo
+    [1] => 
+)
+foopub
+Array
+(
+    [0] => foobar
+    [1] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => foobar
+        )
+
+    [1] => Array
+        (
+            [0] => bar
+        )
+
+)
+Array
+(
+    [0] => 
+    [1] => 
+)
+pub
+Array
+(
+    [0] => ar
+    [1] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => ar
+        )
+
+    [1] => Array
+        (
+            [0] => bar
+        )
+
+)
+Array
+(
+    [0] => foob
+    [1] => 
+)
+foobpub
+Array
+(
+    [0] => ar
+    [1] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => ar
+        )
+
+    [1] => Array
+        (
+            [0] => bar
+        )
+
+    [2] => Array
+        (
+            [0] => 
+        )
+
+)
+Array
+(
+    [0] => foob
+    [1] => 
+)
+foobpub
+Array
+(
+    [0] => foobar
+    [1] => bar
+)
+Array
+(
+    [0] => Array
+        (
+            [0] => foobar
+        )
+
+    [1] => Array
+        (
+            [0] => bar
+        )
+
+)
+Array
+(
+    [0] => 
+    [1] => 
+)
+pub

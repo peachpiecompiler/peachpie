@@ -1,0 +1,42 @@
+1
+stdClass Object
+(
+    [prop] => stdClass Object
+        (
+            [prop] => 666
+        )
+
+)
+2
+Array
+(
+    [0] => 666
+)
+3
+Array
+(
+    [1] => stdClass Object
+        (
+            [prop] => 666
+        )
+
+)
+4
+stdClass Object
+(
+    [arr] => Array
+        (
+            [index] => stdClass Object
+                (
+                    [prop] => 666
+                )
+
+        )
+
+)
+5
+Array
+(
+    [index] => 666
+)
+Done.

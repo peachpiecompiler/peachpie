@@ -1,0 +1,6 @@
+http://deki.example.org/@api/deki/site/settingsArray
+(
+    [scheme] => http
+    [host] => deki.example.org
+    [path] => /@api/deki/site/settings
+)

@@ -1,0 +1,118 @@
+|DRWO| # => subdir/../subdir@.
+
+|DRWO| # => subdir/../subdir@..
+
+|DRW| # => subdir/../subdir@subsubdir
+
+|FRW| # => subdir/../subdir@sample_file.txt
+
+
+|DRW| [subsubdir => subdir/../subdir@subsubdir]
+|DRW| subdir/../subdir/subsubdir => subdir/../subdir@subsubdir
+
+|FRW| [sample_file.txt => subdir/../subdir@sample_file.txt]
+|FRW| subdir/../subdir/sample_file.txt => subdir/../subdir@sample_file.txt
+
+
+|DRWO| [. => subdir/../subdir@.]
+|DRW| subdir/../subdir/. => subdir/../subdir@.
+<@.>
+
+|DRWO| [.. => subdir/../subdir@..]
+|DRW| subdir/../subdir/.. => subdir/../subdir@..
+<@..>
+
+|DRW| [subsubdir => subdir/../subdir@subsubdir]
+|DRW| subdir/../subdir/subsubdir => subdir/../subdir@subsubdir
+<@subsubdir>
+
+|FRW| [sample_file.txt => subdir/../subdir@sample_file.txt]
+|FRW| subdir/../subdir/sample_file.txt => subdir/../subdir@sample_file.txt
+<@sample_file.txt>
+
+
+|DRWO| # => <cwd>/subdir@.
+
+|DRWO| # => <cwd>/subdir@..
+
+|DRW| # => <cwd>/subdir@subsubdir
+
+|FRW| # => <cwd>/subdir@sample_file.txt
+
+
+|DRW| [subsubdir => <cwd>/subdir@subsubdir]
+|DRW| <cwd>/subdir/subsubdir => <cwd>/subdir@subsubdir
+
+|FRW| [sample_file.txt => <cwd>/subdir@sample_file.txt]
+|FRW| <cwd>/subdir/sample_file.txt => <cwd>/subdir@sample_file.txt
+
+
+|DRWO| [. => <cwd>/subdir@.]
+|DRW| <cwd>/subdir/. => <cwd>/subdir@.
+<@.>
+
+|DRWO| [.. => <cwd>/subdir@..]
+|DRW| <cwd>/subdir/.. => <cwd>/subdir@..
+<@..>
+
+|DRW| [subsubdir => <cwd>/subdir@subsubdir]
+|DRW| <cwd>/subdir/subsubdir => <cwd>/subdir@subsubdir
+<@subsubdir>
+
+|FRW| [sample_file.txt => <cwd>/subdir@sample_file.txt]
+|FRW| <cwd>/subdir/sample_file.txt => <cwd>/subdir@sample_file.txt
+<@sample_file.txt>
+
+
+|DRWO| # => subdir@.
+
+|DRWO| # => subdir@..
+
+|DRW| # => subdir@subsubdir
+
+|FRW| # => subdir@sample_file.txt
+
+
+|DRW| [subsubdir => subdir@subsubdir]
+|DRW| subdir/subsubdir => subdir@subsubdir
+
+|FRW| [sample_file.txt => subdir@sample_file.txt]
+|FRW| subdir/sample_file.txt => subdir@sample_file.txt
+
+
+|DRWO| [. => subdir@.]
+|DRW| subdir/. => subdir@.
+<@.>
+
+|DRWO| [.. => subdir@..]
+|DRW| subdir/.. => subdir@..
+<@..>
+
+|DRW| [subsubdir => subdir@subsubdir]
+|DRW| subdir/subsubdir => subdir@subsubdir
+<@subsubdir>
+
+|FRW| [sample_file.txt => subdir@sample_file.txt]
+|FRW| subdir/sample_file.txt => subdir@sample_file.txt
+<@sample_file.txt>
+
+
+|DRW| subdir/. => subdir@.
+<@.>
+
+|DRW| subdir/.. => subdir@..
+<@..>
+
+|DRW| subdir/subsubdir/. => subdir/subsubdir@.
+<subsubdir@subsubdir/.>
+
+|DRW| subdir/subsubdir/.. => subdir/subsubdir@..
+<subsubdir@subsubdir/..>
+
+|FRW| subdir/sample_file.txt => subdir@sample_file.txt
+<@sample_file.txt>
+
+|FRW| subdir/subsubdir/other_sample_file.txt => subdir/subsubdir@other_sample_file.txt
+<subsubdir@subsubdir/other_sample_file.txt>
+
+

@@ -1,0 +1,65 @@
+special characters " / # @ < > & ' " 
+"special characters \" \/ # @ < > & ' \" "
+special characters " / # @ < > & ' " 
+Array
+(
+    [0] => 1
+    [1] => 2
+    [2] => 3
+    [3] => 4
+    [4] => Array
+        (
+            [0] => 1
+            [1] => 2
+            [x] => y
+        )
+
+)
+
+[1,2,3,4,{"0":1,"1":2,"x":"y"}]
+Array
+(
+    [0] => 1
+    [1] => 2
+    [2] => 3
+    [3] => 4
+    [4] => Array
+        (
+            [0] => 1
+            [1] => 2
+            [x] => y
+        )
+
+)
+
+Array
+(
+    [a] => 1
+    [b] => 2
+    [c] => 3
+    [d] => 4
+    [e] => 5
+)
+
+{"a":1,"b":2,"c":3,"d":4,"e":5}
+Array
+(
+    [a] => 1
+    [b] => 2
+    [c] => 3
+    [d] => 4
+    [e] => 5
+)
+
+Normal: ["<foo>","'bar'","\"baz\"","&blong&"]
+Tags: ["\u003Cfoo\u003E","'bar'","\"baz\"","&blong&"]
+Apos: ["<foo>","\u0027bar\u0027","\"baz\"","&blong&"]
+Quot: ["<foo>","'bar'","\u0022baz\u0022","&blong&"]
+Amp: ["<foo>","'bar'","\"baz\"","\u0026blong\u0026"]
+All: ["\u003Cfoo\u003E","\u0027bar\u0027","\u0022baz\u0022","\u0026blong\u0026"]
+
+Empty array output as array: []
+Empty array output as object: {}
+
+Non-associative array output as array: [[1,2,3]]
+Non-associative array output as object: {"0":{"0":1,"1":2,"2":3}}Done.

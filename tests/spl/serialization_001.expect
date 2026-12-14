@@ -1,0 +1,215 @@
+foo:
+bar
+0:
+bla
+1:
+Array
+(
+    [baz] => stdClass Object
+        (
+            [foobar] => barfoo
+        )
+
+)
+
+
+Array
+(
+    [0] => 2
+    [1] => Array
+        (
+            [foo] => bar
+            [0] => bla
+            [1] => Array
+                (
+                    [baz] => stdClass Object
+                        (
+                            [foobar] => barfoo
+                        )
+
+                )
+
+        )
+
+    [2] => Array
+        (
+            [blah] => boo
+        )
+
+    [3] => 
+)
+
+O:13:"ArrayIterator":4:{i:0;i:2;i:1;a:3:{s:3:"foo";s:3:"bar";i:0;s:3:"bla";i:1;a:1:{s:3:"baz";O:8:"stdClass":1:{s:6:"foobar";s:6:"barfoo";}}}i:2;a:1:{s:4:"blah";s:3:"boo";}i:3;N;}
+
+foo:
+bar
+0:
+bla
+1:
+Array
+(
+    [baz] => stdClass Object
+        (
+            [foobar] => barfoo
+        )
+
+)
+
+
+foo:
+bar
+0:
+bla
+1:
+Array
+(
+    [baz] => stdClass Object
+        (
+            [foobar] => barfoo
+        )
+
+)
+
+blah:
+boo
+
+Array
+(
+    [0] => 2
+    [1] => Array
+        (
+            [foo] => bar
+            [0] => bla
+            [1] => Array
+                (
+                    [baz] => stdClass Object
+                        (
+                            [foobar] => barfoo
+                        )
+
+                )
+
+            [blah] => boo
+        )
+
+    [2] => Array
+        (
+        )
+
+    [3] => 
+)
+
+O:11:"ArrayObject":4:{i:0;i:2;i:1;a:4:{s:3:"foo";s:3:"bar";i:0;s:3:"bla";i:1;a:1:{s:3:"baz";O:8:"stdClass":1:{s:6:"foobar";s:6:"barfoo";}}s:4:"blah";s:3:"boo";}i:2;a:0:{}i:3;N;}
+
+foo:
+bar
+0:
+bla
+1:
+Array
+(
+    [baz] => stdClass Object
+        (
+            [foobar] => barfoo
+        )
+
+)
+
+blah:
+boo
+
+0:
+stdClass Object
+(
+    [p] => bar
+)
+
+1:
+stdClass Object
+(
+    [p] => blah
+)
+
+
+Array
+(
+    [0] => Array
+        (
+            [0] => stdClass Object
+                (
+                    [p] => bar
+                )
+
+            [1] => foo
+            [2] => stdClass Object
+                (
+                    [p] => blah
+                )
+
+            [3] => 
+        )
+
+    [1] => Array
+        (
+            [foo] => bar
+            [bla] => baz
+        )
+
+)
+
+O:16:"SplObjectStorage":2:{i:0;a:4:{i:0;O:8:"stdClass":1:{s:1:"p";s:3:"bar";}i:1;s:3:"foo";i:2;O:8:"stdClass":1:{s:1:"p";s:4:"blah";}i:3;N;}i:1;a:2:{s:3:"foo";s:3:"bar";s:3:"bla";s:3:"baz";}}
+
+0:
+stdClass Object
+(
+    [p] => bar
+)
+
+1:
+stdClass Object
+(
+    [p] => blah
+)
+
+
+0:
+foo
+1:
+stdClass Object
+(
+    [p] => bar
+)
+
+
+Array
+(
+    [0] => 0
+    [1] => Array
+        (
+            [0] => foo
+            [1] => stdClass Object
+                (
+                    [p] => bar
+                )
+
+        )
+
+    [2] => Array
+        (
+            [foo] => bar
+            [bla] => baz
+        )
+
+)
+
+O:19:"SplDoublyLinkedList":3:{i:0;i:0;i:1;a:2:{i:0;s:3:"foo";i:1;O:8:"stdClass":1:{s:1:"p";s:3:"bar";}}i:2;a:2:{s:3:"foo";s:3:"bar";s:3:"bla";s:3:"baz";}}
+
+0:
+foo
+1:
+stdClass Object
+(
+    [p] => bar
+)
+
+
