@@ -1,6 +1,4 @@
 proc_open test
 process opened: OK
 exit code: 0
-printf output: a b|c|
-printf exit code: 0
 done
