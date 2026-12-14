@@ -437,9 +437,8 @@ namespace Pchp.Library
                     }
                     else
                     {
-                        // "G" format specifier,
-                        // does not append floating point if .0
-                        WriteRaw(obj.ToString(NumberFormatInfo));
+                        // serialize_precision = -1, PHP uses a lowercase exponent here ("1.0e+20")
+                        WriteRaw(Core.Conversions.FormatDouble(obj, -1).Replace('E', 'e'));
                     }
                 }
 
