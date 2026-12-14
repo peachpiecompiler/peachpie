@@ -1,0 +1,45 @@
+filename: ziparchive_001.zip
+numfiles: 3
+Array
+(
+    [name] => testfilephp.txt
+    [index] => 0
+    [size] => 51
+    [comp_size] => 48
+    [comp_method] => 8
+)
+0|testfilephp.txt|0|1
+#1 This is a test string added as testfilephp.txt.
+
+#1 This is a test string added as testfilephp.txt.
+
+#1 This is a test string added as testfilephp.txt.
+
+
+Array
+(
+    [name] => testfilephp2.txt
+    [index] => 1
+    [size] => 52
+    [comp_size] => 49
+    [comp_method] => 8
+)
+1|testfilephp2.txt|1|1
+#2 This is a test string added as testfilephp2.txt.
+
+#2 This is a test string added as testfilephp2.txt.
+
+#2 This is a test string added as testfilephp2.txt.
+
+
+Array
+(
+    [name] => ipsum.txt
+    [index] => 2
+    [size] => 29
+)
+2|ipsum.txt|2|1
+Lorem Ipsum dolor sit amet...
+Lorem Ipsum dolor sit amet...
+Lorem Ipsum dolor sit amet...
+

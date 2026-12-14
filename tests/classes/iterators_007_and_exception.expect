@@ -1,0 +1,7 @@
+Caught in classes\iterators_007_and_exception\Test::rewind()
+Caught in classes\iterators_007_and_exception\Test::current()
+Caught in classes\iterators_007_and_exception\Test::key()
+Current
+Caught in classes\iterators_007_and_exception\Test::next()
+Caught in classes\iterators_007_and_exception\Test::valid()
+Done

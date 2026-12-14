@@ -1,0 +1,16 @@
+'42' is numeric
+1337 is numeric
+1337 is numeric
+1337 is numeric
+1337 is numeric
+'0x539' is not numeric
+'02471' is numeric
+'0b10100111001' is not numeric
+'1337e0' is numeric
+'not numeric' is not numeric
+array (
+) is not numeric
+9.1 is numeric
+NULL is not numeric
+'0xcaffe' is not numeric
+Done.

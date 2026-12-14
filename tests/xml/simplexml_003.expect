@@ -1,0 +1,28 @@
+===Property===
+object
+{
+  'elem1' => 
+  object
+  {
+  }
+}
+===Array===
+object
+{
+}
+object
+{
+}
+===Set===
+object
+{
+}
+object
+{
+}
+===Unset===
+NULL
+NULL
+===Misc.===
+integer(4)
+integer(4)

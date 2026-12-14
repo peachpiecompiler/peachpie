@@ -1,0 +1,35 @@
+array enumeration using current(), prev(), reset(), end():
+ first: 1
+ end: {array}
+array enumeration using current(), prev(), reset(), end():
+     first: 4
+     end: {array}
+array enumeration using current(), prev(), reset(), end():
+         first: 7
+         end: 9
+        2: 9
+    2: 6
+    1: 5
+    0: 4
+2: 3
+1: 2
+0: 1
+Array
+(
+    [1] => 2
+    [3] => Array
+        (
+            [0] => 4
+            [1] => 5
+            [2] => 6
+            [3] => Array
+                (
+                    [0] => 7
+                    [1] => 8
+                    [2] => 9
+                )
+
+        )
+
+    [4] => end
+)

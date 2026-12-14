@@ -1,0 +1,144 @@
+functions\__call_001\X::__callStatic
+nonexistingfooArray
+(
+    [0] => 1
+    [1] => 2
+    [2] => 3
+)
+nonexistingfoofunctions\__call_001\X::__callStatic
+nonexisting2Array
+(
+    [0] => 10
+    [1] => 20
+    [2] => 30
+)
+nonexisting2functions\__call_001\X::__callStatic
+nonexistingfooArray
+(
+    [0] => 1
+    [1] => 2
+    [2] => 3
+)
+nonexistingfoofunctions\__call_001\X::__callStatic
+nonexistingfoo2Array
+(
+    [0] => 4
+)
+nonexistingfoo2functions\__call_001\X::__callStatic
+nonexisting3Array
+(
+    [0] => a
+    [1] => b
+    [2] => c
+)
+nonexisting3functions\__call_001\X::__callStatic
+nonexistingstaticArray
+(
+)
+nonexistingstaticfunctions\__call_001\X::bar
+functions\__call_001\X::__call
+bar3Array
+(
+    [0] => hello
+    [1] => 1
+    [2] => 2
+    [3] => 3
+    [4] => 4
+    [5] => 5
+    [6] => 6
+    [7] => 7
+    [8] => 8
+    [9] => 9
+)
+functions\__call_001\X::bar2
+xxxbar3functions\__call_001\X::__call
+non_existing_funcArray
+(
+    [0] => 1
+    [1] => 2
+    [2] => 3
+)
+non_existing_funcfunctions\__call_001\X::__call
+fooArray
+(
+    [0] => 5
+    [1] => 6
+    [2] => 7
+)
+foofunctions\__call_001\X::bar
+functions\__call_001\X::__call
+bar3Array
+(
+    [0] => hello
+    [1] => 1
+    [2] => 2
+    [3] => 3
+    [4] => 4
+    [5] => 5
+    [6] => 6
+    [7] => 7
+    [8] => 8
+    [9] => 9
+)
+functions\__call_001\X::bar2
+xxxbar3functions\__call_001\X::__call
+nonexisting4Array
+(
+    [0] => 9
+    [1] => 8
+    [2] => 7
+)
+nonexisting4functions\__call_001\X::bar
+functions\__call_001\X::__call
+bar3Array
+(
+    [0] => hello
+    [1] => 1
+    [2] => 2
+    [3] => 3
+    [4] => 4
+    [5] => 5
+    [6] => 6
+    [7] => 7
+    [8] => 8
+    [9] => 9
+)
+functions\__call_001\X::bar2
+xxxbar3functions\__call_001\X::__call
+nonexisting5Array
+(
+    [0] => 333
+    [1] => 666
+    [2] => 999
+)
+nonexisting5functions\__call_001\Z::zoo
+functions\__call_001\X::bar
+functions\__call_001\X::__call
+bar3Array
+(
+    [0] => hello
+    [1] => 1
+    [2] => 2
+    [3] => 3
+    [4] => 4
+    [5] => 5
+    [6] => 6
+    [7] => 7
+    [8] => 8
+    [9] => 9
+)
+functions\__call_001\X::bar2
+xxxfunctions\__call_001\Z::zoo2
+functions\__call_001\X::__call
+nonexistingzooArray
+(
+    [0] => 8
+    [1] => 8
+    [2] => 8
+)
+functions\__call_001\X::__call
+nonexisting1Array
+(
+    [0] => 3
+)
+bar3zoo2/nonexistingzoononexisting1

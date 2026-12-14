@@ -1,0 +1,54 @@
+Array
+(
+    [0] => 5
+    [1] => 5
+    [2] => 5
+)
+Array
+(
+    [test] => test
+    [0] => foo
+    [1] => foo
+)
+Array
+(
+    [0] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+    [1] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+    [2] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+)
+Array
+(
+    [0] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+    [1] => Array
+        (
+            [foo] => notbar
+            [bar] => foo
+        )
+
+    [2] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+)

@@ -1,0 +1,23 @@
+stdClass Object
+(
+    [a] => 123
+    [b] => Array
+        (
+            [0] => 1
+            [1] => 2
+            [2] => 3
+        )
+
+)
+O:8:"stdClass":2:{s:1:"a";i:123;s:1:"b";a:3:{i:0;i:1;i:1;i:2;i:2;i:3;}}stdClass Object
+(
+    [a] => 123
+    [b] => Array
+        (
+            [0] => 1
+            [1] => 2
+            [2] => 3
+        )
+
+)
+Done

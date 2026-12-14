@@ -1,0 +1,36 @@
+Name:               archive/a_file.txt
+Actual Filesize:    27
+Compressed Size:    27
+File Contents:
+Lorem Ipsum dolor sit amet.
+
+Name:               archive/another_file.txt
+Actual Filesize:    27
+Compressed Size:    27
+File Contents:
+Consecteurer alibiscit elit
+
+Name:               archive/folder/
+Actual Filesize:    0
+Compressed Size:    0
+File Contents:
+
+
+Name:               archive/folder/a_file.txt
+Actual Filesize:    27
+Compressed Size:    27
+File Contents:
+Lorem Ipsum dolor sit amet.
+
+Name:               archive/added_file.txt
+Actual Filesize:    49
+Compressed Size:    45
+File Contents:
+added_file and added_folder should be listed last
+
+Name:               archive/added_folder/added_folder_file.txt
+Actual Filesize:    9
+Compressed Size:    9
+File Contents:
+Blah blah
+

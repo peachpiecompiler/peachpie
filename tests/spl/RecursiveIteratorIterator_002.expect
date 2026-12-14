@@ -1,0 +1,54 @@
+spl\RecursiveIteratorIterator_002\X::rewind; spl\RecursiveIteratorIterator_002\X::beginIteration; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::callGetChildren; spl\RecursiveIteratorIterator_002\X::beginChildren; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::callGetChildren; spl\RecursiveIteratorIterator_002\X::beginChildren; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::endChildren; spl\RecursiveIteratorIterator_002\X::endChildren; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::endIteration; Array
+(
+    [0] => Zero
+    [name] => Adil
+    [city] => Dubai
+    [int] => 971
+    [tel] => 12345487
+    [] => nothing
+)
+spl\RecursiveIteratorIterator_002\X::rewind; spl\RecursiveIteratorIterator_002\X::beginIteration; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callGetChildren; spl\RecursiveIteratorIterator_002\X::beginChildren; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callGetChildren; spl\RecursiveIteratorIterator_002\X::beginChildren; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::endChildren; spl\RecursiveIteratorIterator_002\X::endChildren; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::endIteration; Array
+(
+    [0] => Zero
+    [name] => Adil
+    [address] => Array
+        (
+            [city] => Dubai
+            [tel] => Array
+                (
+                    [int] => 971
+                    [tel] => 12345487
+                )
+
+        )
+
+    [city] => Dubai
+    [tel] => 12345487
+    [int] => 971
+    [] => nothing
+)
+spl\RecursiveIteratorIterator_002\X::rewind; spl\RecursiveIteratorIterator_002\X::beginIteration; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::callGetChildren; spl\RecursiveIteratorIterator_002\X::beginChildren; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::callGetChildren; spl\RecursiveIteratorIterator_002\X::beginChildren; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::endChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::endChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::callHasChildren; spl\RecursiveIteratorIterator_002\X::nextElement; spl\RecursiveIteratorIterator_002\X::current; spl\RecursiveIteratorIterator_002\X::next; spl\RecursiveIteratorIterator_002\X::endIteration; Array
+(
+    [0] => Zero
+    [name] => Adil
+    [city] => Dubai
+    [int] => 971
+    [tel] => Array
+        (
+            [int] => 971
+            [tel] => 12345487
+        )
+
+    [address] => Array
+        (
+            [city] => Dubai
+            [tel] => Array
+                (
+                    [int] => 971
+                    [tel] => 12345487
+                )
+
+        )
+
+    [] => nothing
+)

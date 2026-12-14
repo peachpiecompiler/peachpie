@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<root xmlns:xi="http://www.w3.org/2001/XInclude">
+<p>First include(without other tags):</p>
+
+<firstInclude xmlns:xi="http://www.w3.org/2001/XInclude" no="b">
+<p>Somthing...</p>
+
+<firstInclude no="c">
+<p>ok</p>
+</firstInclude>
+
+</firstInclude>
+<firstInclude xmlns:xi="http://www.w3.org/2001/XInclude" no="b">
+<p>Somthing...</p>
+
+<firstInclude no="c">
+<p>ok</p>
+</firstInclude>
+
+</firstInclude>
+
+
+<p>Missing file(with other tags):</p>
+Substituted text for document...
+<firstInclude xmlns:xi="http://www.w3.org/2001/XInclude" no="b">
+<p>Somthing...</p>
+
+<firstInclude no="c">
+<p>ok</p>
+</firstInclude>
+
+</firstInclude>
+
+</root>

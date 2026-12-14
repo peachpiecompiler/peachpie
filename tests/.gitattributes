@@ -1,0 +1,4 @@
+# Expected output is compared byte by byte with PeachPie's output:
+# never convert line endings, neither in the expected files nor in the scripts and data files that produce them.
+* text=auto eol=lf
+*.expect -text

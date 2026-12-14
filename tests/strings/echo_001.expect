@@ -1,0 +1,8 @@
+Hello WorldThis spans
+multiple lines. The newlines will be 
+output as wellThis spans
+multiple lines. The newlines will be
+output as well.Escaping characters is done "Like this".foo is foobarfoo is $foofoobarfoobarbarbazthis is foo !This string was made with multiple parameters.
+This string was made with concatenation.
+truetrue
+SHORT TAG SYNTAX: 1

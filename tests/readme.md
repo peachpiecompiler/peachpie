@@ -1,22 +1,45 @@
 
-This folder contains test files that we compile and run using Peachpie. Eventually the output is compared with what regular PHP returns.
+This folder contains test files that we compile and run using Peachpie. The output is compared with the expected output checked in next to each script, produced by regular PHP.
 
 ## How to run
 
-The tests run automatically on our build servers.
-
-To run the tests locally, use `vstest` (Visual Studio 2017+) or `dotnet test` (.NET Core 1.1). The test project is located in `/src/Tests/Peachpie.ScriptTests`.
+To run the tests locally, use `dotnet test` (or Visual Studio). The test project is located in `/src/Tests/Peachpie.ScriptTests`.
 
 Example:
 1. `cd ../src/Tests/Peachpie.ScriptTests`
-2. `dotnet restore`
-3. `dotnet test`
+2. `dotnet test`
 
-## Comparing with PHP
+PHP is not needed to run the tests.
 
-Optionally, the test runner will try to run the `php` command locally. If you have PHP installed, ensure your  `php` command corresponds to *PHP version 7* or newer or the version you would like to compare with Peachpie.
+## Expected output
 
-In case an older version of PHP is installed on your system, some PHP7 specific tests will *fail*.
+Each test script has its expected output checked in next to it:
+
+- `name.php` - the test,
+- `name.expect` - expected output when the script is compiled for the default language version (PHP 8.4),
+- `name.lang-X.Y.expect` - expected output when the script is compiled for language version X.Y (e.g. `name.lang-7.4.expect`).
+
+The runner compiles and runs the script once per expected file, with that language version, and compares PeachPie's output with the file byte by byte.
+A script without any expected file fails. On Windows, `\r\n` in PeachPie's output is compared as `\n`, since the expected files are generated with `PHP_EOL` = `\n`.
+
+Expected files are produced by a real PHP of the matching version, never written by hand.
+Most `.expect` files come from PHP 8.4.23 (static build from static-php.dev). Exceptions, recorded here so they can be regenerated:
+
+- `xml/xslt_*`, `xml/bug_26384`, `xml/bug_33853`, `gettext/gettext_001`, `openssl/openssl_encrypt_002`, `openssl/openssl_decrypt_002`, `openssl/openssl_digest`:
+  PHP 8.4.28 (Debian packages) with the `xsl` and `gettext` extensions, the OpenSSL legacy provider enabled (DES, MD4),
+  the locales `cs_CZ`, `sk_SK`, `en_GB` and no `LANGUAGE` environment variable.
+- `*.lang-7.4.expect`: PHP 7.4.33 (Debian packages); `*.lang-8.0.expect`: PHP 8.0.30 (static build). These tests are about behaviour of that PHP version.
+
+## How to add a test
+
+1. Write `tests/<area>/<name>.php` (see the guidelines below).
+2. Generate its expected output with real PHP; the tool runs PHP in the script's directory with errors hidden:
+   - `python3 tests/make-expect.py --php /path/to/php8.4 tests/<area>/<name>.php` writes `<name>.expect`,
+   - `python3 tests/make-expect.py --php /path/to/php7.4 --lang 7.4 tests/<area>/<name>.php` writes `<name>.lang-7.4.expect`.
+   The PHP version must match the language version of the file (use `--force` to override).
+   `--check` reports missing or different expected files without writing them.
+3. Check the expected file is deterministic: no absolute paths, current time or random values in the output.
+4. Commit the script together with its expected file(s).
 
 ## Guidelines
 

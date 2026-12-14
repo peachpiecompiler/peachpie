@@ -1,0 +1,25 @@
+MyArrayIterator constructed with magic_no = 42
+MyFilterIterator constructed with magic_no = 42
+Array
+(
+    [0] => 0
+    [1] => 1
+    [2] => 2
+)
+true
+MyArrayIterator constructed with magic_no = -1
+MyFilterIterator constructed with magic_no = -1
+classes\iterators_008\MyFilterIterator
+classes\iterators_008\MyArrayIterator
+classes\iterators_008\MyArrayIterator
+not identical
+not identical
+Array
+(
+    [0] => 0
+    [1] => 1
+    [2] => 2
+)
+
+2
+false

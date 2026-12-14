@@ -1,0 +1,103 @@
+Array
+(
+    [foo] => spl\RegexIterator_001\A Object
+        (
+        )
+
+    [2] => 832
+    [3] => 8123
+    [4] => 8.12
+)
+Array
+(
+)
+Array
+(
+    [bar] => 456
+    [baz] => 789
+)
+Array
+(
+    [foo] => 123
+    [bar] => 456
+    [baz] => 789
+)
+Array
+(
+    [foo] => 123
+)
+Array
+(
+    [1] => Array
+        (
+            [0] => bar
+            [1] => r
+        )
+
+    [2] => Array
+        (
+            [0] => baz
+            [1] => z
+        )
+
+)
+Array
+(
+    [2] => Array
+        (
+            [0] => Array
+                (
+                    [0] => bar
+                )
+
+            [1] => Array
+                (
+                    [0] => r
+                )
+
+        )
+
+    [3] => Array
+        (
+            [0] => Array
+                (
+                    [0] => baz
+                    [1] => bar
+                )
+
+            [1] => Array
+                (
+                    [0] => z
+                    [1] => r
+                )
+
+        )
+
+)
+Array
+(
+    [2] => Array
+        (
+            [0] => b
+            [1] => r
+        )
+
+    [3] => Array
+        (
+            [0] => b
+            [1] => zb
+            [2] => r
+        )
+
+)
+Array
+(
+    [2] => br
+    [3] => bzbr
+)
+Array
+(
+    [0] => 1:test
+    [1] => 2:test
+    [2] => 3:test
+)

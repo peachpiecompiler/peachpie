@@ -1,0 +1,33 @@
+Checking format with date_diff null
+integer=0
+0
+0
+0 month, 0 days, 00 mins
+Checking format with date_diff negative
+integer=4
+-4
+-4
+0 month, 4 days, 00 mins
+
+Checking format with date_diff positive
+integer=2
+2
+2
+0 month, 2 days, 00 mins
+
+Checking format with date_diff complex
+integer=20
+-20
+-20
+0 month, 20 days, 04 mins
+
+Checking format with date_diff complex with time
+integer=195
+195
+
+Checking format without date_diff = (unknown)
+boolean=
+(unknown)
+2
+0 month, 2 days, 00 mins
+

@@ -1,0 +1,238 @@
+Test with Fetch with assoc & group
+Array
+(
+    [a] => 1
+    [n] => 
+    [i] => 42
+    [r] => 3.14
+    [t] => Lorem Ipsum
+    [b] => Dolor sit amet
+)
+Test with FetchAll with assoc & group
+Array
+(
+    [1] => Array
+        (
+            [0] => Array
+                (
+                    [n] => 
+                    [i] => 42
+                    [r] => 3.14
+                    [t] => Lorem Ipsum
+                    [b] => Dolor sit amet
+                )
+
+            [1] => Array
+                (
+                    [n] => 2
+                    [i] => 74
+                    [r] => 3.1425
+                    [t] => Foo
+                    [b] => Bar
+                )
+
+        )
+
+    [2] => Array
+        (
+            [0] => Array
+                (
+                    [n] => 
+                    [i] => 42
+                    [r] => 3.14
+                    [t] => Lorem Ipsum
+                    [b] => Dolor sit amet
+                )
+
+        )
+
+)
+Test with Fetch with num & group
+Array
+(
+    [0] => 1
+    [1] => 
+    [2] => 42
+    [3] => 3.14
+    [4] => Lorem Ipsum
+    [5] => Dolor sit amet
+)
+Test with FetchAll with num & group
+Array
+(
+    [1] => Array
+        (
+            [0] => Array
+                (
+                    [0] => 
+                    [1] => 42
+                    [2] => 3.14
+                    [3] => Lorem Ipsum
+                    [4] => Dolor sit amet
+                )
+
+            [1] => Array
+                (
+                    [0] => 2
+                    [1] => 74
+                    [2] => 3.1425
+                    [3] => Foo
+                    [4] => Bar
+                )
+
+        )
+
+    [2] => Array
+        (
+            [0] => Array
+                (
+                    [0] => 
+                    [1] => 42
+                    [2] => 3.14
+                    [3] => Lorem Ipsum
+                    [4] => Dolor sit amet
+                )
+
+        )
+
+)
+Test with Fetch with both (default) & group
+Array
+(
+    [a] => 1
+    [0] => 1
+    [n] => 
+    [1] => 
+    [i] => 42
+    [2] => 42
+    [r] => 3.14
+    [3] => 3.14
+    [t] => Lorem Ipsum
+    [4] => Lorem Ipsum
+    [b] => Dolor sit amet
+    [5] => Dolor sit amet
+)
+Test with FetchAll with both (default) & group
+Array
+(
+    [1] => Array
+        (
+            [0] => Array
+                (
+                    [n] => 
+                    [1] => 
+                    [i] => 42
+                    [2] => 42
+                    [r] => 3.14
+                    [3] => 3.14
+                    [t] => Lorem Ipsum
+                    [4] => Lorem Ipsum
+                    [b] => Dolor sit amet
+                    [5] => Dolor sit amet
+                )
+
+            [1] => Array
+                (
+                    [n] => 2
+                    [1] => 2
+                    [i] => 74
+                    [2] => 74
+                    [r] => 3.1425
+                    [3] => 3.1425
+                    [t] => Foo
+                    [4] => Foo
+                    [b] => Bar
+                    [5] => Bar
+                )
+
+        )
+
+    [2] => Array
+        (
+            [0] => Array
+                (
+                    [n] => 
+                    [1] => 
+                    [i] => 42
+                    [2] => 42
+                    [r] => 3.14
+                    [3] => 3.14
+                    [t] => Lorem Ipsum
+                    [4] => Lorem Ipsum
+                    [b] => Dolor sit amet
+                    [5] => Dolor sit amet
+                )
+
+        )
+
+)
+Test with Fetch with both & group
+Array
+(
+    [a] => 1
+    [0] => 1
+    [n] => 
+    [1] => 
+    [i] => 42
+    [2] => 42
+    [r] => 3.14
+    [3] => 3.14
+    [t] => Lorem Ipsum
+    [4] => Lorem Ipsum
+    [b] => Dolor sit amet
+    [5] => Dolor sit amet
+)
+Test with FetchAll with both & group
+Array
+(
+    [1] => Array
+        (
+            [0] => Array
+                (
+                    [n] => 
+                    [1] => 
+                    [i] => 42
+                    [2] => 42
+                    [r] => 3.14
+                    [3] => 3.14
+                    [t] => Lorem Ipsum
+                    [4] => Lorem Ipsum
+                    [b] => Dolor sit amet
+                    [5] => Dolor sit amet
+                )
+
+            [1] => Array
+                (
+                    [n] => 2
+                    [1] => 2
+                    [i] => 74
+                    [2] => 74
+                    [r] => 3.1425
+                    [3] => 3.1425
+                    [t] => Foo
+                    [4] => Foo
+                    [b] => Bar
+                    [5] => Bar
+                )
+
+        )
+
+    [2] => Array
+        (
+            [0] => Array
+                (
+                    [n] => 
+                    [1] => 
+                    [i] => 42
+                    [2] => 42
+                    [r] => 3.14
+                    [3] => 3.14
+                    [t] => Lorem Ipsum
+                    [4] => Lorem Ipsum
+                    [b] => Dolor sit amet
+                    [5] => Dolor sit amet
+                )
+
+        )
+
+)

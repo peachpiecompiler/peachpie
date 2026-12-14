@@ -1,0 +1,222 @@
+Test default
+Array
+(
+    [foo] => also bar
+    [1] => intkey
+    [constant] => FOOBAR
+    [result] => 7
+    [result2] => 2
+    [result3] => -6
+    [result4] => 3
+    [testempty] => 
+    [testnull] => 
+    [testwithcomments1] => bar
+    [testwithcomments2] => bar #test
+    [key with spaces] => bar
+    [normal] => Hello World
+    [quoted] => Hello World
+    [quoted_with_apos] => it's a wonderful world
+    [apostrophed] => Hello World
+    [apostrophed_with_quotes] => Hello "world"
+    [quoted_multiline] => line1
+line2
+line3
+    [quoted_escaped] => it work's "fine"!
+    [quoted_escaped_multiline] => it work's "fine" !
+this "way" it work's
+fine!
+    [testnum] => 42
+    [testfloat1] => +1.4E-3
+    [testfloat2] => 0.005
+    [booltrue1] => 1
+    [booltrue2] => 1
+    [booltrue3] => 1
+    [boolfalse1] => 
+    [boolfalse2] => 
+    [boolfalse3] => 
+    [boolfalse4] => 
+    [arr] => Array
+        (
+            [0] => a
+            [1] => b
+            [2] => c
+        )
+
+)
+Test default with section
+Array
+(
+    [foo] => bar
+    [1] => intkey
+    [constant] => FOOBAR
+    [result] => 7
+    [result2] => 2
+    [result3] => -6
+    [result4] => 3
+    [testempty] => 
+    [testnull] => 
+    [testwithcomments1] => bar
+    [testwithcomments2] => bar #test
+    [key with spaces] => bar
+    [SECTION_TEST_STRING] => Array
+        (
+            [foo] => also bar
+            [normal] => Hello World
+            [quoted] => Hello World
+            [quoted_with_apos] => it's a wonderful world
+            [apostrophed] => Hello World
+            [apostrophed_with_quotes] => Hello "world"
+            [quoted_multiline] => line1
+line2
+line3
+            [quoted_escaped] => it work's "fine"!
+            [quoted_escaped_multiline] => it work's "fine" !
+this "way" it work's
+fine!
+        )
+
+    [SECTION_TEST_NUMBER] => Array
+        (
+            [testnum] => 42
+            [testfloat1] => +1.4E-3
+            [testfloat2] => 0.005
+        )
+
+    [SECTION_TEST_TRUTHY] => Array
+        (
+            [booltrue1] => 1
+            [booltrue2] => 1
+            [booltrue3] => 1
+        )
+
+    [SECTION_TEST_FALSY] => Array
+        (
+            [boolfalse1] => 
+            [boolfalse2] => 
+            [boolfalse3] => 
+            [boolfalse4] => 
+        )
+
+    [SECTION_ARRAY] => Array
+        (
+            [arr] => Array
+                (
+                    [0] => a
+                    [1] => b
+                    [2] => c
+                )
+
+        )
+
+)
+Test NORMAL
+Array
+(
+    [foo] => also bar
+    [1] => intkey
+    [constant] => FOOBAR
+    [result] => 7
+    [result2] => 2
+    [result3] => -6
+    [result4] => 3
+    [testempty] => 
+    [testnull] => 
+    [testwithcomments1] => bar
+    [testwithcomments2] => bar #test
+    [key with spaces] => bar
+    [normal] => Hello World
+    [quoted] => Hello World
+    [quoted_with_apos] => it's a wonderful world
+    [apostrophed] => Hello World
+    [apostrophed_with_quotes] => Hello "world"
+    [quoted_multiline] => line1
+line2
+line3
+    [quoted_escaped] => it work's "fine"!
+    [quoted_escaped_multiline] => it work's "fine" !
+this "way" it work's
+fine!
+    [testnum] => 42
+    [testfloat1] => +1.4E-3
+    [testfloat2] => 0.005
+    [booltrue1] => 1
+    [booltrue2] => 1
+    [booltrue3] => 1
+    [boolfalse1] => 
+    [boolfalse2] => 
+    [boolfalse3] => 
+    [boolfalse4] => 
+    [arr] => Array
+        (
+            [0] => a
+            [1] => b
+            [2] => c
+        )
+
+)
+Test NORMAL with section
+Array
+(
+    [foo] => bar
+    [1] => intkey
+    [constant] => FOOBAR
+    [result] => 7
+    [result2] => 2
+    [result3] => -6
+    [result4] => 3
+    [testempty] => 
+    [testnull] => 
+    [testwithcomments1] => bar
+    [testwithcomments2] => bar #test
+    [key with spaces] => bar
+    [SECTION_TEST_STRING] => Array
+        (
+            [foo] => also bar
+            [normal] => Hello World
+            [quoted] => Hello World
+            [quoted_with_apos] => it's a wonderful world
+            [apostrophed] => Hello World
+            [apostrophed_with_quotes] => Hello "world"
+            [quoted_multiline] => line1
+line2
+line3
+            [quoted_escaped] => it work's "fine"!
+            [quoted_escaped_multiline] => it work's "fine" !
+this "way" it work's
+fine!
+        )
+
+    [SECTION_TEST_NUMBER] => Array
+        (
+            [testnum] => 42
+            [testfloat1] => +1.4E-3
+            [testfloat2] => 0.005
+        )
+
+    [SECTION_TEST_TRUTHY] => Array
+        (
+            [booltrue1] => 1
+            [booltrue2] => 1
+            [booltrue3] => 1
+        )
+
+    [SECTION_TEST_FALSY] => Array
+        (
+            [boolfalse1] => 
+            [boolfalse2] => 
+            [boolfalse3] => 
+            [boolfalse4] => 
+        )
+
+    [SECTION_ARRAY] => Array
+        (
+            [arr] => Array
+                (
+                    [0] => a
+                    [1] => b
+                    [2] => c
+                )
+
+        )
+
+)

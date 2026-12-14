@@ -1,0 +1,42 @@
+classes\iterators_003\c::getIterator
+classes\iterators_003\c_iter::__construct
+classes\iterators_003\c_iter::rewind
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+continue outer
+classes\iterators_003\c_iter::next
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+classes\iterators_003\c::getIterator
+classes\iterators_003\c_iter::__construct
+classes\iterators_003\c_iter::rewind
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+double:1:0
+classes\iterators_003\c_iter::next
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+continue inner
+classes\iterators_003\c_iter::next
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+break inner
+classes\iterators_003\c_iter::next
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+classes\iterators_003\c::getIterator
+classes\iterators_003\c_iter::__construct
+classes\iterators_003\c_iter::rewind
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+double:2:0
+classes\iterators_003\c_iter::next
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+continue inner
+classes\iterators_003\c_iter::next
+classes\iterators_003\c_iter::valid = true
+classes\iterators_003\c_iter::current
+break inner
+break outer
+Done

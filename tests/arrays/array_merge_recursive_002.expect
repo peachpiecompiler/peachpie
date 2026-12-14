@@ -1,0 +1,60 @@
+Array
+(
+    [foo] => bar
+    [range] => Array
+        (
+            [px] => Array
+                (
+                    [min] => 0
+                    [max] => 100
+                    [step] => 1
+                )
+
+        )
+
+    [0] => 42
+)
+Array
+(
+    [0] => 24
+    [range] => Array
+        (
+            [px] => Array
+                (
+                    [min] => 1
+                    [max] => 200
+                )
+
+        )
+
+    [baz] => baz
+)
+Array
+(
+    [foo] => bar
+    [range] => Array
+        (
+            [px] => Array
+                (
+                    [min] => Array
+                        (
+                            [0] => 0
+                            [1] => 1
+                        )
+
+                    [max] => Array
+                        (
+                            [0] => 100
+                            [1] => 200
+                        )
+
+                    [step] => 5
+                )
+
+        )
+
+    [0] => 42
+    [1] => 24
+    [baz] => baz
+    [other] => other
+)

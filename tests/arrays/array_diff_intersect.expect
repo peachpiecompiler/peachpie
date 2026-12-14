@@ -1,0 +1,52 @@
+Array
+(
+)
+Array
+(
+    [a] => green
+    [2] => blue
+    [3] => blue
+    [4] => blue
+)
+Array
+(
+    [2] => hello
+)
+Array
+(
+    [b] => green
+    [3] => blue
+)
+Array
+(
+    [a] => green
+    [0] => red
+)
+Array
+(
+    [3] => blue
+)
+Array
+(
+    [2] => hello
+)
+Array
+(
+    [3] => blue
+)
+Array
+(
+    [0] => 1
+    [1] => 2
+    [2] => 3
+)
+Array
+(
+)
+Array
+(
+    [2] => 3
+)
+Array
+(
+)

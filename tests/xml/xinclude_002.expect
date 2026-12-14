@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<root xmlns:xi="http://www.w3.org/2001/XInclude">
+<p>First include:</p>
+<p>
+<firstInclude xmlns:xi="http://www.w3.org/2001/XInclude" no="b">
+<p>Recursive include</p>
+<p>
+<IncludeFile xmlns:xi="http://www.w3.org/2001/XInclude" no="c">
+<p>Ok
+<IncludeFile no="d">
+<p>Ok</p>
+</IncludeFile>
+</p>
+</IncludeFile>
+</p>
+</firstInclude>
+Text in include parent tag
+</p>
+<p>Second include:</p>
+<IncludeFile xmlns:xi="http://www.w3.org/2001/XInclude" no="c">
+<p>Ok
+<IncludeFile no="d">
+<p>Ok</p>
+</IncludeFile>
+</p>
+</IncludeFile>
+</root>

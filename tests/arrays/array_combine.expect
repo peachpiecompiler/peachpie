@@ -1,0 +1,68 @@
+Array
+(
+    [A] => W
+    [B] => X
+    [C] => Y
+    [D] => Z
+)
+Array
+(
+    [A] => W
+    [B] => X
+    [C] => Y
+    [D] => Z
+)
+Array
+(
+    [A] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+    [B] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+    [C] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+    [D] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+)
+Array
+(
+    [A] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+    [B] => Array
+        (
+            [foo] => notbar
+            [bar] => foo
+        )
+
+    [C] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+    [D] => Array
+        (
+            [foo] => bar
+            [bar] => foo
+        )
+
+)
