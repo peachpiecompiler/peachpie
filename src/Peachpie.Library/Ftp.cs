@@ -38,28 +38,6 @@ namespace Pchp.Library
         #region FtpResource
 
         /// <summary>
-        /// <see cref="FtpClient"/> that can read the server's features again.
-        /// </summary>
-        sealed class PhpFtpClient : FtpClient
-        {
-            public PhpFtpClient(string host) : base(host) { }
-
-            /// <summary>
-            /// Reads the server's features (FEAT) again. <see cref="FtpClient.Connect()"/> reads them before login,
-            /// and a server may list some of them (e.g. SIZE, MDTM, MLSD) only after login.
-            /// </summary>
-            public void RefreshFeatures()
-            {
-                var reply = Execute("FEAT");
-                if (reply.Success && reply.InfoMessages != null)
-                {
-                    Capabilities.Clear();
-                    GetFeatures(reply);
-                }
-            }
-        }
-
-        /// <summary>
         /// Context of ftp session
         /// </summary>
         internal class FtpResource : PhpResource
@@ -209,7 +187,7 @@ namespace Pchp.Library
         [return: CastToFalse]
         public static PhpResource ftp_connect(string host, int port = 21, int timeout = 90)
         {
-            var client = new PhpFtpClient(host);
+            var client = new FtpClient(host);
 
             return Connect(client, port, timeout);
         }
@@ -261,7 +239,7 @@ namespace Pchp.Library
         [return: CastToFalse]
         public static PhpResource ftp_ssl_connect(string host, int port = 21, int timeout = 90)
         {
-            var client = new PhpFtpClient(host)
+            var client = new FtpClient(host)
             {
                 // Ssl configuration
                 EncryptionMode = FtpEncryptionMode.Explicit,
@@ -304,8 +282,6 @@ namespace Pchp.Library
 
             if (reply.Success)
             {
-                // features listed only after login
-                ((PhpFtpClient)resource.Client).RefreshFeatures();
                 return true;
             }
             else
