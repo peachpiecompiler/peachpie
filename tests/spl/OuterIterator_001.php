@@ -9,30 +9,42 @@ class NoDotFilterIterator extends \FilterIterator
   }
 }
 
+// directory listing order is not deterministic, print each listing sorted
+function sorted_echo(array $lines) {
+  sort($lines);
+  echo implode("", $lines);
+}
+
 function test() {
   $dirIt = new \DirectoryIterator("subdir");
   $filtIt = new NoDotFilterIterator($dirIt);
 
+  $lines = [];
   foreach ($filtIt as $file) {
-    echo $file ."\n";
+    $lines[] = $file ."\n";
   }
+  sorted_echo($lines);
   echo "-----\n";
 
+  $lines = [];
   foreach ($dirIt as $file) {
     if (!$dirIt->isDot()) {
-      echo $file ."\n";
+      $lines[] = $file ."\n";
     }
   }
+  sorted_echo($lines);
   echo "-----\n";
 
   $recDirIt = new \RecursiveDirectoryIterator("subdir");
   $recDirItIt = new \RecursiveIteratorIterator($recDirIt);
 
+  $lines = [];
   foreach ($recDirItIt as $file) {
     if (!$recDirItIt->isDot()) {
-      echo $recDirItIt->getFilename() ."\n";
+      $lines[] = $recDirItIt->getFilename() ."\n";
     }
   }
+  sorted_echo($lines);
 }
 
 test();

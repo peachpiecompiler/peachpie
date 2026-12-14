@@ -20,7 +20,7 @@ Each test script has its expected output checked in next to it:
 - `name.lang-X.Y.expect` - expected output when the script is compiled for language version X.Y (e.g. `name.lang-7.4.expect`).
 
 The runner compiles and runs the script once per expected file, with that language version, and compares PeachPie's output with the file byte by byte.
-A script without any expected file fails. On Windows, `\r\n` in PeachPie's output is compared as `\n`, since the expected files are generated with `PHP_EOL` = `\n`.
+A script without any expected file fails. On Windows, when PeachPie's output differs from the expected file, it is compared once more with `\r\n` turned to `\n`, since the expected files are generated with `PHP_EOL` = `\n`; a script that prints `\r\n` itself therefore still matches byte for byte. A test must not depend on the operating system otherwise: sort directory listings, print paths with `/` (`str_replace(DIRECTORY_SEPARATOR, '/', ...)`), and put OS-specific parts in a separate script that prints `***SKIP***` on the other systems.
 
 Expected files are produced by a real PHP of the matching version, never written by hand.
 Most `.expect` files come from PHP 8.4.23 (static build from static-php.dev). Exceptions, recorded here so they can be regenerated:
@@ -29,6 +29,8 @@ Most `.expect` files come from PHP 8.4.23 (static build from static-php.dev). Ex
   PHP 8.4.28 (Debian packages) with the `xsl` and `gettext` extensions, the OpenSSL legacy provider enabled (DES, MD4),
   the locales `cs_CZ`, `sk_SK`, `en_GB` and no `LANGUAGE` environment variable.
 - `*.lang-7.4.expect`: PHP 7.4.33 (Debian packages); `*.lang-8.0.expect`: PHP 8.0.30 (static build). These tests are about behaviour of that PHP version.
+  They also have a `name.expect` from PHP 8.4.23, so the script is checked at the default level too; where PeachPie still behaves the old way, that file fails.
+  Exception: `hash/password_hash_001` has only `password_hash_001.lang-7.4.expect`, because its PHP 8 output is random (PHP 8 ignores the `salt` option).
 
 ## How to add a test
 

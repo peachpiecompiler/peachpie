@@ -35,8 +35,9 @@ function display($it) {
 
     $lines[] = ob_get_clean();
   }
-  sort($lines);             // Force displaying files in deterministic order
   $lines = str_replace(strtolower(getcwd()), "<cwd>", $lines); // no machine-specific path in the expected output
+  $lines = str_replace("\\", "/", $lines); // same directory separator on Windows
+  sort($lines);             // Force displaying files in deterministic order
   echo join("\n", $lines);
   echo "\n\n";
 }

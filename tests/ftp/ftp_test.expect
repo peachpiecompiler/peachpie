@@ -1,1 +1,43 @@
-***SKIP***
+ftp_connect to an invalid host fails: ok
+ftp_connect: ok
+ftp_login with wrong credentials fails: ok
+ftp_login: ok
+ftp_pasv on: ok
+ftp_get_option FTP_TIMEOUT_SEC: ok
+ftp_get_option FTP_AUTOSEEK: ok
+ftp_systype: ok
+ftp_pwd: ok
+ftp_raw: ok
+ftp_mkdir: ok
+ftp_chdir: ok
+ftp_pwd after ftp_chdir: ok
+ftp_mkdir inner directory: ok
+ftp_chmod: ok
+ftp_rename: ok
+ftp_chdir into a missing directory fails: ok
+ftp_rmdir: ok
+ftp_put: ok
+ftp_size: ok
+ftp_size of a missing file: ok
+ftp_site: ok
+ftp_pasv off: ok
+ftp_pasv on again: ok
+ftp_fget: ok
+ftp_fget content: ok
+ftp_fput: ok
+ftp_get: ok
+ftp_get content: ok
+ftp_nlist: ok
+ftp_rawlist: ok
+ftp_mlsd: ok
+ftp_alloc: ok
+ftp_nb_put: ok
+ftp_nb_get: ok
+ftp_nb_get content: ok
+ftp_delete: ok
+ftp_delete of a missing file fails: ok
+ftp_cdup: ok
+ftp_rmdir test directory: ok
+ftp_close: ok
+ftp_ssl_connect: ok
+done

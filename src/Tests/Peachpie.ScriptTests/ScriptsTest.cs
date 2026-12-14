@@ -62,10 +62,11 @@ namespace ScriptsTest
 
             var expected = File.ReadAllBytes(Path.Combine(testsdir, subdir, expect));
 
-            if (Environment.NewLine != "\n")
+            if (Environment.NewLine != "\n" && !expected.AsSpan().SequenceEqual(result))
             {
                 // expected files are generated with PHP_EOL = "\n";
-                // on Windows, PHP_EOL is "\r\n", so compare with CRLF turned to LF
+                // on Windows, PHP_EOL is "\r\n", so compare with CRLF turned to LF.
+                // Only when the output differs as it is, so a script that prints "\r\n" itself (e.g. nl2br) is compared unchanged.
                 result = CrLfToLf(result);
             }
 
