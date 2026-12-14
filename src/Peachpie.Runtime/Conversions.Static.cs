@@ -211,10 +211,10 @@ namespace Pchp.Core
         public static bool CastToBoolean(string? value) => !string.IsNullOrEmpty(value) && value != "0";
 
         /// <summary>
-        /// <c>(string)$float</c>: PHP number format with the shortest digits that round-trip
-        /// (the digits .NET produced before; PHP itself uses <c>precision</c> = 14 here).
+        /// <c>(string)$float</c>, using the PHP default <c>precision</c> of 14 significant digits.
+        /// <c>var_dump</c>, <c>var_export</c>, <c>serialize</c> use <c>serialize_precision</c> (<c>FormatDouble(value, -1)</c>) instead.
         /// </summary>
-        public static string CastToString(double value) => FormatDouble(value, -1);
+        public static string CastToString(double value) => FormatDouble(value, 14);
 
         /// <summary>
         /// Formats a float as PHP does with the given number of significant digits (<c>zend_gcvt</c>),

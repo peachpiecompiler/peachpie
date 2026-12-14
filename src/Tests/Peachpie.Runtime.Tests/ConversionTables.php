@@ -3,9 +3,6 @@
 // Run with PHP 8.4 from this folder:  php ConversionTables.php > ConversionTables.Generated.cs
 // Cast and coercive rows are run in this (non-strict) file; strict rows in ConversionTables.strict.php.
 
-// float -> string: the runtime formats with the shortest round-trip digits for now, which is PHP with precision=-1.
-ini_set('precision', '-1');
-
 class S { function __toString(): string { return "7"; } }
 
 /** [label, PHP value, C# expression producing PhpValue] */

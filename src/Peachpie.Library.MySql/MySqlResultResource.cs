@@ -168,7 +168,7 @@ namespace Peachpie.Library.MySql
                 return sqlValue;
 
             if (sqlValue.GetType() == typeof(double))
-                return Pchp.Core.Convert.ToString((double)sqlValue);
+                return ((double)sqlValue).ToString(System.Globalization.NumberFormatInfo.InvariantInfo); // all digits, as before (not PHP precision)
 
             if (sqlValue == System.DBNull.Value)
                 return null;
