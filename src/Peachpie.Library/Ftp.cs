@@ -38,6 +38,20 @@ namespace Pchp.Library
         #region FtpResource
 
         /// <summary>
+        /// <see cref="FtpClient"/> that lets ftp_* functions set the transfer type through FluentFTP,
+        /// so its cached type stays right for the following transfers.
+        /// </summary>
+        sealed class PhpFtpClient : FtpClient
+        {
+            public PhpFtpClient(string host) : base(host) { }
+
+            /// <summary>
+            /// Sets binary transfer type (TYPE I), only if it differs from the current one (as PHP's ftp_type()).
+            /// </summary>
+            public void SetBinaryDataType() => SetDataType(FtpDataType.Binary);
+        }
+
+        /// <summary>
         /// Context of ftp session
         /// </summary>
         internal class FtpResource : PhpResource
@@ -187,7 +201,7 @@ namespace Pchp.Library
         [return: CastToFalse]
         public static PhpResource ftp_connect(string host, int port = 21, int timeout = 90)
         {
-            var client = new FtpClient(host);
+            var client = new PhpFtpClient(host);
 
             return Connect(client, port, timeout);
         }
@@ -239,7 +253,7 @@ namespace Pchp.Library
         [return: CastToFalse]
         public static PhpResource ftp_ssl_connect(string host, int port = 21, int timeout = 90)
         {
-            var client = new FtpClient(host)
+            var client = new PhpFtpClient(host)
             {
                 // Ssl configuration
                 EncryptionMode = FtpEncryptionMode.Explicit,
@@ -574,20 +588,37 @@ namespace Pchp.Library
             if (resource == null)
                 return -1;
 
-            try
+            // as PHP: TYPE I (only if the type differs), then SIZE, the number from a 213 reply, otherwise -1;
+            // does not depend on the server's feature list
+            if (remote_file == null || remote_file.IndexOfAny(new[] { '\r', '\n' }) >= 0)
             {
-                return resource.Client.GetFileSize(remote_file);
-            }
-            catch (FtpCommandException ex)
-            {
-                PhpException.Throw(PhpError.Warning, ex.Message);
-            }
-            catch (ArgumentException)
-            {
-                PhpException.Throw(PhpError.Warning, Resources.Resources.file_not_exists, remote_file);
+                return -1;
             }
 
-            return -1;
+            try
+            {
+                ((PhpFtpClient)resource.Client).SetBinaryDataType();
+            }
+            catch (FtpCommandException)
+            {
+                return -1;
+            }
+
+            var reply = resource.Client.Execute("SIZE " + remote_file);
+            if (reply.Code != "213")
+            {
+                return -1;
+            }
+
+            // strtol(): leading whitespace, optional sign, digits
+            var message = reply.Message ?? string.Empty;
+            int i = 0;
+            while (i < message.Length && char.IsWhiteSpace(message[i])) i++;
+            int start = i;
+            if (i < message.Length && (message[i] == '-' || message[i] == '+')) i++;
+            while (i < message.Length && message[i] >= '0' && message[i] <= '9') i++;
+
+            return long.TryParse(message.Substring(start, i - start), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var size) ? size : 0;
         }
 
         /// <summary>
