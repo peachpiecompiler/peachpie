@@ -8,7 +8,8 @@ class MySplFileInfo extends \SplFileInfo
     }
 
     public function foo() {
-        echo $this->getPathname() ." foo!\n";
+        // same directory separator on Windows
+        echo str_replace(DIRECTORY_SEPARATOR, "/", $this->getPathname()) ." foo!\n";
     }
 }
 
@@ -26,13 +27,18 @@ class MyRecursiveDirectoryIterator extends \RecursiveDirectoryIterator
 function test() {
     $it = new MyRecursiveDirectoryIterator('subdir');
     $it = new \RecursiveIteratorIterator($it);
+    $lines = [];
     foreach ($it as $file) {
         if ($file->getFilename() == '.' || $file->getFilename() == '..') {
           continue;
         }
 
+        ob_start();
         $file->foo();
+        $lines[] = ob_get_clean();
     }
+    sort($lines); // directory listing order is not deterministic
+    echo implode("", $lines);
 }
 
 test();
