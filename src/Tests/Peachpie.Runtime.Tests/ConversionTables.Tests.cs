@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Pchp.Core;
+using Pchp.Core.Reflection;
 
 namespace Peachpie.Runtime.Tests
 {
@@ -106,6 +107,39 @@ namespace Peachpie.Runtime.Tests
             Assert.AreEqual("2.5E-7", Conversions.FormatDouble(2.5e-7, -1));
             Assert.AreEqual("-0", Conversions.FormatDouble(-0.0, -1));
             Assert.AreEqual("1.5", Conversions.FormatDouble(1.5, -1));
+        }
+
+        /// <summary>A plain CLR type (not a PHP class) that does not override <see cref="object.ToString"/>.</summary>
+        sealed class PlainClr { }
+
+        [TestMethod]
+        public void ObjectWithoutToString()
+        {
+            using var ctx = Context.CreateEmpty();
+
+            // plain CLR object: converts with object.ToString(), as before the redesign
+            var clr = new PlainClr();
+            Assert.AreEqual(typeof(PlainClr).ToString(), Conversions.CastToString(clr));
+            Assert.AreEqual(typeof(PlainClr).ToString(), Conversions.CastToString(PhpValue.FromClass(clr), ctx));
+            Assert.AreEqual(typeof(PlainClr).ToString(), Conversions.CoerceToString(PhpValue.FromClass(clr), ctx));
+
+            // PHP class without __toString(): (string) throws Error, a string parameter throws TypeError (PHP 8.4)
+            var std = new stdClass();
+            Assert.AreEqual("Error", ThrownPhpClass(() => Conversions.CastToString(std)));
+            Assert.AreEqual("TypeError", ThrownPhpClass(() => Conversions.CoerceToString(PhpValue.FromClass(std), ctx)));
+        }
+
+        static string ThrownPhpClass(Action action)
+        {
+            try
+            {
+                action();
+                return "(nothing thrown)";
+            }
+            catch (Exception e)
+            {
+                return e.GetType().GetPhpTypeInfo().Name;
+            }
         }
     }
 }

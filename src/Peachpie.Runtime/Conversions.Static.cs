@@ -298,7 +298,8 @@ namespace Pchp.Core
         }
 
         /// <summary>
-        /// <c>(string)$object</c>: <c>__toString()</c>, or <c>Error</c> when the class does not have it.
+        /// <c>(string)$object</c>: <c>__toString()</c>, or <c>Error</c> when the PHP class does not have it.
+        /// A plain CLR object (not a PHP class) converts with <see cref="object.ToString"/>, as before.
         /// </summary>
         public static string CastToString(object obj)
         {
@@ -319,16 +320,23 @@ namespace Pchp.Core
 
         /// <summary>
         /// Whether instances of the type can be converted to string:
-        /// the PHP class has <c>__toString()</c>, or the CLR type overrides <see cref="object.ToString"/>.
+        /// the PHP class has <c>__toString()</c>, the CLR type overrides <see cref="object.ToString"/>,
+        /// or the type is a plain CLR type (not a PHP class), which converts with <see cref="object.ToString"/> as it always did.
         /// </summary>
         static bool HasToString(Type t) => s_hasToString.GetOrAdd(t, type =>
-            type.GetPhpTypeInfo().RuntimeMethods[TypeMethods.MagicMethods.__tostring] != null ||
-            type.GetMethod(nameof(ToString), Type.EmptyTypes)?.DeclaringType != typeof(object));
+        {
+            var phpt = type.GetPhpTypeInfo();
+            return
+                !phpt.IsPhpType ||
+                phpt.RuntimeMethods[TypeMethods.MagicMethods.__tostring] != null ||
+                type.GetMethod(nameof(ToString), Type.EmptyTypes)?.DeclaringType != typeof(object);
+        });
 
         /// <summary>
-        /// Whether the object can be converted to string (it has <c>__toString()</c>), i.e. it is <c>Stringable</c>.
+        /// Whether the object can be converted to string without an error:
+        /// a PHP class with <c>__toString()</c>, or any plain CLR object.
         /// </summary>
-        public static bool IsStringable(object obj) => obj is IPhpConvertible || HasToString(obj.GetType());
+        public static bool CanConvertToString(object obj) => obj is IPhpConvertible || HasToString(obj.GetType());
 
         /// <summary>
         /// <c>(string)$value</c>. Byte strings are decoded with <see cref="Context.StringEncoding"/>.
@@ -442,7 +450,7 @@ namespace Pchp.Core
             PhpTypeCode.Long => Convert.ToString(value.Long),
             PhpTypeCode.Double => CastToString(value.Double),
             PhpTypeCode.Boolean => Convert.ToString(value.Boolean),
-            PhpTypeCode.Object => value.Object is not PhpResource && IsStringable(value.Object) ? CastToString(value.Object) : throw TypeError(PhpVariable.TypeNameString, value),
+            PhpTypeCode.Object => value.Object is not PhpResource && CanConvertToString(value.Object) ? CastToString(value.Object) : throw TypeError(PhpVariable.TypeNameString, value),
             PhpTypeCode.Alias => CoerceToString(value.Alias.Value, ctx),
             _ => throw TypeError(PhpVariable.TypeNameString, value),
         };

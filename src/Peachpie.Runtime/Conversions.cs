@@ -1441,7 +1441,7 @@ namespace Pchp.Core
         /// </summary>
         public static PhpString ToPhpString(PhpValue value, Context ctx) => value.IsNull ? default : Conversions.CoerceToPhpString(value, ctx);
 
-        public static string ToString(object obj) => obj != null && Conversions.IsStringable(obj) && obj is not PhpResource
+        public static string ToString(object obj) => obj != null && Conversions.CanConvertToString(obj) && obj is not PhpResource
             ? Conversions.CastToString(obj)
             : throw PhpException.TypeErrorException();
 
