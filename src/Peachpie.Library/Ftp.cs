@@ -55,6 +55,12 @@ namespace Pchp.Library
                 {
                     Capabilities.Clear();
                     GetFeatures(reply);
+
+                    // as Connect() does
+                    if (ListingParser != FtpParser.Custom && HasFeature(FtpCapability.MLSD))
+                    {
+                        ListingParser = FtpParser.Machine;
+                    }
                 }
             }
         }
