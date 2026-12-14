@@ -2,6 +2,7 @@
 namespace ftp\ftp_test;
 
 // Runs only against a test FTP server given by these environment variables; otherwise skipped.
+// PEACHPIE_FTP_TEST_PORT is optional (default 21). Peachpie.ScriptTests starts its own in-memory server and sets them all.
 // Prints one fixed line per check ("name: ok" or "FAIL: name") and nothing that depends on
 // the server, the clock or the directory contents, so one expected file holds for every server.
 // Where a server may legitimately not support a command, both outcomes print the same line.
@@ -9,6 +10,7 @@ namespace ftp\ftp_test;
 $server = getenv('PEACHPIE_FTP_TEST_SERVER');
 $user_name = getenv('PEACHPIE_FTP_TEST_USER');
 $user_pass = getenv('PEACHPIE_FTP_TEST_PASSWORD');
+$port = (int)(getenv('PEACHPIE_FTP_TEST_PORT') ?: 21);
 
 if (!$server || !$user_name || !$user_pass) {
     exit("***SKIP***");
@@ -21,15 +23,6 @@ function check(string $name, bool $ok): bool {
 
 function files_are_equal(string $a, string $b): bool {
     return is_file($a) && is_file($b) && file_get_contents($a) === file_get_contents($b);
-}
-
-function login($server, $user_name, $user_pass) {
-    $conn = ftp_connect($server);
-    if (!$conn || !@ftp_login($conn, $user_name, $user_pass)) {
-        return false;
-    }
-    ftp_pasv($conn, true);
-    return $conn;
 }
 
 // unique names, so runs sharing the server do not collide
@@ -51,7 +44,7 @@ $localNbGet = $tmp . '_nb_get.txt';
 
 check('ftp_connect to an invalid host fails', @ftp_connect('\t0.0.0.0') === false);
 
-$conn = ftp_connect($server);
+$conn = ftp_connect($server, $port);
 if (!check('ftp_connect', $conn !== false)) {
     exit(0);
 }
@@ -59,7 +52,7 @@ check('ftp_login with wrong credentials fails',
     @ftp_login($conn, 'someNamewhichprobablydoesntexistonserverforthistest', 'somesillypasswordwhichisverycomplicatedandwierdforuser') === false);
 ftp_close($conn);
 
-$conn = ftp_connect($server);
+$conn = ftp_connect($server, $port);
 if (!check('ftp_login', $conn !== false && @ftp_login($conn, $user_name, $user_pass))) {
     exit(0);
 }
@@ -167,7 +160,7 @@ check('ftp_close', ftp_close($conn));
 // FTP over TLS is optional for the server
 
 $ok = true;
-$conn = @ftp_ssl_connect($server);
+$conn = @ftp_ssl_connect($server, $port);
 if ($conn !== false) {
     if (@ftp_login($conn, $user_name, $user_pass)) {
         $ok = is_string(ftp_pwd($conn));
