@@ -1221,8 +1221,10 @@ namespace Pchp.Core.Dynamic
                         switch (value)
                         {
                             case ImportValueAttribute.ValueSpec.CallerScript:
-                                // we don't have this info
-                                throw new NotSupportedException("Pass <CallerScript> dynamically.");
+                                // we don't have this info, pass default(RuntimeTypeHandle);
+                                // the callee handles it (e.g. is_numeric() uses the application's language version)
+                                boundargs[i] = Expression.Default(p.ParameterType);
+                                break;
 
                             case ImportValueAttribute.ValueSpec.CallerArgs:
                                 // we don't have this info

@@ -261,24 +261,83 @@ namespace Peachpie.Runtime.Tests
         [TestMethod]
         public void LanguageVersionPicksTheVariant()
         {
-            // a variant for PHP 7.x only: picked below 8.0; at 8.0 and later it does not apply
-            var variant = Variant("CoerceToLong_Php7", null, "7.4");
-            var real = typeof(Conversions).GetMethod(nameof(Conversions.CoerceToLong), new[] { typeof(PhpValue) });
-            var both = new ExtraFacts(variant);
+            MethodInfo Picked(Type from, Type to, ConversionMode mode, Version language)
+            {
+                var plan = Resolve(from, new TargetType<Type>(to, false), mode, language);
+                return plan.Method ?? plan.Steps.Select(s => s.Method).Last(m => m != null);
+            }
 
-            // the real CoerceToLong has no version bound, so at 7.4 both apply: an error in the method set
-            Assert.ThrowsException<AmbiguousConversionException>(() => Resolve(typeof(PhpValue), new TargetType<Type>(typeof(long), false), ConversionMode.Coerce, new Version(7, 4), both));
-            Assert.AreEqual(real, Resolve(typeof(PhpValue), new TargetType<Type>(typeof(long), false), ConversionMode.Coerce, new Version(8, 4), both).Method);
+            // the real method set: PHP 7.x numeric-string variants below 8.0, the PHP 8 bodies from 8.0 and for the latest version (null)
+            foreach (var (from, to, mode, name) in new[]
+            {
+                (typeof(PhpValue), typeof(long), ConversionMode.Coerce, nameof(Conversions.CoerceToLong)),
+                (typeof(PhpValue), typeof(double), ConversionMode.Coerce, nameof(Conversions.CoerceToDouble)),
+                (typeof(string), typeof(long), ConversionMode.Coerce, nameof(Conversions.CoerceToLong)),
+                (typeof(string), typeof(double), ConversionMode.Coerce, nameof(Conversions.CoerceToDouble)),
+                (typeof(PhpValue), typeof(long), ConversionMode.CoerceInternal, nameof(Conversions.CoerceInternalToLong)),
+                (typeof(PhpValue), typeof(double), ConversionMode.CoerceInternal, nameof(Conversions.CoerceInternalToDouble)),
+            })
+            {
+                Assert.AreEqual(name + "_Php7", Picked(from, to, mode, new Version(7, 4)).Name, $"{from.Name} -> {to.Name} {mode} at 7.4");
+                Assert.AreEqual(name + "_Php7", Picked(from, to, mode, new Version(7, 4, 33)).Name, $"{from.Name} -> {to.Name} {mode} at 7.4.33 (compared as major.minor)");
+                Assert.AreEqual(name, Picked(from, to, mode, new Version(8, 0)).Name, $"{from.Name} -> {to.Name} {mode} at 8.0");
+                Assert.AreEqual(name, Picked(from, to, mode, null).Name, $"{from.Name} -> {to.Name} {mode}, latest");
+            }
 
-            // with the 8.x body bounded as well, each version gets its own
-            var php8 = new ConversionMethod<Type, MethodInfo>(real, real.Name, typeof(long), typeof(PhpValue), false, false, false, new Version(8, 0), null);
-            var bounded = new ExtraFacts(RuntimeTypeFacts.Instance.ConversionMethods.Where(m => m.Method != real).Append(php8).Append(variant));
+            // union members: TryCoerceTo*_Php7 below 8.0
+            var union = new TargetType<Type>(typeof(PhpValue), false, new[] { typeof(long), typeof(string) });
+            var steps74 = Resolve(typeof(PhpValue), union, ConversionMode.Coerce, new Version(7, 4)).Steps.Select(s => s.Method.Name).ToArray();
+            var steps84 = Resolve(typeof(PhpValue), union, ConversionMode.Coerce, new Version(8, 4)).Steps.Select(s => s.Method.Name).ToArray();
+            CollectionAssert.Contains(steps74, nameof(Conversions.TryCoerceToLong_Php7));
+            CollectionAssert.DoesNotContain(steps74, nameof(Conversions.TryCoerceToLong));
+            CollectionAssert.Contains(steps84, nameof(Conversions.TryCoerceToLong));
+            CollectionAssert.DoesNotContain(steps84, nameof(Conversions.TryCoerceToLong_Php7));
 
-            Assert.AreEqual(variant.Method, Resolve(typeof(PhpValue), new TargetType<Type>(typeof(long), false), ConversionMode.Coerce, new Version(7, 4), bounded).Method);
-            Assert.AreEqual(real, Resolve(typeof(PhpValue), new TargetType<Type>(typeof(long), false), ConversionMode.Coerce, new Version(8, 0), bounded).Method);
+            // casts have no variants
+            Assert.AreEqual(Picked(typeof(PhpValue), typeof(long), ConversionMode.Cast, null), Picked(typeof(PhpValue), typeof(long), ConversionMode.Cast, new Version(7, 4)));
 
-            // no language version: the latest, methods with an upper bound do not apply
-            Assert.AreEqual(real, Resolve(typeof(PhpValue), new TargetType<Type>(typeof(long), false), ConversionMode.Coerce, null, bounded).Method);
+            // a variant without a version bound next to the bounded ones: two candidates at 7.4, an error in the method set
+            var dup = new ExtraFacts(Variant("CoerceToLong_Dup", null, null));
+            Assert.ThrowsException<AmbiguousConversionException>(() => Resolve(typeof(PhpValue), new TargetType<Type>(typeof(long), false), ConversionMode.Coerce, new Version(7, 4), dup));
+        }
+
+        [TestMethod]
+        public void Php7NumericStringBodies()
+        {
+            // PHP 7: leading-numeric strings are accepted by int and float parameters (with a notice, not implemented)
+            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42abc"));
+            Assert.AreEqual(1L, Conversions.CoerceToLong_Php7("1.5abc"));
+            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42 abc"));
+            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42 "));
+            Assert.AreEqual(1.5, Conversions.CoerceToDouble_Php7("1.5abc"));
+            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7((PhpValue)"42abc"));
+            Assert.AreEqual(0L, Conversions.CoerceInternalToLong_Php7(PhpValue.Null));
+
+            // not numeric at all: TypeError in both
+            foreach (var s in new[] { "abc", "", " " })
+            {
+                Assert.AreEqual("TypeError", ThrownPhpClass(() => Conversions.CoerceToLong_Php7(s)), s);
+                Assert.AreEqual("TypeError", ThrownPhpClass(() => Conversions.CoerceToDouble_Php7(s)), s);
+            }
+
+            // PHP 8: leading-numeric strings are a TypeError
+            Assert.AreEqual("TypeError", ThrownPhpClass(() => Conversions.CoerceToLong("42abc")));
+            Assert.AreEqual(42L, Conversions.CoerceToLong("42 "));
+        }
+
+        [TestMethod]
+        public void CallSiteConstant()
+        {
+            Assert.AreEqual(ConversionMode.Coerce, ConversionCallSite.ModeOf(ConversionCallSite.Pack(ConversionMode.Coerce, null)));
+            Assert.IsNull(ConversionCallSite.LanguageOf(ConversionCallSite.Pack(ConversionMode.Coerce, null)));
+            Assert.AreEqual(new Version(7, 4), ConversionCallSite.LanguageOf(ConversionCallSite.Pack(ConversionMode.Strict, new Version(7, 4))));
+            Assert.AreEqual(ConversionMode.Strict, ConversionCallSite.ModeOf(ConversionCallSite.Pack(ConversionMode.Strict, new Version(8, 3))));
+            Assert.AreEqual(new Version(8, 3), ConversionCallSite.LanguageOf(ConversionCallSite.Pack(ConversionMode.Cast, new Version(8, 3))));
+
+            // 0: not from compiled code
+            Assert.IsNull(ConversionCallSite.ModeOf(0));
+            Assert.IsNull(ConversionCallSite.LanguageOf(0));
+            Assert.AreNotEqual(0, ConversionCallSite.Pack(ConversionMode.Cast, null));
         }
     }
 }

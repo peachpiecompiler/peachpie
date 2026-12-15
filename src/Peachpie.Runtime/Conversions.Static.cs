@@ -400,9 +400,16 @@ namespace Pchp.Core
         /// <summary>
         /// Coercive string to int: the whole string must be numeric (surrounding whitespace allowed).
         /// </summary>
-        public static bool TryCoerceToLong(string value, out long result)
+        public static bool TryCoerceToLong(string value, out long result) => TryCoerceToLong(value, php7: false, out result);
+
+        /// <summary>
+        /// Coercive string to int. PHP 8: the whole string must be numeric (surrounding whitespace allowed).
+        /// PHP 7 (<paramref name="php7"/>): a leading-numeric string (<c>"42abc"</c>, <c>"42 "</c>) is accepted too (PHP 7 raises a notice, not implemented).
+        /// </summary>
+        static bool TryCoerceToLong(string value, bool php7, out long result)
         {
-            if (ParseNumericString(value.AsSpan(), out var isDouble, out var l, out var d) == NumericStringKind.Whole)
+            var kind = ParseNumericString(value.AsSpan(), out var isDouble, out var l, out var d);
+            if (kind == NumericStringKind.Whole || (php7 && kind == NumericStringKind.Leading))
             {
                 if (!isDouble)
                 {
@@ -420,9 +427,15 @@ namespace Pchp.Core
         /// <summary>
         /// Coercive string to float: the whole string must be numeric (surrounding whitespace allowed).
         /// </summary>
-        public static bool TryCoerceToDouble(string value, out double result)
+        public static bool TryCoerceToDouble(string value, out double result) => TryCoerceToDouble(value, php7: false, out result);
+
+        /// <summary>
+        /// Coercive string to float. PHP 8: the whole string must be numeric; PHP 7 (<paramref name="php7"/>): a leading-numeric string is accepted too.
+        /// </summary>
+        static bool TryCoerceToDouble(string value, bool php7, out double result)
         {
-            if (ParseNumericString(value.AsSpan(), out _, out _, out result) == NumericStringKind.Whole)
+            var kind = ParseNumericString(value.AsSpan(), out _, out _, out result);
+            if (kind == NumericStringKind.Whole || (php7 && kind == NumericStringKind.Leading))
             {
                 return true;
             }
@@ -432,31 +445,45 @@ namespace Pchp.Core
         }
 
         /// <summary>Coercive conversion to <c>int</c>; <c>false</c> instead of <c>TypeError</c>.</summary>
-        public static bool TryCoerceToLong(PhpValue value, out long result)
+        [PhpLanguageVersion("8.0", null)]
+        public static bool TryCoerceToLong(PhpValue value, out long result) => TryCoerceToLong(value, php7: false, out result);
+
+        /// <summary>Coercive conversion to <c>int</c> by the PHP 7 numeric-string rules; <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceToLong_Php7(PhpValue value, out long result) => TryCoerceToLong(value, php7: true, out result);
+
+        static bool TryCoerceToLong(PhpValue value, bool php7, out long result)
         {
             switch (value.TypeCode)
             {
                 case PhpTypeCode.Long: result = value.Long; return true;
                 case PhpTypeCode.Boolean: result = value.Boolean ? 1L : 0L; return true;
                 case PhpTypeCode.Double: return TryCoerceToLong(value.Double, out result);
-                case PhpTypeCode.String: return TryCoerceToLong(value.String, out result);
-                case PhpTypeCode.MutableString: return TryCoerceToLong(value.MutableStringBlob.ToString(), out result);
-                case PhpTypeCode.Alias: return TryCoerceToLong(value.Alias.Value, out result);
+                case PhpTypeCode.String: return TryCoerceToLong(value.String, php7, out result);
+                case PhpTypeCode.MutableString: return TryCoerceToLong(value.MutableStringBlob.ToString(), php7, out result);
+                case PhpTypeCode.Alias: return TryCoerceToLong(value.Alias.Value, php7, out result);
                 default: result = 0; return false;
             }
         }
 
         /// <summary>Coercive conversion to <c>float</c>; <c>false</c> instead of <c>TypeError</c>.</summary>
-        public static bool TryCoerceToDouble(PhpValue value, out double result)
+        [PhpLanguageVersion("8.0", null)]
+        public static bool TryCoerceToDouble(PhpValue value, out double result) => TryCoerceToDouble(value, php7: false, out result);
+
+        /// <summary>Coercive conversion to <c>float</c> by the PHP 7 numeric-string rules; <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceToDouble_Php7(PhpValue value, out double result) => TryCoerceToDouble(value, php7: true, out result);
+
+        static bool TryCoerceToDouble(PhpValue value, bool php7, out double result)
         {
             switch (value.TypeCode)
             {
                 case PhpTypeCode.Double: result = value.Double; return true;
                 case PhpTypeCode.Long: result = value.Long; return true;
                 case PhpTypeCode.Boolean: result = value.Boolean ? 1.0 : 0.0; return true;
-                case PhpTypeCode.String: return TryCoerceToDouble(value.String, out result);
-                case PhpTypeCode.MutableString: return TryCoerceToDouble(value.MutableStringBlob.ToString(), out result);
-                case PhpTypeCode.Alias: return TryCoerceToDouble(value.Alias.Value, out result);
+                case PhpTypeCode.String: return TryCoerceToDouble(value.String, php7, out result);
+                case PhpTypeCode.MutableString: return TryCoerceToDouble(value.MutableStringBlob.ToString(), php7, out result);
+                case PhpTypeCode.Alias: return TryCoerceToDouble(value.Alias.Value, php7, out result);
                 default: result = 0.0; return false;
             }
         }
@@ -534,12 +561,26 @@ namespace Pchp.Core
         /// <summary>
         /// Coercive string to int: the whole string must be numeric (surrounding whitespace allowed).
         /// </summary>
+        [PhpLanguageVersion("8.0", null)]
         public static long CoerceToLong(string value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
+
+        /// <summary>
+        /// Coercive string to int by the PHP 7 rules: a leading-numeric string is accepted too.
+        /// </summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static long CoerceToLong_Php7(string value) => TryCoerceToLong(value, php7: true, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
 
         /// <summary>
         /// Coercive string to float: the whole string must be numeric (surrounding whitespace allowed).
         /// </summary>
+        [PhpLanguageVersion("8.0", null)]
         public static double CoerceToDouble(string value) => TryCoerceToDouble(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameFloat, PhpVariable.TypeNameString);
+
+        /// <summary>
+        /// Coercive string to float by the PHP 7 rules: a leading-numeric string is accepted too.
+        /// </summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static double CoerceToDouble_Php7(string value) => TryCoerceToDouble(value, php7: true, out var result) ? result : throw TypeError(PhpVariable.TypeNameFloat, PhpVariable.TypeNameString);
 
         /// <summary>
         /// Coercive conversion to <c>int|float</c> (<see cref="TryCoerceToPhpNumber(PhpValue, out PhpNumber)"/>).
@@ -578,12 +619,26 @@ namespace Pchp.Core
         /// <summary>
         /// Coercive conversion to <c>int</c>.
         /// </summary>
+        [PhpLanguageVersion("8.0", null)]
         public static long CoerceToLong(PhpValue value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, value);
+
+        /// <summary>
+        /// Coercive conversion to <c>int</c> by the PHP 7 numeric-string rules.
+        /// </summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static long CoerceToLong_Php7(PhpValue value) => TryCoerceToLong_Php7(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, value);
 
         /// <summary>
         /// Coercive conversion to <c>float</c>.
         /// </summary>
+        [PhpLanguageVersion("8.0", null)]
         public static double CoerceToDouble(PhpValue value) => TryCoerceToDouble(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameFloat, value);
+
+        /// <summary>
+        /// Coercive conversion to <c>float</c> by the PHP 7 numeric-string rules.
+        /// </summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static double CoerceToDouble_Php7(PhpValue value) => TryCoerceToDouble_Php7(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameFloat, value);
 
         /// <summary>
         /// Coercive conversion to <c>bool</c>. Scalars only.
@@ -664,10 +719,20 @@ namespace Pchp.Core
         // null converts to a scalar parameter of a library routine silently (PHP 8.1+: E_DEPRECATED, not implemented); otherwise as coercive mode.
 
         /// <summary>Coercive conversion to <c>int</c> for a library routine: <c>null</c> is <c>0</c>.</summary>
+        [PhpLanguageVersion("8.0", null)]
         public static long CoerceInternalToLong(PhpValue value) => value.IsNull ? 0L : CoerceToLong(value);
 
+        /// <summary>Coercive conversion to <c>int</c> for a library routine by the PHP 7 numeric-string rules: <c>null</c> is <c>0</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static long CoerceInternalToLong_Php7(PhpValue value) => value.IsNull ? 0L : CoerceToLong_Php7(value);
+
         /// <summary>Coercive conversion to <c>float</c> for a library routine: <c>null</c> is <c>0.0</c>.</summary>
+        [PhpLanguageVersion("8.0", null)]
         public static double CoerceInternalToDouble(PhpValue value) => value.IsNull ? 0.0 : CoerceToDouble(value);
+
+        /// <summary>Coercive conversion to <c>float</c> for a library routine by the PHP 7 numeric-string rules: <c>null</c> is <c>0.0</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static double CoerceInternalToDouble_Php7(PhpValue value) => value.IsNull ? 0.0 : CoerceToDouble_Php7(value);
 
         /// <summary>Coercive conversion to <c>bool</c> for a library routine: <c>null</c> is <c>false</c>.</summary>
         public static bool CoerceInternalToBoolean(PhpValue value) => !value.IsNull && CoerceToBoolean(value);
