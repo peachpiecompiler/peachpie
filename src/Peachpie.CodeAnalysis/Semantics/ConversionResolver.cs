@@ -27,6 +27,32 @@ namespace Pchp.CodeAnalysis.Semantics
     }
 
     /// <summary>
+    /// The conversion information of a call site, packed into one <see cref="int"/> constant the compiler passes to the runtime binders
+    /// (<c>BinderFactory</c>): the caller's typing mode and the language version of the calling module.
+    /// <c>0</c> means none is known (calls made by the runtime itself); the callee's module version is used then.
+    /// </summary>
+    internal static class ConversionCallSite
+    {
+        // bits 0-3: ConversionMode + 1 (0 = not specified), bits 8-15: minor version, bits 16-23: major version (0 = not specified)
+
+        public static int Pack(ConversionMode mode, Version? language)
+        {
+            var packed = (int)mode + 1;
+            if (language != null)
+            {
+                packed |= (Math.Min(Math.Max(language.Minor, 0), 0xff) << 8) | (Math.Min(language.Major, 0xff) << 16);
+            }
+            return packed;
+        }
+
+        /// <summary>The caller's mode, or <c>null</c> if not specified.</summary>
+        public static ConversionMode? ModeOf(int packed) => (packed & 0xf) == 0 ? null : (ConversionMode)((packed & 0xf) - 1);
+
+        /// <summary>The calling module's language version, or <c>null</c> if not specified.</summary>
+        public static Version? LanguageOf(int packed) => (packed >> 16) == 0 ? null : new Version((packed >> 16) & 0xff, (packed >> 8) & 0xff);
+    }
+
+    /// <summary>
     /// What a CLR type represents for PHP conversions.
     /// </summary>
     internal enum PhpKind
@@ -130,10 +156,17 @@ namespace Pchp.CodeAnalysis.Semantics
         /// <summary>
         /// Whether the method implements the given language version. No version means the latest one: only methods without an upper bound apply.
         /// </summary>
-        public bool AppliesTo(Version? language) =>
-            language == null
-                ? MaxVersion == null
-                : (MinVersion == null || language >= MinVersion) && (MaxVersion == null || language <= MaxVersion);
+        public bool AppliesTo(Version? language)
+        {
+            if (language == null)
+            {
+                return MaxVersion == null;
+            }
+
+            // compared as major.minor ("7.4.33" is "7.4")
+            var v = new Version(language.Major, Math.Max(language.Minor, 0));
+            return (MinVersion == null || v >= MinVersion) && (MaxVersion == null || v <= MaxVersion);
+        }
 
         public override string ToString() => Name;
     }

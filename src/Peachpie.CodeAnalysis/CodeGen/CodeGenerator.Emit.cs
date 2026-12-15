@@ -2844,8 +2844,8 @@ namespace Pchp.CodeAnalysis.CodeGen
                 ptype = EmitLoadDefault(targetp.Type, 0);
             }
 
-            // eventually convert emitted value to target parameter type
-            EmitConvert(ptype, 0, targetp.Type);
+            // eventually convert emitted value to target parameter type, in the mode of an argument passed to it
+            EmitConvert(ptype, 0, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp));
 
             // ref, out
             if (targetp.RefKind == RefKind.Ref || targetp.RefKind == RefKind.Out) // this usually won't happen, ref parameters are not optional

@@ -21,13 +21,14 @@ namespace Pchp.Core.Dynamic
         /// </summary>
         readonly struct BinderKey
         {
-            public readonly int _type;
+            public readonly int _type, _callsite;
             public readonly string _name, _name2;
             public readonly RuntimeTypeHandle _h1, _h2, _h3;
 
-            public BinderKey(int type, string name, string name2 = null, RuntimeTypeHandle h1 = default, RuntimeTypeHandle h2 = default, RuntimeTypeHandle h3 = default)
+            public BinderKey(int type, string name, string name2 = null, RuntimeTypeHandle h1 = default, RuntimeTypeHandle h2 = default, RuntimeTypeHandle h3 = default, int callsite = 0)
             {
                 _type = type;
+                _callsite = callsite;
                 _name = name;
                 _name2 = name2;
                 _h1 = h1;
@@ -45,6 +46,7 @@ namespace Pchp.Core.Dynamic
             {
                 return
                     x._type == y._type &&
+                    x._callsite == y._callsite &&
                     x._name == y._name &&
                     x._h1.Equals(y._h1) &&
                     x._h2.Equals(y._h2) &&
@@ -66,25 +68,27 @@ namespace Pchp.Core.Dynamic
 
         #endregion
 
-        public static CallSiteBinder Function(string name, string nameOpt, RuntimeTypeHandle returnType)
+        // callsite: the caller's conversion mode and language version packed by the compiler (see ConversionCallSite)
+
+        public static CallSiteBinder Function(string name, string nameOpt, RuntimeTypeHandle returnType, int callsite)
         {
             return _bindersCache.GetOrAdd(
-                new BinderKey(1, name, nameOpt, returnType),
-                b => new CallFunctionBinder(b._name, b._name2, b._h1));
+                new BinderKey(1, name, nameOpt, returnType, callsite: callsite),
+                b => new CallFunctionBinder(b._name, b._name2, b._h1, b._callsite));
         }
 
-        public static CallSiteBinder InstanceFunction(string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType)
+        public static CallSiteBinder InstanceFunction(string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType, int callsite)
         {
             return _bindersCache.GetOrAdd(
-                new BinderKey(2, name, null, classContext, returnType),
-                b => new CallInstanceMethodBinder(b._name, b._h1, b._h2));
+                new BinderKey(2, name, null, classContext, returnType, callsite: callsite),
+                b => new CallInstanceMethodBinder(b._name, b._h1, b._h2, b._callsite));
         }
 
-        public static CallSiteBinder StaticFunction(RuntimeTypeHandle type, string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType)
+        public static CallSiteBinder StaticFunction(RuntimeTypeHandle type, string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType, int callsite)
         {
             return _bindersCache.GetOrAdd(
-                new BinderKey(3, name, null, type, classContext, returnType),
-                b => new CallStaticMethodBinder(b._h1, b._name, b._h2, b._h3));
+                new BinderKey(3, name, null, type, classContext, returnType, callsite),
+                b => new CallStaticMethodBinder(b._h1, b._name, b._h2, b._h3, b._callsite));
         }
 
         public static CallSiteBinder GetField(string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType, AccessMask access)
