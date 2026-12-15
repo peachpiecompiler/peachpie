@@ -341,17 +341,17 @@ namespace Peachpie.AspNetCore.Web
                 : TimeSpan.FromSeconds(seconds);
         }
 
-        internal async Task RunScriptAsync(HttpContext context, Context.ScriptInfo script, string path_info, PhpScriptRunOptions options = null)
+        internal async Task RunScriptAsync(HttpContext context, Context.ScriptInfo script, string path_info, bool prepareServer, PhpScriptRunOptions options = null)
         {
             Debug.Assert(script.IsValid);
 
             Exception exception = null;
 
-            var phpctx = new RequestContextCore(context, _rootPath, _options.StringEncoding);
+            using var phpctx = new RequestContextCore(context, _rootPath, _options.StringEncoding);
 
-            try
+            if (prepareServer)
             {
-                // Host values must be visible to, and remain editable by, request handlers.
+                // The runner exposes trusted script values before its request callbacks.
                 phpctx.AddServerScriptItems(script, path_info, options?.ScriptName, options?.ScriptFilename);
                 if (options?.ServerVariables != null)
                 {
@@ -361,13 +361,8 @@ namespace Peachpie.AspNetCore.Web
                     }
                 }
                 options?.Configure?.Invoke(phpctx);
-                OnContextCreated(phpctx);
             }
-            catch
-            {
-                phpctx.Dispose();
-                throw;
-            }
+            OnContextCreated(phpctx);
 
             // run the script, dispose phpctx when finished
             // using threadpool since we have to be able to end the request and keep script running
@@ -375,7 +370,7 @@ namespace Peachpie.AspNetCore.Web
             {
                 try
                 {
-                    phpctx.ProcessScript(script);
+                    phpctx.ProcessScript(script, path_info, serverVariablesPrepared: prepareServer);
                 }
                 catch (Exception e)
                 {
@@ -386,10 +381,6 @@ namespace Peachpie.AspNetCore.Web
                 }
                 finally
                 {
-                    // The worker owns disposal, even when fastcgi_finish_request() or
-                    // the request timer completes the HTTP request before PHP returns.
-                    try { phpctx.Dispose(); }
-                    catch (Exception e) { exception = e; }
                     phpctx.RequestCompletionSource.TrySetResult(RequestCompletionReason.Finished);
                 }
             });
@@ -398,7 +389,7 @@ namespace Peachpie.AspNetCore.Web
             // do not block current thread
             var reason = await phpctx.RequestCompletionSource.Task;
 
-            if (reason == RequestCompletionReason.Finished && exception != null)
+            if (exception != null)
             {
                 // rethrow script exception
                 throw exception;

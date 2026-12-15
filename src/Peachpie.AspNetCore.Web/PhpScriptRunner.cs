@@ -64,7 +64,7 @@ namespace Peachpie.AspNetCore.Web
         {
             if (httpContext == null) throw new ArgumentNullException(nameof(httpContext));
             if (!script.IsValid) throw new ArgumentException("The script must be a valid compiled PHP script.", nameof(script));
-            return _host.RunScriptAsync(httpContext, script, options?.PathInfo, options);
+            return _host.RunScriptAsync(httpContext, script, options?.PathInfo, prepareServer: true, options: options);
         }
     }
 }

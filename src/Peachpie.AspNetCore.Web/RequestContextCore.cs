@@ -305,9 +305,17 @@ namespace Peachpie.AspNetCore.Web
         /// Performs the request lifecycle, invokes given entry script and cleanups the context.
         /// </summary>
         /// <param name="script">Entry script.</param>
-        public void ProcessScript(ScriptInfo script)
+        /// <param name="path_info">The <c>PATH_INFO</c> component.</param>
+        /// <param name="serverVariablesPrepared">The runner has already prepared script server variables.</param>
+        public void ProcessScript(ScriptInfo script, string path_info = null, bool serverVariablesPrepared = false)
         {
             Debug.Assert(script.IsValid);
+
+            // Preserve middleware callback ordering; only the runner prepares these earlier.
+            if (!serverVariablesPrepared)
+            {
+                AddServerScriptItems(script, path_info);
+            }
 
             // remember the initial script file
             this.MainScriptFile = script;
@@ -539,9 +547,9 @@ namespace Peachpie.AspNetCore.Web
             array[CommonPhpArrayKeys.SERVER_PORT] = (PhpValue)(host.Port ?? connection.LocalPort);
             array[CommonPhpArrayKeys.REQUEST_URI] = (PhpValue)request.RawTarget;
             array[CommonPhpArrayKeys.REQUEST_METHOD] = (PhpValue)request.Method;
-            array[CommonPhpArrayKeys.SCRIPT_NAME] = PhpValue.Null;  // set before request handlers // "/path_to_script.php"
-            array[CommonPhpArrayKeys.SCRIPT_FILENAME] = PhpValue.Null; // set before request handlers
-            array[CommonPhpArrayKeys.PHP_SELF] = PhpValue.Null; // set before request handlers
+            array[CommonPhpArrayKeys.SCRIPT_NAME] = PhpValue.Null;  // set in ProcessScript, or before runner request handlers // "/path_to_script.php"
+            array[CommonPhpArrayKeys.SCRIPT_FILENAME] = PhpValue.Null; // set in ProcessScript, or before runner request handlers
+            array[CommonPhpArrayKeys.PHP_SELF] = PhpValue.Null; // set in ProcessScript, or before runner request handlers
             array[CommonPhpArrayKeys.QUERY_STRING] = (PhpValue)(!string.IsNullOrEmpty(request.QueryString) ? request.QueryString.Substring(1) : string.Empty);
             foreach (KeyValuePair<string, StringValues> header in request.Headers)
             {

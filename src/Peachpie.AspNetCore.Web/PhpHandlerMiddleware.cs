@@ -46,7 +46,7 @@ namespace Peachpie.AspNetCore.Web
                 var script = RequestContextCore.ResolveScript(context.Request, out var path_info);
                 if (script.IsValid)
                 {
-                    return _host.RunScriptAsync(context, script, path_info);
+                    return _host.RunScriptAsync(context, script, path_info, prepareServer: false);
                 }
             }
 
