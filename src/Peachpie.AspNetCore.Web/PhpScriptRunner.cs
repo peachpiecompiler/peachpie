@@ -18,15 +18,18 @@ namespace Peachpie.AspNetCore.Web
     {
         /// <summary>Runs the specified compiled script without interpreting or changing the request URL.</summary>
         /// <remarks>
-        /// Settings are applied before RequestStart/BeforeRequest handlers. With fastcgi_finish_request(),
-        /// this task completes when the response completes; the script continues on its worker,
-        /// which disposes the context when the script finishes, exactly as UsePhp does.
+        /// Runner settings are applied before RequestStart/BeforeRequest handlers.
+        /// As with UsePhp, the awaiting handler disposes the context before this task completes,
+        /// including on fastcgi_finish_request() or timeout while the PHP worker may still be running.
+        /// This preserves the existing concurrent-disposal limitation; it does not stop the worker.
+        /// Shutdown callbacks can delay cleanup or throw, and upload deletion is best effort.
         /// </remarks>
         /// <param name="httpContext">The current HTTP request.</param>
         /// <param name="script">A valid descriptor from <see cref="Context.TryGetDeclaredScript"/>; see that method's documented path convention.</param>
         /// <param name="options">Optional host-trusted per-request settings.</param>
         /// <exception cref="ArgumentNullException"><paramref name="httpContext"/> is null.</exception>
         /// <exception cref="ArgumentException"><paramref name="script"/> is invalid. The response has not been started.</exception>
+        /// <exception cref="TimeoutException">The request time limit elapsed.</exception>
         Task RunAsync(HttpContext httpContext, Context.ScriptInfo script, PhpScriptRunOptions? options = null);
     }
 

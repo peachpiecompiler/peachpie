@@ -13,10 +13,14 @@ namespace Microsoft.AspNetCore.Builder
             return builder.UseMiddleware<PhpHandlerMiddleware>(configuration ?? new PhpHandlerConfiguration { });
         }
 
+        //[Obsolete("Use 'UsePhp(PathString, Action<Context>)' instead.")]
         /// <summary>
         /// Installs request handler to compiled PHP scripts.
         /// </summary>
-        //[Obsolete("Use 'UsePhp(PathString, Action<Context>)' instead.")]
+        /// <remarks>
+        /// When AddPhpScriptRunner is registered, move shared options to that registration.
+        /// Non-null legacy options on UsePhp are rejected at application startup.
+        /// </remarks>
         public static IApplicationBuilder UsePhp(this IApplicationBuilder builder, PhpRequestOptions options)
         {
             return UsePhp(builder, new PhpHandlerConfiguration

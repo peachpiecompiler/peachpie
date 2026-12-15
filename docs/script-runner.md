@@ -27,10 +27,26 @@ await runner.RunAsync(httpContext, script, new PhpScriptRunOptions
 });
 ```
 
-The singleton shares host initialization with `UsePhp`: script assembly loading,
-encoding, root path, global configuration, logging and request callbacks. Resolve it
-before looking up a script so the configured script assemblies have been loaded.
-`AddPhp` can still be used for its existing context-accessor services.
+`AddPhpScriptRunner` registers one DI host per application service provider. The runner
+and default or prefix-only `UsePhp` middleware resolve that same host: script assembly
+loading and global Configure/PostConfigure delegates run once, regardless of which
+entry point resolves it first. Resolve the runner before looking up a script so the
+configured script assemblies have been loaded. `AddPhp` can still be used for its
+existing context-accessor services.
+
+Configure shared root, encoding, assemblies and request callbacks at the first
+`AddPhpScriptRunner(options)` registration, with `ConfigurePhp` for global settings.
+Repeated registrations are idempotent when options are omitted or the same options
+instance is supplied; different explicit options throw `ArgumentException`.
+
+With the runner registered, use `app.UsePhp()` or
+`app.UsePhp(prefix, configureContext, rootPath)`. The latter's root and callback stay
+local to that middleware: its callback runs after shared request callbacks and before
+the request timer is set, and its root is resolved against the shared root. They do
+not change the runner or other middleware. Passing non-null `PhpRequestOptions` to
+`UsePhp` in this mixed configuration is rejected at application startup; move those
+shared settings to `AddPhpScriptRunner` instead. Applications using only `UsePhp`
+retain their existing per-middleware initialization and legacy options.
 
 `Context.TryGetDeclaredScript` takes a document-root-relative path **without a leading
 slash, using `/` separators**, for example `dir/index.php`. Invalid script descriptors
@@ -63,21 +79,38 @@ The initialization order is:
    registration order. These callbacks can inspect and change the host's values.
 6. Execute Composer autoload files and the selected script on the shared worker path.
 
-The existing `UsePhp` path also makes script server variables available before its
-request callbacks, and preserves edits made by those callbacks. Script lookup, default
-documents, path-prefix handling and fall-through remain unchanged.
+The existing `UsePhp` callback order is preserved: callbacks run before script server
+variables are set by `ProcessScript` on the worker. At callback time `SCRIPT_NAME`,
+`SCRIPT_FILENAME` and `PHP_SELF` are null placeholders and `PATH_INFO` has not yet
+been added. `ProcessScript` then sets `SCRIPT_NAME`, `SCRIPT_FILENAME`, `PHP_SELF`
+and non-null `PATH_INFO`, overwriting callback edits to those entries. The runner's
+earlier initialization above is specific to the runner. Script lookup,
+default documents, path-prefix handling and fall-through remain unchanged.
 
 Exit status, PHP exception handlers and unhandled exception propagation use the same
 code as `UsePhp`. The existing request time limit is applied after request configuration.
 An unhandled exception propagates to the ASP.NET Core host; its exception middleware
 is responsible for an HTTP error response.
 
-When PHP calls `fastcgi_finish_request()`, `RunAsync` completes and the HTTP pipeline
-may finish the response. PHP continues on its worker, which owns context disposal and
-shutdown callbacks when execution finally ends. The request time limit also completes
-the HTTP operation without disposing a still-running worker's context. This does not
-cancel PHP execution. The host must keep services needed by continuing PHP code alive;
-in particular, do not rely on request-scoped services after the HTTP request has ended.
+Both entry points retain the existing `UsePhp` cleanup boundary. The awaiting handler
+owns the context in a `using` scope. On normal completion the worker signals Finished
+before disposal; the handler checks a captured script exception first, then throws `TimeoutException`
+for a timeout. Leaving the scope disposes the context on Finished, early completion
+or timeout, and on initialization or execution failure. A script that finishes before
+the deadline does not become a timeout while shutdown callbacks are running.
+
+When PHP calls `fastcgi_finish_request()`, output is flushed and subsequent output is
+discarded. The awaiting handler disposes the context before returning to the HTTP
+pipeline, even if the PHP worker is still running. A request timeout likewise starts
+cleanup without stopping or cancelling the worker. This preserves the existing
+concurrent-disposal limitation; it does not make continued context use safe. Do not
+rely on request-scoped services after the HTTP request has ended.
+
+Disposal runs shutdown callbacks, registered disposables, session close and output
+finalization, and attempts to delete registered upload temporary files in a finally
+block. A blocked shutdown callback can delay later cleanup, a throwing callback can
+skip session close, and temporary-file deletion is best effort. This API does not
+guarantee worker termination or resource release at an absolute deadline.
 
 The runner can be shared across requests. Use a separate `PhpScriptRunOptions` instance
 per request and do not mutate its collections while execution is in progress. Call it

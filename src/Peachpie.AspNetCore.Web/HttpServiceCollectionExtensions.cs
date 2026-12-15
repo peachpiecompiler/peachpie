@@ -44,17 +44,21 @@ namespace Microsoft.Extensions.DependencyInjection
 
         /// <summary>
         /// Registers a singleton runner for already resolved, compiled PHP scripts.
-        /// Uses the same host setup, configuration and script assembly loading as UsePhp.
+        /// Shares one DI host, configuration and script assembly loading with default UsePhp middleware.
         /// </summary>
         /// <remarks>
         /// The root defaults to the host's web root, or content root when absent.
         /// Set RootPath to the host's document root. Resolve the runner before calling
         /// Context.TryGetDeclaredScript so that script assemblies have been loaded.
         /// The host is responsible for authorization and trusted server variables.
+        /// Configure shared options here when also using UsePhp. Middleware-local root and
+        /// callbacks use the prefix overload; passing legacy options to UsePhp is rejected at startup.
+        /// Repeated registrations may omit options or supply the same options instance.
         /// </remarks>
         /// <param name="services">The service collection.</param>
         /// <param name="options">Optional PHP host settings.</param>
         /// <returns>The service collection.</returns>
+        /// <exception cref="ArgumentException">A repeated registration supplies different explicit options.</exception>
         public static IServiceCollection AddPhpScriptRunner(this IServiceCollection services, PhpRequestOptions options = null)
         {
             if (services == null)
