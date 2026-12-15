@@ -64,6 +64,7 @@ namespace Peachpie.AspNetCore.Web
         }
 
         readonly string _rootPath;
+        readonly string _configuredRootPath;
         readonly PhpOptions _options;
 
         internal PhpRequestHost(IWebHostEnvironment hostingEnv, IServiceProvider services, PhpHandlerConfiguration configuration)
@@ -92,12 +93,6 @@ namespace Peachpie.AspNetCore.Web
             // global options
             ConfigureOptions(_options, services);
 
-            // local options
-            if (configuration.ConfigureContext != null)
-            {
-                _options.RequestStart += configuration.ConfigureContext;
-            }
-
             // determine application's root path:
             if (_options.RootPath != default && _options.RootPath != _rootPath)
             {
@@ -105,18 +100,38 @@ namespace Peachpie.AspNetCore.Web
                 _rootPath = Path.GetFullPath(Path.Combine(_rootPath, _options.RootPath));
             }
 
-            if (configuration.RootPath != null && configuration.RootPath != _rootPath)
-            {
-                _rootPath = Path.GetFullPath(Path.Combine(_rootPath, configuration.RootPath));
-            }
-
-            // normalize slashes
+            // Middleware root overrides must be combined before normalization, as before.
+            _configuredRootPath = _rootPath;
             _rootPath = NormalizeRootPath(_rootPath);
 
             // setup logger
             ConfigureLogger(_options, services.GetService<ILoggerFactory>());
 
             // TODO: pass hostingEnv.ContentRootFileProvider to the Context for file system functions
+        }
+
+        /// <summary>Immutable settings for one middleware, without changing the shared host.</summary>
+        internal sealed class MiddlewareOptions
+        {
+            public string RootPath { get; }
+            public Action<Context> ConfigureContext { get; }
+
+            internal MiddlewareOptions(string rootPath, Action<Context> configureContext)
+            {
+                RootPath = rootPath;
+                ConfigureContext = configureContext;
+            }
+        }
+
+        internal MiddlewareOptions CreateMiddlewareOptions(PhpHandlerConfiguration configuration)
+        {
+            var rootPath = _configuredRootPath;
+            if (configuration.RootPath != null && configuration.RootPath != rootPath)
+            {
+                rootPath = Path.GetFullPath(Path.Combine(rootPath, configuration.RootPath));
+            }
+
+            return new MiddlewareOptions(NormalizeRootPath(rootPath), configuration.ConfigureContext);
         }
 
         static void ConfigureOptions(PhpOptions options, PhpRequestOptions oldoptions)
@@ -317,9 +332,10 @@ namespace Peachpie.AspNetCore.Web
         /// <summary>
         /// Handles new context.
         /// </summary>
-        void OnContextCreated(RequestContextCore ctx)
+        void OnContextCreated(RequestContextCore ctx, MiddlewareOptions middleware)
         {
             _options.InvokeRequestStart(ctx);
+            middleware?.ConfigureContext?.Invoke(ctx);
             ctx.TrySetTimeLimit(GetRequestTimeout(ctx));
         }
 
@@ -341,13 +357,13 @@ namespace Peachpie.AspNetCore.Web
                 : TimeSpan.FromSeconds(seconds);
         }
 
-        internal async Task RunScriptAsync(HttpContext context, Context.ScriptInfo script, string path_info, bool prepareServer, PhpScriptRunOptions options = null)
+        internal async Task RunScriptAsync(HttpContext context, Context.ScriptInfo script, string path_info, bool prepareServer, PhpScriptRunOptions options = null, MiddlewareOptions middleware = null)
         {
             Debug.Assert(script.IsValid);
 
             Exception exception = null;
 
-            using var phpctx = new RequestContextCore(context, _rootPath, _options.StringEncoding);
+            using var phpctx = new RequestContextCore(context, middleware?.RootPath ?? _rootPath, _options.StringEncoding);
 
             if (prepareServer)
             {
@@ -362,7 +378,7 @@ namespace Peachpie.AspNetCore.Web
                 }
                 options?.Configure?.Invoke(phpctx);
             }
-            OnContextCreated(phpctx);
+            OnContextCreated(phpctx, middleware);
 
             // run the script, dispose phpctx when finished
             // using threadpool since we have to be able to end the request and keep script running

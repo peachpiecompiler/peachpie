@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Pchp.Core;
 
 namespace Peachpie.AspNetCore.Web
@@ -14,6 +15,7 @@ namespace Peachpie.AspNetCore.Web
     {
         readonly RequestDelegate _next;
         readonly PhpRequestHost _host;
+        readonly PhpRequestHost.MiddlewareOptions _options;
         readonly PathString _prefix;
 
         public PhpHandlerMiddleware(RequestDelegate next, IWebHostEnvironment hostingEnv, IServiceProvider services, PhpHandlerConfiguration configuration)
@@ -36,7 +38,22 @@ namespace Peachpie.AspNetCore.Web
                 _prefix = PathString.Empty;
             }
 
-            _host = new PhpRequestHost(hostingEnv, services, configuration);
+            if (services.GetService<PhpScriptRunnerRegistration>() != null)
+            {
+                if (configuration.LegacyOptions != null)
+                {
+                    throw new InvalidOperationException("When AddPhpScriptRunner is registered, configure shared PHP host options there instead of passing PhpRequestOptions to UsePhp. Use the prefix, configureContext and rootPath overload for middleware-local settings.");
+                }
+
+                _host = services.GetRequiredService<PhpRequestHost>();
+            }
+            else
+            {
+                // Existing UsePhp-only applications keep per-middleware initialization.
+                _host = new PhpRequestHost(hostingEnv, services, configuration);
+            }
+
+            _options = _host.CreateMiddlewareOptions(configuration);
         }
 
         public Task InvokeAsync(HttpContext context)
@@ -46,7 +63,7 @@ namespace Peachpie.AspNetCore.Web
                 var script = RequestContextCore.ResolveScript(context.Request, out var path_info);
                 if (script.IsValid)
                 {
-                    return _host.RunScriptAsync(context, script, path_info, prepareServer: false);
+                    return _host.RunScriptAsync(context, script, path_info, prepareServer: false, middleware: _options);
                 }
             }
 

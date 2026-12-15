@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Builder;
 using Pchp.Core;
 
 namespace Peachpie.AspNetCore.Web
@@ -52,6 +53,13 @@ namespace Peachpie.AspNetCore.Web
 
         /// <summary>Configures the context after SERVER entries, before RequestStart/BeforeRequest handlers.</summary>
         public Action<Context>? Configure { get; set; }
+    }
+
+    internal sealed class PhpScriptRunnerRegistration
+    {
+        internal PhpRequestOptions? Options { get; }
+
+        internal PhpScriptRunnerRegistration(PhpRequestOptions? options) => Options = options;
     }
 
     internal sealed class PhpScriptRunner : IPhpScriptRunner

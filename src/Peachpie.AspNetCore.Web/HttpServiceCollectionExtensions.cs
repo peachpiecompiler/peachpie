@@ -62,9 +62,18 @@ namespace Microsoft.Extensions.DependencyInjection
                 throw new ArgumentNullException(nameof(services));
             }
 
-            services.AddSingleton<IPhpScriptRunner>(provider => new PhpScriptRunner(new PhpRequestHost(
+            var registration = services.FirstOrDefault(service => service.ServiceType == typeof(PhpScriptRunnerRegistration))
+                ?.ImplementationInstance as PhpScriptRunnerRegistration;
+            if (registration != null && options != null && !ReferenceEquals(registration.Options, options))
+            {
+                throw new ArgumentException("Configure shared PHP host options in the first AddPhpScriptRunner registration. Repeated registrations must use the same options instance or omit it.", nameof(options));
+            }
+
+            services.TryAddSingleton(new PhpScriptRunnerRegistration(options));
+            services.TryAddSingleton<PhpRequestHost>(provider => new PhpRequestHost(
                 provider.GetRequiredService<IWebHostEnvironment>(), provider,
-                new PhpHandlerConfiguration { LegacyOptions = options })));
+                new PhpHandlerConfiguration { LegacyOptions = provider.GetRequiredService<PhpScriptRunnerRegistration>().Options }));
+            services.TryAddSingleton<IPhpScriptRunner>(provider => new PhpScriptRunner(provider.GetRequiredService<PhpRequestHost>()));
 
             return services;
         }
