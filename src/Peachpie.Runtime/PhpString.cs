@@ -1707,6 +1707,15 @@ namespace Pchp.Core
         /// <param name="value">String value, can be <c>null</c>.</param>
         public static implicit operator PhpString(byte[] value) => new PhpString(value);
 
+        /// <summary>PHP cast <c>(int)</c>: the leading number of the string.</summary>
+        public static explicit operator long(PhpString value) => value.ToLong();
+
+        /// <summary>PHP cast <c>(float)</c>: the leading number of the string.</summary>
+        public static explicit operator double(PhpString value) => value.ToDouble();
+
+        /// <summary>PHP cast <c>(bool)</c>.</summary>
+        public static explicit operator bool(PhpString value) => value.ToBoolean();
+
         public static implicit operator ReadOnlySpan<char>(PhpString self)
         {
             if (self.IsDefault)

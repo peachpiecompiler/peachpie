@@ -88,7 +88,16 @@ namespace Pchp.CodeAnalysis.Semantics
             }
             else
             {
-                cg.EmitConvert(this.Returned, rtype);
+                var target = cg.GetReturnTarget();
+                if (target.HasValue)
+                {
+                    // declared return type: converted in the declaring file's mode
+                    cg.EmitConvert(this.Returned, target.Value, cg.GetReturnConversionMode());
+                }
+                else
+                {
+                    cg.EmitConvert(this.Returned, rtype);
+                }
 
                 // TODO: check for null, if return type is not nullable
                 if (cg.Routine.SyntaxReturnType != null && !cg.Routine.ReturnsNull)

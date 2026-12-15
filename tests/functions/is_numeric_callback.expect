@@ -1,0 +1,8 @@
+direct: [true,true,true,true,false,false,false,true,true,false,false,false]
+array_filter: [0,1,2,3,7,8]
+array_map: [true,true,true,true,false,false,false,true,true,false,false,false]
+call_user_func: [true,true,true,true,false,false,false,true,true,false,false,false]
+call_user_func_array: [true,true,true,true,false,false,false,true,true,false,false,false]
+$f(): [true,true,true,true,false,false,false,true,true,false,false,false]
+Closure: [true,true,true,true,false,false,false,true,true,false,false,false]
+Done.

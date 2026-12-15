@@ -6,6 +6,7 @@ using System.Dynamic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using Pchp.CodeAnalysis.Semantics;
 using Pchp.Core.Reflection;
 
 namespace Pchp.Core.Dynamic
@@ -25,6 +26,142 @@ namespace Pchp.Core.Dynamic
         /// <param name="ctx">Expression with current context.</param>
         /// <returns>Expression converting <paramref name="arg"/> to <paramref name="target"/> type.</returns>
         public static Expression Bind(Expression arg, Type target, Expression ctx)
+            => Bind(arg, new TargetType<Type>(target, allowsNull: true), ConversionMode.Cast, null, ctx);
+
+        /// <summary>
+        /// Creates expression that converts an argument to the type of the parameter <paramref name="p"/>,
+        /// in the mode of the callee (user routines coercive, library routines coercive with <c>null</c> to scalars allowed).
+        /// </summary>
+        /// <param name="arg">The argument.</param>
+        /// <param name="p">The parameter.</param>
+        /// <param name="ptype">The parameter type (the element type of a by-ref parameter).</param>
+        /// <param name="callsite">Packed <see cref="ConversionCallSite"/> of the call site, <c>0</c> if the call does not come from compiled code.</param>
+        /// <param name="ctx">Expression with current context.</param>
+        public static Expression BindArgument(Expression arg, ParameterInfo p, Type ptype, int callsite, Expression ctx)
+        {
+            if (p?.Member is MethodBase method && !(IsNullConstant(arg) && arg.Type == typeof(object)))  // (object)null: a default value of null keeps the CLR rules
+            {
+                // (Stage 4: ConversionCallSite.ModeOf(callsite) == Strict selects ConversionMode.Strict for user routines here.)
+                var mode = method.IsUserRoutine() || ptype == typeof(object) ? ConversionMode.Coerce : ConversionMode.CoerceInternal;
+
+                // the calling module's language version; calls made by the runtime itself use the callee's module version
+                var language = callsite != 0 ? ConversionCallSite.LanguageOf(callsite) : LanguageVersionOf(method.DeclaringType);
+
+                return Bind(arg, new TargetType<Type>(ptype, allowsNull: p.IsNullable()), mode, language, ctx);
+            }
+
+            return Bind(arg, ptype, ctx);
+        }
+
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<Assembly, Version> s_languageVersions = new System.Collections.Concurrent.ConcurrentDictionary<Assembly, Version>();
+
+        /// <summary>
+        /// The language version the module declaring <paramref name="type"/> was compiled with, or <c>null</c> (the latest).
+        /// </summary>
+        internal static Version LanguageVersionOf(Type type)
+        {
+            if (type == null) return null;
+
+            return s_languageVersions.GetOrAdd(type.Assembly, a => a.GetCustomAttribute<TargetPhpLanguageAttribute>()?.LanguageVersion);
+        }
+
+        /// <summary>
+        /// Creates expression that converts <paramref name="arg"/> to <paramref name="target"/> in the given mode.
+        /// Conversions the shared resolver decides are built from its plan, others by the CLR interop rules below.
+        /// </summary>
+        internal static Expression Bind(Expression arg, TargetType<Type> target, ConversionMode mode, Version language, Expression ctx)
+        {
+            // dereference
+            if (arg.Type == Cache.Types.PhpAlias[0] && target.Clr != Cache.Types.PhpAlias[0])
+            {
+                return Bind(Expression.Property(arg, Cache.PhpAlias.Value), target, mode, language, ctx);
+            }
+
+            if (arg.Type == Cache.Types.IndirectLocal && target.Clr != Cache.Types.PhpAlias[0])
+            {
+                // Template: arg.GetValue()
+                return Bind(Expression.Call(arg, Cache.IndirectLocal.GetValue), target, mode, language, ctx);
+            }
+
+            if (arg.Type != target.Clr && UsesResolver(arg, target, mode))
+            {
+                var plan = ConversionResolver<Type, MethodInfo>.Resolve(arg.Type, target, mode, language, RuntimeTypeFacts.Instance);
+                if (plan.Exists)
+                {
+                    return ConversionPlanExpression.Build(arg, plan, ctx);
+                }
+            }
+
+            return BindClr(arg, target.Clr, ctx);
+        }
+
+        /// <summary>
+        /// The PHP cast of <see cref="PhpValue"/> to a scalar <typeparamref name="T"/> (<c>bool</c>, <c>long</c>, <c>double</c>, <c>string</c>)
+        /// built from the plan of the shared resolver, or <c>null</c> for other types. Used by <see cref="PhpValueConverter.Cast{T}(PhpValue)"/>.
+        /// </summary>
+        internal static Func<PhpValue, T> TryCreateCast<T>()
+        {
+            switch (RuntimeTypeFacts.Instance.Classify(typeof(T)))
+            {
+                case PhpKind.Boolean:
+                case PhpKind.Long:
+                case PhpKind.Double:
+                case PhpKind.String:
+                    var plan = ConversionResolver<Type, MethodInfo>.Resolve(typeof(PhpValue), typeof(T), ConversionMode.Cast, null, RuntimeTypeFacts.Instance);
+                    if (plan.Exists && !TakesContext(plan))
+                    {
+                        var value = Expression.Parameter(typeof(PhpValue), "value");
+                        return Expression.Lambda<Func<PhpValue, T>>(ConversionPlanExpression.Build(value, plan, null), value).Compile();
+                    }
+                    break;
+            }
+
+            return null;
+
+            static bool TakesContext(ConversionPlan<Type, MethodInfo> plan) => plan.TakesContext || plan.Steps.Any(TakesContext);
+        }
+
+        /// <summary>
+        /// Whether the shared resolver decides this conversion; the same rule as the compiler's <c>CodeGenerator.UsesResolver</c>.
+        /// </summary>
+        static bool UsesResolver(Expression arg, TargetType<Type> to, ConversionMode mode)
+        {
+            var facts = RuntimeTypeFacts.Instance;
+            var fk = facts.Classify(arg.Type);
+            var tk = facts.Classify(to.Clr);
+
+            if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void ||
+                fk == PhpKind.Context || tk == PhpKind.Context || tk == PhpKind.PhpAlias || fk == PhpKind.PhpAlias)
+            {
+                return false;
+            }
+
+            if (tk == PhpKind.PhpNumber)
+            {
+                // int|float parameters; PhpNumber in operators stays as it is
+                return mode != ConversionMode.Cast && fk != PhpKind.PhpNumber;
+            }
+
+            if (mode == ConversionMode.Cast)
+            {
+                // (object)null stays null for the CLR interop rules
+                if (fk == PhpKind.PhpNumber || IsNullConstant(arg)) return false;
+
+                // scalar targets; arrays and objects keep the CLR interop rules (they unwrap, a PHP cast would wrap)
+                return tk switch
+                {
+                    PhpKind.Boolean or PhpKind.Long or PhpKind.Double or PhpKind.String or PhpKind.PhpString or PhpKind.PhpValue => true,
+                    _ => false,
+                };
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Conversions of CLR interop types and the conversions the resolver does not decide.
+        /// </summary>
+        static Expression BindClr(Expression arg, Type target, Expression ctx)
         {
             if (arg.Type == target)
             {

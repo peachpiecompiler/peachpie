@@ -263,6 +263,11 @@ namespace Pchp.Core.Dynamic
                 _ctx = ctx;
             }
 
+            /// <summary>
+            /// Packed <see cref="Pchp.CodeAnalysis.Semantics.ConversionCallSite"/> of the call site; <c>0</c> for calls made by the runtime itself.
+            /// </summary>
+            public int CallSite { get; set; }
+
             #region ArgumentsBinder Methods
 
             /// <summary>
@@ -523,10 +528,10 @@ namespace Pchp.Core.Dynamic
 
                                 var expression = (targetparam.ParameterType == typeof(object) && BinderHelpers.DetermineClrSemantic(targetparam))
                                     ? ConvertExpression.Bind_ToClr(value.Expression, _ctx) // (object)expression
-                                    : ConvertExpression.Bind(value.Expression, targetparam.ParameterType, _ctx);
+                                    : ConvertExpression.BindArgument(value.Expression, targetparam, targetparam.ParameterType, CallSite, _ctx);
 
                                 value2.TrueInitializer = expression;   // reuse the value already obtained from argv
-                                value2.FalseInitializer = ConvertExpression.Bind(defaultValueExpr, value2.TrueInitializer.Type, _ctx); // ~ default(targetparam)
+                                value2.FalseInitializer = ConvertExpression.BindArgument(defaultValueExpr, targetparam, value2.TrueInitializer.Type, CallSite, _ctx); // ~ default(targetparam)
                                 value2.Expression = Expression.Variable(value2.TrueInitializer.Type, "default_" + srcarg + "_" + defaultValueStr);
 
                                 //
@@ -553,7 +558,7 @@ namespace Pchp.Core.Dynamic
 
                         return (ptype == typeof(object) && BinderHelpers.DetermineClrSemantic(targetparam))
                             ? ConvertExpression.Bind_ToClr(value.Expression, _ctx) // (object)expression // CLR semantic
-                            : ConvertExpression.Bind(value.Expression, ptype, _ctx); // regular PHP conversion
+                            : ConvertExpression.BindArgument(value.Expression, targetparam, ptype, CallSite, _ctx); // regular PHP conversion
                     }
                 }
 
@@ -666,7 +671,7 @@ namespace Pchp.Core.Dynamic
                     return srcarg;
                 }
 
-                bool TryBindArgument(int srcarg, Type targetType, out Expression arg, out Expression expr, bool isClrSemantic)
+                bool TryBindArgument(int srcarg, Type targetType, out Expression arg, out Expression expr, bool isClrSemantic, ParameterInfo targetparam = null)
                 {
                     var args = _args;
                     if (srcarg >= 0 && srcarg < args.Length)
@@ -690,7 +695,9 @@ namespace Pchp.Core.Dynamic
                             {
                                 expr = (targetType == typeof(object) && isClrSemantic)
                                     ? ConvertExpression.Bind_ToClr(arg, _ctx) // (object)expression
-                                    : ConvertExpression.Bind(arg, targetType, _ctx);
+                                    : targetparam != null
+                                        ? ConvertExpression.BindArgument(arg, targetparam, targetType.IsByRef ? targetType.GetElementType() : targetType, CallSite, _ctx)
+                                        : ConvertExpression.Bind(arg, targetType, _ctx);
                             }
                             else
                             {
@@ -718,20 +725,20 @@ namespace Pchp.Core.Dynamic
                     {
                         if (targetparam.HasDefaultValue)
                         {
-                            defaultExpr = ConvertExpression.Bind(Expression.Constant(targetparam.DefaultValue), targetparam.ParameterType, _ctx);
+                            defaultExpr = ConvertExpression.BindArgument(Expression.Constant(targetparam.DefaultValue), targetparam, targetparam.ParameterType, CallSite, _ctx);
                         }
                         else
                         {
                             var defaultValueAttr = targetparam.GetCustomAttribute<DefaultValueAttribute>();
                             if (defaultValueAttr != null)
                             {
-                                defaultExpr = ConvertExpression.Bind(BindDefaultValue(targetparam.Member.DeclaringType, defaultValueAttr), targetparam.ParameterType, _ctx);
+                                defaultExpr = ConvertExpression.BindArgument(BindDefaultValue(targetparam.Member.DeclaringType, defaultValueAttr), targetparam, targetparam.ParameterType, CallSite, _ctx);
                             }
                         }
                     }
 
                     //
-                    if (TryBindArgument(srcarg, targetparam?.ParameterType, out var arg, out var expr, isClrSemantic: BinderHelpers.DetermineClrSemantic(targetparam)))
+                    if (TryBindArgument(srcarg, targetparam?.ParameterType, out var arg, out var expr, isClrSemantic: BinderHelpers.DetermineClrSemantic(targetparam), targetparam))
                     {
                         // handle default value
                         if (defaultExpr != null)
@@ -924,11 +931,11 @@ namespace Pchp.Core.Dynamic
             return CombineCosts(expr_costs);
         }
 
-        public static Expression BindOverloadCall(Type treturn, Expression target, MethodBase[] methods, Expression ctx, Expression argsarray, bool isStaticCallSyntax, object lateStaticType = null)
+        public static Expression BindOverloadCall(Type treturn, Expression target, MethodBase[] methods, Expression ctx, Expression argsarray, bool isStaticCallSyntax, object lateStaticType = null, int callsite = 0)
         {
             for (; ; )
             {
-                var result = BindOverloadCall(treturn, target, ref methods, ctx, new ArgumentsBinder.ArgsSpanBinder(ctx, argsarray), isStaticCallSyntax, lateStaticType);
+                var result = BindOverloadCall(treturn, target, ref methods, ctx, new ArgumentsBinder.ArgsSpanBinder(ctx, argsarray) { CallSite = callsite }, isStaticCallSyntax, lateStaticType);
                 if (result != null)
                 {
                     return result;
@@ -936,11 +943,11 @@ namespace Pchp.Core.Dynamic
             }
         }
 
-        public static Expression BindOverloadCall(Type treturn, Expression target, MethodBase[] methods, Expression ctx, Expression[] args, bool isStaticCallSyntax, object lateStaticType = null, Type classContext = null)
+        public static Expression BindOverloadCall(Type treturn, Expression target, MethodBase[] methods, Expression ctx, Expression[] args, bool isStaticCallSyntax, object lateStaticType = null, Type classContext = null, int callsite = 0)
         {
             for (; ; )
             {
-                var result = BindOverloadCall(treturn, target, ref methods, ctx, new ArgumentsBinder.ArgsBinder(ctx, args, classContext), isStaticCallSyntax, lateStaticType);
+                var result = BindOverloadCall(treturn, target, ref methods, ctx, new ArgumentsBinder.ArgsBinder(ctx, args, classContext) { CallSite = callsite }, isStaticCallSyntax, lateStaticType);
                 if (result != null)
                 {
                     return result;
