@@ -24,9 +24,9 @@ namespace Peachpie.AspNetCore.Web.Tests
         static readonly string Root = Path.Combine(Path.GetTempPath(), "peachpie-script-runner-tests");
         static readonly string Scripts = TestScripts.AssemblyName;
 
-        static TestServer Server(bool runner, string script = "dir/b.php", PhpScriptRunOptions? runOptions = null,
+        internal static TestServer Server(bool runner, string script = "dir/b.php", PhpScriptRunOptions? runOptions = null,
             Action<Context>? before = null, Action<Context>? start = null, Action<HttpContext>? after = null,
-            bool useHostRoot = false)
+            bool useHostRoot = false, Action<HttpContext>? prepare = null)
         {
             var options = new PhpRequestOptions
             {
@@ -55,6 +55,7 @@ namespace Peachpie.AspNetCore.Web.Tests
                             RemotePort = 12345,
                             LocalPort = 80,
                         });
+                        prepare?.Invoke(http);
                         http.Request.PathBase = "/mount";
                         var path = http.Request.Path;
                         var pathBase = http.Request.PathBase;
@@ -288,82 +289,6 @@ namespace Peachpie.AspNetCore.Web.Tests
             Assert.IsType<Pchp.Library.Spl.Exception>(RootException(error));
             Assert.Equal("test exception", RootException(error).Message);
             Assert.True(captured!.IsDisposed);
-        }
-
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public async Task TimeLimitMatchesUsePhp(bool runner)
-        {
-            var dir = Path.Combine(Path.GetTempPath(), "peachpie-timeout-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(dir);
-            var release = Path.Combine(dir, "release");
-            var continued = Path.Combine(dir, "continued");
-            var shutdown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            Context? captured = null;
-            using var server = Server(runner, "timeout.php", before: ctx =>
-            {
-                captured = ctx;
-                ctx.Configuration.Core.ExecutionTimeout = 1;
-                ctx.Server["RELEASE_FILE"] = release;
-                ctx.Server["CONTINUED_FILE"] = continued;
-                ctx.RegisterShutdownCallback(_ => shutdown.TrySetResult(true));
-            });
-            try
-            {
-                var request = server.CreateClient().GetAsync("/timeout.php");
-                await Assert.ThrowsAsync<TimeoutException>(() => request.WaitAsync(TimeSpan.FromSeconds(10)));
-                Assert.True(request.IsCompleted, "The request timer, rather than the test deadline, must finish the request.");
-                Assert.False(captured!.IsDisposed);
-            }
-            finally
-            {
-                File.WriteAllText(release, "release");
-                await shutdown.Task.WaitAsync(TimeSpan.FromSeconds(20));
-                for (int i = 0; i < 1000 && !captured!.IsDisposed; i++) await Task.Delay(1);
-                Assert.True(captured!.IsDisposed);
-                Assert.Equal("continued", File.ReadAllText(continued));
-                Directory.Delete(dir, true);
-            }
-        }
-
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public async Task FinishReturnsBeforeWorkerAndWorkerOwnsDisposal(bool runner)
-        {
-            var dir = Path.Combine(Path.GetTempPath(), "peachpie-runner-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(dir);
-            var release = Path.Combine(dir, "release");
-            var continued = Path.Combine(dir, "continued");
-            var returned = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            var shutdown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            Context? captured = null;
-            using var server = Server(runner, "finish.php", before: ctx =>
-            {
-                captured = ctx;
-                ctx.Server["RELEASE_FILE"] = release;
-                ctx.Server["CONTINUED_FILE"] = continued;
-                ctx.RegisterShutdownCallback(_ => shutdown.TrySetResult(true));
-            }, after: _ => returned.TrySetResult(true));
-            try
-            {
-                var response = await server.CreateClient().GetAsync("/finish.php").WaitAsync(TimeSpan.FromSeconds(10));
-                await returned.Task.WaitAsync(TimeSpan.FromSeconds(10));
-                Assert.Equal("finished", await response.Content.ReadAsStringAsync());
-                Assert.False(captured!.IsDisposed);
-                Assert.False(shutdown.Task.IsCompleted);
-                Assert.False(File.Exists(continued));
-            }
-            finally
-            {
-                File.WriteAllText(release, "release");
-                await shutdown.Task.WaitAsync(TimeSpan.FromSeconds(20));
-                for (int i = 0; i < 1000 && !captured!.IsDisposed; i++) await Task.Delay(1);
-                Assert.True(captured!.IsDisposed);
-                Assert.Equal("continued", File.ReadAllText(continued));
-                Directory.Delete(dir, true);
-            }
         }
 
         [Theory]

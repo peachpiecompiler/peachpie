@@ -47,6 +47,7 @@ namespace Peachpie.AspNetCore.Web.Tests
             var assemblies = new List<Assembly>
             {
                 typeof(object).Assembly, typeof(Context).Assembly, typeof(Pchp.Library.Strings).Assembly,
+                typeof(WorkerGate).Assembly,
             };
             var seen = new HashSet<Assembly>(assemblies);
             for (int i = 0; i < assemblies.Count; i++)
