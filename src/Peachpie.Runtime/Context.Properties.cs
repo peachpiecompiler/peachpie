@@ -119,10 +119,15 @@ namespace Pchp.Core
         public virtual string[] IncludePaths => this.Configuration.Core.IncludePathsArray;
 
         /// <summary>
-        /// Gets target PHP language specification.
-        /// By default, this is reflected from the compiled PHP script.
+        /// Gets or sets target PHP language specification of this context.
+        /// By default (or when set to <c>null</c>), this is reflected from the first loaded compiled PHP script.
         /// </summary>
-        public TargetPhpLanguageAttribute? TargetPhpLanguage { get => s_targetPhpLanguageAttribute; }
+        public TargetPhpLanguageAttribute? TargetPhpLanguage
+        {
+            get => _targetPhpLanguage ?? s_targetPhpLanguageAttribute;
+            set => _targetPhpLanguage = value;
+        }
+        TargetPhpLanguageAttribute? _targetPhpLanguage;
         static TargetPhpLanguageAttribute? s_targetPhpLanguageAttribute;
 
         /// <summary>

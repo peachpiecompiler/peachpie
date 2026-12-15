@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using Pchp.CodeAnalysis;
 using Pchp.Core;
 using Xunit;
 using Xunit.Abstractions;
@@ -113,6 +114,10 @@ namespace ScriptsTest
                 // redirect text output, no BOM
                 ctx.Output = new StreamWriter(outputStream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)) { AutoFlush = true };
                 ctx.OutputStream = outputStream;
+
+                // run with the language version the script is compiled for, not the one of the first loaded assembly
+                languageVersion ??= PhpSyntaxTree.DefaultLanguageVersion;
+                ctx.TargetPhpLanguage = new TargetPhpLanguageAttribute(languageVersion.ToString(2), shortOpenTag: false);
 
                 // Compile and load 
                 var script = _provider.CreateScript(new Context.ScriptOptions
