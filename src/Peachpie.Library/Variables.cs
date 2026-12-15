@@ -547,11 +547,11 @@ namespace Pchp.Library
         /// Checks whether a dereferenced variable is numeric.
         /// </summary>
         /// <param name="ctx">Runtime context.</param>
-        /// <param name="caller">The calling script; its module's language version selects the rules (PHP 8: trailing whitespace is numeric, PHP 7: it is not).
-        /// Not known in a dynamic call; then the language version of the application is used.</param>
         /// <param name="variable">The variable.</param>
         /// <returns>Whether <paramref name="variable"/> is integer, double or numeric string.</returns>
-        public static bool is_numeric(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.CallerScript)] RuntimeTypeHandle caller, PhpValue variable)
+        /// <remarks>The rules follow the application's language version (PHP 8: trailing whitespace is numeric, PHP 7: it is not).
+        /// By design, all modules of an application are compiled with the same language version.</remarks>
+        public static bool is_numeric(Context ctx, PhpValue variable)
         {
             switch (variable.TypeCode)
             {
@@ -566,35 +566,19 @@ namespace Pchp.Library
                     {
                         case Conversions.NumericStringKind.Whole:
                             // PHP < 8.0: trailing whitespace is not numeric
-                            return s.Length == 0 || !IsNumericWhitespace(s[s.Length - 1]) || LanguageVersionOf(ctx, caller) is not Version v || v.Major >= 8;
+                            return s.Length == 0 || !IsNumericWhitespace(s[s.Length - 1]) || ctx.TargetPhpLanguage?.LanguageVersion is not Version v || v.Major >= 8;
                         default:
                             return false;
                     }
 
                 case PhpTypeCode.Alias:
-                    return is_numeric(ctx, caller, variable.Alias.Value);
+                    return is_numeric(ctx, variable.Alias.Value);
 
                 default:
                     return false;
             }
 
             static bool IsNumericWhitespace(char c) => c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
-        }
-
-        static readonly System.Collections.Concurrent.ConcurrentDictionary<System.Reflection.Assembly, Version> s_languageVersions = new System.Collections.Concurrent.ConcurrentDictionary<System.Reflection.Assembly, Version>();
-
-        /// <summary>
-        /// The language version of the module containing <paramref name="script"/>, or of the application if the script is not known; <c>null</c> means the latest.
-        /// </summary>
-        static Version LanguageVersionOf(Context ctx, RuntimeTypeHandle script)
-        {
-            var type = script.Equals(default(RuntimeTypeHandle)) ? null : Type.GetTypeFromHandle(script);
-            if (type == null)
-            {
-                return ctx.TargetPhpLanguage?.LanguageVersion;
-            }
-
-            return s_languageVersions.GetOrAdd(type.Assembly, a => System.Reflection.CustomAttributeExtensions.GetCustomAttribute<TargetPhpLanguageAttribute>(a)?.LanguageVersion);
         }
 
         /// <summary>
