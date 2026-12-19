@@ -610,10 +610,11 @@ namespace Pchp.CodeAnalysis.Semantics.TypeRef
         {
             if (ObjectTypeInfoSemantic) // type of object instance handled // only makes sense if type is indirect
             {
-                // TODO: throwOnError
                 cg.EmitLoadContext();
                 cg.EmitConvertToPhpValue(_typeExpression);
-                return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.TypeNameOrObjectToType_Context_PhpValue);
+                return cg.EmitCall(ILOpCode.Call, throwOnError
+                    ? cg.CoreMethods.Operators.TypeNameOrObjectToTypeOrThrow_Context_PhpValue
+                    : cg.CoreMethods.Operators.TypeNameOrObjectToType_Context_PhpValue);
             }
             else
             {

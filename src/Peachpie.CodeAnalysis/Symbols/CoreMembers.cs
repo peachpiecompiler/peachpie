@@ -383,6 +383,7 @@ namespace Pchp.CodeAnalysis.Symbols
                 GetParent_RuntimeTypeHandle = ct.Operators.Method("GetParent", ct.RuntimeTypeHandle);
                 GetParent_PhpTypeInfo = ct.Operators.Method("GetParent", ct.PhpTypeInfo);
                 TypeNameOrObjectToType_Context_PhpValue = ct.Operators.Method("TypeNameOrObjectToType", ct.Context, ct.PhpValue);
+                TypeNameOrObjectToTypeOrThrow_Context_PhpValue = ct.Operators.Method("TypeNameOrObjectToTypeOrThrow", ct.Context, ct.PhpValue);
 
                 Clone_Context_Object = ct.Operators.Method("Clone", ct.Context, ct.Object);
                 Eval_Context_PhpArray_object_RuntimeTypeHandle_string_string_int_int = ct.Operators.Method("Eval", ct.Context, ct.PhpArray, ct.Object, ct.RuntimeTypeHandle, ct.String, ct.String, ct.Int32, ct.Int32);
@@ -496,6 +497,7 @@ namespace Pchp.CodeAnalysis.Symbols
 
                 GetSelf_RuntimeTypeHandle, GetSelfOrNull_RuntimeTypeHandle, GetParent_RuntimeTypeHandle, GetParent_PhpTypeInfo,
                 TypeNameOrObjectToType_Context_PhpValue,
+                TypeNameOrObjectToTypeOrThrow_Context_PhpValue,
 
                 Clone_Context_Object,
                 Eval_Context_PhpArray_object_RuntimeTypeHandle_string_string_int_int,
