@@ -985,7 +985,6 @@ namespace Pchp.CodeAnalysis.Semantics.Graph
     partial class SwitchEdge
     {
         static bool IsInt32(object value) => value is int || (value is long && (long)value <= int.MaxValue && (long)value >= int.MinValue);
-        static bool IsString(object value) => value is string;
 
         internal override void Generate(CodeGenerator cg)
         {
@@ -1012,7 +1011,6 @@ namespace Pchp.CodeAnalysis.Semantics.Graph
                 // CIL Switch:
                 bool allConst = this.CaseBlocks.All(c => c.IsDefault || (c.CaseValue.IsOnlyBoundElement && c.CaseValue.BoundElement.ConstantValue.HasValue));
                 bool allIntConst = allConst && this.CaseBlocks.All(c => c.IsDefault || IsInt32(c.CaseValue.BoundElement.ConstantValue.Value));
-                //bool allconststrings = allconsts && this.CaseBlocks.All(c => c.IsDefault || IsString(c.CaseValue.ConstantValue.Value));
 
                 var default_block = this.DefaultBlock;
 
@@ -1032,10 +1030,10 @@ namespace Pchp.CodeAnalysis.Semantics.Graph
                     // switch (labels)
                     cg.Builder.EmitIntegerSwitchJumpTable(GetSwitchCaseLabels(CaseBlocks), default_block ?? NextBlock, switch_loc, switch_type.PrimitiveTypeCode);
                 }
-                //else if (allconststrings)
-                //{
-
-                //}
+                else if (TryEmitStringSwitch(cg, default_block ?? NextBlock, out switch_loc))
+                {
+                    switch_type = cg.CoreTypes.Int32;
+                }
                 else
                 {
                     // legacy jump table
@@ -1096,6 +1094,137 @@ namespace Pchp.CodeAnalysis.Semantics.Graph
             }
 
             cg.Scope.ContinueWith(NextBlock);
+        }
+
+        // Allocate names only for modules that actually use string jump tables.
+        static class StringSwitchHolders
+        {
+            sealed class Counter { internal int Value; }
+            static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Counter> Counters = new();
+            internal static int Next(object module) => System.Threading.Interlocked.Increment(
+                ref Counters.GetValue(module, static _ => new Counter()).Value);
+        }
+
+        static bool MayBeNumericString(string value)
+        {
+            if (value.Length == 0) return false;
+            char c = value[0];
+            return c >= '0' && c <= '9' || c == '+' || c == '-' || c == '.' || char.IsWhiteSpace(c);
+        }
+
+        static bool TryGetStringSwitchLabel(BoundExpression expression, out string label)
+        {
+            if (expression.ConstantValue.HasValue && expression.ConstantValue.Value is string text)
+            {
+                label = text;
+                return true;
+            }
+            if (expression is BoundConcatEx concat)
+            {
+                var builder = new StringBuilder();
+                foreach (var argument in concat.ArgumentsInSourceOrder)
+                {
+                    if (!TryGetStringSwitchLabel(argument.Value, out var part))
+                    {
+                        label = null;
+                        return false;
+                    }
+                    builder.Append(part);
+                }
+                label = builder.ToString();
+                return true;
+            }
+            label = null;
+            return false;
+        }
+
+        bool TryEmitStringSwitch(CodeGenerator cg, object defaultLabel, out LocalDefinition result)
+        {
+            result = null;
+            var types = cg.TypeRefContext;
+            var mask = SwitchValue.TypeRefMask;
+            // IsAString alone tests overlap, not exclusivity. Never coerce a mixed
+            // switch subject: booleans, numbers, null and objects have other rules.
+            if (types == null || mask.IsVoid || mask.IsAnyType || !types.IsAString(mask)) return false;
+            // Do not call Get*TypeMask here: those methods can add types, or
+            // return AnyType at the context's limit. Emission only reads types.
+            foreach (var type in types.GetTypes(mask))
+                if (!type.Equals(cg.DeclaringCompilation.TypeRefFactory.StringTypeRef) &&
+                    !type.Equals(cg.DeclaringCompilation.TypeRefFactory.WritableStringRef))
+                    return false;
+            var sections = CaseBlocks.Where(c => !c.IsDefault).ToImmutableArray();
+            if (sections.Length < 3) return false;
+            var keys = new string[sections.Length];
+            for (int i = 0; i < sections.Length; i++)
+            {
+                if (!sections[i].CaseValue.IsOnlyBoundElement ||
+                    !TryGetStringSwitchLabel(sections[i].CaseValue.BoundElement, out keys[i]))
+                    return false;
+            }
+
+            bool numeric = keys.Any(MayBeNumericString);
+            var compilation = cg.DeclaringCompilation;
+            var tableType = (NamedTypeSymbol)compilation.GetTypeByMetadataName(numeric
+                ? "Pchp.Core.Comparison+StringSwitchTable" : "System.Collections.Generic.Dictionary`2");
+            // Keep compatibility with older runtime/reference assemblies.
+            if (tableType == null) return false;
+            if (!numeric) tableType = tableType.Construct(cg.CoreTypes.String.Symbol, cg.CoreTypes.Int32.Symbol);
+
+            var holder = new SynthesizedTypeSymbol(compilation, "<stringSwitch>" + StringSwitchHolders.Next(cg.Module), cg.Module.ScriptType);
+            cg.Module.SynthesizedManager.AddNestedType(cg.Module.ScriptType, holder);
+            var field = cg.Module.SynthesizedManager.GetOrCreateSynthesizedField(holder, tableType, "Cases", Accessibility.Internal, true, true);
+            var place = new FieldPlace(null, field, cg.Module);
+            var cctor = cg.Module.GetStaticCtorBuilder(holder);
+            var emitter = new CodeGenerator(cctor, cg.Module, cg.Diagnostics, compilation.Options.OptimizationLevel, false, holder, null, null);
+            if (numeric)
+            {
+                emitter.Emit_NewArray(cg.CoreTypes.String, keys.ToImmutableArray(), key => emitter.EmitLoadConstant(key));
+                emitter.EmitCall(ILOpCode.Newobj, tableType.InstanceConstructors.Single(m => m.ParameterCount == 1));
+            }
+            else
+            {
+                emitter.EmitCall(ILOpCode.Newobj, tableType.InstanceConstructors.Single(m => m.ParameterCount == 0));
+                var add = tableType.GetMembers("Add").OfType<MethodSymbol>().Single(m => m.ParameterCount == 2);
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                for (int i = 0; i < sections.Length; i++)
+                {
+                    var key = keys[i];
+                    if (!seen.Add(key)) continue; // PHP enters the first matching case.
+                    cctor.EmitOpCode(ILOpCode.Dup);
+                    cctor.EmitStringConstant(key);
+                    cctor.EmitIntConstant(i);
+                    emitter.EmitCall(ILOpCode.Callvirt, add);
+                }
+            }
+            place.EmitStore(cctor);
+
+            cg.EmitSequencePoint(SwitchValue.PhpSyntax);
+            place.EmitLoad(cg.Builder);
+            var subjectType = cg.Emit(SwitchValue);
+            if (subjectType.SpecialType != SpecialType.System_String)
+            {
+                // Match Comparison.Ceq(string, PhpValue): mutable strings are
+                // decoded with UTF-8, independently of Context.StringEncoding.
+                cg.EmitConvertToPhpString(subjectType, mask);
+                cg.EmitPhpStringAddr();
+                cg.EmitCall(ILOpCode.Call, cg.CoreTypes.PhpString.Method("ToString"));
+            }
+            // CLR string-returning methods may return null even with a string type mask.
+            // No non-null case label can match it under the existing string comparison.
+            var nonNull = new NamedLabel("string switch subject");
+            cg.Builder.EmitOpCode(ILOpCode.Dup);
+            cg.Builder.EmitBranch(ILOpCode.Brtrue, nonNull);
+            cg.Builder.EmitOpCode(ILOpCode.Pop);
+            cg.Builder.EmitOpCode(ILOpCode.Pop);
+            cg.Builder.EmitBranch(ILOpCode.Br, defaultLabel);
+            cg.Builder.MarkLabel(nonNull);
+            result = cg.GetTemporaryLocal(cg.CoreTypes.Int32);
+            cg.Builder.EmitLocalAddress(result);
+            cg.EmitCall(ILOpCode.Callvirt, tableType.GetMembers("TryGetValue").OfType<MethodSymbol>().Single(m => m.ParameterCount == 2));
+            cg.Builder.EmitBranch(ILOpCode.Brfalse, defaultLabel);
+            var labels = sections.Select((section, index) => new KeyValuePair<ConstantValue, object>(ConstantValue.Create(index), section)).ToArray();
+            cg.Builder.EmitIntegerSwitchJumpTable(labels, defaultLabel, result, cg.CoreTypes.Int32.Symbol.PrimitiveTypeCode);
+            return true;
         }
 
         /// <summary>
