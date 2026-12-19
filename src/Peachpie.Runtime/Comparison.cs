@@ -41,6 +41,74 @@ namespace Pchp.Core
         public static bool Ceq(string sx, long ly) => Equals(sx, ly);
         public static bool Ceq(string sx, double dy) => Equals(sx, dy);
         public static bool Ceq(string sx, bool by) => Convert.ToBoolean(sx) == by;
+        /// <summary>
+        /// Immutable dispatch table for string switches with numeric labels.
+        /// </summary>
+        /// <remarks>
+        /// Numeric string equality is not transitive: adjacent integers above 2^53
+        /// can both equal a floating-point string without equalling each other.
+        /// Numeric buckets only select candidates; <see cref="Ceq(string, string)"/>
+        /// still determines the first matching label in source order.
+        /// </remarks>
+        [PhpHidden]
+        public sealed class StringSwitchTable
+        {
+            readonly Dictionary<string, int> _strings = new Dictionary<string, int>(StringComparer.Ordinal);
+            readonly Dictionary<double, List<KeyValuePair<string, int>>> _numbers;
+
+            /// <summary>Creates a table from labels in source order.</summary>
+            public StringSwitchTable(string[] labels)
+            {
+                if (labels == null) throw new ArgumentNullException(nameof(labels));
+
+                for (int i = 0; i < labels.Length; i++)
+                {
+                    var key = labels[i] ?? throw new ArgumentException("Labels cannot be null.", nameof(labels));
+                    if (!_strings.TryAdd(key, i)) continue;
+
+                    var info = Convert.StringToNumber(key, out _, out double number);
+                    if ((info & Convert.NumberInfo.IsNumber) == 0) continue;
+
+                    _numbers ??= new Dictionary<double, List<KeyValuePair<string, int>>>();
+                    if (!_numbers.TryGetValue(number, out var bucket))
+                    {
+                        _numbers.Add(number, bucket = new List<KeyValuePair<string, int>>());
+                    }
+                    bucket.Add(new KeyValuePair<string, int>(key, i));
+                }
+            }
+
+            /// <summary>Finds the first label equal to <paramref name="value"/> under PHP string comparison.</summary>
+            public bool TryGetValue(string value, out int index)
+            {
+                if (value == null)
+                {
+                    index = -1;
+                    return false;
+                }
+
+                if (_numbers != null &&
+                    (Convert.StringToNumber(value, out _, out double number) & Convert.NumberInfo.IsNumber) != 0)
+                {
+                    if (_numbers.TryGetValue(number, out var bucket))
+                    {
+                        foreach (var candidate in bucket)
+                        {
+                            if (Ceq(value, candidate.Key))
+                            {
+                                index = candidate.Value;
+                                return true;
+                            }
+                        }
+                    }
+                    index = -1;
+                    return false;
+                }
+
+                return _strings.TryGetValue(value, out index);
+            }
+        }
+
         public static bool Ceq(string sx, string sy)
         {
             var info_x = Convert.StringToNumber(sx, out var lx, out var dx);
