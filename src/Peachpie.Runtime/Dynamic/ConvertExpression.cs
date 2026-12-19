@@ -15,6 +15,12 @@ namespace Pchp.Core.Dynamic
     /// </summary>
     internal static class ConvertExpression
     {
+        /// <summary>Converts an object receiver without copying boxed value types.</summary>
+        internal static Expression BindReceiver(Expression receiver, Type type) =>
+            receiver.Type == type ? receiver : type.IsValueType
+                ? Expression.Unbox(receiver, type)
+                : Expression.Convert(receiver, type);
+
         #region Bind
 
         /// <summary>
@@ -1024,7 +1030,10 @@ namespace Pchp.Core.Dynamic
             }
             else
             {
-                // TODO
+                if (target.IsValueType && !target.IsByRefLike)
+                {
+                    return Expression.Call(typeof(CostOf), nameof(CostOf.ToStruct), new[] { target }, arg);
+                }
                 return Expression.Constant(ConversionCost.NoConversion);
             }
         }
@@ -1389,6 +1398,13 @@ namespace Pchp.Core.Dynamic
         }
 
         public static ConversionCost ToDateTime(PhpValue value) => ToClass<DateTime>(value);    // TODO: DateTime from long or string
+
+        public static ConversionCost ToStruct<T>(PhpValue value)
+        {
+            value = value.GetValue();
+            return value.Object is T ? ConversionCost.Pass :
+                value.IsNull && default(T) is null ? ConversionCost.DefaultValue : ConversionCost.NoConversion;
+        }
 
         public static ConversionCost ToClass<T>(object value)
         {

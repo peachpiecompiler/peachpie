@@ -73,6 +73,9 @@ namespace Pchp.Core
                     }
                     
                     if (typeof(T) == typeof(CancellationToken)) return new Func<PhpValue, CancellationToken>(x => Convert.UnwrapStruct<CancellationToken>(x));
+
+                    // CLR structs, including nullable structs, are passed by value.
+                    return new Func<PhpValue, T>(x => (T)x.ToClr(typeof(T)));
                 }
                 else // type.IsReferenceType
                 {
@@ -101,8 +104,6 @@ namespace Pchp.Core
                     // Object
                     return new Func<PhpValue, T>(x => (T)StrictConvert.AsObject(x));
                 }
-
-                throw new NotImplementedException($"Convert '{nameof(PhpValue)}' to '{typeof(T)}'.");
             }
         }
 
