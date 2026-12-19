@@ -1,0 +1,16 @@
+ready:A:end:
+A:
+A:aF:outside
+A:A
+ready:B:end:
+case:match
+B:bF:B
+B:B
+ready:C:D:end
+case:C
+after:cF:C
+C:C
+ready:D:end:
+case:miss
+after:dF:D
+D:D

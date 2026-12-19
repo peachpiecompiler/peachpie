@@ -25,6 +25,8 @@ A script without any expected file fails. On Windows, when PeachPie's output dif
 Expected files are produced by a real PHP of the matching version, never written by hand.
 Most `.expect` files come from PHP 8.4.23 (static build from static-php.dev). Exceptions, recorded here so they can be regenerated:
 
+- `constructs/switch_string`, `constructs/switch_string_state`: PHP 8.4.27.
+
 - `xml/xslt_*`, `xml/bug_26384`, `xml/bug_33853`, `gettext/gettext_001`, `openssl/openssl_encrypt_002`, `openssl/openssl_decrypt_002`, `openssl/openssl_digest`:
   PHP 8.4.28 (Debian packages) with the `xsl` and `gettext` extensions, the OpenSSL legacy provider enabled (DES, MD4),
   the locales `cs_CZ`, `sk_SK`, `en_GB` and no `LANGUAGE` environment variable.
