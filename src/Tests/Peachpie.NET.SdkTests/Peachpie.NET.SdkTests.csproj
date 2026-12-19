@@ -12,6 +12,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Peachpie.NET.Sdk\Peachpie.NET.Sdk.csproj" />
+    <ProjectReference Include="..\..\Peachpie.CodeAnalysis\Peachpie.CodeAnalysis.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Peachpie.NET.Sdk\ResponseFileUtilities.cs" Link="ResponseFileUtilities.cs" />
   </ItemGroup>
 
   <ItemGroup>

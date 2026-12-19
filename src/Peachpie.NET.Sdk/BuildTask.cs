@@ -298,7 +298,7 @@ namespace Peachpie.NET.Sdk.Tools
                 try
                 {
                     File.WriteAllText(
-                        Path.Combine(BasePath, ResponseFilePath), string.Join(Environment.NewLine, args.Select(line => $"\"{line.Replace("\\", "\\\\")}\""))
+                        Path.Combine(BasePath, ResponseFilePath), string.Join(Environment.NewLine, args.Select(ResponseFileUtilities.QuoteArgument))
                     );
                 }
                 catch (Exception ex)
