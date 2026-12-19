@@ -743,6 +743,11 @@ namespace Pchp.CodeAnalysis.CodeGen
                     {
                         EmitConvertToDateTime(from);
                     }
+                    else if (to.IsStructType())
+                    {
+                        EmitConvertToPhpValue(from, fromHint);
+                        EmitCall(ILOpCode.Call, CoreMethods.Operators.Cast_PhpValue_T.Symbol.Construct(to));
+                    }
                     else
                     {
                         throw this.NotImplementedException($"Conversion from '{from}' to '{to}'");
