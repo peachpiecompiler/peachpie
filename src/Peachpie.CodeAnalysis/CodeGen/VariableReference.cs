@@ -881,7 +881,7 @@ namespace Pchp.CodeAnalysis.Semantics
             // check a declared type narrower than the PhpValue parameter (?int, int|string), in every call path
             if (valueplace.Type == cg.CoreTypes.PhpValue)
             {
-                var target = cg.GetArgumentTarget(srcparam);
+                var target = CodeGenerator.GetParameterTarget(cg.DeclaringCompilation, srcparam);
                 if (target.Members.Length != 0)
                 {
                     cg.EmitSequencePoint(srcparam.Syntax);

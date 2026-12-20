@@ -1,0 +1,60 @@
+== literals
+g(5): int(5)
+  messages: 0
+g(true): int(1)
+  messages: 0
+g(3.5): int(3)
+  messages: 0
+gd(): int(7)
+  messages: 0
+== '5'
+g: string(1) "5"
+  messages: 0
+g spread: string(1) "5"
+  messages: 0
+gn: string(1) "5"
+  messages: 0
+== '3abc'
+g: string(4) "3abc"
+  messages: 0
+g spread: string(4) "3abc"
+  messages: 0
+gn: string(4) "3abc"
+  messages: 0
+== 3.5
+g: int(3)
+  messages: 0
+g spread: int(3)
+  messages: 0
+gn: int(3)
+  messages: 0
+== 2.0
+g: int(2)
+  messages: 0
+g spread: int(2)
+  messages: 0
+gn: int(2)
+  messages: 0
+== true
+g: int(1)
+  messages: 0
+g spread: int(1)
+  messages: 0
+gn: int(1)
+  messages: 0
+== NULL
+g: TypeError
+  messages: 0
+g spread: TypeError
+  messages: 0
+gn: NULL
+  messages: 0
+== array (
+  0 => 1,
+)
+g: TypeError
+  messages: 0
+g spread: TypeError
+  messages: 0
+gn: TypeError
+  messages: 0
