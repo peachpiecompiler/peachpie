@@ -41,6 +41,32 @@ namespace Peachpie.DiagnosticTests
             _output = output;
         }
 
+        [Fact]
+        public void GlobalConstantAttributesInUnreferencedFile()
+        {
+            var options = PhpParseOptions.Default;
+            var main = PhpSyntaxTree.ParseCode(
+                SourceText.From("<?php echo 1;", Encoding.UTF8), options, options, "main.php");
+            var polyfill = PhpSyntaxTree.ParseCode(
+                SourceText.From(@"<?php
+namespace Polyfill;
+#[\Deprecated(message: 'Use NEW_VALUE instead')]
+const OLD_VALUE = 1, NEW_VALUE = 2;
+", Encoding.UTF8), options, options, "bootstrap85.php");
+
+            // All project files must compile even if the entry script does not include them.
+            var compilation = (PhpCompilation)EmptyCompilation
+                .WithAssemblyName("GlobalConstantAttributes")
+                .AddSyntaxTrees(main, polyfill);
+
+            using (var stream = new MemoryStream())
+            {
+                var result = compilation.Emit(stream);
+                Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+                Assert.Empty(result.Diagnostics);
+            }
+        }
+
         /// <summary>
         /// Test runner.
         /// </summary>
