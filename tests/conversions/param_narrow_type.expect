@@ -1,0 +1,244 @@
+== f_nint
+-- #0
+direct: NULL
+$f(): NULL
+call_user_func: NULL
+array_map: NULL
+-- #1
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #2
+direct: int(5)
+$f(): int(5)
+call_user_func: int(5)
+array_map: int(5)
+-- #3
+direct: int(7)
+$f(): int(7)
+call_user_func: int(7)
+array_map: int(7)
+-- #4
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #5
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #6
+direct: int(2)
+$f(): int(2)
+call_user_func: int(2)
+array_map: int(2)
+-- #7
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #8
+direct: int(0)
+$f(): int(0)
+call_user_func: int(0)
+array_map: int(0)
+-- #9
+direct: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, string given
+$f(): TypeError: f_nint(): Argument #1 ($x) must be of type ?int, string given
+call_user_func: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, string given
+array_map: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, string given
+-- #10
+direct: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, array given
+$f(): TypeError: f_nint(): Argument #1 ($x) must be of type ?int, array given
+call_user_func: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, array given
+array_map: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, array given
+-- #11
+direct: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, stdClass given
+$f(): TypeError: f_nint(): Argument #1 ($x) must be of type ?int, stdClass given
+call_user_func: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, stdClass given
+array_map: TypeError: f_nint(): Argument #1 ($x) must be of type ?int, stdClass given
+== f_intnull
+-- #0
+direct: NULL
+$f(): NULL
+call_user_func: NULL
+array_map: NULL
+-- #1
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #2
+direct: int(5)
+$f(): int(5)
+call_user_func: int(5)
+array_map: int(5)
+-- #3
+direct: int(7)
+$f(): int(7)
+call_user_func: int(7)
+array_map: int(7)
+-- #4
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #5
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #6
+direct: int(2)
+$f(): int(2)
+call_user_func: int(2)
+array_map: int(2)
+-- #7
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #8
+direct: int(0)
+$f(): int(0)
+call_user_func: int(0)
+array_map: int(0)
+-- #9
+direct: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, string given
+$f(): TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, string given
+call_user_func: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, string given
+array_map: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, string given
+-- #10
+direct: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, array given
+$f(): TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, array given
+call_user_func: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, array given
+array_map: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, array given
+-- #11
+direct: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, stdClass given
+$f(): TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, stdClass given
+call_user_func: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, stdClass given
+array_map: TypeError: f_intnull(): Argument #1 ($x) must be of type ?int, stdClass given
+== f_union
+-- #0
+direct: TypeError: f_union(): Argument #1 ($x) must be of type string|int, null given
+$f(): TypeError: f_union(): Argument #1 ($x) must be of type string|int, null given
+call_user_func: TypeError: f_union(): Argument #1 ($x) must be of type string|int, null given
+array_map: TypeError: f_union(): Argument #1 ($x) must be of type string|int, null given
+-- #1
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #2
+direct: string(1) "5"
+$f(): string(1) "5"
+call_user_func: string(1) "5"
+array_map: string(1) "5"
+-- #3
+direct: string(2) " 7"
+$f(): string(2) " 7"
+call_user_func: string(2) " 7"
+array_map: string(2) " 7"
+-- #4
+direct: string(3) "1.0"
+$f(): string(3) "1.0"
+call_user_func: string(3) "1.0"
+array_map: string(3) "1.0"
+-- #5
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #6
+direct: int(2)
+$f(): int(2)
+call_user_func: int(2)
+array_map: int(2)
+-- #7
+direct: int(1)
+$f(): int(1)
+call_user_func: int(1)
+array_map: int(1)
+-- #8
+direct: int(0)
+$f(): int(0)
+call_user_func: int(0)
+array_map: int(0)
+-- #9
+direct: string(3) "abc"
+$f(): string(3) "abc"
+call_user_func: string(3) "abc"
+array_map: string(3) "abc"
+-- #10
+direct: TypeError: f_union(): Argument #1 ($x) must be of type string|int, array given
+$f(): TypeError: f_union(): Argument #1 ($x) must be of type string|int, array given
+call_user_func: TypeError: f_union(): Argument #1 ($x) must be of type string|int, array given
+array_map: TypeError: f_union(): Argument #1 ($x) must be of type string|int, array given
+-- #11
+direct: TypeError: f_union(): Argument #1 ($x) must be of type string|int, stdClass given
+$f(): TypeError: f_union(): Argument #1 ($x) must be of type string|int, stdClass given
+call_user_func: TypeError: f_union(): Argument #1 ($x) must be of type string|int, stdClass given
+array_map: TypeError: f_union(): Argument #1 ($x) must be of type string|int, stdClass given
+== f_nstring
+-- #0
+direct: NULL
+$f(): NULL
+call_user_func: NULL
+array_map: NULL
+-- #1
+direct: string(1) "1"
+$f(): string(1) "1"
+call_user_func: string(1) "1"
+array_map: string(1) "1"
+-- #2
+direct: string(1) "5"
+$f(): string(1) "5"
+call_user_func: string(1) "5"
+array_map: string(1) "5"
+-- #3
+direct: string(2) " 7"
+$f(): string(2) " 7"
+call_user_func: string(2) " 7"
+array_map: string(2) " 7"
+-- #4
+direct: string(3) "1.0"
+$f(): string(3) "1.0"
+call_user_func: string(3) "1.0"
+array_map: string(3) "1.0"
+-- #5
+direct: string(3) "1.5"
+$f(): string(3) "1.5"
+call_user_func: string(3) "1.5"
+array_map: string(3) "1.5"
+-- #6
+direct: string(1) "2"
+$f(): string(1) "2"
+call_user_func: string(1) "2"
+array_map: string(1) "2"
+-- #7
+direct: string(1) "1"
+$f(): string(1) "1"
+call_user_func: string(1) "1"
+array_map: string(1) "1"
+-- #8
+direct: string(0) ""
+$f(): string(0) ""
+call_user_func: string(0) ""
+array_map: string(0) ""
+-- #9
+direct: string(3) "abc"
+$f(): string(3) "abc"
+call_user_func: string(3) "abc"
+array_map: string(3) "abc"
+-- #10
+direct: TypeError: f_nstring(): Argument #1 ($x) must be of type ?string, array given
+$f(): TypeError: f_nstring(): Argument #1 ($x) must be of type ?string, array given
+call_user_func: TypeError: f_nstring(): Argument #1 ($x) must be of type ?string, array given
+array_map: TypeError: f_nstring(): Argument #1 ($x) must be of type ?string, array given
+-- #11
+direct: TypeError: f_nstring(): Argument #1 ($x) must be of type ?string, stdClass given
+$f(): TypeError: f_nstring(): Argument #1 ($x) must be of type ?string, stdClass given
+call_user_func: TypeError: f_nstring(): Argument #1 ($x) must be of type ?string, stdClass given
+array_map: TypeError: f_nstring(): Argument #1 ($x) must be of type ?string, stdClass given
