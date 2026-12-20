@@ -192,7 +192,9 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
                     break;
 
                 case "strlen":
-                    if (args.Length == 1 && args[0].Value.ConstantValue.TryConvertToString(out string value) && StringUtils.IsAsciiString(value))
+                    // with strict_types, only a string argument (others throw TypeError at run time)
+                    if (args.Length == 1 && args[0].Value.ConstantValue.TryConvertToString(out string value) && StringUtils.IsAsciiString(value) &&
+                        (args[0].Value.ConstantValue.Value is string || analysis.Routine?.ContainingFile?.StrictTypes != true))
                     {
                         call.ConstantValue = new Optional<object>(value.Length);
                     }

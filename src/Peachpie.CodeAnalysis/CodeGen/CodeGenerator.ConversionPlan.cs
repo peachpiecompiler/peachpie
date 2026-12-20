@@ -19,20 +19,27 @@ namespace Pchp.CodeAnalysis.CodeGen
         #region Modes: the one place that decides how a value converts
 
         /// <summary>
+        /// The file of the code being emitted declares <c>strict_types=1</c>.
+        /// </summary>
+        bool IsStrictTypes => ContainingFile != null && ContainingFile.StrictTypes;
+
+        /// <summary>
         /// Conversion mode of an argument passed to <paramref name="targetp"/> from this routine.
-        /// User routines: coercive; library routines: coercive with <c>null</c> to scalars allowed.
-        /// (Stage 4: the calling file's <c>strict_types</c> selects <see cref="ConversionMode.Strict"/> here.)
+        /// The calling file's <c>strict_types</c>: strict for all routines; otherwise user routines coercive,
+        /// library routines coercive with <c>null</c> to scalars allowed.
         /// </summary>
         internal ConversionMode GetArgumentConversionMode(ParameterSymbol targetp)
         {
+            if (IsStrictTypes) return ConversionMode.Strict;
+
             return DetermineStrictSemantic(targetp) ? ConversionMode.Coerce : ConversionMode.CoerceInternal;
         }
 
         /// <summary>
-        /// Conversion mode of a value returned from this routine (a declared return type).
-        /// (Stage 4: the declaring file's <c>strict_types</c> selects <see cref="ConversionMode.Strict"/> here.)
+        /// Conversion mode of a value returned from this routine (a declared return type):
+        /// the declaring file's <c>strict_types</c>.
         /// </summary>
-        internal ConversionMode GetReturnConversionMode() => ConversionMode.Coerce;
+        internal ConversionMode GetReturnConversionMode() => IsStrictTypes ? ConversionMode.Strict : ConversionMode.Coerce;
 
         /// <summary>
         /// Conversion mode of the check a routine does on entry for its parameters with a declared type narrower than their CLR type.
