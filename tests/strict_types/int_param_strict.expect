@@ -1,0 +1,9 @@
+3: string(3) "aaa"
+"3": TypeError (string)
+"3abc": TypeError (string)
+"abc": TypeError (string)
+3.0: TypeError (float)
+3.5: TypeError (float)
+null: TypeError (null)
+true: TypeError (true)
+literal: TypeError (string)

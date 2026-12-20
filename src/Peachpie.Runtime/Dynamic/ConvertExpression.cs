@@ -133,7 +133,8 @@ namespace Pchp.Core.Dynamic
             var tk = facts.Classify(to.Clr);
 
             if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void ||
-                fk == PhpKind.Context || tk == PhpKind.Context || tk == PhpKind.PhpAlias || fk == PhpKind.PhpAlias)
+                fk == PhpKind.Context || tk == PhpKind.Context || tk == PhpKind.PhpAlias || fk == PhpKind.PhpAlias ||
+                fk == PhpKind.Int32) // CLR int values keep the CLR interop rules
             {
                 return false;
             }

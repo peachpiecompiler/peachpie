@@ -122,6 +122,7 @@ namespace Peachpie.Runtime.Tests
         {
             ("bool", typeof(bool)),
             ("long", typeof(long)),
+            ("int", typeof(int)),
             ("double", typeof(double)),
             ("string", typeof(string)),
             ("PhpString", typeof(PhpString)),
@@ -236,6 +237,7 @@ namespace Peachpie.Runtime.Tests
             public ExtraFacts(params ConversionMethod<Type, MethodInfo>[] extra) => _methods = RuntimeTypeFacts.Instance.ConversionMethods.Concat(extra).ToArray();
             public ExtraFacts(IEnumerable<ConversionMethod<Type, MethodInfo>> methods) => _methods = methods.ToArray();
             public Type PhpValue => typeof(PhpValue);
+            public Type Long => typeof(long);
             public IReadOnlyList<ConversionMethod<Type, MethodInfo>> ConversionMethods => _methods;
             public PhpKind Classify(Type type) => RuntimeTypeFacts.Instance.Classify(type);
             public bool IsAssignableTo(Type from, Type to) => RuntimeTypeFacts.Instance.IsAssignableTo(from, to);

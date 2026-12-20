@@ -160,7 +160,8 @@ namespace Pchp.CodeAnalysis.CodeGen
             var fk = facts.Classify(from);
             var tk = facts.Classify(to.Clr);
 
-            if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void || tk == PhpKind.PhpAlias)
+            if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void || tk == PhpKind.PhpAlias ||
+                fk == PhpKind.Int32) // CLR int values (library return values) keep the code in EmitConvert
             {
                 return false;
             }

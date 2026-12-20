@@ -28,6 +28,8 @@ namespace Pchp.Core.Dynamic
 
         public Type PhpValue => typeof(PhpValue);
 
+        public Type Long => typeof(long);
+
         public IReadOnlyList<ConversionMethod<Type, MethodInfo>> ConversionMethods { get; }
 
         readonly ConcurrentDictionary<Type, ConversionMethod<Type, MethodInfo>[]> _operators = new ConcurrentDictionary<Type, ConversionMethod<Type, MethodInfo>[]>();
@@ -68,6 +70,7 @@ namespace Pchp.Core.Dynamic
             if (type == typeof(void)) return PhpKind.Void;
             if (type == typeof(bool)) return PhpKind.Boolean;
             if (type == typeof(long)) return PhpKind.Long;
+            if (type == typeof(int)) return PhpKind.Int32;
             if (type == typeof(double)) return PhpKind.Double;
             if (type == typeof(string)) return PhpKind.String;
             if (type == typeof(PhpString)) return PhpKind.PhpString;
@@ -104,7 +107,7 @@ namespace Pchp.Core.Dynamic
         public string PhpTypeName(Type type) => Classify(type) switch
         {
             PhpKind.Boolean => PhpVariable.TypeNameBool,
-            PhpKind.Long => PhpVariable.TypeNameInt,
+            PhpKind.Long or PhpKind.Int32 => PhpVariable.TypeNameInt,
             PhpKind.Double => PhpVariable.TypeNameFloat,
             PhpKind.String or PhpKind.PhpString => PhpVariable.TypeNameString,
             PhpKind.PhpArray => PhpArray.PhpTypeName,

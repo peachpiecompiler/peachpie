@@ -63,6 +63,8 @@ namespace Pchp.CodeAnalysis.Semantics
         Void,
         Boolean,
         Long,
+        /// <summary>CLR <c>int</c>, a parameter type of library functions: PHP <c>int</c>, converted as <see cref="Long"/> and narrowed.</summary>
+        Int32,
         Double,
         String,
         PhpString,
@@ -189,6 +191,9 @@ namespace Pchp.CodeAnalysis.Semantics
 
         /// <summary><c>Pchp.Core.PhpValue</c>.</summary>
         TType PhpValue { get; }
+
+        /// <summary>CLR <c>long</c>.</summary>
+        TType Long { get; }
 
         /// <summary>Public static methods of <c>Pchp.Core.Conversions</c>.</summary>
         IReadOnlyList<ConversionMethod<TType, TMethod>> ConversionMethods { get; }
@@ -317,9 +322,22 @@ namespace Pchp.CodeAnalysis.Semantics
             var fk = facts.Classify(from);
             var tk = facts.Classify(to);
 
-            if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void || fk == PhpKind.Context || tk == PhpKind.Context)
+            if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void || fk == PhpKind.Context || tk == PhpKind.Context ||
+                fk == PhpKind.Int32)
             {
                 return None(from, to);
+            }
+
+            if (tk == PhpKind.Int32)
+            {
+                // the conversion to long, then conv.i4; a value out of the int range wraps, as the CLR interop conversion did
+                var tolong = ResolveSingle(from, facts.Long, false, mode, language, facts);
+                if (!tolong.Exists) return None(from, to);
+
+                var narrow = new ConversionPlan<TType, TMethod>(PlanKind.NumericIL, tolong.Kind == PlanKind.Identity ? CallRank(mode) : tolong.Rank, facts.Long, to);
+                return tolong.Kind == PlanKind.Identity
+                    ? narrow
+                    : new ConversionPlan<TType, TMethod>(PlanKind.Sequence, tolong.Rank, from, to, steps: new[] { tolong, narrow });
             }
 
             // 1. reference upcast; (PHP) string, array, alias, resource are not objects

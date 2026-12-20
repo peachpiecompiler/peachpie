@@ -27,6 +27,8 @@ namespace Pchp.CodeAnalysis.Semantics
 
         public TypeSymbol PhpValue => CoreTypes.PhpValue.Symbol;
 
+        public TypeSymbol Long => CoreTypes.Long.Symbol;
+
         public IReadOnlyList<ConversionMethod<TypeSymbol, MethodSymbol>> ConversionMethods =>
             _lazyConversionMethods ??= Describe(CoreTypes.Conversions.Symbol.GetMembers());
 
@@ -77,6 +79,7 @@ namespace Pchp.CodeAnalysis.Semantics
                 case SpecialType.System_Void: return PhpKind.Void;
                 case SpecialType.System_Boolean: return PhpKind.Boolean;
                 case SpecialType.System_Int64: return PhpKind.Long;
+                case SpecialType.System_Int32: return PhpKind.Int32;
                 case SpecialType.System_Double: return PhpKind.Double;
                 case SpecialType.System_String: return PhpKind.String;
                 case SpecialType.System_Object: return PhpKind.Object;
@@ -118,7 +121,7 @@ namespace Pchp.CodeAnalysis.Semantics
         public string PhpTypeName(TypeSymbol type) => Classify(type) switch
         {
             PhpKind.Boolean => "bool",
-            PhpKind.Long => "int",
+            PhpKind.Long or PhpKind.Int32 => "int",
             PhpKind.Double => "float",
             PhpKind.String or PhpKind.PhpString => "string",
             PhpKind.PhpArray => "array",
