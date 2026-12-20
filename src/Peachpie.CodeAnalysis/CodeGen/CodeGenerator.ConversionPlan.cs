@@ -50,11 +50,12 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Loads the packed <see cref="ConversionCallSite"/> constant of a dynamic call site in this routine:
         /// the caller's mode and the language version of this module, so the runtime binder converts the arguments as a direct call would.
-        /// (Stage 4: the calling file's <c>strict_types</c> selects <see cref="ConversionMode.Strict"/> here.)
+        /// The mode is the calling file's <c>strict_types</c>: <see cref="ConversionMode.Strict"/> or <see cref="ConversionMode.Coerce"/>.
         /// </summary>
         internal void EmitLoadConversionCallSite()
         {
-            Builder.EmitIntConstant(ConversionCallSite.Pack(ConversionMode.Coerce, DeclaringCompilation.Options.LanguageVersion));
+            var mode = IsStrictTypes ? ConversionMode.Strict : ConversionMode.Coerce;
+            Builder.EmitIntConstant(ConversionCallSite.Pack(mode, DeclaringCompilation.Options.LanguageVersion));
         }
 
         #endregion

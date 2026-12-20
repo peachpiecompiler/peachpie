@@ -29,8 +29,9 @@ namespace Pchp.Core.Dynamic
             => Bind(arg, new TargetType<Type>(target, allowsNull: true), ConversionMode.Cast, null, ctx);
 
         /// <summary>
-        /// Creates expression that converts an argument to the type of the parameter <paramref name="p"/>,
-        /// in the mode of the callee (user routines coercive, library routines coercive with <c>null</c> to scalars allowed).
+        /// Creates expression that converts an argument to the type of the parameter <paramref name="p"/>:
+        /// strict if the call site is in a file with <c>strict_types=1</c>, otherwise in the mode of the callee
+        /// (user routines coercive, library routines coercive with <c>null</c> to scalars allowed).
         /// </summary>
         /// <param name="arg">The argument.</param>
         /// <param name="p">The parameter.</param>
@@ -41,8 +42,9 @@ namespace Pchp.Core.Dynamic
         {
             if (p?.Member is MethodBase method && !(IsNullConstant(arg) && arg.Type == typeof(object)))  // (object)null: a default value of null keeps the CLR rules
             {
-                // (Stage 4: ConversionCallSite.ModeOf(callsite) == Strict selects ConversionMode.Strict for user routines here.)
-                var mode = method.IsUserRoutine() || ptype == typeof(object) ? ConversionMode.Coerce : ConversionMode.CoerceInternal;
+                // a caller with strict_types: strict for all routines; otherwise the mode of the callee
+                var mode = ConversionCallSite.ModeOf(callsite) == ConversionMode.Strict ? ConversionMode.Strict
+                    : method.IsUserRoutine() || ptype == typeof(object) ? ConversionMode.Coerce : ConversionMode.CoerceInternal;
 
                 // the calling module's language version; calls made by the runtime itself use the callee's module version
                 var language = callsite != 0 ? ConversionCallSite.LanguageOf(callsite) : LanguageVersionOf(method.DeclaringType);
