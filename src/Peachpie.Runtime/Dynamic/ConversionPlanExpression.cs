@@ -47,6 +47,9 @@ namespace Pchp.Core.Dynamic
                 case PlanKind.NullCheck:
                     return NullCheck(value, plan, ctx);
 
+                case PlanKind.TypeCheck:
+                    return TypeCheck(value, plan, ctx);
+
                 case PlanKind.UnionDispatch:
                     return Union(value, plan, ctx);
 
@@ -86,6 +89,27 @@ namespace Pchp.Core.Dynamic
             return Expression.Block(plan.To, new[] { tmp },
                 Expression.Assign(tmp, value),
                 Expression.Condition(isnull, ifnull, inner, plan.To));
+        }
+
+        /// <summary>(value.TypeCode == A || value.TypeCode == B ...) ? value : plan(value)</summary>
+        static Expression TypeCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx)
+        {
+            var tmp = Expression.Variable(typeof(PhpValue), "value");
+            var typecode = Expression.Property(tmp, nameof(PhpValue.TypeCode));
+
+            Expression? pass = null;
+            foreach (var kind in plan.PassKinds)
+            {
+                foreach (var name in ConversionResolver<Type, MethodInfo>.TypeCodeNames(kind))
+                {
+                    var test = Expression.Equal(typecode, Expression.Constant(Enum.Parse<PhpTypeCode>(name)));
+                    pass = pass == null ? test : Expression.OrElse(pass, test);
+                }
+            }
+
+            return Expression.Block(typeof(PhpValue), new[] { tmp },
+                Expression.Assign(tmp, value),
+                Expression.Condition(pass!, tmp, Build(tmp, plan.Steps[0], ctx), typeof(PhpValue)));
         }
 
         static Expression Union(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx)

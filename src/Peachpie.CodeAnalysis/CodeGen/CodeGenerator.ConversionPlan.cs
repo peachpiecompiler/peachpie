@@ -265,6 +265,9 @@ namespace Pchp.CodeAnalysis.CodeGen
                 case PlanKind.NullCheck:
                     return EmitNullCheckPlan(plan);
 
+                case PlanKind.TypeCheck:
+                    return EmitTypeCheckPlan(plan);
+
                 case PlanKind.UnionDispatch:
                     return EmitUnionPlan(plan);
 
@@ -324,6 +327,55 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 EmitLoadDefault(plan.To);
             }
+
+            _il.MarkLabel(endLbl);
+            ReturnTemporaryLocal(tmp);
+
+            return plan.To;
+        }
+
+        MethodSymbol PhpValue_TypeCode => (MethodSymbol)((PropertySymbol)CoreTypes.PhpValue.Symbol.GetMembers("TypeCode").Single()).GetMethod;
+
+        /// <summary>
+        /// Template: tmp = STACK; (tmp.TypeCode == A || tmp.TypeCode == B ...) ? tmp : plan(tmp)
+        /// The <c>PhpTypeCode</c> values are read from the runtime's metadata.
+        /// </summary>
+        TypeSymbol EmitTypeCheckPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan)
+        {
+            Debug.Assert(plan.From == CoreTypes.PhpValue && plan.To == CoreTypes.PhpValue);
+
+            var gettypecode = PhpValue_TypeCode;
+            var typecodes = gettypecode.ReturnType;
+
+            var tmp = GetTemporaryLocal(plan.From);
+            _il.EmitLocalStore(tmp);
+
+            var passLbl = new object();
+            var endLbl = new object();
+
+            foreach (var kind in plan.PassKinds)
+            {
+                foreach (var name in ConversionResolver<TypeSymbol, MethodSymbol>.TypeCodeNames(kind))
+                {
+                    var field = (FieldSymbol)typecodes.GetMembers(name).Single();
+
+                    // if (tmp.TypeCode == <code>) goto pass;
+                    _il.EmitLocalAddress(tmp);
+                    EmitCall(ILOpCode.Call, gettypecode);
+                    _il.EmitIntConstant(System.Convert.ToInt32(field.ConstantValue));
+                    _il.EmitBranch(ILOpCode.Beq, passLbl);
+                }
+            }
+
+            // other types:
+            _il.EmitLocalLoad(tmp);
+            EmitConversionPlan(plan.Steps[0]);
+            _il.EmitBranch(ILOpCode.Br, endLbl);
+            _il.AdjustStack(-1);
+
+            // the value as it is:
+            _il.MarkLabel(passLbl);
+            _il.EmitLocalLoad(tmp);
 
             _il.MarkLabel(endLbl);
             ReturnTemporaryLocal(tmp);

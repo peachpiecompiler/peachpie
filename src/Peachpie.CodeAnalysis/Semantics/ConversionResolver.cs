@@ -79,6 +79,8 @@ namespace Pchp.CodeAnalysis.Semantics
         Resource,
         /// <summary><c>Pchp.Core.Context</c>, an implicit parameter of conversion methods.</summary>
         Context,
+        /// <summary>The <c>null</c> value; no type is classified so, used in <see cref="ConversionPlan{TType, TMethod}.PassKinds"/>.</summary>
+        Null,
     }
 
     internal enum PlanKind
@@ -99,6 +101,12 @@ namespace Pchp.CodeAnalysis.Semantics
         /// <c>null</c> stays <c>null</c> (the default value of the target), anything else goes through <c>Steps[0]</c>.
         /// </summary>
         NullCheck,
+        /// <summary>
+        /// Declared type on a <c>PhpValue</c>: a value whose type code is one of <see cref="ConversionPlan{TType, TMethod}.PassKinds"/>
+        /// already has a declared type and stays as it is (PHP leaves it unchanged in every mode, with no message);
+        /// anything else goes through <c>Steps[0]</c>. An alias never passes.
+        /// </summary>
+        TypeCheck,
         /// <summary>
         /// Union type on a <c>PhpValue</c>. Each step is a <c>Try*</c> call (<c>bool Try(PhpValue value, [Context,] out T result)</c>);
         /// the first that succeeds gives the result (converted back to <c>PhpValue</c> by <c>Steps[i].Steps[0]</c>).
@@ -248,9 +256,12 @@ namespace Pchp.CodeAnalysis.Semantics
         public ConversionPlan<TType, TMethod>[] Steps { get; }
         /// <summary>PHP type name for <see cref="PlanKind.UnionDispatch"/> errors.</summary>
         public string? TypeName { get; }
+        /// <summary>The kinds of values <see cref="PlanKind.TypeCheck"/> passes unchanged.</summary>
+        public PhpKind[] PassKinds { get; }
 
-        public ConversionPlan(PlanKind kind, ConversionRank rank, TType from, TType to, TMethod? method = null, bool takesContext = false, ConversionPlan<TType, TMethod>[]? steps = null, string? typeName = null)
+        public ConversionPlan(PlanKind kind, ConversionRank rank, TType from, TType to, TMethod? method = null, bool takesContext = false, ConversionPlan<TType, TMethod>[]? steps = null, string? typeName = null, PhpKind[]? passKinds = null)
         {
+            PassKinds = passKinds ?? Array.Empty<PhpKind>();
             Kind = kind;
             Rank = rank;
             From = from;
@@ -267,6 +278,7 @@ namespace Pchp.CodeAnalysis.Semantics
         {
             PlanKind.Call => $"{Kind}({Method})",
             PlanKind.None or PlanKind.Identity or PlanKind.NumericIL or PlanKind.ReferenceCast => Kind.ToString(),
+            PlanKind.TypeCheck => $"{Kind}({string.Join(", ", PassKinds)})[{string.Join(", ", (IEnumerable<ConversionPlan<TType, TMethod>>)Steps)}]",
             _ => $"{Kind}[{string.Join(", ", (IEnumerable<ConversionPlan<TType, TMethod>>)Steps)}]",
         };
     }
@@ -576,10 +588,60 @@ namespace Pchp.CodeAnalysis.Semantics
                 }
             }
 
-            return to.AllowsNull
-                ? new ConversionPlan<TType, TMethod>(PlanKind.NullCheck, plan.Rank, phpvalue, phpvalue, steps: new[] { plan })
+            if (to.AllowsNull)
+            {
+                plan = new ConversionPlan<TType, TMethod>(PlanKind.NullCheck, plan.Rank, phpvalue, phpvalue, steps: new[] { plan });
+            }
+
+            // a value that already has one of the declared types passes unchanged; the plan above stays for the rest
+            // (it also keeps an alias of null as it is)
+            var pass = PassKinds(to, facts);
+            return pass.Length != 0
+                ? new ConversionPlan<TType, TMethod>(PlanKind.TypeCheck, plan.Rank, phpvalue, phpvalue, steps: new[] { plan }, passKinds: pass)
                 : plan;
         }
+
+        /// <summary>
+        /// The kinds of values PHP leaves unchanged for a declared type, in every mode and with no message:
+        /// <c>int</c>, <c>float</c> (not an int: int to float changes the value), <c>string</c>, <c>array</c>, and <c>null</c> when allowed.
+        /// <c>bool</c> is left out: a member <c>bool</c> may stand for the literal types <c>false</c> and <c>true</c>, which accept only one value.
+        /// Classes, <c>object</c> and the like need more than a type code and add nothing.
+        /// </summary>
+        static PhpKind[] PassKinds(TargetType<TType> to, ITypeFacts<TType, TMethod> facts)
+        {
+            var kinds = new List<PhpKind>(4);
+            foreach (var m in to.Members)
+            {
+                var k = facts.Classify(m);
+                if (k == PhpKind.PhpString) k = PhpKind.String;
+                if ((k == PhpKind.Long || k == PhpKind.Double || k == PhpKind.String || k == PhpKind.PhpArray) && !kinds.Contains(k))
+                {
+                    kinds.Add(k);
+                }
+            }
+
+            if (to.AllowsNull && kinds.Count != 0)
+            {
+                // with no other kind, the null check of the plan does the same
+                kinds.Add(PhpKind.Null);
+            }
+
+            return kinds.ToArray();
+        }
+
+        /// <summary>
+        /// Names of the <c>Pchp.Core.PhpTypeCode</c> values of a kind in <see cref="ConversionPlan{TType, TMethod}.PassKinds"/>,
+        /// for the emitters (the compiler reads their values from the runtime's metadata).
+        /// </summary>
+        public static string[] TypeCodeNames(PhpKind kind) => kind switch
+        {
+            PhpKind.Long => new[] { "Long" },
+            PhpKind.Double => new[] { "Double" },
+            PhpKind.String => new[] { "String", "MutableString" },
+            PhpKind.PhpArray => new[] { "PhpArray" },
+            PhpKind.Null => new[] { "Null" },
+            _ => throw new ArgumentException(kind.ToString()),
+        };
 
         /// <summary>Member type back to <c>PhpValue</c>: an implicit operator, or <c>CastToPhpValue</c> for reference types.</summary>
         static ConversionPlan<TType, TMethod>? Box(TType member, ITypeFacts<TType, TMethod> facts, Version? language)

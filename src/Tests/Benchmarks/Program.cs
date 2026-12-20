@@ -7,7 +7,15 @@ namespace Benchmarks
     {
         static void Main(string[] args)
         {
-            var summary = BenchmarkRunner.Run<PhpArrayBenchmark>();
+            if (args.Length == 0)
+            {
+                var summary = BenchmarkRunner.Run<PhpArrayBenchmark>();
+            }
+            else
+            {
+                // dotnet run -c Release -- --filter *DeclaredType*
+                BenchmarkSwitcher.FromTypes(new[] { typeof(PhpArrayBenchmark), typeof(DeclaredTypeBenchmark) }).Run(args);
+            }
 
             //var b = new PhpArrayBenchmark { Index = 47, };
             //for (int i = 0; i < 219200000; i++)
