@@ -67,7 +67,7 @@ namespace Pchp.Library.Streams
                     st_atime: time,
                     st_mtime: time,
                     st_ctime: time);
-                var result = new ZipEntryStream(ctx, entry.Open(), this, path, context, archive, stat);
+                var result = new OwnedZipEntryStream(ctx, entry.Open(), this, path, context, archive, stat);
                 archive = null; // The stream owns the archive until fclose().
                 return result;
             }
@@ -83,20 +83,30 @@ namespace Pchp.Library.Streams
         }
     }
 
-    internal sealed class ZipEntryStream : NativeStream
+    internal class ZipEntryStream : NativeStream
+    {
+        internal ZipEntryStream(Context ctx, Stream stream, StreamWrapper wrapper, string path, StreamContext context)
+            : base(ctx, stream, wrapper, StreamAccessOptions.Read, path, context)
+        {
+        }
+
+        // Borrowed getStream() handles have no stat callback in PHP.
+        public override StatStruct Stat() => default;
+    }
+
+    internal sealed class OwnedZipEntryStream : ZipEntryStream
     {
         private System.IO.Compression.ZipArchive _archive;
         private readonly StatStruct _stat;
 
-        internal ZipEntryStream(Context ctx, Stream stream, StreamWrapper wrapper, string path, StreamContext context,
-            System.IO.Compression.ZipArchive archive = null, StatStruct stat = default)
-            : base(ctx, stream, wrapper, StreamAccessOptions.Read, path, context)
+        internal OwnedZipEntryStream(Context ctx, Stream stream, StreamWrapper wrapper, string path, StreamContext context,
+            System.IO.Compression.ZipArchive archive, StatStruct stat)
+            : base(ctx, stream, wrapper, path, context)
         {
             _archive = archive;
             _stat = stat;
         }
 
-        // Borrowed getStream() handles have no stat callback in PHP.
         public override StatStruct Stat() => _stat;
 
         protected override void FreeManaged()
