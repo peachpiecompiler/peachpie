@@ -1593,7 +1593,7 @@ namespace Pchp.Core.Dynamic
             return d;
         }
 
-        public static PhpCallable BindToPhpCallable(MethodBase[] targets)
+        public static PhpCallable BindToPhpCallable(MethodBase[] targets, int callsite = 0)
         {
             Debug.Assert(targets.All(t => t.IsStatic), "Only static methods can be bound to PhpCallable delegate.");
 
@@ -1601,7 +1601,7 @@ namespace Pchp.Core.Dynamic
             var ps = new ParameterExpression[] { Expression.Parameter(typeof(Context), "ctx"), Expression.Parameter(typeof(ReadOnlySpan<PhpValue>), "argv") };
 
             // invoke targets
-            var invocation = OverloadBinder.BindOverloadCall(typeof(PhpValue), null, targets, ps[0], ps[1], true);
+            var invocation = OverloadBinder.BindOverloadCall(typeof(PhpValue), null, targets, ps[0], ps[1], true, callsite: callsite);
             Debug.Assert(invocation.Type == typeof(PhpValue));
 
             // compile & create delegate
@@ -1643,7 +1643,7 @@ namespace Pchp.Core.Dynamic
             return lambda.Compile();
         }
 
-        public static PhpInvokable BindToPhpInvokable(MethodInfo[] methods, PhpTypeInfo lateStaticType = null)
+        public static PhpInvokable BindToPhpInvokable(MethodInfo[] methods, PhpTypeInfo lateStaticType = null, int callsite = 0)
         {
             // (Context ctx, object target, PhpValue[] arguments)
             var ps = new ParameterExpression[] {
@@ -1652,7 +1652,7 @@ namespace Pchp.Core.Dynamic
                 Expression.Parameter(typeof(ReadOnlySpan<PhpValue>), "argv") };
 
             // invoke targets
-            var invocation = OverloadBinder.BindOverloadCall(typeof(PhpValue), ps[1], methods, ps[0], ps[2], true, lateStaticType);
+            var invocation = OverloadBinder.BindOverloadCall(typeof(PhpValue), ps[1], methods, ps[0], ps[2], true, lateStaticType, callsite);
             Debug.Assert(invocation.Type == typeof(PhpValue));
 
             // compile & create delegate
@@ -1660,7 +1660,7 @@ namespace Pchp.Core.Dynamic
             return lambda.Compile();
         }
 
-        public static TObjectCreator BindToCreator(Type type, ConstructorInfo[] ctors)
+        public static TObjectCreator BindToCreator(Type type, ConstructorInfo[] ctors, int callsite = 0)
         {
             Debug.Assert(ctors.All(ctor => ctor?.DeclaringType == type));
 
@@ -1670,7 +1670,7 @@ namespace Pchp.Core.Dynamic
             if (ctors.Length != 0)
             {
                 // invoke targets
-                var invocation = OverloadBinder.BindOverloadCall(type, null, ctors, ps[0], ps[1], isStaticCallSyntax: false);
+                var invocation = OverloadBinder.BindOverloadCall(type, null, ctors, ps[0], ps[1], isStaticCallSyntax: false, callsite: callsite);
                 Debug.Assert(invocation.Type == type);
 
                 // compile & create delegate

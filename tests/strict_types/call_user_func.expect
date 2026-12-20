@@ -1,0 +1,13 @@
+-- global code
+TypeError (string)
+TypeError (string)
+TypeError (int)
+-- $c = 'call_user_func'
+int(1)
+-- \call_user_func
+TypeError (string)
+-- unqualified in a namespace
+int(1)
+int(1)
+-- use function
+TypeError (string)

@@ -19,20 +19,27 @@ namespace Pchp.CodeAnalysis.CodeGen
         #region Modes: the one place that decides how a value converts
 
         /// <summary>
+        /// The file of the code being emitted declares <c>strict_types=1</c>.
+        /// </summary>
+        bool IsStrictTypes => ContainingFile != null && ContainingFile.StrictTypes;
+
+        /// <summary>
         /// Conversion mode of an argument passed to <paramref name="targetp"/> from this routine.
-        /// User routines: coercive; library routines: coercive with <c>null</c> to scalars allowed.
-        /// (Stage 4: the calling file's <c>strict_types</c> selects <see cref="ConversionMode.Strict"/> here.)
+        /// The calling file's <c>strict_types</c>: strict for all routines; otherwise user routines coercive,
+        /// library routines coercive with <c>null</c> to scalars allowed.
         /// </summary>
         internal ConversionMode GetArgumentConversionMode(ParameterSymbol targetp)
         {
+            if (IsStrictTypes) return ConversionMode.Strict;
+
             return DetermineStrictSemantic(targetp) ? ConversionMode.Coerce : ConversionMode.CoerceInternal;
         }
 
         /// <summary>
-        /// Conversion mode of a value returned from this routine (a declared return type).
-        /// (Stage 4: the declaring file's <c>strict_types</c> selects <see cref="ConversionMode.Strict"/> here.)
+        /// Conversion mode of a value returned from this routine (a declared return type):
+        /// the declaring file's <c>strict_types</c>.
         /// </summary>
-        internal ConversionMode GetReturnConversionMode() => ConversionMode.Coerce;
+        internal ConversionMode GetReturnConversionMode() => IsStrictTypes ? ConversionMode.Strict : ConversionMode.Coerce;
 
         /// <summary>
         /// Conversion mode of the check a routine does on entry for its parameters with a declared type narrower than their CLR type.
@@ -43,12 +50,20 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Loads the packed <see cref="ConversionCallSite"/> constant of a dynamic call site in this routine:
         /// the caller's mode and the language version of this module, so the runtime binder converts the arguments as a direct call would.
-        /// (Stage 4: the calling file's <c>strict_types</c> selects <see cref="ConversionMode.Strict"/> here.)
+        /// The mode is the calling file's <c>strict_types</c>: <see cref="ConversionMode.Strict"/> or <see cref="ConversionMode.Coerce"/>.
         /// </summary>
         internal void EmitLoadConversionCallSite()
         {
-            Builder.EmitIntConstant(ConversionCallSite.Pack(ConversionMode.Coerce, DeclaringCompilation.Options.LanguageVersion));
+            var mode = IsStrictTypes ? ConversionMode.Strict : ConversionMode.Coerce;
+            Builder.EmitIntConstant(ConversionCallSite.Pack(mode, DeclaringCompilation.Options.LanguageVersion));
         }
+
+        /// <summary>
+        /// A call of a callable value from this routine (<c>$f(...)</c>, or <c>call_user_func()</c> resolved at compile time as PHP compiles it)
+        /// passes the caller's <see cref="ConversionCallSite"/>, so the callee converts the arguments in the caller's mode.
+        /// Only a strict file needs it; otherwise the callee's own (coercive) mode applies, as the runtime binds it anyway.
+        /// </summary>
+        internal bool CallablesTakeConversionCallSite => IsStrictTypes;
 
         #endregion
 
@@ -145,7 +160,8 @@ namespace Pchp.CodeAnalysis.CodeGen
             var fk = facts.Classify(from);
             var tk = facts.Classify(to.Clr);
 
-            if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void || tk == PhpKind.PhpAlias)
+            if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void || tk == PhpKind.PhpAlias ||
+                fk == PhpKind.Int32) // CLR int values (library return values) keep the code in EmitConvert
             {
                 return false;
             }

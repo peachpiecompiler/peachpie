@@ -1084,6 +1084,78 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
+        /// Invokes the <c>IPhpCallable</c> and <c>Context</c> on the stack with the <c>PhpValue[]</c> pushed by <paramref name="emitArguments"/>.
+        /// See <see cref="CallablesTakeConversionCallSite"/>.
+        /// </summary>
+        internal TypeSymbol EmitInvokeCallable(Action<CodeGenerator> emitArguments)
+        {
+            if (CallablesTakeConversionCallSite)
+            {
+                // Template: PhpCallback.InvokeWithCallSite(callable, ctx, callsite, args)
+                EmitLoadConversionCallSite();
+                emitArguments(this);
+                return EmitCall(ILOpCode.Call, CoreMethods.IPhpCallable.InvokeWithCallSite);
+            }
+            else
+            {
+                // Template: callable.Invoke(ctx, args)
+                emitArguments(this);
+                return EmitCall(ILOpCode.Callvirt, CoreMethods.IPhpCallable.Invoke_Context_PhpValueArray);
+            }
+        }
+
+        /// <summary>
+        /// Emits <c>call_user_func($callback, ...$args)</c> or <c>call_user_func_array($callback, $args)</c> resolved at compile time
+        /// as PHP compiles it: a call of the callback from this routine (<see cref="EmitInvokeCallable"/>).
+        /// An invalid callback is passed to the library <paramref name="method"/> itself, which reports it as before.
+        /// </summary>
+        internal TypeSymbol EmitCallUserFunc(MethodSymbol method, ImmutableArray<BoundArgument> arguments, bool isArray)
+        {
+            var ps = method.Parameters.Where(p => !p.IsImplicitlyDeclared).ToArray(); // IPhpCallable $callback, PhpValue[]|PhpArray $args
+
+            // callback = (IPhpCallable)arguments[0], args = ...
+            EmitLoadArgument(ps[0], arguments[0].Value, null);
+            var callback = GetTemporaryLocal(ps[0].Type);
+            _il.EmitLocalStore(callback);
+
+            if (isArray) EmitLoadArgument(ps[1], arguments[1].Value, null);
+            else Emit_ArgumentsIntoArray(arguments.RemoveAt(0), default);
+            var args = GetTemporaryLocal(ps[1].Type);
+            _il.EmitLocalStore(args);
+
+            // PhpVariable.IsValidBoundCallback(ctx, callback) ? InvokeWithCallSite(callback, ctx, callsite, args) : method(ctx, callback, args)
+            var lblInvalid = new object();
+            var lblEnd = new object();
+
+            EmitLoadContext();
+            _il.EmitLocalLoad(callback);
+            EmitCall(ILOpCode.Call, CoreTypes.PhpVariable.Method("IsValidBoundCallback", CoreTypes.Context, CoreTypes.IPhpCallable));
+            _il.EmitBranch(ILOpCode.Brfalse, lblInvalid);
+
+            _il.EmitLocalLoad(callback);
+            EmitLoadContext();
+            var result = EmitInvokeCallable(cg =>
+            {
+                cg._il.EmitLocalLoad(args);
+                if (isArray) cg.EmitCall(ILOpCode.Call, cg.CoreTypes.PhpHashtable.Method("GetValues")); // PhpArray.GetValues()
+            });
+            _il.EmitBranch(ILOpCode.Br, lblEnd);
+
+            _il.MarkLabel(lblInvalid);
+            EmitLoadContext();
+            _il.EmitLocalLoad(callback);
+            _il.EmitLocalLoad(args);
+            EmitCall(ILOpCode.Call, method);
+
+            _il.MarkLabel(lblEnd);
+
+            ReturnTemporaryLocal(args);
+            ReturnTemporaryLocal(callback);
+
+            return result;
+        }
+
+        /// <summary>
         /// Emits <c>PhpValue[]</c> containing given <paramref name="args"/>.
         /// Argument unpacking is taken into account and flatterned.
         /// </summary>

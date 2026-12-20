@@ -1,0 +1,9 @@
+3: string(3) "aaa"
+"3": string(3) "aaa"
+"3abc": TypeError (string)
+"abc": TypeError (string)
+3.0: string(3) "aaa"
+3.5: [deprecated] string(3) "aaa"
+null: [deprecated] string(0) ""
+true: string(1) "a"
+literal: string(3) "aaa"

@@ -1,0 +1,9 @@
+-- coercive caller, strict callee
+int(5)
+TypeError (string)
+-- return of a strict routine
+TypeError (string)
+-- return of a coercive routine
+int(5)
+-- strict caller, coercive callee
+TypeError (string)

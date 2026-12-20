@@ -73,6 +73,22 @@ namespace Pchp.CodeAnalysis.Symbols
         public IMethodSymbol MainMethod => _mainMethod;
 
         /// <summary>
+        /// The file declares <c>declare(strict_types=1)</c>: arguments passed from its code and values returned from its routines convert in strict mode.
+        /// </summary>
+        internal bool StrictTypes => _lazyStrictTypes ??= LeadingDeclares(_syntaxTree.Root)
+            .SelectMany(d => d.ConstantDeclarations)
+            .Any(c => IsStrictTypes(c) && c.Initializer is LongIntLiteral value && value.Value == 1);
+        bool? _lazyStrictTypes;
+
+        /// <summary>
+        /// The <c>declare</c> statements before any other statement of the file; PHP allows <c>strict_types</c> only there.
+        /// </summary>
+        internal static IEnumerable<DeclareStmt> LeadingDeclares(GlobalCode root) =>
+            root.Statements.TakeWhile(stmt => stmt is DeclareStmt || stmt is PHPDocStmt).OfType<DeclareStmt>();
+
+        internal static bool IsStrictTypes(ConstantDecl decl) => decl.Name.Value.Equals("strict_types", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
         /// Lazily adds a function into the list of global functions declared within this file.
         /// </summary>
         internal void AddFunction(SourceFunctionSymbol routine)

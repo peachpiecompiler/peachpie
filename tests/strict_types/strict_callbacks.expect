@@ -1,0 +1,20 @@
+array_map: int(1)
+usort: array(2) {
+  [0]=>
+  string(1) "1"
+  [1]=>
+  string(1) "2"
+}
+ReflectionFunction::invoke: int(1)
+ReflectionMethod::invoke: int(1)
+Closure::call: int(1)
+__invoke: TypeError (string)
+$f(): TypeError (string)
+$obj->$m(): TypeError (string)
+[$o, m](): TypeError (string)
+$closure(): TypeError (string)
+$obj(): TypeError (string)
+'A::sm'(): TypeError (string)
+['A', 'sm'](): TypeError (string)
+Closure::fromCallable()(): TypeError (string)
+$f = strlen: TypeError (int)

@@ -1,0 +1,9 @@
+3: string(3) "aaa"
+"3": string(3) "aaa"
+"3abc": [8] string(3) "aaa"
+"abc": [warning] NULL
+3.0: string(3) "aaa"
+3.5: string(3) "aaa"
+null: string(0) ""
+true: string(1) "a"
+literal: string(3) "aaa"

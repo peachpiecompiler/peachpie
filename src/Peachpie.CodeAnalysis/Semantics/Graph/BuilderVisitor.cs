@@ -511,16 +511,62 @@ namespace Pchp.CodeAnalysis.Semantics.Graph
         {
             // Add(x); // add to flow graph // will be ignored by semantic binder
 
-            // declare() is ignored
-            _binder.Diagnostics.Add(
-                _binder.Routine,
-                Span.FromBounds(x.Span.Start, x.Statement.Span.Start).ToTextSpan(),
-                Errors.ErrorCode.WRN_NotYetImplementedIgnored,
-                $"declare()"
-            );
+            // strict_types is read by SourceFileSymbol.StrictTypes, other directives are ignored
+            var ignored = false;
+            foreach (var decl in x.ConstantDeclarations)
+            {
+                if (SourceFileSymbol.IsStrictTypes(decl))
+                {
+                    CheckStrictTypes(x, decl);
+                }
+                else
+                {
+                    ignored = true;
+                }
+            }
+
+            if (ignored)
+            {
+                _binder.Diagnostics.Add(
+                    _binder.Routine,
+                    Span.FromBounds(x.Span.Start, x.Statement.Span.Start).ToTextSpan(),
+                    Errors.ErrorCode.WRN_NotYetImplementedIgnored,
+                    $"declare()"
+                );
+            }
 
             // bind the inner block
             VisitElement(x.Statement);
+        }
+
+        /// <summary>
+        /// Reports misuse of <c>declare(strict_types=...)</c> with PHP's compile errors (<c>zend_compile_declare</c>).
+        /// </summary>
+        void CheckStrictTypes(DeclareStmt x, ConstantDecl decl)
+        {
+            Errors.ErrorCode? error = null;
+
+            if (!(decl.Initializer is LongIntLiteral || decl.Initializer is DoubleLiteral || decl.Initializer is StringLiteral || decl.Initializer is BinaryStringLiteral))
+            {
+                error = Errors.ErrorCode.ERR_DeclareValueNotLiteral;
+            }
+            else if (!SourceFileSymbol.LeadingDeclares(_binder.Routine.ContainingFile.SyntaxTree.Root).Contains(x))
+            {
+                error = Errors.ErrorCode.ERR_StrictTypesNotFirstStatement;
+            }
+            else if (!(x.Statement is EmptyStmt))
+            {
+                error = Errors.ErrorCode.ERR_StrictTypesBlockMode;
+            }
+            else if (!(decl.Initializer is LongIntLiteral value && (value.Value == 0 || value.Value == 1)))
+            {
+                error = Errors.ErrorCode.ERR_StrictTypesInvalidValue;
+            }
+
+            if (error.HasValue)
+            {
+                _binder.Diagnostics.Add(_binder.Routine, x.GetDeclareClauseSpan(), error.Value, "strict_types");
+            }
         }
 
         public override void VisitGlobalCode(GlobalCode x)

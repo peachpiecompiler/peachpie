@@ -3055,6 +3055,38 @@ namespace Pchp.CodeAnalysis.Semantics
         protected override BoundExpression RoutineNameExpr => _name.NameExpression;
         protected override bool IsVirtualCall => false;
 
+        internal override TypeSymbol Emit(CodeGenerator cg)
+        {
+            if (IsCallUserFuncResolvedAtCompileTime(out var isArray) && cg.CallablesTakeConversionCallSite)
+            {
+                return this.ResultType = cg.EmitMethodAccess(cg.EmitCallUserFunc(TargetMethod, _arguments, isArray), TargetMethod, Access);
+            }
+
+            return base.Emit(cg);
+        }
+
+        /// <summary>
+        /// The library <c>call_user_func()</c> or <c>call_user_func_array()</c> named so it resolves at compile time
+        /// (no namespace fallback), with the arguments PHP compiles as a call of the callback (<c>zend_try_compile_special_func</c>).
+        /// </summary>
+        bool IsCallUserFuncResolvedAtCompileTime(out bool isArray)
+        {
+            isArray = false;
+
+            if (!_name.IsDirect || _nameOpt.HasValue || _name.NameValue.Namespaces.Length != 0 ||
+                !TargetMethod.IsValidMethod() || TargetMethod is SourceRoutineSymbol ||
+                _arguments.Any(a => a.IsUnpacking || a.ParameterName != null))
+            {
+                return false;
+            }
+
+            var name = _name.NameValue.Name.Value;
+            if (name.Equals("call_user_func", StringComparison.OrdinalIgnoreCase)) return _arguments.Length >= 1;
+            if (name.Equals("call_user_func_array", StringComparison.OrdinalIgnoreCase)) return isArray = _arguments.Length == 2;
+
+            return false;
+        }
+
         internal override TypeSymbol EmitDynamicCall(CodeGenerator cg)
         {
             if (_name.IsDirect)
@@ -3072,10 +3104,9 @@ namespace Pchp.CodeAnalysis.Semantics
 
                 cg.EmitConvert(_name.NameExpression, cg.CoreTypes.IPhpCallable);    // (IPhpCallable)Name
                 cg.EmitLoadContext();       // Context
-                cg.Emit_ArgumentsIntoArray(_arguments, default(PhpSignatureMask)); // PhpValue[]
 
                 return cg.EmitMethodAccess(
-                    stack: cg.EmitCall(ILOpCode.Callvirt, cg.CoreMethods.IPhpCallable.Invoke_Context_PhpValueArray),
+                    stack: cg.EmitInvokeCallable(cg => cg.Emit_ArgumentsIntoArray(_arguments, default(PhpSignatureMask))), // PhpValue[]
                     method: null,
                     access: this.Access
                 );
@@ -3194,7 +3225,32 @@ namespace Pchp.CodeAnalysis.Semantics
             }
             else
             {
-                if (((BoundTypeRef)_typeref).ResolvedType.IsValidType())
+                if (cg.CallablesTakeConversionCallSite)
+                {
+                    // strict_types: the constructor arguments convert in this file's mode
+                    // PhpCallback.CreateWithCallSite(ctx, caller, PhpTypeInfo, callsite, PhpValue[])
+                    var resolved = ((BoundTypeRef)_typeref).ResolvedType.IsValidType();
+                    if (resolved)
+                    {
+                        // ensure type is declared
+                        cg.EmitExpectTypeDeclared(_typeref.Type);
+                    }
+
+                    cg.EmitLoadContext();               // Context
+                    cg.EmitCallerTypeHandle();          // RuntimeTypeHandle
+                    _typeref.EmitLoadTypeInfo(cg, true);// PhpTypeInfo
+                    cg.EmitLoadConversionCallSite();    // int
+                    cg.Emit_ArgumentsIntoArray(_arguments, default);  // PhpValue[]
+
+                    var t = cg.EmitCall(ILOpCode.Call, cg.CoreMethods.IPhpCallable.CreateWithCallSite);
+                    if (resolved)
+                    {
+                        // (T)object, as Context.Create<T>
+                        t = cg.EmitCastClass(t, (TypeSymbol)_typeref.Type);
+                    }
+                    return t;
+                }
+                else if (((BoundTypeRef)_typeref).ResolvedType.IsValidType())
                 {
                     // ensure type is declared
                     cg.EmitExpectTypeDeclared(_typeref.Type);

@@ -1,0 +1,8 @@
+new $c("1"): TypeError (string)
+new $c(1): int(1)
+new $c(1.0): TypeError (float)
+new $c(null) ?int: NULL
+new $c("1") ?int: TypeError (string)
+private new $c("1"): TypeError (string)
+private new $c(1): int(1)
+coercive new $c("1"): int(1)

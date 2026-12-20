@@ -816,7 +816,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                     var value = expr.ConstantValue.Value;
                     var natural = NaturalConstantType(value);
                     if (natural != null &&
-                        !(value == null && (mode == ConversionMode.CoerceInternal || target.AllowsNull)) &&
+                        !(value == null && (mode == ConversionMode.CoerceInternal || (target.AllowsNull && mode != ConversionMode.Strict))) && // strict: the resolver decides whether null passes
                         UsesResolver(natural, target, mode, explicitCast: false) &&
                         ResolveConversion(natural, target, mode).Exists)
                     {
