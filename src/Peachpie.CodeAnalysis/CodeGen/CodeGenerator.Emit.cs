@@ -2769,7 +2769,8 @@ namespace Pchp.CodeAnalysis.CodeGen
                 }
                 else
                 {
-                    EmitConvert(expr, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp), notNull: targetp.HasNotNull);
+                    var mode = GetArgumentConversionMode(targetp);
+                    EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull);
                 }
             }
             else
@@ -2816,7 +2817,8 @@ namespace Pchp.CodeAnalysis.CodeGen
                 _il.EmitIntConstant(argindex);
                 _il.EmitOpCode(ILOpCode.Ldelem);
                 EmitSymbolToken(arr_element, null);
-                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp));
+                var mode = GetArgumentConversionMode(targetp);
+                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode);
             }
             else
             {
@@ -2917,7 +2919,8 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
 
             // eventually convert emitted value to target parameter type, in the mode of an argument passed to it
-            EmitConvert(ptype, 0, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp));
+            var mode = GetArgumentConversionMode(targetp);
+            EmitConvert(ptype, 0, GetArgumentTarget(targetp, mode), mode);
 
             // ref, out
             if (targetp.RefKind == RefKind.Ref || targetp.RefKind == RefKind.Out) // this usually won't happen, ref parameters are not optional

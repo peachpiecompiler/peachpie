@@ -1,0 +1,197 @@
+== literals
+f("5"): int(5)
+  messages: 0
+f("3abc"):   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+f(3.5): int(3)
+  messages: 0
+f(null): NULL
+  messages: 0
+h(null): NULL
+  messages: 0
+h("5"): int(5)
+  messages: 0
+d(): int(5)
+  messages: 0
+df(): float 5
+  messages: 0
+Q::pm(): int(7)
+  messages: 0
+new C: NULL
+  messages: 0
+== '5'
+f: int(5)
+  messages: 0
+h: int(5)
+  messages: 0
+unused: string(6) "unused"
+  messages: 0
+generator: int(5)
+  messages: 0
+optional overload: int(5)
+  messages: 0
+spread: int(5)
+  messages: 0
+constructor: int(5)
+  messages: 0
+method: int(5)
+  messages: 0
+static method: int(5)
+  messages: 0
+trait method: int(5)
+  messages: 0
+interface method: int(5)
+  messages: 0
+inherited method: int(5)
+  messages: 0
+closure: int(5)
+  messages: 0
+== '3abc'
+f:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+h:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+unused:   [message] A non well formed numeric value encountered
+string(6) "unused"
+  messages: 1
+generator:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+optional overload:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+spread:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+constructor:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+method:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+static method:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+trait method:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+interface method:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+inherited method:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+closure:   [message] A non well formed numeric value encountered
+int(3)
+  messages: 1
+== 3.5
+f: int(3)
+  messages: 0
+h: int(3)
+  messages: 0
+unused: string(6) "unused"
+  messages: 0
+generator: int(3)
+  messages: 0
+optional overload: int(3)
+  messages: 0
+spread: int(3)
+  messages: 0
+constructor: int(3)
+  messages: 0
+method: int(3)
+  messages: 0
+static method: int(3)
+  messages: 0
+trait method: int(3)
+  messages: 0
+interface method: int(3)
+  messages: 0
+inherited method: int(3)
+  messages: 0
+closure: int(3)
+  messages: 0
+== true
+f: int(1)
+  messages: 0
+h: int(1)
+  messages: 0
+unused: string(6) "unused"
+  messages: 0
+generator: int(1)
+  messages: 0
+optional overload: int(1)
+  messages: 0
+spread: int(1)
+  messages: 0
+constructor: int(1)
+  messages: 0
+method: int(1)
+  messages: 0
+static method: int(1)
+  messages: 0
+trait method: int(1)
+  messages: 0
+interface method: int(1)
+  messages: 0
+inherited method: int(1)
+  messages: 0
+closure: int(1)
+  messages: 0
+== NULL
+f: NULL
+  messages: 0
+h: NULL
+  messages: 0
+unused: string(6) "unused"
+  messages: 0
+generator: NULL
+  messages: 0
+optional overload: NULL
+  messages: 0
+spread: NULL
+  messages: 0
+constructor: NULL
+  messages: 0
+method: NULL
+  messages: 0
+static method: NULL
+  messages: 0
+trait method: NULL
+  messages: 0
+interface method: NULL
+  messages: 0
+inherited method: NULL
+  messages: 0
+closure: NULL
+  messages: 0
+== 'abc'
+f: TypeError
+  messages: 0
+h: TypeError
+  messages: 0
+unused: TypeError
+  messages: 0
+generator: TypeError
+  messages: 0
+optional overload: TypeError
+  messages: 0
+spread: TypeError
+  messages: 0
+constructor: TypeError
+  messages: 0
+method: TypeError
+  messages: 0
+static method: TypeError
+  messages: 0
+trait method: TypeError
+  messages: 0
+interface method: TypeError
+  messages: 0
+inherited method: TypeError
+  messages: 0
+closure: TypeError
+  messages: 0

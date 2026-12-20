@@ -364,7 +364,7 @@ namespace Pchp.CodeAnalysis.Symbols
                     return null;
                 }
 
-                var target = CodeGen.CodeGenerator.GetArgumentTarget(DeclaringCompilation, this);
+                var target = CodeGen.CodeGenerator.GetParameterTarget(DeclaringCompilation, this);
                 return target.Members.Length != 0
                     ? ConversionResolver<TypeSymbol, MethodSymbol>.DeclaredTypeName(target, DeclaringCompilation.Conversions.TypeFacts)
                     : null;

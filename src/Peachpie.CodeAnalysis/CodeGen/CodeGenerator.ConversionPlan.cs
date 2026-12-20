@@ -70,12 +70,10 @@ namespace Pchp.CodeAnalysis.CodeGen
         #region Targets
 
         /// <summary>
-        /// The target of an argument: the parameter's CLR type and, for a PHP parameter typed as <c>PhpValue</c>, its declared PHP types.
+        /// The target of a parameter: its CLR type and, for a PHP parameter typed as <c>PhpValue</c>, its declared PHP types.
+        /// Used by the routine's own check on entry and to describe the parameter (<c>[PhpDeclaredType]</c>).
         /// </summary>
-        internal TargetType<TypeSymbol> GetArgumentTarget(ParameterSymbol targetp) => GetArgumentTarget(DeclaringCompilation, targetp);
-
-        /// <inheritdoc cref="GetArgumentTarget(ParameterSymbol)"/>
-        internal static TargetType<TypeSymbol> GetArgumentTarget(PhpCompilation compilation, ParameterSymbol targetp)
+        internal static TargetType<TypeSymbol> GetParameterTarget(PhpCompilation compilation, ParameterSymbol targetp)
         {
             if (targetp is SourceParameterSymbol srcp && srcp.Syntax != null)
             {
@@ -83,6 +81,23 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
 
             return new TargetType<TypeSymbol>(targetp.Type, allowsNull: !targetp.HasNotNull);
+        }
+
+        /// <summary>
+        /// The target of an argument passed to <paramref name="targetp"/> in <paramref name="mode"/>.
+        /// A <c>PhpValue</c> parameter with narrower declared PHP types is converted by the callee on entry (coercive),
+        /// so the caller only passes a <c>PhpValue</c>; a strict caller keeps the declared types (the callee does not know the caller's mode).
+        /// </summary>
+        internal TargetType<TypeSymbol> GetArgumentTarget(ParameterSymbol targetp, ConversionMode mode)
+        {
+            var target = GetParameterTarget(DeclaringCompilation, targetp);
+
+            if (target.Members.Length != 0 && mode != ConversionMode.Strict && targetp is SourceParameterSymbol srcp && !srcp.IsFake)
+            {
+                return new TargetType<TypeSymbol>(target.Clr, allowsNull: true);
+            }
+
+            return target;
         }
 
         /// <summary>
