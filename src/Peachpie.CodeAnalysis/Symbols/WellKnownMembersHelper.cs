@@ -103,6 +103,17 @@ namespace Pchp.CodeAnalysis.Symbols
         //        ImmutableArray<TypedConstant>.Empty, namedparameters);
         //}
 
+        /// <summary>
+        /// <c>[PhpDeclaredType(typeName)]</c> on a <c>PhpValue</c> parameter whose declared PHP type is narrower.
+        /// </summary>
+        public static AttributeData CreatePhpDeclaredTypeAttribute(this PhpCompilation compilation, string typeName)
+        {
+            return new SynthesizedAttributeData(
+                compilation.CoreMethods.Ctors.PhpDeclaredTypeAttribute_string,
+                ImmutableArray.Create(compilation.CreateTypedConstant(typeName)),
+                ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty);
+        }
+
         public static AttributeData CreateDefaultValueAttribute(this PhpCompilation compilation, TypeSymbol containingType, FieldSymbol field)
         {
             var namedparameters = ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty;

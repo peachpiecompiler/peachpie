@@ -485,6 +485,25 @@ namespace Pchp.Core
     }
 
     /// <summary>
+    /// The declared PHP type of a parameter whose CLR type is <see cref="PhpValue"/> and the PHP type is narrower,
+    /// such as <c>?int</c> or <c>string|int</c>, as PHP prints it in a <c>TypeError</c> message.
+    /// Emitted by the compiler; the runtime binder reads it to check arguments of a call from a file with <c>strict_types=1</c>.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false, Inherited = false)]
+    public sealed class PhpDeclaredTypeAttribute : Attribute
+    {
+        /// <summary>
+        /// The declared PHP type, e.g. <c>?int</c> or <c>string|int|null</c>.
+        /// </summary>
+        public string TypeName { get; }
+
+        public PhpDeclaredTypeAttribute(string typeName)
+        {
+            TypeName = typeName;
+        }
+    }
+
+    /// <summary>
 	/// Marks arguments having by-value argument pass semantics and data of the value can be changed by a callee.
 	/// </summary>
 	[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false, Inherited = false)]

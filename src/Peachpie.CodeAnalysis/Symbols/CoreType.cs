@@ -140,7 +140,7 @@ namespace Pchp.CodeAnalysis.Symbols
 
         public readonly CoreType
             Context, Operators, Convert, StrictConvert, Conversions, PhpLanguageVersionAttribute, Comparison, StrictComparison, PhpException, PhpCallableToDelegate_T,
-            ScriptAttribute, PhpTraitAttribute, PharAttribute, PhpTypeAttribute, PhpHiddenAttribute, PhpFieldsOnlyCtorAttribute, DefaultValueAttribute, PhpMemberVisibilityAttribute, PhpStaticLocalAttribute, PhpCustomAtribute,
+            ScriptAttribute, PhpTraitAttribute, PharAttribute, PhpTypeAttribute, PhpHiddenAttribute, PhpFieldsOnlyCtorAttribute, DefaultValueAttribute, PhpDeclaredTypeAttribute, PhpMemberVisibilityAttribute, PhpStaticLocalAttribute, PhpCustomAtribute,
             NullableAttribute, NullableContextAttribute,
             ScriptDiedException,
             IStaticInit, RoutineInfo, IndirectLocal,
@@ -209,6 +209,7 @@ namespace Pchp.CodeAnalysis.Symbols
             DummyFieldsOnlyCtor = Create("DummyFieldsOnlyCtor");
             PhpFieldsOnlyCtorAttribute = Create(PhpFieldsOnlyCtorAttributeName);
             DefaultValueAttribute = Create("DefaultValueAttribute");
+            PhpDeclaredTypeAttribute = Create("PhpDeclaredTypeAttribute");
             PhpCustomAtribute = Create(nameof(PhpCustomAtribute));
             PhpMemberVisibilityAttribute = Create(PhpMemberVisibilityAttributeName);
             NullableAttribute = CreateFromFullName("System.Runtime.CompilerServices.NullableAttribute");

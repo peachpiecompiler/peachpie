@@ -31,6 +31,11 @@ namespace Pchp.CodeAnalysis.Symbols
 
         public override FieldSymbol DefaultValueField { get; }
 
+        /// <summary>
+        /// The declared PHP type of the parameter this one copies (<see cref="SourceParameterSymbol.PhpDeclaredTypeName"/>), or <c>null</c>.
+        /// </summary>
+        internal string PhpDeclaredTypeName { get; private set; }
+
         public SynthesizedParameterSymbol(
             MethodSymbol container,
             TypeSymbol type,
@@ -94,7 +99,16 @@ namespace Pchp.CodeAnalysis.Symbols
                 name: p.Name,
                 isParams: p.IsParams,
                 explicitDefaultConstantValue: p.ExplicitDefaultConstantValue,
-                defaultValueField: defaultValueField);
+                defaultValueField: defaultValueField)
+            {
+                // overloads and constructors calling the PHP routine keep its declared types
+                PhpDeclaredTypeName = p.OriginalDefinition switch
+                {
+                    SourceParameterSymbol sp => sp.PhpDeclaredTypeName,
+                    SynthesizedParameterSymbol syn => syn.PhpDeclaredTypeName,
+                    _ => null,
+                },
+            };
         }
 
         public static ImmutableArray<ParameterSymbol> Create(MethodSymbol container, ImmutableArray<ParameterSymbol> srcparams)
@@ -165,6 +179,12 @@ namespace Pchp.CodeAnalysis.Symbols
             if (DefaultValueField != null)
             {
                 yield return DeclaringCompilation.CreateDefaultValueAttribute(ContainingType, DefaultValueField);
+            }
+
+            // [PhpDeclaredType]
+            if (PhpDeclaredTypeName != null && _refKind == RefKind.None && _type == DeclaringCompilation.CoreTypes.PhpValue)
+            {
+                yield return DeclaringCompilation.CreatePhpDeclaredTypeAttribute(PhpDeclaredTypeName);
             }
 
             //

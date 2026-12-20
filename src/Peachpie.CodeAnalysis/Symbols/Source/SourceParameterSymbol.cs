@@ -334,6 +334,13 @@ namespace Pchp.CodeAnalysis.Symbols
                 yield return DeclaringCompilation.CreateDefaultValueAttribute(ContainingType, DefaultValueField);
             }
 
+            // [PhpDeclaredType]
+            var declaredType = PhpDeclaredTypeName;
+            if (declaredType != null)
+            {
+                yield return DeclaringCompilation.CreatePhpDeclaredTypeAttribute(declaredType);
+            }
+
             //
             foreach (var attr in GetAttributes())
             {
@@ -342,6 +349,27 @@ namespace Pchp.CodeAnalysis.Symbols
         }
 
         public override bool IsOptional => this.HasExplicitDefaultValue;
+
+        /// <summary>
+        /// The declared PHP type of a <c>PhpValue</c> parameter whose PHP type is narrower (<c>?int</c>, <c>string|int</c>),
+        /// as PHP prints it; the same parameters the routine checks on entry. <c>null</c> for other parameters.
+        /// Emitted as <c>[PhpDeclaredType]</c>, so the runtime binder can check the arguments of a call from a strict file.
+        /// </summary>
+        internal string PhpDeclaredTypeName
+        {
+            get
+            {
+                if (_syntax.PassedByRef || _syntax.IsVariadic || Type != DeclaringCompilation.CoreTypes.PhpValue)
+                {
+                    return null;
+                }
+
+                var target = CodeGen.CodeGenerator.GetArgumentTarget(DeclaringCompilation, this);
+                return target.Members.Length != 0
+                    ? ConversionResolver<TypeSymbol, MethodSymbol>.DeclaredTypeName(target, DeclaringCompilation.Conversions.TypeFacts)
+                    : null;
+            }
+        }
 
         internal override ConstantValue ExplicitDefaultConstantValue
         {

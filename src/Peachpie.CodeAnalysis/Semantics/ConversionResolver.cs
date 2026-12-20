@@ -595,9 +595,7 @@ namespace Pchp.CodeAnalysis.Semantics
             var steps = new List<ConversionPlan<TType, TMethod>>();
             var kinds = new HashSet<PhpKind>(to.Members.Select(facts.Classify));
 
-            // PHP prints a union in its own order, not as declared: classes, object, array, string, int, float, bool, null (OrderBy is stable)
-            var name = string.Join("|", to.Members.OrderBy(m => NameOrder(facts.Classify(m))).Select(m => facts.PhpTypeName(m)));
-            if (to.AllowsNull) name += "|null";
+            var name = DeclaredTypeName(to, facts);
 
             // a) the value is of one of the member types (strict test)
             foreach (var m in to.Members)
@@ -636,6 +634,23 @@ namespace Pchp.CodeAnalysis.Semantics
             if (error == null) return None(phpvalue, to.Clr);
 
             return new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, CallRank(mode), phpvalue, phpvalue, error.Method, false, steps.ToArray(), name);
+        }
+
+        /// <summary>
+        /// The PHP name of a declared type with <see cref="TargetType{TType}.Members"/>, as PHP prints it in a <c>TypeError</c>:
+        /// <c>?int</c> for a nullable single type, a union in PHP's order (<c>string|int|null</c>).
+        /// </summary>
+        public static string DeclaredTypeName(TargetType<TType> to, ITypeFacts<TType, TMethod> facts)
+        {
+            if (to.Members.Length == 1)
+            {
+                var single = facts.PhpTypeName(to.Members[0]);
+                return to.AllowsNull ? "?" + single : single;
+            }
+
+            // PHP prints a union in its own order, not as declared: classes, object, array, string, int, float, bool, null (OrderBy is stable)
+            var name = string.Join("|", to.Members.OrderBy(m => NameOrder(facts.Classify(m))).Select(m => facts.PhpTypeName(m)));
+            return to.AllowsNull ? name + "|null" : name;
         }
 
         /// <summary>Position of a member in a union's PHP type name.</summary>

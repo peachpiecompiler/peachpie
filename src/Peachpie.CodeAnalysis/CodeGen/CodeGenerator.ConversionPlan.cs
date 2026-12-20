@@ -72,11 +72,14 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// The target of an argument: the parameter's CLR type and, for a PHP parameter typed as <c>PhpValue</c>, its declared PHP types.
         /// </summary>
-        internal TargetType<TypeSymbol> GetArgumentTarget(ParameterSymbol targetp)
+        internal TargetType<TypeSymbol> GetArgumentTarget(ParameterSymbol targetp) => GetArgumentTarget(DeclaringCompilation, targetp);
+
+        /// <inheritdoc cref="GetArgumentTarget(ParameterSymbol)"/>
+        internal static TargetType<TypeSymbol> GetArgumentTarget(PhpCompilation compilation, ParameterSymbol targetp)
         {
             if (targetp is SourceParameterSymbol srcp && srcp.Syntax != null)
             {
-                return GetDeclaredTarget(srcp.Type, srcp.Syntax.TypeHint, srcp.Routine.ContainingType as SourceTypeSymbol, srcp.DefaultsToNull);
+                return GetDeclaredTarget(compilation, srcp.Type, srcp.Syntax.TypeHint, srcp.Routine.ContainingType as SourceTypeSymbol, srcp.DefaultsToNull);
             }
 
             return new TargetType<TypeSymbol>(targetp.Type, allowsNull: !targetp.HasNotNull);
@@ -93,23 +96,25 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return null;
             }
 
-            return GetDeclaredTarget(routine.ReturnType, routine.SyntaxReturnType, routine.ContainingType as SourceTypeSymbol, defaultsToNull: false);
+            return GetDeclaredTarget(DeclaringCompilation, routine.ReturnType, routine.SyntaxReturnType, routine.ContainingType as SourceTypeSymbol, defaultsToNull: false);
         }
 
         /// <summary>
         /// A declared PHP type as a conversion target.
         /// </summary>
-        TargetType<TypeSymbol> GetDeclaredTarget(TypeSymbol clr, Ast.TypeRef hint, SourceTypeSymbol self, bool defaultsToNull)
+        static TargetType<TypeSymbol> GetDeclaredTarget(PhpCompilation compilation, TypeSymbol clr, Ast.TypeRef hint, SourceTypeSymbol self, bool defaultsToNull)
         {
+            var ct = compilation.CoreTypes;
+
             if (hint == null)
             {
                 return new TargetType<TypeSymbol>(clr, allowsNull: true);
             }
 
-            var bound = DeclaringCompilation.TypeRefFactory.CreateFromTypeRef(hint, self: self, phpLang: true);
+            var bound = compilation.TypeRefFactory.CreateFromTypeRef(hint, self: self, phpLang: true);
             var allowsNull = bound.IsNullable || defaultsToNull;
 
-            if (clr != CoreTypes.PhpValue)
+            if (clr != ct.PhpValue)
             {
                 return new TargetType<TypeSymbol>(clr, allowsNull);
             }
@@ -124,14 +129,14 @@ namespace Pchp.CodeAnalysis.CodeGen
                     continue; // null is AllowsNull
                 }
 
-                var symbol = (TypeSymbol)t.ResolveRuntimeType(DeclaringCompilation);
+                var symbol = (TypeSymbol)t.ResolveRuntimeType(compilation);
                 if (symbol == null || symbol.IsErrorType())
                 {
                     return new TargetType<TypeSymbol>(clr, allowsNull: true); // not resolved in compile time: not checked
                 }
 
                 // a string member is a CLR string for the check
-                members.Add(symbol == CoreTypes.PhpString ? CoreTypes.String.Symbol : symbol);
+                members.Add(symbol == ct.PhpString ? ct.String.Symbol : symbol);
             }
 
             return members.Count != 0
