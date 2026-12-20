@@ -22,9 +22,15 @@ namespace Pchp.Core.Dynamic
 
         protected abstract CallSiteContext CreateContext();
 
-        protected CallBinder(RuntimeTypeHandle returnType)
+        /// <summary>
+        /// Packed <see cref="Pchp.CodeAnalysis.Semantics.ConversionCallSite"/> of the call site: the caller's mode and language version.
+        /// </summary>
+        protected readonly int _callsite;
+
+        protected CallBinder(RuntimeTypeHandle returnType, int callsite)
         {
             _returnType = Type.GetTypeFromHandle(returnType);
+            _callsite = callsite;
         }
 
         /// <summary>
@@ -106,7 +112,8 @@ namespace Pchp.Core.Dynamic
                         // 
                         OverloadBinder.BindOverloadCall(_returnType, bound.TargetInstance, methods, bound.Context, args_var,
                             isStaticCallSyntax: bound.IsStaticSyntax,
-                            lateStaticType: lateStaticTypeArg)
+                            lateStaticType: lateStaticTypeArg,
+                            callsite: _callsite)
                     );
                 }
                 else
@@ -114,7 +121,8 @@ namespace Pchp.Core.Dynamic
                     invocation = OverloadBinder.BindOverloadCall(_returnType, bound.TargetInstance, methods, bound.Context, bound.Arguments,
                         isStaticCallSyntax: bound.IsStaticSyntax,
                         lateStaticType: lateStaticTypeArg,
-                        classContext: bound.ClassContext);
+                        classContext: bound.ClassContext,
+                        callsite: _callsite);
                 }
             }
             else
@@ -144,8 +152,8 @@ namespace Pchp.Core.Dynamic
 
         protected override CallSiteContext CreateContext() => new CallSiteContext(false) { Name = _name };
 
-        internal CallFunctionBinder(string name, string nameOpt, RuntimeTypeHandle returnType)
-            : base(returnType)
+        internal CallFunctionBinder(string name, string nameOpt, RuntimeTypeHandle returnType, int callsite)
+            : base(returnType, callsite)
         {
             _name = name;
             _nameOpt = nameOpt;
@@ -241,8 +249,8 @@ namespace Pchp.Core.Dynamic
 
         protected override bool HasTarget => true;
 
-        internal CallInstanceMethodBinder(string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType)
-            : base(returnType)
+        internal CallInstanceMethodBinder(string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType, int callsite)
+            : base(returnType, callsite)
         {
             _name = name;
             _classCtx = classContext.Equals(default) ? null : Type.GetTypeFromHandle(classContext);
@@ -330,8 +338,8 @@ namespace Pchp.Core.Dynamic
 
         protected override bool HasTarget => true; // there is caller instance or null as a target
 
-        internal CallStaticMethodBinder(RuntimeTypeHandle type, string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType)
-            : base(returnType)
+        internal CallStaticMethodBinder(RuntimeTypeHandle type, string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType, int callsite)
+            : base(returnType, callsite)
         {
             _type = type.GetPhpTypeInfo();
             _name = name;

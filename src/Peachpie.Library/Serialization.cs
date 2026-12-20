@@ -253,7 +253,7 @@ namespace Pchp.Library
                 {
                     Write(Tokens.Double);
                     Write(Tokens.Colon);
-                    Write(Core.Convert.ToString(value));
+                    Write(Core.Conversions.FormatDouble(value, -1)); // serialize_precision
                     Write(Tokens.Semicolon);
                 }
 

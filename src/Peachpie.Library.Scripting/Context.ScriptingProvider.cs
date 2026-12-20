@@ -19,17 +19,20 @@ namespace Peachpie.Library.Scripting
         {
             var script = default(Script);
 
+            // the same code compiled for another language version is another script
+            var key = options.LanguageVersion != null ? options.LanguageVersion.ToString() + "\0" + code : code;
+
             _scriptsLock.EnterUpgradeableReadLock();
             try
             {
-                if (!_scripts.TryGetValue(code, out var subsmissions))
+                if (!_scripts.TryGetValue(key, out var subsmissions))
                 {
                     _scriptsLock.EnterWriteLock();
                     try
                     {
-                        if (!_scripts.TryGetValue(code, out subsmissions))
+                        if (!_scripts.TryGetValue(key, out subsmissions))
                         {
-                            _scripts[code] = subsmissions = new List<Script>(1);
+                            _scripts[key] = subsmissions = new List<Script>(1);
                         }
                     }
                     finally

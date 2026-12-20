@@ -116,7 +116,7 @@ namespace Pchp.Library
                 case "precision":
                     // CONSIDER: this can be set in our Context.InvariantNumberFormatInfo ?
                     AssertGet(option, action);
-                    return 15;    // default Double precision in .NET
+                    return 14;    // PHP default; (string)$float, echo and concatenation format with 14 significant digits (Conversions.CastToString(double))
 
                 case "register_globals":
                     AssertGet(option, action);

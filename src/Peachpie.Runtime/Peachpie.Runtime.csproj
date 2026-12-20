@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Peachpie.CodeAnalysis\Semantics\AccessMask.cs" Link="Dynamic\AccessMask.cs" />
+    <Compile Include="..\Peachpie.CodeAnalysis\Semantics\ConversionResolver.cs" Link="Dynamic\ConversionResolver.cs" />
     <Compile Update="PhpCallable.ArrayPool.tt.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

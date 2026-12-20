@@ -24,7 +24,7 @@ namespace Pchp.Core
             PhpTypeCode.Null => "null",    // lowercased `null` as it is shown for other CLR null references,
             PhpTypeCode.Boolean => Boolean ? PhpVariable.True : PhpVariable.False, // CONSIDER: CLR's True/False
             PhpTypeCode.Long => Convert.ToString(Long),
-            PhpTypeCode.Double => Convert.ToString(Double),
+            PhpTypeCode.Double => Conversions.FormatDouble(Double, -1),
             PhpTypeCode.PhpArray => "array (length = " + Array.Count.ToString() + ")",
             PhpTypeCode.String => "'" + String + "'",
             PhpTypeCode.MutableString => "'" + MutableStringBlob.ToString() + "'",

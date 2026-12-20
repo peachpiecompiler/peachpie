@@ -41,6 +41,11 @@ namespace Pchp.Core
             static Delegate Create_PhpValue_to_T()
             {
                 if (typeof(T) == typeof(PhpValue)) return Utilities.FuncExtensions.Identity<PhpValue>();
+
+                // PHP cast (bool, int, float, string) by the plan of the shared conversion resolver
+                var fromPlan = Dynamic.ConvertExpression.TryCreateCast<T>();
+                if (fromPlan != null) return fromPlan;
+
                 if (typeof(T) == typeof(PhpAlias)) return new Func<PhpValue, PhpAlias>(x => x.AsPhpAlias());
                 if (typeof(T) == typeof(string)) return new Func<PhpValue, string>(x => x.ToString());
                 if (typeof(T) == typeof(double)) return new Func<PhpValue, double>(x => x.ToDouble());

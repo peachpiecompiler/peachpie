@@ -2330,6 +2330,12 @@ namespace Pchp.CodeAnalysis.Semantics
                 return cg.CoreTypes.Void;
             }
 
+            // PHP casts: (int), (float), (string), (bool), (array), (object)
+            if (cg.TryEmitCast(t, target))
+            {
+                return target;
+            }
+
             var conv = cg.DeclaringCompilation.ClassifyExplicitConversion(t, target);
             if (conv.Exists == false && t.IsVoid())
             {
@@ -3081,6 +3087,7 @@ namespace Pchp.CodeAnalysis.Semantics
             cg.Builder.EmitStringConstant(CallsiteName);    // function name
             cg.Builder.EmitStringConstant(_nameOpt.HasValue ? _nameOpt.Value.ToString() : null);    // fallback function name
             cg.EmitLoadToken(returntype, null);             // return type
+            cg.EmitLoadConversionCallSite();                // conversion mode and language version
             cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Dynamic.BinderFactory_Function);
         }
     }
@@ -3096,6 +3103,7 @@ namespace Pchp.CodeAnalysis.Semantics
             cg.Builder.EmitStringConstant(CallsiteName);        // name
             cg.EmitLoadToken(cg.CallerType, null);              // class context
             cg.EmitLoadToken(returntype, null);                 // return type
+            cg.EmitLoadConversionCallSite();                    // conversion mode and language version
             cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Dynamic.BinderFactory_InstanceFunction);
         }
     }
@@ -3123,6 +3131,7 @@ namespace Pchp.CodeAnalysis.Semantics
             cg.Builder.EmitStringConstant(CallsiteName);        // name
             cg.EmitLoadToken(cg.CallerType, null);              // class context
             cg.EmitLoadToken(returntype, null);                 // return type
+            cg.EmitLoadConversionCallSite();                    // conversion mode and language version
             cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Dynamic.BinderFactory_StaticFunction);
         }
 

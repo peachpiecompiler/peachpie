@@ -2681,18 +2681,6 @@ namespace Pchp.CodeAnalysis.CodeGen
             return false;
         }
 
-        static ConversionKind DetermineConversionKind(ParameterSymbol targetp)
-        {
-            if (DetermineStrictSemantic(targetp))
-            {
-                return ConversionKind.Strict;
-            }
-            else
-            {
-                return ConversionKind.Implicit;
-            }
-        }
-
         /// <summary>
         /// Loads argument from bound expression.
         /// </summary>
@@ -2709,9 +2697,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 }
                 else
                 {
-                    EmitConvert(expr, targetp.Type,
-                        conversion: DetermineConversionKind(targetp),
-                        notNull: targetp.HasNotNull);
+                    EmitConvert(expr, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp), notNull: targetp.HasNotNull);
                 }
             }
             else
@@ -2758,7 +2744,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 _il.EmitIntConstant(argindex);
                 _il.EmitOpCode(ILOpCode.Ldelem);
                 EmitSymbolToken(arr_element, null);
-                EmitConvert(CoreTypes.PhpValue, 0, targetp.Type);
+                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp));
             }
             else
             {
@@ -2858,8 +2844,8 @@ namespace Pchp.CodeAnalysis.CodeGen
                 ptype = EmitLoadDefault(targetp.Type, 0);
             }
 
-            // eventually convert emitted value to target parameter type
-            EmitConvert(ptype, 0, targetp.Type);
+            // eventually convert emitted value to target parameter type, in the mode of an argument passed to it
+            EmitConvert(ptype, 0, GetArgumentTarget(targetp), GetArgumentConversionMode(targetp));
 
             // ref, out
             if (targetp.RefKind == RefKind.Ref || targetp.RefKind == RefKind.Out) // this usually won't happen, ref parameters are not optional

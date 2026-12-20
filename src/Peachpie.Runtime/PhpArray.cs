@@ -372,15 +372,15 @@ namespace Pchp.Core
 
         /// <summary>
         /// Explicit cast of array to <see cref="int"/>.
-        /// Gets number of items in the array.
+        /// <c>1</c> if the array has any elements, otherwise <c>0</c> (as <c>(int)$array</c>).
         /// </summary>
-        public static explicit operator int(PhpArray array) => array.Count;
+        public static explicit operator int(PhpArray array) => array != null && array.Count != 0 ? 1 : 0;
 
         /// <summary>
         /// Explicit cast of array to <see cref="double"/>.
-        /// Gets number of items in the array.
+        /// <c>1.0</c> if the array has any elements, otherwise <c>0.0</c> (as <c>(float)$array</c>).
         /// </summary>
-        public static explicit operator double(PhpArray array) => array.Count;
+        public static explicit operator double(PhpArray array) => array != null && array.Count != 0 ? 1.0 : 0.0;
 
         /// <summary>
         /// Explicit cast of array to <see cref="string"/>.
@@ -404,9 +404,9 @@ namespace Pchp.Core
 
         public PhpTypeCode TypeCode => PhpTypeCode.PhpArray;
 
-        double IPhpConvertible.ToDouble() => Count;
+        double IPhpConvertible.ToDouble() => Count != 0 ? 1.0 : 0.0;
 
-        long IPhpConvertible.ToLong() => Count;
+        long IPhpConvertible.ToLong() => Count != 0 ? 1L : 0L;
 
         bool IPhpConvertible.ToBoolean() => Count != 0;
 

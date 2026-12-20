@@ -169,6 +169,31 @@ namespace Pchp.Core
     }
 
     /// <summary>
+    /// Limits a conversion method of <see cref="Conversions"/> to the PHP language versions it implements.
+    /// The conversion resolver picks the variant by the language version of the calling module.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+    public sealed class PhpLanguageVersionAttribute : Attribute
+    {
+        /// <summary>The first language version, or <c>null</c>.</summary>
+        public Version? Min { get; }
+
+        /// <summary>The last language version (inclusive, compared as <c>major.minor</c>), or <c>null</c>.</summary>
+        public Version? Max { get; }
+
+        /// <summary>
+        /// Construct the attribute.
+        /// </summary>
+        /// <param name="min">The first version, as <c>"8.0"</c>, or <c>null</c>.</param>
+        /// <param name="max">The last version, as <c>"7.4"</c>, or <c>null</c>.</param>
+        public PhpLanguageVersionAttribute(string? min, string? max)
+        {
+            Min = min != null ? Version.Parse(min) : null;
+            Max = max != null ? Version.Parse(max) : null;
+        }
+    }
+
+    /// <summary>
     /// Marks public declarations that won't be visible in the PHP context.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface | AttributeTargets.Enum | AttributeTargets.Method | AttributeTargets.Field | AttributeTargets.Property)]

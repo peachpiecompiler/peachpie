@@ -56,6 +56,12 @@ namespace Pchp.CodeAnalysis.Semantics
             _compilation = compilation ?? throw ExceptionUtilities.ArgumentNull();
         }
 
+        /// <summary>
+        /// Type facts for the shared <see cref="ConversionResolver{TType, TMethod}"/>.
+        /// </summary>
+        public CompilerTypeFacts TypeFacts => _lazyTypeFacts ??= new CompilerTypeFacts(_compilation);
+        CompilerTypeFacts _lazyTypeFacts;
+
         static CommonConversion IdentityConversion => new CommonConversion(true, true, false, false, true, false, null);
         static CommonConversion ReferenceConversion => new CommonConversion(true, false, false, true, true, false, null);
         static CommonConversion ExplicitReferenceConversion => new CommonConversion(true, false, false, true, false, false, null);

@@ -660,7 +660,9 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <param name="fromHint">Type hint in case of a multityple type choices (like PhpValue or PhpNumber or PhpAlias).</param>
         /// <param name="to">Target CLR type.</param>
         /// <param name="conversion">Conversion semantic.</param>
-        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TypeSymbol to, ConversionKind conversion = ConversionKind.Implicit)
+        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TypeSymbol to, ConversionKind conversion = ConversionKind.Implicit) => EmitConvert(from, fromHint, to, conversion, useResolver: true);
+
+        void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TypeSymbol to, ConversionKind conversion, bool useResolver)
         {
             Contract.ThrowIfNull(from);
             Contract.ThrowIfNull(to);
@@ -688,6 +690,12 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             if (from != to)
             {
+                if (useResolver && TryEmitConversionPlan(from, to, ModeOf(conversion), explicitCast: conversion == ConversionKind.Explicit))
+                {
+                    return;
+                }
+
+                // conversions the resolver does not decide (CLR interop types, PhpNumber, the compiler's own conversions to arrays and objects):
                 var conv = DeclaringCompilation.Conversions.ClassifyConversion(from, to, conversion);
                 if (conv.Exists)
                 {
@@ -750,6 +758,103 @@ namespace Pchp.CodeAnalysis.CodeGen
                 }
             }
         }
+
+        /// <summary>
+        /// The resolver's mode for a conversion requested with the compiler's <see cref="ConversionKind"/>:
+        /// <see cref="ConversionKind.Strict"/> is PHP's coercive mode (typed parameters), the others are casts.
+        /// </summary>
+        static ConversionMode ModeOf(ConversionKind conversion) => conversion == ConversionKind.Strict ? ConversionMode.Coerce : ConversionMode.Cast;
+
+        /// <summary>
+        /// The compiler's <see cref="ConversionKind"/> for the conversions the resolver does not decide.
+        /// </summary>
+        static ConversionKind LegacyKindOf(ConversionMode mode) => mode == ConversionMode.Coerce || mode == ConversionMode.Strict ? ConversionKind.Strict : ConversionKind.Implicit;
+
+        /// <summary>
+        /// Emits conversion of the value on the stack to a declared PHP type, in the given mode.
+        /// </summary>
+        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TargetType<TypeSymbol> to, ConversionMode mode)
+        {
+            Contract.ThrowIfNull(from);
+
+            if (to.Members.Length == 0 && (from == to.Clr || from.SpecialType == SpecialType.System_Void || to.Clr.IsVoid()))
+            {
+                EmitConvert(from, fromHint, to.Clr, LegacyKindOf(mode));
+                return;
+            }
+
+            from = EmitSpecialize(from, fromHint);
+
+            if (!TryEmitConversionPlan(from, to, mode, explicitCast: false))
+            {
+                EmitConvert(from, 0, to.Clr, LegacyKindOf(mode), useResolver: false);
+            }
+        }
+
+        /// <summary>
+        /// Emits expression and converts it to a declared PHP type, in the given mode.
+        /// </summary>
+        public void EmitConvert(BoundExpression expr, TargetType<TypeSymbol> target, ConversionMode mode, bool notNull = false)
+        {
+            Debug.Assert(expr != null);
+            var to = target.Clr;
+
+            if (to.IsVoid())
+            {
+                EmitConvert(expr, to, LegacyKindOf(mode), notNull);
+                return;
+            }
+
+            // bind target expression type
+            expr.Access = expr.Access.WithRead(to);
+
+            if (!expr.Access.IsReadRef)
+            {
+                // constants: converted at run time in the mode (a literal "abc" to an int parameter is a TypeError), unless the resolver does not decide it
+                if (expr.ConstantValue.HasValue)
+                {
+                    var value = expr.ConstantValue.Value;
+                    var natural = NaturalConstantType(value);
+                    if (natural != null &&
+                        !(value == null && (mode == ConversionMode.CoerceInternal || target.AllowsNull)) &&
+                        UsesResolver(natural, target, mode, explicitCast: false) &&
+                        ResolveConversion(natural, target, mode).Exists)
+                    {
+                        var t = value == null ? Emit_PhpValue_Null() : EmitLoadConstant(value, natural);
+                        EmitConvert(t, 0, target, mode);
+                        return;
+                    }
+
+                    EmitConvert(expr, to, LegacyKindOf(mode), notNull);
+                    return;
+                }
+
+                // loads value from place most effectively without runtime type checking
+                var place = PlaceOrNull(expr);
+                if (place != null && place.Type != to)
+                {
+                    var type = TryEmitVariableSpecialize(place, expr.TypeRefMask);
+                    if (type != null)
+                    {
+                        EmitConvert(type, 0, target, mode);
+                        return;
+                    }
+                }
+            }
+
+            EmitConvert(expr.Emit(this), expr.TypeRefMask, target, mode);
+        }
+
+        /// <summary>CLR type a constant is loaded as before its conversion; <c>PhpValue</c> for <c>null</c>.</summary>
+        TypeSymbol NaturalConstantType(object value) => value switch
+        {
+            null => CoreTypes.PhpValue,
+            long or int => CoreTypes.Long,
+            double => CoreTypes.Double,
+            bool => CoreTypes.Boolean,
+            string => CoreTypes.String,
+            _ => null,
+        };
 
         TypeSymbol EmitConvertToNullable_T(TypeSymbol from, TypeRefMask fromHint, TypeSymbol nullabletype, TypeSymbol ttype, ConversionKind conversion = ConversionKind.Implicit)
         {

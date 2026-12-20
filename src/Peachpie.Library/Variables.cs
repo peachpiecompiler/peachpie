@@ -546,10 +546,12 @@ namespace Pchp.Library
         /// <summary>
         /// Checks whether a dereferenced variable is numeric.
         /// </summary>
+        /// <param name="ctx">Runtime context.</param>
         /// <param name="variable">The variable.</param>
-        /// <returns>Whether <paramref name="variable"/> is integer, double or numeric string.
-        /// <seealso cref="PHP.Core.Convert.StringToNumber"/></returns>
-        public static bool is_numeric(PhpValue variable)
+        /// <returns>Whether <paramref name="variable"/> is integer, double or numeric string.</returns>
+        /// <remarks>The rules follow the application's language version (PHP 8: trailing whitespace is numeric, PHP 7: it is not).
+        /// By design, all modules of an application are compiled with the same language version.</remarks>
+        public static bool is_numeric(Context ctx, PhpValue variable)
         {
             switch (variable.TypeCode)
             {
@@ -559,14 +561,24 @@ namespace Pchp.Library
 
                 case PhpTypeCode.String:
                 case PhpTypeCode.MutableString:
-                    return (variable.ToNumber(out _) & (Core.Convert.NumberInfo.IsNumber | Core.Convert.NumberInfo.IsHexadecimal)) == Core.Convert.NumberInfo.IsNumber;
+                    var s = variable.ToString(ctx);
+                    switch (Conversions.ParseNumericString(s.AsSpan(), out _, out _, out _))
+                    {
+                        case Conversions.NumericStringKind.Whole:
+                            // PHP < 8.0: trailing whitespace is not numeric
+                            return s.Length == 0 || !IsNumericWhitespace(s[s.Length - 1]) || ctx.TargetPhpLanguage?.LanguageVersion is not Version v || v.Major >= 8;
+                        default:
+                            return false;
+                    }
 
                 case PhpTypeCode.Alias:
-                    return is_numeric(variable.Alias.Value);
+                    return is_numeric(ctx, variable.Alias.Value);
 
                 default:
                     return false;
             }
+
+            static bool IsNumericWhitespace(char c) => c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
         }
 
         /// <summary>
@@ -1079,7 +1091,15 @@ namespace Pchp.Library
 
             public override void Accept(long obj) => _output.Append(Core.Convert.ToString(obj));
 
-            public override void Accept(double obj) => _output.Append(Core.Convert.ToString(obj));
+            public override void Accept(double obj)
+            {
+                // serialize_precision = -1, always a float literal
+                var str = Core.Conversions.FormatDouble(obj, -1);
+                _output.Append(str);
+                if (str.IndexOfAny(s_floatChars) < 0) _output.Append(".0");
+            }
+
+            static readonly char[] s_floatChars = new[] { '.', 'E', 'N', 'I' };
 
             public override void Accept(string obj)
             {
@@ -1302,7 +1322,7 @@ namespace Pchp.Library
             {
                 _output.Append(PhpVariable.TypeNameDouble);
                 _output.Append("(");
-                _output.Append(Core.Convert.ToString(obj));
+                _output.Append(Core.Conversions.FormatDouble(obj, -1) /* serialize_precision */);
                 _output.Append(")");
             }
 
