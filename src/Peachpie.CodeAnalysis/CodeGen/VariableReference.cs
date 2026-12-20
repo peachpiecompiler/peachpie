@@ -877,7 +877,22 @@ namespace Pchp.CodeAnalysis.Semantics
         static void EmitTypeCheck(CodeGenerator cg, IPlace valueplace, SourceParameterSymbol srcparam)
         {
             // TODO: check iterable, type if not resolved in ct
-            // TODO: check union types
+
+            // check a declared type narrower than the PhpValue parameter (?int, int|string), in every call path
+            if (valueplace.Type == cg.CoreTypes.PhpValue)
+            {
+                var target = cg.GetArgumentTarget(srcparam);
+                if (target.Members.Length != 0)
+                {
+                    cg.EmitSequencePoint(srcparam.Syntax);
+
+                    // Template: <param> = convert(<param>)
+                    valueplace.EmitStorePrepare(cg.Builder);
+                    valueplace.EmitLoad(cg.Builder);
+                    cg.EmitConvert(cg.CoreTypes.PhpValue, 0, target, cg.GetParameterCheckConversionMode());
+                    valueplace.EmitStore(cg.Builder);
+                }
+            }
 
             // check NotNull
             if (srcparam.HasNotNull)

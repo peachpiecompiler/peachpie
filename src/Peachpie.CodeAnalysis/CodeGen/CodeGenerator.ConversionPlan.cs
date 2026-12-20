@@ -35,6 +35,12 @@ namespace Pchp.CodeAnalysis.CodeGen
         internal ConversionMode GetReturnConversionMode() => ConversionMode.Coerce;
 
         /// <summary>
+        /// Conversion mode of the check a routine does on entry for its parameters with a declared type narrower than their CLR type.
+        /// The routine does not know the caller's <c>strict_types</c>, so coercive.
+        /// </summary>
+        internal ConversionMode GetParameterCheckConversionMode() => ConversionMode.Coerce;
+
+        /// <summary>
         /// Loads the packed <see cref="ConversionCallSite"/> constant of a dynamic call site in this routine:
         /// the caller's mode and the language version of this module, so the runtime binder converts the arguments as a direct call would.
         /// (Stage 4: the calling file's <c>strict_types</c> selects <see cref="ConversionMode.Strict"/> here.)
