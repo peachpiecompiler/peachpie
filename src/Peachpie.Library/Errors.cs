@@ -44,8 +44,8 @@ namespace Pchp.Library
         /// <summary>Deprecated error.</summary>
         public const int E_USER_DEPRECATED = (int)PhpError.E_USER_DEPRECATED;
 
-        /// <summary>All errors but strict.</summary>
-        public const int E_ALL = (int)PhpErrorSets.AllButStrict;
+        /// <summary>All errors.</summary>
+        public const int E_ALL = (int)PhpErrorSets.All;
 
         #endregion
 
@@ -92,12 +92,6 @@ namespace Pchp.Library
             public void StoreExceptionHandler(ErrorHandlerRecord record) => StoreHandler(ref _oldUserExceptionHandlers, record);
 
             public ErrorHandlerRecord RestoreExceptionHandler() => RestoreHandler(ref _oldUserExceptionHandlers);
-
-            /// <summary>
-            /// Errors to be reported to user.
-            /// Ignored when <see cref="Context.ErrorReportingDisabled"/> is <c>true</c>.
-            /// </summary>
-            public PhpError ReportErrors { get; set; } = (PhpError)PhpErrorSets.All;
         }
 
         static ErrorContext GetErrorContext(Context ctx) => ctx.GetStatic<ErrorContext>();
@@ -116,7 +110,7 @@ namespace Pchp.Library
         /// </returns>
         public static int error_reporting(Context ctx)
         {
-            return ctx.ErrorReportingDisabled ? 0 : (int)GetErrorContext(ctx).ReportErrors;
+            return ctx.ErrorReportingDisabled ? 0 : (int)ctx.ReportErrors;
         }
 
         /// <summary>
@@ -133,9 +127,8 @@ namespace Pchp.Library
                 throw new ArgumentException(nameof(new_error_level));
             }
 
-            var errctx = GetErrorContext(ctx);
-            var result = (int)errctx.ReportErrors;
-            errctx.ReportErrors = new_error_level & (PhpError)PhpErrorSets.All;
+            var result = (int)ctx.ReportErrors;
+            ctx.ReportErrors = new_error_level & (PhpError)PhpErrorSets.All;
             return result;
         }
 
@@ -197,8 +190,7 @@ namespace Pchp.Library
                 GetErrorContext(ctx).StoreErrorHandler(new ErrorHandlerRecord(oldhandler, oldtypes));
             }
 
-            config.UserErrorHandler = error_handler;
-            config.UserErrorTypes = (PhpError)error_types;
+            ctx.SetErrorHandler(error_handler, (PhpError)error_types);
 
             // returns the previous handler:
             return (oldhandler != null)
@@ -212,18 +204,8 @@ namespace Pchp.Library
         public static bool restore_error_handler(Context ctx)
         {
             var record = GetErrorContext(ctx).RestoreErrorHandler();
-            var config = ctx.Configuration.Core;
 
-            if (record != null)
-            {
-                config.UserErrorHandler = record.ErrorHandler;
-                config.UserErrorTypes = record.ErrorTypes;
-            }
-            else
-            {
-                config.UserErrorHandler = null;
-                config.UserErrorTypes = 0;
-            }
+            ctx.SetErrorHandler(record?.ErrorHandler, record?.ErrorTypes ?? 0);
 
             return true;
         }

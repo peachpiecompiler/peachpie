@@ -8,6 +8,71 @@ namespace Pchp.Core
 {
     partial class Context
     {
+        // Runtime diagnostics do not always receive a Context argument.
+        // Keep their reporting mask local to the asynchronous execution flow.
+        static readonly System.Threading.AsyncLocal<Context> s_errorContext = new System.Threading.AsyncLocal<Context>();
+        readonly Context _previousErrorContext;
+
+        internal static Context CurrentErrorContext
+        {
+            get
+            {
+                var ctx = s_errorContext.Value;
+                while (ctx != null && ctx.IsDisposed)
+                {
+                    ctx = ctx._previousErrorContext;
+                }
+
+                return ctx;
+            }
+        }
+
+        void EnsureErrorContext()
+        {
+            if (CurrentErrorContext != this)
+            {
+                s_errorContext.Value = this;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the error reporting mask. The @ operator temporarily
+        /// overrides this mask without changing its stored value.
+        /// </summary>
+        public PhpError ReportErrors
+        {
+            get => _reportErrors;
+            set
+            {
+                if (value != (PhpError)PhpErrorSets.All || CurrentErrorContext != null)
+                {
+                    EnsureErrorContext();
+                }
+
+                _reportErrors = value;
+            }
+        }
+        PhpError _reportErrors = (PhpError)PhpErrorSets.All;
+
+        internal bool IsHandlingError { get; set; }
+
+        /// <summary>
+        /// Sets the user error handler for this context, including runtime diagnostics.
+        /// </summary>
+        /// <param name="handler">The handler, or <c>null</c> to restore default handling.</param>
+        /// <param name="errorTypes">The severities handled by the callback.</param>
+        public void SetErrorHandler(IPhpCallable handler, PhpError errorTypes)
+        {
+            if (handler != null)
+            {
+                EnsureErrorContext();
+            }
+
+            var config = Configuration.Core;
+            config.UserErrorHandler = handler;
+            config.UserErrorTypes = errorTypes;
+        }
+
         /// <summary>
         /// Gets whether error reporting is disabled or enabled.
         /// </summary>
@@ -20,6 +85,7 @@ namespace Pchp.Core
         /// </summary>
         public void DisableErrorReporting()
         {
+            EnsureErrorContext();
             _errorReportingDisabled++;
         }
 
