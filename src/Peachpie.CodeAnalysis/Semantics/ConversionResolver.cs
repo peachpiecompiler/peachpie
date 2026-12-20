@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // Shared by the compiler (over TypeSymbol/MethodSymbol) and the runtime (over System.Type/MethodInfo).
 // The file is linked into Peachpie.Runtime; it must not use Roslyn or reflection types.
@@ -574,19 +575,11 @@ namespace Pchp.CodeAnalysis.Semantics
         {
             var phpvalue = facts.PhpValue;
             var steps = new List<ConversionPlan<TType, TMethod>>();
-            var kinds = new HashSet<PhpKind>();
-            var names = new List<(int order, string name)>();
+            var kinds = new HashSet<PhpKind>(to.Members.Select(facts.Classify));
 
-            foreach (var m in to.Members)
-            {
-                var k = facts.Classify(m);
-                kinds.Add(k);
-                names.Add((NameOrder(k) * 1000 + names.Count, facts.PhpTypeName(m))); // stable: equal kinds keep the declared order
-            }
-
-            // PHP prints a union in its own order, not as declared: classes, object, array, string, int, float, bool, null
-            names.Sort((a, b) => a.order.CompareTo(b.order));
-            if (to.AllowsNull) names.Add((int.MaxValue, "null"));
+            // PHP prints a union in its own order, not as declared: classes, object, array, string, int, float, bool, null (OrderBy is stable)
+            var name = string.Join("|", to.Members.OrderBy(m => NameOrder(facts.Classify(m))).Select(m => facts.PhpTypeName(m)));
+            if (to.AllowsNull) name += "|null";
 
             // a) the value is of one of the member types (strict test)
             foreach (var m in to.Members)
@@ -624,7 +617,7 @@ namespace Pchp.CodeAnalysis.Semantics
             var error = FindUnique(facts.ConversionMethods, m => m.Name == "UnionTypeError" && m.ExtraParameters == 1 && s_eq.Equals(m.ParameterType, phpvalue), phpvalue, to.Clr);
             if (error == null) return None(phpvalue, to.Clr);
 
-            return new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, CallRank(mode), phpvalue, phpvalue, error.Method, false, steps.ToArray(), string.Join("|", names.ConvertAll(n => n.name)));
+            return new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, CallRank(mode), phpvalue, phpvalue, error.Method, false, steps.ToArray(), name);
         }
 
         /// <summary>Position of a member in a union's PHP type name.</summary>
