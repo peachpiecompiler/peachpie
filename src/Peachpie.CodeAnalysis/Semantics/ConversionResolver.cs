@@ -575,15 +575,18 @@ namespace Pchp.CodeAnalysis.Semantics
             var phpvalue = facts.PhpValue;
             var steps = new List<ConversionPlan<TType, TMethod>>();
             var kinds = new HashSet<PhpKind>();
-            var names = new List<string>();
+            var names = new List<(int order, string name)>();
 
             foreach (var m in to.Members)
             {
-                kinds.Add(facts.Classify(m));
-                names.Add(facts.PhpTypeName(m));
+                var k = facts.Classify(m);
+                kinds.Add(k);
+                names.Add((NameOrder(k) * 1000 + names.Count, facts.PhpTypeName(m))); // stable: equal kinds keep the declared order
             }
 
-            if (to.AllowsNull) names.Add("null");
+            // PHP prints a union in its own order, not as declared: classes, object, array, string, int, float, bool, null
+            names.Sort((a, b) => a.order.CompareTo(b.order));
+            if (to.AllowsNull) names.Add((int.MaxValue, "null"));
 
             // a) the value is of one of the member types (strict test)
             foreach (var m in to.Members)
@@ -621,8 +624,21 @@ namespace Pchp.CodeAnalysis.Semantics
             var error = FindUnique(facts.ConversionMethods, m => m.Name == "UnionTypeError" && m.ExtraParameters == 1 && s_eq.Equals(m.ParameterType, phpvalue), phpvalue, to.Clr);
             if (error == null) return None(phpvalue, to.Clr);
 
-            return new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, CallRank(mode), phpvalue, phpvalue, error.Method, false, steps.ToArray(), string.Join("|", names));
+            return new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, CallRank(mode), phpvalue, phpvalue, error.Method, false, steps.ToArray(), string.Join("|", names.ConvertAll(n => n.name)));
         }
+
+        /// <summary>Position of a member in a union's PHP type name.</summary>
+        static int NameOrder(PhpKind kind) => kind switch
+        {
+            PhpKind.Class => 0,
+            PhpKind.Object => 1,
+            PhpKind.PhpArray => 2,
+            PhpKind.String or PhpKind.PhpString => 3,
+            PhpKind.Long => 4,
+            PhpKind.Double => 5,
+            PhpKind.Boolean => 6,
+            _ => 7,
+        };
 
         static ConversionPlan<TType, TMethod>? TryStep(TType phpvalue, TType member, string prefix, Version? language, ITypeFacts<TType, TMethod> facts)
         {
