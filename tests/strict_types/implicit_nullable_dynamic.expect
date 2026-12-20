@@ -1,0 +1,9 @@
+$f() '1': TypeError
+call_user_func '1': TypeError
+$f() 1.0: TypeError
+call_user_func 1.0: TypeError
+$f() NULL: NULL
+call_user_func NULL: NULL
+$f() 1: int(1)
+call_user_func 1: int(1)
+$f() no argument: NULL

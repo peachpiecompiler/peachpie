@@ -1,0 +1,34 @@
+$f() ?int '1': TypeError (string)
+call_user_func ?int '1': TypeError (string)
+call_user_func_array ?int '1': TypeError (string)
+Closure::fromCallable ?int '1': TypeError (string)
+[$o,'m'] ?int '1': TypeError (string)
+new $c ?int '1': TypeError (string)
+$f() ?int 1.0: TypeError (float)
+call_user_func ?int 1.0: TypeError (float)
+call_user_func_array ?int 1.0: TypeError (float)
+Closure::fromCallable ?int 1.0: TypeError (float)
+[$o,'m'] ?int 1.0: TypeError (float)
+new $c ?int 1.0: TypeError (float)
+$f() ?int NULL: NULL
+call_user_func ?int NULL: NULL
+call_user_func_array ?int NULL: NULL
+Closure::fromCallable ?int NULL: NULL
+[$o,'m'] ?int NULL: NULL
+new $c ?int NULL: NULL
+$f() ?int 1: int(1)
+call_user_func ?int 1: int(1)
+call_user_func_array ?int 1: int(1)
+Closure::fromCallable ?int 1: int(1)
+[$o,'m'] ?int 1: int(1)
+new $c ?int 1: int(1)
+$f() ?int true: TypeError (bool)
+call_user_func ?int true: TypeError (bool)
+call_user_func_array ?int true: TypeError (bool)
+Closure::fromCallable ?int true: TypeError (bool)
+[$o,'m'] ?int true: TypeError (bool)
+new $c ?int true: TypeError (bool)
+$f() ?float 1: float(1.0)
+$f() ?float '1': TypeError (string)
+$f() ?float NULL: NULL
+eval ?int '1': int(1)

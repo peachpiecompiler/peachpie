@@ -49,10 +49,58 @@ namespace Pchp.Core.Dynamic
                 // the calling module's language version; calls made by the runtime itself use the callee's module version
                 var language = callsite != 0 ? ConversionCallSite.LanguageOf(callsite) : LanguageVersionOf(method.DeclaringType);
 
-                return Bind(arg, new TargetType<Type>(ptype, allowsNull: p.IsNullable()), mode, language, ctx);
+                var target = new TargetType<Type>(ptype, allowsNull: p.IsNullable());
+
+                // a strict caller checks the declared PHP type of a PhpValue parameter (?int, string|int), as a direct call does
+                if (mode == ConversionMode.Strict && ptype == typeof(PhpValue) && DeclaredTarget(p) is TargetType<Type> declared)
+                {
+                    target = declared;
+                }
+
+                return Bind(arg, target, mode, language, ctx);
             }
 
             return Bind(arg, ptype, ctx);
+        }
+
+        /// <summary>
+        /// The declared PHP type of a <see cref="PhpValue"/> parameter from its <see cref="PhpDeclaredTypeAttribute"/>,
+        /// or <c>null</c> if there is none or it names a type not checked here (classes, <c>object</c>, <c>mixed</c>, ...);
+        /// such parameters keep the callee's own (coercive) check.
+        /// </summary>
+        internal static TargetType<Type>? DeclaredTarget(ParameterInfo p)
+        {
+            var name = p.GetCustomAttribute<PhpDeclaredTypeAttribute>(inherit: false)?.TypeName;
+            if (string.IsNullOrEmpty(name))
+            {
+                return null;
+            }
+
+            var allowsNull = false;
+            if (name[0] == '?')
+            {
+                allowsNull = true;
+                name = name.Substring(1);
+            }
+
+            var members = new List<Type>(2);
+            foreach (var member in name.Split('|'))
+            {
+                switch (member)
+                {
+                    case "null": allowsNull = true; break;
+                    case PhpVariable.TypeNameInt: members.Add(typeof(long)); break;
+                    case PhpVariable.TypeNameFloat: members.Add(typeof(double)); break;
+                    case PhpVariable.TypeNameString: members.Add(typeof(string)); break;
+                    case PhpVariable.TypeNameBool: members.Add(typeof(bool)); break;
+                    case PhpArray.PhpTypeName: members.Add(typeof(PhpArray)); break;
+                    default: return null;
+                }
+            }
+
+            return members.Count != 0
+                ? new TargetType<Type>(typeof(PhpValue), allowsNull, members.ToArray())
+                : (TargetType<Type>?)null;
         }
 
         static readonly System.Collections.Concurrent.ConcurrentDictionary<Assembly, Version> s_languageVersions = new System.Collections.Concurrent.ConcurrentDictionary<Assembly, Version>();
@@ -85,7 +133,7 @@ namespace Pchp.Core.Dynamic
                 return Bind(Expression.Call(arg, Cache.IndirectLocal.GetValue), target, mode, language, ctx);
             }
 
-            if (arg.Type != target.Clr && UsesResolver(arg, target, mode))
+            if ((arg.Type != target.Clr || target.Members.Length != 0) && UsesResolver(arg, target, mode))
             {
                 var plan = ConversionResolver<Type, MethodInfo>.Resolve(arg.Type, target, mode, language, RuntimeTypeFacts.Instance);
                 if (plan.Exists)
