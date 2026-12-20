@@ -439,4 +439,16 @@
   <data name="WRN_AttributeBindError" xml:space="preserve">
     <value>Couldn't bind attribute '{0}'. Either its arguments don't match any constructor or the type don't extend 'Attribute' class.</value>
   </data>
+  <data name="ERR_DeclareValueNotLiteral" xml:space="preserve">
+    <value>declare({0}) value must be a literal</value>
+  </data>
+  <data name="ERR_StrictTypesNotFirstStatement" xml:space="preserve">
+    <value>strict_types declaration must be the very first statement in the script</value>
+  </data>
+  <data name="ERR_StrictTypesBlockMode" xml:space="preserve">
+    <value>strict_types declaration must not use block mode</value>
+  </data>
+  <data name="ERR_StrictTypesInvalidValue" xml:space="preserve">
+    <value>strict_types declaration must have 0 or 1 as its value</value>
+  </data>
 </root>

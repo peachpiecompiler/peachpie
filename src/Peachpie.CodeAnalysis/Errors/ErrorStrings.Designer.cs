@@ -493,6 +493,42 @@ namespace Peachpie.CodeAnalysis.Errors {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to declare({0}) value must be a literal.
+        /// </summary>
+        internal static string ERR_DeclareValueNotLiteral {
+            get {
+                return ResourceManager.GetString("ERR_DeclareValueNotLiteral", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to strict_types declaration must be the very first statement in the script.
+        /// </summary>
+        internal static string ERR_StrictTypesNotFirstStatement {
+            get {
+                return ResourceManager.GetString("ERR_StrictTypesNotFirstStatement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to strict_types declaration must not use block mode.
+        /// </summary>
+        internal static string ERR_StrictTypesBlockMode {
+            get {
+                return ResourceManager.GetString("ERR_StrictTypesBlockMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to strict_types declaration must have 0 or 1 as its value.
+        /// </summary>
+        internal static string ERR_StrictTypesInvalidValue {
+            get {
+                return ResourceManager.GetString("ERR_StrictTypesInvalidValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failure writing debug information: {0}.
         /// </summary>
         internal static string ERR_PdbWritingFailed {

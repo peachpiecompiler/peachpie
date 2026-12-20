@@ -163,6 +163,14 @@ namespace Pchp.CodeAnalysis.Errors
         ERR_NeverReturningFunctionCannotReturn,
         /// <summary>Parameter ${0} cannot have type {1}</summary>
         ERR_ParameterTypeNotAllowed,
+        /// <summary>declare({0}) value must be a literal</summary>
+        ERR_DeclareValueNotLiteral,
+        /// <summary>strict_types declaration must be the very first statement in the script</summary>
+        ERR_StrictTypesNotFirstStatement,
+        /// <summary>strict_types declaration must not use block mode</summary>
+        ERR_StrictTypesBlockMode,
+        /// <summary>strict_types declaration must have 0 or 1 as its value</summary>
+        ERR_StrictTypesInvalidValue,
 
         //
         // Warnings
