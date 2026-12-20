@@ -1,0 +1,74 @@
+-- #0
+f_int: TypeError (null)
+f_float: TypeError (null)
+f_string: TypeError (null)
+f_bool: TypeError (null)
+NULL
+f_union: TypeError (null)
+-- #1
+int(1)
+float(1)
+f_string: TypeError (int)
+f_bool: TypeError (int)
+int(1)
+int(1)
+-- #2
+f_int: TypeError (float)
+float(1)
+f_string: TypeError (float)
+f_bool: TypeError (float)
+f_nint: TypeError (float)
+f_union: TypeError (float)
+-- #3
+f_int: TypeError (float)
+float(1.5)
+f_string: TypeError (float)
+f_bool: TypeError (float)
+f_nint: TypeError (float)
+f_union: TypeError (float)
+-- #4
+f_int: TypeError (string)
+f_float: TypeError (string)
+string(1) "1"
+f_bool: TypeError (string)
+f_nint: TypeError (string)
+string(1) "1"
+-- #5
+f_int: TypeError (string)
+f_float: TypeError (string)
+string(3) "abc"
+f_bool: TypeError (string)
+f_nint: TypeError (string)
+string(3) "abc"
+-- #6
+f_int: TypeError (true)
+f_float: TypeError (true)
+f_string: TypeError (true)
+bool(true)
+f_nint: TypeError (true)
+f_union: TypeError (true)
+-- #7
+f_int: TypeError (array)
+f_float: TypeError (array)
+f_string: TypeError (array)
+f_bool: TypeError (array)
+f_nint: TypeError (array)
+f_union: TypeError (array)
+-- literals
+f_int: TypeError (string)
+float(1)
+f_string: TypeError (int)
+-- library
+strlen: TypeError (null)
+intdiv: TypeError (null)
+round: TypeError (null)
+strlen: TypeError (int)
+int(5)
+float(5)
+int(3)
+intdiv: TypeError (string)
+round: TypeError (string)
+strlen: TypeError (int)
+strlen: TypeError (null)
+intdiv: TypeError (string)
+str_repeat: TypeError (string)

@@ -1,0 +1,30 @@
+-- #0
+r_int: TypeError (null)
+r_float: TypeError (null)
+r_string: TypeError (null)
+NULL
+-- #1
+int(1)
+float(1)
+r_string: TypeError (int)
+int(1)
+-- #2
+r_int: TypeError (float)
+float(1.5)
+r_string: TypeError (float)
+r_nint: TypeError (float)
+-- #3
+r_int: TypeError (string)
+r_float: TypeError (string)
+string(1) "1"
+r_nint: TypeError (string)
+-- #4
+r_int: TypeError (string)
+r_float: TypeError (string)
+string(3) "abc"
+r_nint: TypeError (string)
+-- #5
+r_int: TypeError (true)
+r_float: TypeError (true)
+r_string: TypeError (true)
+r_nint: TypeError (true)
