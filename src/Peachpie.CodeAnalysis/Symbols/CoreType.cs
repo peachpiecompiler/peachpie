@@ -146,7 +146,7 @@ namespace Pchp.CodeAnalysis.Symbols
             IStaticInit, RoutineInfo, IndirectLocal,
             BinderFactory, GetClassConstBinder, GetFieldBinder, SetFieldBinder, AccessMask,
             Dynamic_NameParam_T, Dynamic_TargetTypeParam, Dynamic_LateStaticTypeParam, Dynamic_CallerTypeParam, Dynamic_UnpackingParam_T,
-            RuntimeChain_ChainEnd, RuntimeChain_Value_T, RuntimeChain_Property_T, RuntimeChain_ArrayItem_T, RuntimeChain_ArrayNewItem_T,
+            RuntimeChain_ChainEnd, RuntimeChain_Value_T, RuntimeChain_Property_T, RuntimeChain_StaticProperty_T, RuntimeChain_ArrayItem_T, RuntimeChain_ArrayNewItem_T,
             PhpTypeInfoExtension, PhpTypeInfo, CommonPhpArrayKeys, Helpers, PhpValueConverter,
             PhpNumber, PhpValue, PhpAlias, PhpString, PhpArray, PhpResource, IPhpArray, IPhpEnumerable, IPhpCallable, IPhpConvertible, PhpString_Blob,
             IntStringKey, PhpHashtable, ImportValueAttribute, DummyFieldsOnlyCtor,
@@ -231,6 +231,7 @@ namespace Pchp.CodeAnalysis.Symbols
             RuntimeChain_ChainEnd = Create("Dynamic.RuntimeChain.ChainEnd");
             RuntimeChain_Value_T = Create("Dynamic.RuntimeChain.Value`1");
             RuntimeChain_Property_T = Create("Dynamic.RuntimeChain.Property`1");
+            RuntimeChain_StaticProperty_T = Create("Dynamic.RuntimeChain.StaticProperty`1");
             RuntimeChain_ArrayItem_T = Create("Dynamic.RuntimeChain.ArrayItem`1");
             RuntimeChain_ArrayNewItem_T = Create("Dynamic.RuntimeChain.ArrayNewItem`1");
 

@@ -16,6 +16,32 @@ namespace Pchp.Core.Reflection
     /// </summary>
     public abstract class PhpPropertyInfo
     {
+        /// <summary>A reference that writes through to a CLR field or property setter.</summary>
+        sealed class ClrPropertyAlias : ClrStorageAlias
+        {
+            readonly PhpPropertyInfo _property;
+            readonly Context _ctx;
+            readonly object? _instance;
+
+            internal ClrPropertyAlias(PhpPropertyInfo property, Context ctx, object? instance)
+            {
+                if (property.IsReadOnly)
+                {
+                    throw PhpException.ErrorException(Resources.ErrResources.readonly_property_written,
+                        property.ContainingType.Name, property.PropertyName);
+                }
+                _property = property;
+                _ctx = ctx;
+                _instance = instance;
+            }
+
+            public override PhpValue Value
+            {
+                get => _property.GetValue(_ctx, _instance!);
+                set => _property.SetValue(_ctx, _instance!, value);
+            }
+        }
+
         #region ClrFieldProperty
 
         /// <summary>
@@ -62,7 +88,10 @@ namespace Pchp.Core.Reflection
 
                 //
                 _lazyGetter = new Lazy<Func<Context, object?, PhpValue>>(() => (Func<Context, object?, PhpValue>)CompileAccess(AccessMask.Read));
-                _lazyEnsureAlias = new Lazy<Func<Context, object?, PhpAlias>>(() => (Func<Context, object?, PhpAlias>)CompileAccess(AccessMask.ReadRef));
+                _lazyEnsureAlias = new Lazy<Func<Context, object?, PhpAlias>>(() =>
+                    Field.FieldType == typeof(PhpValue) || Field.FieldType == typeof(PhpAlias)
+                        ? (Func<Context, object?, PhpAlias>)CompileAccess(AccessMask.ReadRef)
+                        : (ctx, instance) => new ClrPropertyAlias(this, ctx, instance));
                 _lazyEnsureObject = new Lazy<Func<Context, object?, object>>(() => (Func<Context, object?, object>)CompileAccess(AccessMask.EnsureObject));
                 _lazyEnsureArray = new Lazy<Func<Context, object?, IPhpArray>>(() => (Func<Context, object?, IPhpArray>)CompileAccess(AccessMask.EnsureArray));
 
@@ -89,7 +118,9 @@ namespace Pchp.Core.Reflection
                     // var expr = BinderHelpers.BindAccess(field_expr, pctx, AccessMask.Write, pvalue); // <-- does not allow passing PhpAlias
 
                     Expression assign_expr = Expression.Block(
-                        Expression.Assign(field_expr, ConvertExpression.Bind(pvalue, Field.FieldType, pctx)),
+                        Expression.Assign(field_expr, Field.FieldType == typeof(object) && !ContainingType.IsPhpType
+                            ? ConvertExpression.Bind_ToClr(pvalue, pctx)
+                            : ConvertExpression.Bind(pvalue, Field.FieldType, pctx)),
                         Expression.Empty());
 
                     // when assigning to PhpValue, we have to write by value or by ref 
@@ -262,7 +293,9 @@ namespace Pchp.Core.Reflection
                     var expr = Bind(pctx, Expression.Convert(pinstance, ContainingType.Type));
 
                     // expr: <property> := <value>
-                    expr = Expression.Assign(expr, ConvertExpression.Bind(pvalue, expr.Type, pctx));    // TODO: PHP semantic (Operators.SetValue)
+                    expr = Expression.Assign(expr, expr.Type == typeof(object) && !ContainingType.IsPhpType
+                        ? ConvertExpression.Bind_ToClr(pvalue, pctx)
+                        : ConvertExpression.Bind(pvalue, expr.Type, pctx));    // TODO: PHP semantic (Operators.SetValue)
 
                     // {expr}: void
                     var lambda = Expression.Lambda(Expression.Block(expr, Expression.Empty()), pctx, pinstance, pvalue);
@@ -309,6 +342,9 @@ namespace Pchp.Core.Reflection
             public PhpValue GetValue(object? instance) => _lazyGetter.Value(instance);
 
             public override PhpValue GetValue(Context ctx, object instance) => GetValue(instance);
+
+            public override PhpAlias EnsureAlias(Context ctx, object instance) =>
+                new ClrPropertyAlias(this, ctx, instance);
 
             public override void SetValue(Context ctx, object instance, PhpValue value) => _lazySetValue.Value(ctx, instance, value);
 
