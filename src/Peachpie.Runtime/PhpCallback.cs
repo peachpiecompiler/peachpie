@@ -4,6 +4,7 @@ using Pchp.Core.Utilities;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -157,6 +158,12 @@ namespace Pchp.Core
 
             protected override PhpCallable BindCore(Context ctx) => ctx.GetDeclaredFunction(_function)?.PhpCallable;
 
+            internal override PhpValue InvokeWithCallSite(Context ctx, int callsite, ReadOnlySpan<PhpValue> arguments)
+            {
+                var routine = ctx.GetDeclaredFunction(_function);
+                return routine != null ? routine.InvokeWithCallSite(ctx, null, callsite, arguments) : Invoke(ctx, arguments);
+            }
+
             protected override PhpValue InvokeError(Context ctx, params ReadOnlySpan<PhpValue> arguments)
             {
                 PhpException.UndefinedFunctionCalled(_function);
@@ -188,13 +195,18 @@ namespace Pchp.Core
 
             public override PhpValue ToPhpValue() => $"{_class}::{_method}";
 
+            /// <summary>The method to call on <paramref name="tinfo"/> and its target instance; <c>null</c> when <c>__call</c>/<c>__callStatic</c> or nothing is called.</summary>
+            PhpMethodInfo ResolveMethod(PhpTypeInfo tinfo, out object target)
+            {
+                target = tinfo != null && Target != null && tinfo.Type.IsAssignableFrom(Target.GetType()) ? Target : null;
+                return tinfo != null ? (PhpMethodInfo)tinfo.GetVisibleMethod(_method, _callerCtx) : null;
+            }
+
             PhpCallable BindCore(PhpTypeInfo tinfo)
             {
                 if (tinfo != null)
                 {
-                    var target = Target != null && tinfo.Type.IsAssignableFrom(Target.GetType()) ? Target : null;
-
-                    var routine = (PhpMethodInfo)tinfo.GetVisibleMethod(_method, _callerCtx);
+                    var routine = ResolveMethod(tinfo, out var target);
                     if (routine != null)
                     {
                         return routine.PhpInvokable.Bind(target);
@@ -228,6 +240,12 @@ namespace Pchp.Core
             protected override PhpCallable BindCore(Context ctx)
             {
                 return BindCore(ResolveType(ctx));
+            }
+
+            internal override PhpValue InvokeWithCallSite(Context ctx, int callsite, ReadOnlySpan<PhpValue> arguments)
+            {
+                var routine = ResolveMethod(ResolveType(ctx), out var target);
+                return routine != null ? routine.InvokeWithCallSite(ctx, target, callsite, arguments) : Invoke(ctx, arguments);
             }
 
             public override PhpCallable BindToStatic(Context ctx, PhpTypeInfo @static)
@@ -270,28 +288,44 @@ namespace Pchp.Core
 
             public override PhpValue ToPhpValue() => PhpValue.Create(new PhpArray(2) { _obj, _method });
 
+            /// <summary>
+            /// The method to call on <paramref name="tinfo"/> (also <c>[$b, "A::foo"]</c>), updating <paramref name="tinfo"/> and <paramref name="target"/>;
+            /// <c>null</c> when <c>__call</c>/<c>__callStatic</c> or nothing is called.
+            /// </summary>
+            PhpMethodInfo ResolveMethod(Context ctx, ref PhpTypeInfo tinfo, ref object target)
+            {
+                if (tinfo == null)
+                {
+                    return null;
+                }
+
+                if (target == null && Target != null && tinfo.Type.IsAssignableFrom(Target.GetType()))
+                {
+                    target = this.Target;
+                }
+
+                var routine = (PhpMethodInfo)tinfo.GetVisibleMethod(_method, _callerCtx);
+
+                // [$b, "A::foo"] or [$this, "parent::foo"]
+                int colIndex;
+                if (routine == null && (colIndex = _method.IndexOf("::", StringComparison.Ordinal)) > 0)
+                {
+                    var methodTypeInfo = ctx.ResolveType(_method.Substring(0, colIndex), _callerCtx, true);
+                    if (methodTypeInfo != null && methodTypeInfo.Type.IsAssignableFrom(tinfo.Type))
+                    {
+                        tinfo = methodTypeInfo;
+                        routine = (PhpMethodInfo)methodTypeInfo.GetVisibleMethod(_method.Substring(colIndex + 2), _callerCtx);
+                    }
+                }
+
+                return routine;
+            }
+
             PhpCallable BindCore(Context ctx, PhpTypeInfo tinfo, object target)
             {
                 if (tinfo != null)
                 {
-                    if (target == null && Target != null && tinfo.Type.IsAssignableFrom(Target.GetType()))
-                    {
-                        target = this.Target;
-                    }
-
-                    var routine = (PhpMethodInfo)tinfo.GetVisibleMethod(_method, _callerCtx);
-
-                    // [$b, "A::foo"] or [$this, "parent::foo"]
-                    int colIndex;
-                    if (routine == null && (colIndex = _method.IndexOf("::", StringComparison.Ordinal)) > 0)
-                    {
-                        var methodTypeInfo = ctx.ResolveType(_method.Substring(0, colIndex), _callerCtx, true);
-                        if (methodTypeInfo != null && methodTypeInfo.Type.IsAssignableFrom(tinfo.Type))
-                        {
-                            tinfo = methodTypeInfo;
-                            routine = (PhpMethodInfo)methodTypeInfo.GetVisibleMethod(_method.Substring(colIndex + 2), _callerCtx);
-                        }
-                    }
+                    var routine = ResolveMethod(ctx, ref tinfo, ref target);
 
                     if (routine != null)
                     {
@@ -364,6 +398,19 @@ namespace Pchp.Core
             {
                 ResolveType(ctx, out var tinfo, out object target);
                 return BindCore(ctx, tinfo, target);
+            }
+
+            internal override PhpValue InvokeWithCallSite(Context ctx, int callsite, ReadOnlySpan<PhpValue> arguments)
+            {
+                ResolveType(ctx, out var tinfo, out object target);
+                var routine = ResolveMethod(ctx, ref tinfo, ref target);
+                if (routine != null && (target != null || routine.Methods.All(TypeMembersUtils.s_isMethodStatic)))
+                {
+                    return routine.InvokeWithCallSite(ctx, target, callsite, arguments);
+                }
+
+                // __call, __callStatic, an instance method called statically, or an error
+                return Invoke(ctx, arguments);
             }
 
             public override PhpCallable BindToStatic(Context ctx, PhpTypeInfo @static)
@@ -544,6 +591,43 @@ namespace Pchp.Core
         /// Invokes the callback with given arguments.
         /// </summary>
         public PhpValue Invoke(Context ctx, params ReadOnlySpan<PhpValue> arguments) => Bind(ctx)(ctx, arguments);
+
+        /// <summary>
+        /// Invokes the callback converting the arguments in the caller's mode, see <see cref="InvokeWithCallSite(IPhpCallable, Context, int, PhpValue[])"/>.
+        /// Callbacks that do not resolve to a routine the runtime binds invoke as <see cref="Invoke(Context, ReadOnlySpan{PhpValue})"/>.
+        /// </summary>
+        internal virtual PhpValue InvokeWithCallSite(Context ctx, int callsite, ReadOnlySpan<PhpValue> arguments) => Invoke(ctx, arguments);
+
+        /// <summary>
+        /// Invokes <paramref name="callable"/> converting the arguments as a direct call from the caller would:
+        /// <paramref name="callsite"/> is the caller's packed <c>ConversionCallSite</c> (its <c>strict_types</c> mode and language version).
+        /// Used by compiled code for <c>$f(...)</c> and <c>call_user_func()</c> in a <c>strict_types=1</c> file.
+        /// String and array callbacks, closures and objects with <c>__invoke</c> honour it;
+        /// other callables (<c>__call</c>, <c>__callStatic</c>, delegates, custom <see cref="IPhpCallable"/> implementations) invoke as <see cref="IPhpCallable.Invoke(Context, PhpValue[])"/>.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public static PhpValue InvokeWithCallSite(IPhpCallable callable, Context ctx, int callsite, PhpValue[] arguments) => InvokeWithCallSite(callable, ctx, callsite, arguments.AsSpan());
+
+        internal static PhpValue InvokeWithCallSite(IPhpCallable callable, Context ctx, int callsite, ReadOnlySpan<PhpValue> arguments)
+        {
+            switch (callable)
+            {
+                case PhpCallback callback:
+                    return callback.InvokeWithCallSite(ctx, callsite, arguments);
+
+                case RoutineInfo routine:
+                    return routine.InvokeWithCallSite(ctx, routine.Target, callsite, arguments);
+
+                case Closure closure:
+                    return closure.InvokeWithCallSite(callsite, arguments);
+
+                case object obj when obj.GetPhpTypeInfo().RuntimeMethods[TypeMethods.MagicMethods.__invoke] is PhpMethodInfo invoke:
+                    return invoke.InvokeWithCallSite(ctx, obj, callsite, arguments);
+
+                default:
+                    return callable.Invoke(ctx, arguments);
+            }
+        }
 
         /// <summary>
         /// Gets value representing the callback.

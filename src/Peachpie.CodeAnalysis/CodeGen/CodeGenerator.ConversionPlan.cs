@@ -58,6 +58,13 @@ namespace Pchp.CodeAnalysis.CodeGen
             Builder.EmitIntConstant(ConversionCallSite.Pack(mode, DeclaringCompilation.Options.LanguageVersion));
         }
 
+        /// <summary>
+        /// A call of a callable value from this routine (<c>$f(...)</c>, or <c>call_user_func()</c> resolved at compile time as PHP compiles it)
+        /// passes the caller's <see cref="ConversionCallSite"/>, so the callee converts the arguments in the caller's mode.
+        /// Only a strict file needs it; otherwise the callee's own (coercive) mode applies, as the runtime binds it anyway.
+        /// </summary>
+        internal bool CallablesTakeConversionCallSite => IsStrictTypes;
+
         #endregion
 
         #region Targets

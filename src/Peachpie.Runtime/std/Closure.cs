@@ -153,7 +153,13 @@ public sealed class Closure : IPhpCallable, IPhpPrintable
     /// <summary>
     /// Magic method <c>__invoke</c> invokes the anonymous function with given arguments.
     /// </summary>
-    public PhpValue __invoke(params ReadOnlySpan<PhpValue> parameters)
+    public PhpValue __invoke(params ReadOnlySpan<PhpValue> parameters) => InvokeWithCallSite(0, parameters);
+
+    /// <summary>
+    /// Invokes the anonymous function converting the arguments in the caller's mode,
+    /// see <see cref="PhpCallback.InvokeWithCallSite(IPhpCallable, Context, int, PhpValue[])"/>. <c>0</c> is <see cref="__invoke"/>.
+    /// </summary>
+    internal PhpValue InvokeWithCallSite(int callsite, ReadOnlySpan<PhpValue> parameters)
     {
         if (_callable is PhpAnonymousRoutineInfo)
         {
@@ -176,7 +182,7 @@ public sealed class Closure : IPhpCallable, IPhpPrintable
             //
             try
             {
-                return _callable.Invoke(_ctx, newArgs);
+                return Invoke(callsite, newArgs);
             }
             finally
             {
@@ -186,9 +192,13 @@ public sealed class Closure : IPhpCallable, IPhpPrintable
         else
         {
             Debug.Assert(@static.Count == 0);
-            return _callable.Invoke(_ctx, parameters);
+            return Invoke(callsite, parameters);
         }
     }
+
+    PhpValue Invoke(int callsite, ReadOnlySpan<PhpValue> arguments) => callsite == 0
+        ? _callable.Invoke(_ctx, arguments)
+        : PhpCallback.InvokeWithCallSite(_callable, _ctx, callsite, arguments);
 
     #region IPhpCallable
 

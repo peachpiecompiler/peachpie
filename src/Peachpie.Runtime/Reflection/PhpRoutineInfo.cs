@@ -70,6 +70,41 @@ namespace Pchp.Core.Reflection
         /// <summary>Target instance when binding the MethodInfo call.</summary>
         internal virtual object? Target => null;
 
+        /// <summary>
+        /// Invokes the routine converting the arguments as the caller would, given its packed <c>ConversionCallSite</c>
+        /// (the caller's <c>strict_types</c> mode and language version). <c>0</c> converts in the routine's own mode, as <see cref="Invoke(Context, object?, ReadOnlySpan{PhpValue})"/>.
+        /// Routines the runtime does not bind itself ignore <paramref name="callsite"/>.
+        /// </summary>
+        internal virtual PhpValue InvokeWithCallSite(Context ctx, object? target, int callsite, ReadOnlySpan<PhpValue> arguments) => Invoke(ctx, target, arguments);
+
+        /// <summary>
+        /// Delegate bound for one packed <c>ConversionCallSite</c>.
+        /// An application runs one language version and calls come from strict files only, so one cached slot per routine is enough.
+        /// </summary>
+        internal sealed class CallSiteBound<TDelegate>
+        {
+            public readonly int CallSite;
+            public readonly TDelegate Delegate;
+
+            CallSiteBound(int callsite, TDelegate @delegate)
+            {
+                CallSite = callsite;
+                Delegate = @delegate;
+            }
+
+            /// <summary>Gets the delegate in <paramref name="slot"/> for <paramref name="callsite"/>, binding it on first use.</summary>
+            public static TDelegate Get<TState>(ref CallSiteBound<TDelegate>? slot, int callsite, TState state, Func<TState, int, TDelegate> bind)
+            {
+                var bound = slot;
+                if (bound == null || bound.CallSite != callsite)
+                {
+                    slot = bound = new CallSiteBound<TDelegate>(callsite, bind(state, callsite));
+                }
+
+                return bound.Delegate;
+            }
+        }
+
         protected RoutineInfo(int index, string name)
         {
             Index = index;
@@ -133,6 +168,12 @@ namespace Pchp.Core.Reflection
         public override PhpCallable PhpCallable => _lazyDelegate ?? BindDelegate();
 
         PhpCallable BindDelegate() => _lazyDelegate = Dynamic.BinderHelpers.BindToPhpCallable(Methods);
+
+        CallSiteBound<PhpCallable>? _lazyCallSiteDelegate;
+
+        internal override PhpValue InvokeWithCallSite(Context ctx, object? target, int callsite, ReadOnlySpan<PhpValue> arguments) => callsite == 0
+            ? Invoke(ctx, target, arguments)
+            : CallSiteBound<PhpCallable>.Get(ref _lazyCallSiteDelegate, callsite, this, static (routine, cs) => Dynamic.BinderHelpers.BindToPhpCallable(routine.Methods, cs))(ctx, arguments);
 
         private static MethodInfo/*!*/GetMethodFromHandle(RuntimeMethodHandle handle) => (MethodInfo)(MethodBase.GetMethodFromHandle(handle) ?? throw new InvalidOperationException());
 
@@ -262,6 +303,12 @@ namespace Pchp.Core.Reflection
             return _lazyDelegate = Dynamic.BinderHelpers.BindToPhpCallable(Methods);
         }
 
+        CallSiteBound<PhpCallable>? _lazyCallSiteDelegate;
+
+        internal override PhpValue InvokeWithCallSite(Context ctx, object? target, int callsite, ReadOnlySpan<PhpValue> arguments) => callsite == 0
+            ? Invoke(ctx, target, arguments)
+            : CallSiteBound<PhpCallable>.Get(ref _lazyCallSiteDelegate, callsite, this, static (routine, cs) => Dynamic.BinderHelpers.BindToPhpCallable(routine.Methods, cs))(ctx, arguments);
+
         public ClrRoutineInfo(int index, string name, MethodInfo method)
             : base(index, name)
         {
@@ -277,6 +324,7 @@ namespace Pchp.Core.Reflection
 
                 //
                 _lazyDelegate = null;
+                _lazyCallSiteDelegate = null;
             }
         }
     }
@@ -362,6 +410,12 @@ namespace Pchp.Core.Reflection
         {
             return _lazyDelegate = Dynamic.BinderHelpers.BindToPhpInvokable(_methods, LateStaticType);
         }
+
+        CallSiteBound<PhpInvokable>? _lazyCallSiteDelegate;
+
+        internal override PhpValue InvokeWithCallSite(Context ctx, object? target, int callsite, ReadOnlySpan<PhpValue> arguments) => callsite == 0
+            ? Invoke(ctx, target, arguments)
+            : CallSiteBound<PhpInvokable>.Get(ref _lazyCallSiteDelegate, callsite, this, static (routine, cs) => Dynamic.BinderHelpers.BindToPhpInvokable(routine._methods, routine.LateStaticType, cs))(ctx, target, arguments);
 
         public override PhpCallable PhpCallable
         {
