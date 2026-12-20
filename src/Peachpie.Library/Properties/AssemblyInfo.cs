@@ -23,3 +23,4 @@ using Pchp.Library.Phar;
 // all its public static methods with compatible signatures will be seen as global functions to php scope
 [assembly: Pchp.Core.PhpExtension("standard", "Core", "session", "ctype", "tokenizer", "date", "pcre", "ereg", "json", "hash", "SPL", "filter")]
 [assembly: Pchp.Core.PhpExtension(PharExtension.ExtensionName, Registrator = typeof(PharExtension))]
+[assembly: Pchp.Core.PhpExtension("zip", Registrator = typeof(Pchp.Library.ZipExtension))]
