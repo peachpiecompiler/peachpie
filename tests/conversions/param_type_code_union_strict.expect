@@ -1,0 +1,25 @@
+== unions: a mutable string
+s_or_i(mutable): string 'ab'
+s_or_i_append(mutable): string 'ab!'
+  caller: ab
+call_user_func s_or_i(mutable): string 'ab'
+s_or_i("5"): string '5'
+s_or_i(5.5): TypeError (float)
+== unions: int and float
+i_or_f(5): integer 5
+i_or_f(5.5): double 5.5
+i_or_f("5"): TypeError (string)
+i_or_f("5.5"): TypeError (string)
+call_user_func i_or_f(5): integer 5
+== unions: bool and false
+i_or_b(true): boolean true
+i_or_b(5): integer 5
+i_or_b("5"): TypeError (string)
+i_or_false(false): boolean false
+i_or_false(5): integer 5
+call_user_func i_or_false(false): boolean false
+== unions: null and references
+i_s_n(null): NULL NULL
+i_s_n($x) referenced: integer 5
+call_user_func_array i_s_n(referenced element): string '5'
+call_user_func_array i_s_n(referenced null element): NULL NULL

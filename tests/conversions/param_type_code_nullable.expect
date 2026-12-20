@@ -1,0 +1,36 @@
+== a mutable string
+ns(mutable): string 'ab'
+ns_append(mutable): string 'ab!'
+  caller: ab
+call_user_func ns(mutable): string 'ab'
+ns(5): string '5'
+== arrays
+na([1, 2]): array array (
+  0 => 1,
+  1 => 2,
+)
+na_set([1, 2]): integer 3
+  caller: 2
+na(null): NULL NULL
+na("a"): TypeError (string)
+== float
+nf(5): double 5.0
+nf(5.5): double 5.5
+nf("5"): double 5.0
+call_user_func nf(5): double 5.0
+== references
+ni($x) referenced: integer 5
+ni($a[0]) referenced element: integer 5
+call_user_func_array ni(referenced element): integer 5
+ni($s) referenced "5": integer 5
+ni($n) referenced null: NULL NULL
+ni($an[0]) referenced null element: NULL NULL
+call_user_func_array ni(referenced null element): NULL NULL
+call_user_func_array nf(referenced int element): double 5.0
+== null
+ni(null): NULL NULL
+id(null): NULL NULL
+id(): NULL NULL
+id(5): integer 5
+id(false): integer 0
+call_user_func id(null): NULL NULL
