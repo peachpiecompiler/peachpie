@@ -1660,7 +1660,7 @@ namespace Pchp.Core.Dynamic
             return lambda.Compile();
         }
 
-        public static TObjectCreator BindToCreator(Type type, ConstructorInfo[] ctors)
+        public static TObjectCreator BindToCreator(Type type, ConstructorInfo[] ctors, int callsite = 0)
         {
             Debug.Assert(ctors.All(ctor => ctor?.DeclaringType == type));
 
@@ -1670,7 +1670,7 @@ namespace Pchp.Core.Dynamic
             if (ctors.Length != 0)
             {
                 // invoke targets
-                var invocation = OverloadBinder.BindOverloadCall(type, null, ctors, ps[0], ps[1], isStaticCallSyntax: false);
+                var invocation = OverloadBinder.BindOverloadCall(type, null, ctors, ps[0], ps[1], isStaticCallSyntax: false, callsite: callsite);
                 Debug.Assert(invocation.Type == type);
 
                 // compile & create delegate

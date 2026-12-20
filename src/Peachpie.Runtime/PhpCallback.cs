@@ -608,6 +608,19 @@ namespace Pchp.Core
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static PhpValue InvokeWithCallSite(IPhpCallable callable, Context ctx, int callsite, PhpValue[] arguments) => InvokeWithCallSite(callable, ctx, callsite, arguments.AsSpan());
 
+        /// <summary>
+        /// Instantiates <paramref name="tinfo"/> as <see cref="Context.Create(RuntimeTypeHandle, PhpTypeInfo, PhpValue[])"/> does,
+        /// converting the constructor arguments as a direct <c>new</c> from the caller would:
+        /// <paramref name="callsite"/> is the caller's packed <c>ConversionCallSite</c> (its <c>strict_types</c> mode and language version).
+        /// Used by compiled code for <c>new $c(...)</c> in a <c>strict_types=1</c> file.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public static object CreateWithCallSite(Context ctx, RuntimeTypeHandle caller, PhpTypeInfo tinfo, int callsite, PhpValue[] arguments)
+        {
+            if (tinfo == null) throw new ArgumentNullException(nameof(tinfo));
+            return tinfo.ResolveCreator(Type.GetTypeFromHandle(caller), callsite)(ctx, arguments.AsSpan());
+        }
+
         internal static PhpValue InvokeWithCallSite(IPhpCallable callable, Context ctx, int callsite, ReadOnlySpan<PhpValue> arguments)
         {
             switch (callable)

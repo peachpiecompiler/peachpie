@@ -129,6 +129,47 @@ namespace Pchp.Core.Reflection
             return this.Creator;
         }
 
+        RoutineInfo.CallSiteBound<TObjectCreator> _lazyCallSiteCreator, _lazyCallSiteCreatorPrivate, _lazyCallSiteCreatorProtected;
+
+        /// <summary>
+        /// Creation delegate in specific type context converting the constructor arguments in the caller's mode
+        /// (<paramref name="callsite"/> is the caller's packed <c>ConversionCallSite</c>). <c>0</c> is <see cref="ResolveCreator(Type)"/>.
+        /// </summary>
+        internal TObjectCreator ResolveCreator(Type caller, int callsite)
+        {
+            if (callsite == 0 || !ReflectionUtils.IsInstantiable(_type) || IsTrait)
+            {
+                return ResolveCreator(caller);
+            }
+
+            // the same visibility levels as ResolveCreator(Type)
+            Func<ConstructorInfo, bool> visible;
+            ref var slot = ref _lazyCallSiteCreator;
+
+            if (caller != null && caller == _type.AsType())
+            {
+                visible = c => !c.IsPhpFieldsOnlyCtor();
+                slot = ref _lazyCallSiteCreatorPrivate;
+            }
+            else if (caller != null && (caller.IsAssignableFrom(_type) || _type.IsAssignableFrom(caller)))
+            {
+                visible = c => !c.IsPrivate && !c.IsPhpFieldsOnlyCtor();
+                slot = ref _lazyCallSiteCreatorProtected;
+            }
+            else
+            {
+                visible = c => c.IsPublic;
+            }
+
+            return RoutineInfo.CallSiteBound<TObjectCreator>.Get(ref slot, callsite, (tinfo: this, caller, visible), static (state, cs) =>
+            {
+                var ctors = state.tinfo._type.DeclaredConstructors.Where(c => !c.IsStatic && !c.IsPhpHidden() && state.visible(c)).ToArray();
+                return ctors.Length != 0
+                    ? Dynamic.BinderHelpers.BindToCreator(state.tinfo._type.AsType(), ctors, cs)
+                    : state.tinfo.ResolveCreator(state.caller); // reports the error
+            });
+        }
+
         /// <summary>
         /// Gets base type or <c>null</c> in case type does not extend another class.
         /// </summary>

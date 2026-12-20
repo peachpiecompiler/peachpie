@@ -907,6 +907,7 @@ namespace Pchp.CodeAnalysis.Symbols
                 _Invoke_Context_PhpValue = null;
                 _Invoke_Context_PhpValueArray = null;
                 _InvokeWithCallSite = null;
+                _CreateWithCallSite = null;
                 //Invoke_Context_PhpValueArray = ct.IPhpCallable.Method("Invoke", ct.Context, ct.PhpValueArray);
             }
 
@@ -940,11 +941,18 @@ namespace Pchp.CodeAnalysis.Symbols
                 .OfType<MethodSymbol>()
                 .Single(m => m.DeclaredAccessibility == Accessibility.Public && m.ParameterCount == 4 && m.Parameters[3].Type.Is_PhpValueArray());
 
+            /// <summary><c>PhpCallback.CreateWithCallSite(Context, RuntimeTypeHandle, PhpTypeInfo, int, PhpValue[])</c>.</summary>
+            public MethodSymbol CreateWithCallSite => _CreateWithCallSite ??= CoreTypes.PhpCallback.Symbol
+                .GetMembers("CreateWithCallSite")
+                .OfType<MethodSymbol>()
+                .Single(m => m.DeclaredAccessibility == Accessibility.Public && m.ParameterCount == 5);
+
             MethodSymbol
                 _Invoke_Context,
                 _Invoke_Context_PhpValue,
                 _Invoke_Context_PhpValueArray,
-                _InvokeWithCallSite;
+                _InvokeWithCallSite,
+                _CreateWithCallSite;
         }
 
         public struct IPhpArrayHolder

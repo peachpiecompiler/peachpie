@@ -3225,7 +3225,32 @@ namespace Pchp.CodeAnalysis.Semantics
             }
             else
             {
-                if (((BoundTypeRef)_typeref).ResolvedType.IsValidType())
+                if (cg.CallablesTakeConversionCallSite)
+                {
+                    // strict_types: the constructor arguments convert in this file's mode
+                    // PhpCallback.CreateWithCallSite(ctx, caller, PhpTypeInfo, callsite, PhpValue[])
+                    var resolved = ((BoundTypeRef)_typeref).ResolvedType.IsValidType();
+                    if (resolved)
+                    {
+                        // ensure type is declared
+                        cg.EmitExpectTypeDeclared(_typeref.Type);
+                    }
+
+                    cg.EmitLoadContext();               // Context
+                    cg.EmitCallerTypeHandle();          // RuntimeTypeHandle
+                    _typeref.EmitLoadTypeInfo(cg, true);// PhpTypeInfo
+                    cg.EmitLoadConversionCallSite();    // int
+                    cg.Emit_ArgumentsIntoArray(_arguments, default);  // PhpValue[]
+
+                    var t = cg.EmitCall(ILOpCode.Call, cg.CoreMethods.IPhpCallable.CreateWithCallSite);
+                    if (resolved)
+                    {
+                        // (T)object, as Context.Create<T>
+                        t = cg.EmitCastClass(t, (TypeSymbol)_typeref.Type);
+                    }
+                    return t;
+                }
+                else if (((BoundTypeRef)_typeref).ResolvedType.IsValidType())
                 {
                     // ensure type is declared
                     cg.EmitExpectTypeDeclared(_typeref.Type);
