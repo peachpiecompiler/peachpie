@@ -55,7 +55,7 @@ namespace Pchp.Library.Reflection
             }
             else if (type == typeof(double))
             {
-                name = PhpVariable.TypeNameDouble;
+                name = PhpVariable.TypeNameFloat;
                 builtin = true;
             }
             else if (type == typeof(bool))

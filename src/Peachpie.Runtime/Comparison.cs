@@ -151,7 +151,7 @@ namespace Pchp.Core
                         return Compare(dx, (double)yd);
                     }
                     // Notice: Object of class {0} could not be converted to int
-                    PhpException.Throw(PhpError.Notice, string.Format(Resources.ErrResources.object_could_not_be_converted, PhpVariable.GetDebugType(y), PhpVariable.TypeNameDouble));
+                    PhpException.Throw(PhpError.Notice, string.Format(Resources.ErrResources.object_could_not_be_converted, PhpVariable.GetDebugType(y), PhpVariable.TypeNameFloat));
                     return Compare(dx, 1.0); // object is treated as '1'
                 case PhpTypeCode.Alias: return Compare(dx, y.Alias.Value);
             }

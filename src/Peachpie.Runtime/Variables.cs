@@ -392,7 +392,7 @@ namespace Pchp.Core
                 PhpTypeCode.Object => value.Object is PhpResource resource
                     ? resource.IsValid ? $"{PhpResource.PhpTypeName} ({resource.TypeName})" : $"{PhpResource.PhpTypeName} (closed)"
                     : value.Object.GetPhpTypeInfo().Name,
-                PhpTypeCode.Alias => GetTypeName(value.Alias.Value),
+                PhpTypeCode.Alias => GetDebugType(value.Alias.Value),
                 _ => throw new ArgumentException(),
             };
 

@@ -851,7 +851,7 @@ namespace Pchp.Core.Dynamic
             {
                 if (type.IsSubclassOf(typeof(PhpString))) typeName = PhpVariable.TypeNameString;
                 else if (type == typeof(int) || type == typeof(long) || type == typeof(PhpNumber)) typeName = PhpVariable.TypeNameInt;
-                else if (type == typeof(float) || type == typeof(double) || type == typeof(decimal)) typeName = PhpVariable.TypeNameDouble;
+                else if (type == typeof(float) || type == typeof(double) || type == typeof(decimal)) typeName = PhpVariable.TypeNameFloat;
                 else if (type == typeof(bool)) typeName = PhpVariable.TypeNameBool;
             }
 

@@ -1,0 +1,18 @@
+float(1.5)
+float(-0)
+array(2) {
+  [0]=>
+  float(1)
+  ["k"]=>
+  float(2.25)
+}
+float(1.5)
+double
+float
+double double
+float float
+float(1.5)
+float(1.5)
+x: float (float)
+return: float
+sqrt: float
