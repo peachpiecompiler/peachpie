@@ -1320,7 +1320,7 @@ namespace Pchp.Library
 
             public override void Accept(double obj)
             {
-                _output.Append(PhpVariable.TypeNameDouble);
+                _output.Append(PhpVariable.TypeNameFloat);
                 _output.Append("(");
                 _output.Append(Core.Conversions.FormatDouble(obj, -1) /* serialize_precision */);
                 _output.Append(")");

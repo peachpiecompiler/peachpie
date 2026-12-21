@@ -563,7 +563,7 @@ namespace Pchp.Core
             }
             else
             {
-                PhpException.Throw(PhpError.Notice, string.Format(Resources.ErrResources.object_could_not_be_converted, PhpVariable.GetClassName(obj), PhpVariable.TypeNameDouble));
+                PhpException.Throw(PhpError.Notice, string.Format(Resources.ErrResources.object_could_not_be_converted, PhpVariable.GetClassName(obj), PhpVariable.TypeNameFloat));
                 return ReferenceEquals(obj, null) ? 0 : 1;
             }
         }
