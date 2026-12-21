@@ -502,8 +502,11 @@ namespace Pchp.CodeAnalysis.Semantics
 
         public static LhsStack EmitReceiver(CodeGenerator cg, ref LhsStack lhs, Symbol symbol, BoundExpression receiver)
         {
-            // TODO: try load Receiver address directly if necessary, otherwise cg.EmitStructAddr
-            // TODO: use LhsStack
+            if (!symbol.IsStatic && symbol.ContainingType.IsValueType && receiver != null)
+            {
+                cg.EmitValueTypeReceiver(receiver, symbol.ContainingType);
+                return new LhsStack { Stack = symbol.ContainingType, StackByRef = true };
+            }
 
             var receiverType = receiver != null ? lhs.EmitReceiver(cg, receiver) : null;
 
