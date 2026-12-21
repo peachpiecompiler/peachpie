@@ -50,7 +50,7 @@ function values(): array {
 // abs(ARG)
 function f1($a) { return \abs($a); }
 echo "\nabs(ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \abs(null); }, null);
+run('direct null', function () { return \abs(null); }, null);
 run('direct bool', function () { return \abs(true); }, null);
 run('direct int', function () { return \abs(5); }, null);
 run('direct float', function () { return \abs(5.5); }, null);
@@ -58,7 +58,7 @@ run('direct numeric-string', function () { return \abs("5"); }, null);
 run('direct string', function () { return \abs("abc"); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \abs($m); }, null);
 run('direct array', function () { return \abs([1, 2]); }, null);
-// left out, crashes PeachPie: run('direct object', function () { return \abs(new \stdClass); }, null);
+run('direct object', function () { return \abs(new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \abs($r); }, null);
 run('var null', function () { return f1(values()['null']); }, null);
 run('var bool', function () { return f1(values()['bool']); }, null);
@@ -182,7 +182,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // implode(ARG)
 function f4($a) { return \implode($a); }
 echo "\nimplode(ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \implode(null); }, null);
+run('direct null', function () { return \implode(null); }, null);
 run('direct bool', function () { return \implode(true); }, null);
 run('direct int', function () { return \implode(5); }, null);
 run('direct float', function () { return \implode(5.5); }, null);
@@ -192,7 +192,7 @@ run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \implode
 run('direct array', function () { return \implode([1, 2]); }, null);
 run('direct object', function () { return \implode(new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \implode($r); }, null);
-// left out, crashes PeachPie: run('var null', function () { return f4(values()['null']); }, null);
+run('var null', function () { return f4(values()['null']); }, null);
 run('var bool', function () { return f4(values()['bool']); }, null);
 run('var int', function () { return f4(values()['int']); }, null);
 run('var float', function () { return f4(values()['float']); }, null);
@@ -202,7 +202,7 @@ run('var mutable-string', function () { return f4(values()['mutable-string']); }
 run('var array', function () { return f4(values()['array']); }, null);
 run('var object', function () { return f4(values()['object']); }, null);
 run('var reference', function () { return f4(values()['reference']); }, null);
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $f = 'implode'; return $f($v); }, null);
+run('dyn null', function () { $v = values()['null']; $f = 'implode'; return $f($v); }, null);
 run('dyn bool', function () { $v = values()['bool']; $f = 'implode'; return $f($v); }, null);
 run('dyn int', function () { $v = values()['int']; $f = 'implode'; return $f($v); }, null);
 run('dyn float', function () { $v = values()['float']; $f = 'implode'; return $f($v); }, null);
@@ -212,7 +212,7 @@ run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 'i
 run('dyn array', function () { $v = values()['array']; $f = 'implode'; return $f($v); }, null);
 run('dyn object', function () { $v = values()['object']; $f = 'implode'; return $f($v); }, null);
 run('dyn reference', function () { $v = values()['reference']; $f = 'implode'; return $f($v); }, null);
-// left out, crashes PeachPie: run('cuf null', function () { $v = values()['null']; return \call_user_func('implode', $v); }, null);
+run('cuf null', function () { $v = values()['null']; return \call_user_func('implode', $v); }, null);
 run('cuf bool', function () { $v = values()['bool']; return \call_user_func('implode', $v); }, null);
 run('cuf int', function () { $v = values()['int']; return \call_user_func('implode', $v); }, null);
 run('cuf float', function () { $v = values()['float']; return \call_user_func('implode', $v); }, null);
@@ -270,7 +270,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // join(ARG)
 function f6($a) { return \join($a); }
 echo "\njoin(ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \join(null); }, null);
+run('direct null', function () { return \join(null); }, null);
 run('direct bool', function () { return \join(true); }, null);
 run('direct int', function () { return \join(5); }, null);
 run('direct float', function () { return \join(5.5); }, null);
@@ -280,7 +280,7 @@ run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \join($m
 run('direct array', function () { return \join([1, 2]); }, null);
 run('direct object', function () { return \join(new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \join($r); }, null);
-// left out, crashes PeachPie: run('var null', function () { return f6(values()['null']); }, null);
+run('var null', function () { return f6(values()['null']); }, null);
 run('var bool', function () { return f6(values()['bool']); }, null);
 run('var int', function () { return f6(values()['int']); }, null);
 run('var float', function () { return f6(values()['float']); }, null);
@@ -290,7 +290,7 @@ run('var mutable-string', function () { return f6(values()['mutable-string']); }
 run('var array', function () { return f6(values()['array']); }, null);
 run('var object', function () { return f6(values()['object']); }, null);
 run('var reference', function () { return f6(values()['reference']); }, null);
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $f = 'join'; return $f($v); }, null);
+run('dyn null', function () { $v = values()['null']; $f = 'join'; return $f($v); }, null);
 run('dyn bool', function () { $v = values()['bool']; $f = 'join'; return $f($v); }, null);
 run('dyn int', function () { $v = values()['int']; $f = 'join'; return $f($v); }, null);
 run('dyn float', function () { $v = values()['float']; $f = 'join'; return $f($v); }, null);
@@ -300,7 +300,7 @@ run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 'j
 run('dyn array', function () { $v = values()['array']; $f = 'join'; return $f($v); }, null);
 run('dyn object', function () { $v = values()['object']; $f = 'join'; return $f($v); }, null);
 run('dyn reference', function () { $v = values()['reference']; $f = 'join'; return $f($v); }, null);
-// left out, crashes PeachPie: run('cuf null', function () { $v = values()['null']; return \call_user_func('join', $v); }, null);
+run('cuf null', function () { $v = values()['null']; return \call_user_func('join', $v); }, null);
 run('cuf bool', function () { $v = values()['bool']; return \call_user_func('join', $v); }, null);
 run('cuf int', function () { $v = values()['int']; return \call_user_func('join', $v); }, null);
 run('cuf float', function () { $v = values()['float']; return \call_user_func('join', $v); }, null);
@@ -314,7 +314,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // max(ARG)
 function f7($a) { return \max($a); }
 echo "\nmax(ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \max(null); }, null);
+run('direct null', function () { return \max(null); }, null);
 run('direct bool', function () { return \max(true); }, null);
 run('direct int', function () { return \max(5); }, null);
 run('direct float', function () { return \max(5.5); }, null);
@@ -322,7 +322,7 @@ run('direct numeric-string', function () { return \max("5"); }, null);
 run('direct string', function () { return \max("abc"); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \max($m); }, null);
 run('direct array', function () { return \max([1, 2]); }, null);
-// left out, crashes PeachPie: run('direct object', function () { return \max(new \stdClass); }, null);
+run('direct object', function () { return \max(new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \max($r); }, null);
 run('var null', function () { return f7(values()['null']); }, null);
 run('var bool', function () { return f7(values()['bool']); }, null);
@@ -334,7 +334,7 @@ run('var mutable-string', function () { return f7(values()['mutable-string']); }
 run('var array', function () { return f7(values()['array']); }, null);
 run('var object', function () { return f7(values()['object']); }, null);
 run('var reference', function () { return f7(values()['reference']); }, null);
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $f = 'max'; return $f($v); }, null);
+run('dyn null', function () { $v = values()['null']; $f = 'max'; return $f($v); }, null);
 run('dyn bool', function () { $v = values()['bool']; $f = 'max'; return $f($v); }, null);
 run('dyn int', function () { $v = values()['int']; $f = 'max'; return $f($v); }, null);
 run('dyn float', function () { $v = values()['float']; $f = 'max'; return $f($v); }, null);
@@ -344,7 +344,7 @@ run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 'm
 run('dyn array', function () { $v = values()['array']; $f = 'max'; return $f($v); }, null);
 run('dyn object', function () { $v = values()['object']; $f = 'max'; return $f($v); }, null);
 run('dyn reference', function () { $v = values()['reference']; $f = 'max'; return $f($v); }, null);
-// left out, crashes PeachPie: run('cuf null', function () { $v = values()['null']; return \call_user_func('max', $v); }, null);
+run('cuf null', function () { $v = values()['null']; return \call_user_func('max', $v); }, null);
 run('cuf bool', function () { $v = values()['bool']; return \call_user_func('max', $v); }, null);
 run('cuf int', function () { $v = values()['int']; return \call_user_func('max', $v); }, null);
 run('cuf float', function () { $v = values()['float']; return \call_user_func('max', $v); }, null);
@@ -358,7 +358,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // max(ARG, 3)
 function f8($a) { return \max($a, 3); }
 echo "\nmax(ARG, 3)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \max(null, 3); }, null);
+run('direct null', function () { return \max(null, 3); }, null);
 run('direct bool', function () { return \max(true, 3); }, null);
 run('direct int', function () { return \max(5, 3); }, null);
 run('direct float', function () { return \max(5.5, 3); }, null);
@@ -366,7 +366,7 @@ run('direct numeric-string', function () { return \max("5", 3); }, null);
 run('direct string', function () { return \max("abc", 3); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \max($m, 3); }, null);
 run('direct array', function () { return \max([1, 2], 3); }, null);
-// left out, crashes PeachPie: run('direct object', function () { return \max(new \stdClass, 3); }, null);
+run('direct object', function () { return \max(new \stdClass, 3); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \max($r, 3); }, null);
 run('var null', function () { return f8(values()['null']); }, null);
 run('var bool', function () { return f8(values()['bool']); }, null);
@@ -402,7 +402,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // min(ARG)
 function f9($a) { return \min($a); }
 echo "\nmin(ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \min(null); }, null);
+run('direct null', function () { return \min(null); }, null);
 run('direct bool', function () { return \min(true); }, null);
 run('direct int', function () { return \min(5); }, null);
 run('direct float', function () { return \min(5.5); }, null);
@@ -410,7 +410,7 @@ run('direct numeric-string', function () { return \min("5"); }, null);
 run('direct string', function () { return \min("abc"); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \min($m); }, null);
 run('direct array', function () { return \min([1, 2]); }, null);
-// left out, crashes PeachPie: run('direct object', function () { return \min(new \stdClass); }, null);
+run('direct object', function () { return \min(new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \min($r); }, null);
 run('var null', function () { return f9(values()['null']); }, null);
 run('var bool', function () { return f9(values()['bool']); }, null);
@@ -422,7 +422,7 @@ run('var mutable-string', function () { return f9(values()['mutable-string']); }
 run('var array', function () { return f9(values()['array']); }, null);
 run('var object', function () { return f9(values()['object']); }, null);
 run('var reference', function () { return f9(values()['reference']); }, null);
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $f = 'min'; return $f($v); }, null);
+run('dyn null', function () { $v = values()['null']; $f = 'min'; return $f($v); }, null);
 run('dyn bool', function () { $v = values()['bool']; $f = 'min'; return $f($v); }, null);
 run('dyn int', function () { $v = values()['int']; $f = 'min'; return $f($v); }, null);
 run('dyn float', function () { $v = values()['float']; $f = 'min'; return $f($v); }, null);
@@ -432,7 +432,7 @@ run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 'm
 run('dyn array', function () { $v = values()['array']; $f = 'min'; return $f($v); }, null);
 run('dyn object', function () { $v = values()['object']; $f = 'min'; return $f($v); }, null);
 run('dyn reference', function () { $v = values()['reference']; $f = 'min'; return $f($v); }, null);
-// left out, crashes PeachPie: run('cuf null', function () { $v = values()['null']; return \call_user_func('min', $v); }, null);
+run('cuf null', function () { $v = values()['null']; return \call_user_func('min', $v); }, null);
 run('cuf bool', function () { $v = values()['bool']; return \call_user_func('min', $v); }, null);
 run('cuf int', function () { $v = values()['int']; return \call_user_func('min', $v); }, null);
 run('cuf float', function () { $v = values()['float']; return \call_user_func('min', $v); }, null);
@@ -446,7 +446,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // min(ARG, 3)
 function f10($a) { return \min($a, 3); }
 echo "\nmin(ARG, 3)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \min(null, 3); }, null);
+run('direct null', function () { return \min(null, 3); }, null);
 run('direct bool', function () { return \min(true, 3); }, null);
 run('direct int', function () { return \min(5, 3); }, null);
 run('direct float', function () { return \min(5.5, 3); }, null);
@@ -454,7 +454,7 @@ run('direct numeric-string', function () { return \min("5", 3); }, null);
 run('direct string', function () { return \min("abc", 3); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \min($m, 3); }, null);
 run('direct array', function () { return \min([1, 2], 3); }, null);
-// left out, crashes PeachPie: run('direct object', function () { return \min(new \stdClass, 3); }, null);
+run('direct object', function () { return \min(new \stdClass, 3); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \min($r, 3); }, null);
 run('var null', function () { return f10(values()['null']); }, null);
 run('var bool', function () { return f10(values()['bool']); }, null);
@@ -490,7 +490,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // range(ARG, 3)
 function f11($a) { return \range($a, 3); }
 echo "\nrange(ARG, 3)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \range(null, 3); }, null);
+run('direct null', function () { return \range(null, 3); }, null);
 run('direct bool', function () { return \range(true, 3); }, null);
 run('direct int', function () { return \range(5, 3); }, null);
 run('direct float', function () { return \range(5.5, 3); }, null);
@@ -498,7 +498,7 @@ run('direct numeric-string', function () { return \range("5", 3); }, null);
 run('direct string', function () { return \range("abc", 3); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \range($m, 3); }, null);
 run('direct array', function () { return \range([1, 2], 3); }, null);
-// left out, crashes PeachPie: run('direct object', function () { return \range(new \stdClass, 3); }, null);
+run('direct object', function () { return \range(new \stdClass, 3); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \range($r, 3); }, null);
 run('var null', function () { return f11(values()['null']); }, null);
 run('var bool', function () { return f11(values()['bool']); }, null);
@@ -534,7 +534,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // range(1, ARG)
 function f12($a) { return \range(1, $a); }
 echo "\nrange(1, ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \range(1, null); }, null);
+run('direct null', function () { return \range(1, null); }, null);
 run('direct bool', function () { return \range(1, true); }, null);
 run('direct int', function () { return \range(1, 5); }, null);
 run('direct float', function () { return \range(1, 5.5); }, null);
@@ -542,7 +542,7 @@ run('direct numeric-string', function () { return \range(1, "5"); }, null);
 run('direct string', function () { return \range(1, "abc"); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \range(1, $m); }, null);
 run('direct array', function () { return \range(1, [1, 2]); }, null);
-// left out, crashes PeachPie: run('direct object', function () { return \range(1, new \stdClass); }, null);
+run('direct object', function () { return \range(1, new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \range(1, $r); }, null);
 run('var null', function () { return f12(values()['null']); }, null);
 run('var bool', function () { return f12(values()['bool']); }, null);
@@ -578,7 +578,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // strtr("abc", ARG)
 function f13($a) { return \strtr("abc", $a); }
 echo "\nstrtr(\"abc\", ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \strtr("abc", null); }, null);
+run('direct null', function () { return \strtr("abc", null); }, null);
 run('direct bool', function () { return \strtr("abc", true); }, null);
 run('direct int', function () { return \strtr("abc", 5); }, null);
 run('direct float', function () { return \strtr("abc", 5.5); }, null);
@@ -588,7 +588,7 @@ run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \strtr("
 run('direct array', function () { return \strtr("abc", [1, 2]); }, null);
 run('direct object', function () { return \strtr("abc", new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \strtr("abc", $r); }, null);
-// left out, crashes PeachPie: run('var null', function () { return f13(values()['null']); }, null);
+run('var null', function () { return f13(values()['null']); }, null);
 run('var bool', function () { return f13(values()['bool']); }, null);
 run('var int', function () { return f13(values()['int']); }, null);
 run('var float', function () { return f13(values()['float']); }, null);
@@ -598,7 +598,7 @@ run('var mutable-string', function () { return f13(values()['mutable-string']); 
 run('var array', function () { return f13(values()['array']); }, null);
 run('var object', function () { return f13(values()['object']); }, null);
 run('var reference', function () { return f13(values()['reference']); }, null);
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $f = 'strtr'; return $f("abc", $v); }, null);
+run('dyn null', function () { $v = values()['null']; $f = 'strtr'; return $f("abc", $v); }, null);
 run('dyn bool', function () { $v = values()['bool']; $f = 'strtr'; return $f("abc", $v); }, null);
 run('dyn int', function () { $v = values()['int']; $f = 'strtr'; return $f("abc", $v); }, null);
 run('dyn float', function () { $v = values()['float']; $f = 'strtr'; return $f("abc", $v); }, null);
@@ -608,7 +608,7 @@ run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 's
 run('dyn array', function () { $v = values()['array']; $f = 'strtr'; return $f("abc", $v); }, null);
 run('dyn object', function () { $v = values()['object']; $f = 'strtr'; return $f("abc", $v); }, null);
 run('dyn reference', function () { $v = values()['reference']; $f = 'strtr'; return $f("abc", $v); }, null);
-// left out, crashes PeachPie: run('cuf null', function () { $v = values()['null']; return \call_user_func('strtr', "abc", $v); }, null);
+run('cuf null', function () { $v = values()['null']; return \call_user_func('strtr', "abc", $v); }, null);
 run('cuf bool', function () { $v = values()['bool']; return \call_user_func('strtr', "abc", $v); }, null);
 run('cuf int', function () { $v = values()['int']; return \call_user_func('strtr', "abc", $v); }, null);
 run('cuf float', function () { $v = values()['float']; return \call_user_func('strtr', "abc", $v); }, null);
@@ -642,7 +642,7 @@ run('var mutable-string', function () { return f14(values()['mutable-string']); 
 run('var array', function () { return f14(values()['array']); }, null);
 run('var object', function () { return f14(values()['object']); }, null);
 run('var reference', function () { return f14(values()['reference']); }, null);
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $f = 'strtr'; return $f("abc", $v, "x"); }, null);
+run('dyn null', function () { $v = values()['null']; $f = 'strtr'; return $f("abc", $v, "x"); }, null);
 run('dyn bool', function () { $v = values()['bool']; $f = 'strtr'; return $f("abc", $v, "x"); }, null);
 run('dyn int', function () { $v = values()['int']; $f = 'strtr'; return $f("abc", $v, "x"); }, null);
 run('dyn float', function () { $v = values()['float']; $f = 'strtr'; return $f("abc", $v, "x"); }, null);
@@ -652,7 +652,7 @@ run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 's
 run('dyn array', function () { $v = values()['array']; $f = 'strtr'; return $f("abc", $v, "x"); }, null);
 run('dyn object', function () { $v = values()['object']; $f = 'strtr'; return $f("abc", $v, "x"); }, null);
 run('dyn reference', function () { $v = values()['reference']; $f = 'strtr'; return $f("abc", $v, "x"); }, null);
-// left out, crashes PeachPie: run('cuf null', function () { $v = values()['null']; return \call_user_func('strtr', "abc", $v, "x"); }, null);
+run('cuf null', function () { $v = values()['null']; return \call_user_func('strtr', "abc", $v, "x"); }, null);
 run('cuf bool', function () { $v = values()['bool']; return \call_user_func('strtr', "abc", $v, "x"); }, null);
 run('cuf int', function () { $v = values()['int']; return \call_user_func('strtr', "abc", $v, "x"); }, null);
 run('cuf float', function () { $v = values()['float']; return \call_user_func('strtr', "abc", $v, "x"); }, null);
@@ -710,7 +710,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // substr_replace(ARG, "X", 1)
 function f16($a) { return \substr_replace($a, "X", 1); }
 echo "\nsubstr_replace(ARG, \"X\", 1)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \substr_replace(null, "X", 1); }, null);
+run('direct null', function () { return \substr_replace(null, "X", 1); }, null);
 run('direct bool', function () { return \substr_replace(true, "X", 1); }, null);
 run('direct int', function () { return \substr_replace(5, "X", 1); }, null);
 run('direct float', function () { return \substr_replace(5.5, "X", 1); }, null);
@@ -798,7 +798,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // substr_replace("abcdef", "X", ARG)
 function f18($a) { return \substr_replace("abcdef", "X", $a); }
 echo "\nsubstr_replace(\"abcdef\", \"X\", ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \substr_replace("abcdef", "X", null); }, null);
+run('direct null', function () { return \substr_replace("abcdef", "X", null); }, null);
 run('direct bool', function () { return \substr_replace("abcdef", "X", true); }, null);
 run('direct int', function () { return \substr_replace("abcdef", "X", 5); }, null);
 run('direct float', function () { return \substr_replace("abcdef", "X", 5.5); }, null);
@@ -806,7 +806,7 @@ run('direct numeric-string', function () { return \substr_replace("abcdef", "X",
 run('direct string', function () { return \substr_replace("abcdef", "X", "abc"); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \substr_replace("abcdef", "X", $m); }, null);
 run('direct array', function () { return \substr_replace("abcdef", "X", [1, 2]); }, null);
-// left out, crashes PeachPie: run('direct object', function () { return \substr_replace("abcdef", "X", new \stdClass); }, null);
+run('direct object', function () { return \substr_replace("abcdef", "X", new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \substr_replace("abcdef", "X", $r); }, null);
 run('var null', function () { return f18(values()['null']); }, null);
 run('var bool', function () { return f18(values()['bool']); }, null);
@@ -930,7 +930,7 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 // mb_str_split(ARG)
 function f21($a) { return \mb_str_split($a); }
 echo "\nmb_str_split(ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return \mb_str_split(null); }, null);
+run('direct null', function () { return \mb_str_split(null); }, null);
 run('direct bool', function () { return \mb_str_split(true); }, null);
 run('direct int', function () { return \mb_str_split(5); }, null);
 run('direct float', function () { return \mb_str_split(5.5); }, null);
@@ -940,7 +940,7 @@ run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \mb_str_
 run('direct array', function () { return \mb_str_split([1, 2]); }, null);
 run('direct object', function () { return \mb_str_split(new \stdClass); }, null);
 run('direct reference', function () { $x = 5; $r = &$x; return \mb_str_split($r); }, null);
-// left out, crashes PeachPie: run('var null', function () { return f21(values()['null']); }, null);
+run('var null', function () { return f21(values()['null']); }, null);
 run('var bool', function () { return f21(values()['bool']); }, null);
 run('var int', function () { return f21(values()['int']); }, null);
 run('var float', function () { return f21(values()['float']); }, null);
@@ -950,7 +950,7 @@ run('var mutable-string', function () { return f21(values()['mutable-string']); 
 run('var array', function () { return f21(values()['array']); }, null);
 run('var object', function () { return f21(values()['object']); }, null);
 run('var reference', function () { return f21(values()['reference']); }, null);
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $f = 'mb_str_split'; return $f($v); }, null);
+run('dyn null', function () { $v = values()['null']; $f = 'mb_str_split'; return $f($v); }, null);
 run('dyn bool', function () { $v = values()['bool']; $f = 'mb_str_split'; return $f($v); }, null);
 run('dyn int', function () { $v = values()['int']; $f = 'mb_str_split'; return $f($v); }, null);
 run('dyn float', function () { $v = values()['float']; $f = 'mb_str_split'; return $f($v); }, null);
@@ -960,7 +960,7 @@ run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 'm
 run('dyn array', function () { $v = values()['array']; $f = 'mb_str_split'; return $f($v); }, null);
 run('dyn object', function () { $v = values()['object']; $f = 'mb_str_split'; return $f($v); }, null);
 run('dyn reference', function () { $v = values()['reference']; $f = 'mb_str_split'; return $f($v); }, null);
-// left out, crashes PeachPie: run('cuf null', function () { $v = values()['null']; return \call_user_func('mb_str_split', $v); }, null);
+run('cuf null', function () { $v = values()['null']; return \call_user_func('mb_str_split', $v); }, null);
 run('cuf bool', function () { $v = values()['bool']; return \call_user_func('mb_str_split', $v); }, null);
 run('cuf int', function () { $v = values()['int']; return \call_user_func('mb_str_split', $v); }, null);
 run('cuf float', function () { $v = values()['float']; return \call_user_func('mb_str_split', $v); }, null);
@@ -975,9 +975,9 @@ run('cuf reference', function () { $v = values()['reference']; return \call_user
 function f22($a) { return \is_callable($a); }
 echo "\nis_callable(ARG)\n";
 run('direct null', function () { return \is_callable(null); }, null);
-// left out, crashes PeachPie: run('direct bool', function () { return \is_callable(true); }, null);
+run('direct bool', function () { return \is_callable(true); }, null);
 run('direct int', function () { return \is_callable(5); }, null);
-// left out, crashes PeachPie: run('direct float', function () { return \is_callable(5.5); }, null);
+run('direct float', function () { return \is_callable(5.5); }, null);
 run('direct numeric-string', function () { return \is_callable("5"); }, null);
 run('direct string', function () { return \is_callable("abc"); }, null);
 run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return \is_callable($m); }, null);
@@ -994,26 +994,26 @@ run('var mutable-string', function () { return f22(values()['mutable-string']); 
 run('var array', function () { return f22(values()['array']); }, null);
 run('var object', function () { return f22(values()['object']); }, null);
 run('var reference', function () { return f22(values()['reference']); }, null);
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn bool', function () { $v = values()['bool']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn int', function () { $v = values()['int']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn float', function () { $v = values()['float']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn numeric-string', function () { $v = values()['numeric-string']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn string', function () { $v = values()['string']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn array', function () { $v = values()['array']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn object', function () { $v = values()['object']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('dyn reference', function () { $v = values()['reference']; $f = 'is_callable'; return $f($v); }, null);
-// left out, crashes PeachPie: run('cuf null', function () { $v = values()['null']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf bool', function () { $v = values()['bool']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf int', function () { $v = values()['int']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf float', function () { $v = values()['float']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf numeric-string', function () { $v = values()['numeric-string']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf string', function () { $v = values()['string']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf mutable-string', function () { $v = values()['mutable-string']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf array', function () { $v = values()['array']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf object', function () { $v = values()['object']; return \call_user_func('is_callable', $v); }, null);
-// left out, crashes PeachPie: run('cuf reference', function () { $v = values()['reference']; return \call_user_func('is_callable', $v); }, null);
+run('dyn null', function () { $v = values()['null']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn bool', function () { $v = values()['bool']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn int', function () { $v = values()['int']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn float', function () { $v = values()['float']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn numeric-string', function () { $v = values()['numeric-string']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn string', function () { $v = values()['string']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn mutable-string', function () { $v = values()['mutable-string']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn array', function () { $v = values()['array']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn object', function () { $v = values()['object']; $f = 'is_callable'; return $f($v); }, null);
+run('dyn reference', function () { $v = values()['reference']; $f = 'is_callable'; return $f($v); }, null);
+run('cuf null', function () { $v = values()['null']; return \call_user_func('is_callable', $v); }, null);
+run('cuf bool', function () { $v = values()['bool']; return \call_user_func('is_callable', $v); }, null);
+run('cuf int', function () { $v = values()['int']; return \call_user_func('is_callable', $v); }, null);
+run('cuf float', function () { $v = values()['float']; return \call_user_func('is_callable', $v); }, null);
+run('cuf numeric-string', function () { $v = values()['numeric-string']; return \call_user_func('is_callable', $v); }, null);
+run('cuf string', function () { $v = values()['string']; return \call_user_func('is_callable', $v); }, null);
+run('cuf mutable-string', function () { $v = values()['mutable-string']; return \call_user_func('is_callable', $v); }, null);
+run('cuf array', function () { $v = values()['array']; return \call_user_func('is_callable', $v); }, null);
+run('cuf object', function () { $v = values()['object']; return \call_user_func('is_callable', $v); }, null);
+run('cuf reference', function () { $v = values()['reference']; return \call_user_func('is_callable', $v); }, null);
 
 // new LimitIterator(new \ArrayIterator([1, 2, 3]), ARG)
 function f23($a) { return new \LimitIterator(new \ArrayIterator([1, 2, 3]), $a); }
@@ -1052,7 +1052,7 @@ run('dyn reference', function () { $v = values()['reference']; $c = '\\LimitIter
 // new DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), ARG)
 function f24($a) { return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), $a); }
 echo "\nnew DatePeriod(new \DateTime(\"2020-01-01\"), new \DateInterval(\"P1D\"), ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), null); }, 'dp');
+run('direct null', function () { return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), null); }, 'dp');
 run('direct bool', function () { return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), true); }, 'dp');
 run('direct int', function () { return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), 5); }, 'dp');
 run('direct float', function () { return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), 5.5); }, 'dp');
@@ -1062,7 +1062,7 @@ run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return new \Dat
 run('direct array', function () { return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), [1, 2]); }, 'dp');
 run('direct object', function () { return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), new \stdClass); }, 'dp');
 run('direct reference', function () { $x = 5; $r = &$x; return new \DatePeriod(new \DateTime("2020-01-01"), new \DateInterval("P1D"), $r); }, 'dp');
-// left out, crashes PeachPie: run('var null', function () { return f24(values()['null']); }, 'dp');
+run('var null', function () { return f24(values()['null']); }, 'dp');
 run('var bool', function () { return f24(values()['bool']); }, 'dp');
 run('var int', function () { return f24(values()['int']); }, 'dp');
 run('var float', function () { return f24(values()['float']); }, 'dp');
@@ -1072,7 +1072,7 @@ run('var mutable-string', function () { return f24(values()['mutable-string']); 
 run('var array', function () { return f24(values()['array']); }, 'dp');
 run('var object', function () { return f24(values()['object']); }, 'dp');
 run('var reference', function () { return f24(values()['reference']); }, 'dp');
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $c = '\\DatePeriod'; return new $c(new \DateTime("2020-01-01"), new \DateInterval("P1D"), $v); }, 'dp');
+run('dyn null', function () { $v = values()['null']; $c = '\\DatePeriod'; return new $c(new \DateTime("2020-01-01"), new \DateInterval("P1D"), $v); }, 'dp');
 run('dyn bool', function () { $v = values()['bool']; $c = '\\DatePeriod'; return new $c(new \DateTime("2020-01-01"), new \DateInterval("P1D"), $v); }, 'dp');
 run('dyn int', function () { $v = values()['int']; $c = '\\DatePeriod'; return new $c(new \DateTime("2020-01-01"), new \DateInterval("P1D"), $v); }, 'dp');
 run('dyn float', function () { $v = values()['float']; $c = '\\DatePeriod'; return new $c(new \DateTime("2020-01-01"), new \DateInterval("P1D"), $v); }, 'dp');
@@ -1086,7 +1086,7 @@ run('dyn reference', function () { $v = values()['reference']; $c = '\\DatePerio
 // new CachingIterator(ARG)
 function f25($a) { return new \CachingIterator($a); }
 echo "\nnew CachingIterator(ARG)\n";
-// left out, crashes PeachPie: run('direct null', function () { return new \CachingIterator(null); }, 'it');
+run('direct null', function () { return new \CachingIterator(null); }, 'it');
 run('direct bool', function () { return new \CachingIterator(true); }, 'it');
 run('direct int', function () { return new \CachingIterator(5); }, 'it');
 run('direct float', function () { return new \CachingIterator(5.5); }, 'it');
@@ -1096,7 +1096,7 @@ run('direct mutable-string', function () { $m = "ab"; $m .= "c"; return new \Cac
 run('direct array', function () { return new \CachingIterator([1, 2]); }, 'it');
 run('direct object', function () { return new \CachingIterator(new \stdClass); }, 'it');
 run('direct reference', function () { $x = 5; $r = &$x; return new \CachingIterator($r); }, 'it');
-// left out, crashes PeachPie: run('var null', function () { return f25(values()['null']); }, 'it');
+run('var null', function () { return f25(values()['null']); }, 'it');
 run('var bool', function () { return f25(values()['bool']); }, 'it');
 run('var int', function () { return f25(values()['int']); }, 'it');
 run('var float', function () { return f25(values()['float']); }, 'it');
@@ -1106,7 +1106,7 @@ run('var mutable-string', function () { return f25(values()['mutable-string']); 
 run('var array', function () { return f25(values()['array']); }, 'it');
 run('var object', function () { return f25(values()['object']); }, 'it');
 run('var reference', function () { return f25(values()['reference']); }, 'it');
-// left out, crashes PeachPie: run('dyn null', function () { $v = values()['null']; $c = '\\CachingIterator'; return new $c($v); }, 'it');
+run('dyn null', function () { $v = values()['null']; $c = '\\CachingIterator'; return new $c($v); }, 'it');
 run('dyn bool', function () { $v = values()['bool']; $c = '\\CachingIterator'; return new $c($v); }, 'it');
 run('dyn int', function () { $v = values()['int']; $c = '\\CachingIterator'; return new $c($v); }, 'it');
 run('dyn float', function () { $v = values()['float']; $c = '\\CachingIterator'; return new $c($v); }, 'it');

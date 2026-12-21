@@ -8,7 +8,7 @@ namespace Peachpie.Runtime.Tests
         /// Regenerate from the test's failure message only when a change of choice is intended and reviewed.
         /// </summary>
         const string ExpectedChoice = @"## abs: abs(PhpNumber) | abs(double) | abs(long)
-1 args, #1 null: value abs(PhpNumber); typed object throws NotImplementedException
+1 args, #1 null: value abs(PhpNumber); typed object abs(PhpNumber)
 1 args, #1 bool: value abs(PhpNumber); typed bool abs(PhpNumber)
 1 args, #1 int: value abs(PhpNumber); typed long abs(long)
 1 args, #1 float: value abs(PhpNumber); typed double abs(double)
@@ -16,7 +16,7 @@ namespace Peachpie.Runtime.Tests
 1 args, #1 string: value abs(PhpNumber); typed string abs(PhpNumber)
 1 args, #1 mutable-string: value abs(PhpNumber); typed PhpString abs(PhpNumber)
 1 args, #1 array: value abs(PhpNumber); typed PhpArray abs(long)
-1 args, #1 object: value abs(PhpNumber); typed stdClass throws NotImplementedException
+1 args, #1 object: value abs(PhpNumber); typed stdClass abs(PhpNumber)
 1 args, #1 reference: value abs(PhpNumber); typed PhpAlias abs(PhpNumber)
 ## count_chars: count_chars(Byte[], int) | count_chars(PhpString)
 1 args, #1 null: value count_chars(Byte[], int); typed object count_chars(PhpString)
@@ -61,36 +61,36 @@ namespace Peachpie.Runtime.Tests
 2 args, #1 object: value implode(PhpValue, PhpValue); typed stdClass implode(PhpValue, PhpValue)
 2 args, #1 reference: value implode(PhpValue, PhpValue); typed PhpAlias implode(PhpValue, PhpValue)
 ## is_callable: is_callable(IPhpCallable, bool=) | is_callable(PhpValue, bool, ref string)
-1 args, #1 null: value throws ArgumentException; typed object throws NotImplementedException
-1 args, #1 bool: value throws ArgumentException; typed bool is_callable(PhpValue, bool, ref string)
-1 args, #1 int: value throws ArgumentException; typed long is_callable(PhpValue, bool, ref string)
-1 args, #1 float: value throws ArgumentException; typed double is_callable(PhpValue, bool, ref string)
-1 args, #1 numeric-string: value throws ArgumentException; typed string is_callable(IPhpCallable, bool=)
-1 args, #1 string: value throws ArgumentException; typed string is_callable(IPhpCallable, bool=)
-1 args, #1 mutable-string: value throws ArgumentException; typed PhpString is_callable(IPhpCallable, bool=)
-1 args, #1 array: value throws ArgumentException; typed PhpArray is_callable(IPhpCallable, bool=)
-1 args, #1 object: value throws ArgumentException; typed stdClass throws NotImplementedException
-1 args, #1 reference: value throws ArgumentException; typed PhpAlias is_callable(PhpValue, bool, ref string)
-2 args, #1 null: value throws ArgumentException; typed object throws NotImplementedException
-2 args, #1 bool: value throws ArgumentException; typed bool is_callable(PhpValue, bool, ref string)
-2 args, #1 int: value throws ArgumentException; typed long is_callable(PhpValue, bool, ref string)
-2 args, #1 float: value throws ArgumentException; typed double is_callable(PhpValue, bool, ref string)
-2 args, #1 numeric-string: value throws ArgumentException; typed string is_callable(IPhpCallable, bool=)
-2 args, #1 string: value throws ArgumentException; typed string is_callable(IPhpCallable, bool=)
-2 args, #1 mutable-string: value throws ArgumentException; typed PhpString is_callable(IPhpCallable, bool=)
-2 args, #1 array: value throws ArgumentException; typed PhpArray is_callable(IPhpCallable, bool=)
-2 args, #1 object: value throws ArgumentException; typed stdClass throws NotImplementedException
-2 args, #1 reference: value throws ArgumentException; typed PhpAlias is_callable(PhpValue, bool, ref string)
-3 args, #1 null: value throws ArgumentException; typed object throws NotImplementedException
-3 args, #1 bool: value throws ArgumentException; typed bool throws ArgumentException
-3 args, #1 int: value throws ArgumentException; typed long throws ArgumentException
-3 args, #1 float: value throws ArgumentException; typed double throws ArgumentException
-3 args, #1 numeric-string: value throws ArgumentException; typed string is_callable(IPhpCallable, bool=)
-3 args, #1 string: value throws ArgumentException; typed string is_callable(IPhpCallable, bool=)
-3 args, #1 mutable-string: value throws ArgumentException; typed PhpString is_callable(IPhpCallable, bool=)
-3 args, #1 array: value throws ArgumentException; typed PhpArray is_callable(IPhpCallable, bool=)
-3 args, #1 object: value throws ArgumentException; typed stdClass throws NotImplementedException
-3 args, #1 reference: value throws ArgumentException; typed PhpAlias is_callable(IPhpCallable, bool=)
+1 args, #1 null: value is_callable(PhpValue, bool, ref string); typed object is_callable(PhpValue, bool, ref string)
+1 args, #1 bool: value is_callable(PhpValue, bool, ref string); typed bool is_callable(PhpValue, bool, ref string)
+1 args, #1 int: value is_callable(PhpValue, bool, ref string); typed long is_callable(PhpValue, bool, ref string)
+1 args, #1 float: value is_callable(PhpValue, bool, ref string); typed double is_callable(PhpValue, bool, ref string)
+1 args, #1 numeric-string: value is_callable(IPhpCallable, bool=); typed string is_callable(IPhpCallable, bool=)
+1 args, #1 string: value is_callable(IPhpCallable, bool=); typed string is_callable(IPhpCallable, bool=)
+1 args, #1 mutable-string: value is_callable(IPhpCallable, bool=); typed PhpString is_callable(IPhpCallable, bool=)
+1 args, #1 array: value is_callable(IPhpCallable, bool=); typed PhpArray is_callable(IPhpCallable, bool=)
+1 args, #1 object: value is_callable(PhpValue, bool, ref string); typed stdClass is_callable(PhpValue, bool, ref string)
+1 args, #1 reference: value is_callable(PhpValue, bool, ref string); typed PhpAlias is_callable(PhpValue, bool, ref string)
+2 args, #1 null: value is_callable(PhpValue, bool, ref string); typed object is_callable(PhpValue, bool, ref string)
+2 args, #1 bool: value is_callable(PhpValue, bool, ref string); typed bool is_callable(PhpValue, bool, ref string)
+2 args, #1 int: value is_callable(PhpValue, bool, ref string); typed long is_callable(PhpValue, bool, ref string)
+2 args, #1 float: value is_callable(PhpValue, bool, ref string); typed double is_callable(PhpValue, bool, ref string)
+2 args, #1 numeric-string: value is_callable(IPhpCallable, bool=); typed string is_callable(IPhpCallable, bool=)
+2 args, #1 string: value is_callable(IPhpCallable, bool=); typed string is_callable(IPhpCallable, bool=)
+2 args, #1 mutable-string: value is_callable(IPhpCallable, bool=); typed PhpString is_callable(IPhpCallable, bool=)
+2 args, #1 array: value is_callable(IPhpCallable, bool=); typed PhpArray is_callable(IPhpCallable, bool=)
+2 args, #1 object: value is_callable(PhpValue, bool, ref string); typed stdClass is_callable(PhpValue, bool, ref string)
+2 args, #1 reference: value is_callable(PhpValue, bool, ref string); typed PhpAlias is_callable(PhpValue, bool, ref string)
+3 args, #1 null: value is_callable(PhpValue, bool, ref string); typed object is_callable(IPhpCallable, bool=)
+3 args, #1 bool: value is_callable(PhpValue, bool, ref string); typed bool throws ArgumentException
+3 args, #1 int: value is_callable(PhpValue, bool, ref string); typed long throws ArgumentException
+3 args, #1 float: value is_callable(PhpValue, bool, ref string); typed double throws ArgumentException
+3 args, #1 numeric-string: value is_callable(PhpValue, bool, ref string); typed string is_callable(IPhpCallable, bool=)
+3 args, #1 string: value is_callable(PhpValue, bool, ref string); typed string is_callable(IPhpCallable, bool=)
+3 args, #1 mutable-string: value is_callable(PhpValue, bool, ref string); typed PhpString is_callable(IPhpCallable, bool=)
+3 args, #1 array: value is_callable(PhpValue, bool, ref string); typed PhpArray is_callable(IPhpCallable, bool=)
+3 args, #1 object: value is_callable(PhpValue, bool, ref string); typed stdClass is_callable(IPhpCallable, bool=)
+3 args, #1 reference: value is_callable(PhpValue, bool, ref string); typed PhpAlias is_callable(IPhpCallable, bool=)
 ## join: join(PhpArray) | join(PhpValue, PhpValue)
 1 args, #1 null: value join(PhpArray); typed object join(PhpValue, PhpValue)
 1 args, #1 bool: value join(PhpArray); typed bool join(PhpValue, PhpValue)
@@ -113,7 +113,7 @@ namespace Peachpie.Runtime.Tests
 2 args, #1 object: value join(PhpValue, PhpValue); typed stdClass join(PhpValue, PhpValue)
 2 args, #1 reference: value join(PhpValue, PhpValue); typed PhpAlias join(PhpValue, PhpValue)
 ## max: max(PhpArray) | max(long, long) | max(params PhpValue[])
-1 args, #1 null: value max(PhpArray); typed object throws NotImplementedException
+1 args, #1 null: value max(PhpArray); typed object max(params PhpValue[])
 1 args, #1 bool: value max(PhpArray); typed bool max(params PhpValue[])
 1 args, #1 int: value max(PhpArray); typed long max(params PhpValue[])
 1 args, #1 float: value max(PhpArray); typed double max(params PhpValue[])
@@ -121,9 +121,9 @@ namespace Peachpie.Runtime.Tests
 1 args, #1 string: value max(PhpArray); typed string max(params PhpValue[])
 1 args, #1 mutable-string: value max(PhpArray); typed PhpString max(params PhpValue[])
 1 args, #1 array: value max(PhpArray); typed PhpArray max(PhpArray)
-1 args, #1 object: value max(params PhpValue[]); typed stdClass throws NotImplementedException
+1 args, #1 object: value max(params PhpValue[]); typed stdClass max(params PhpValue[])
 1 args, #1 reference: value max(params PhpValue[]); typed PhpAlias max(params PhpValue[])
-2 args, #1 null: value max(params PhpValue[]); typed object throws NotImplementedException
+2 args, #1 null: value max(params PhpValue[]); typed object max(params PhpValue[])
 2 args, #1 bool: value max(long, long); typed bool max(params PhpValue[])
 2 args, #1 int: value max(long, long); typed long max(long, long)
 2 args, #1 float: value max(long, long); typed double max(params PhpValue[])
@@ -131,7 +131,7 @@ namespace Peachpie.Runtime.Tests
 2 args, #1 string: value max(long, long); typed string max(params PhpValue[])
 2 args, #1 mutable-string: value max(long, long); typed PhpString max(params PhpValue[])
 2 args, #1 array: value max(params PhpValue[]); typed PhpArray max(params PhpValue[])
-2 args, #1 object: value max(params PhpValue[]); typed stdClass throws NotImplementedException
+2 args, #1 object: value max(params PhpValue[]); typed stdClass max(params PhpValue[])
 2 args, #1 reference: value max(params PhpValue[]); typed PhpAlias max(long, long)
 ## mb_str_split: mb_str_split(PhpString, int=, string=) | mb_str_split(string)
 1 args, #1 null: value mb_str_split(string); typed object mb_str_split(string)
@@ -277,7 +277,7 @@ namespace Peachpie.Runtime.Tests
 4 args, #2 object: value mb_strpos(PhpValue, PhpValue, int, string); typed stdClass mb_strpos(PhpValue, PhpValue, int, string)
 4 args, #2 reference: value mb_strpos(PhpValue, PhpValue, int, string); typed PhpAlias mb_strpos(PhpValue, PhpValue, int, string)
 ## min: min(PhpArray) | min(long, long) | min(params PhpValue[])
-1 args, #1 null: value min(PhpArray); typed object throws NotImplementedException
+1 args, #1 null: value min(PhpArray); typed object min(params PhpValue[])
 1 args, #1 bool: value min(PhpArray); typed bool min(params PhpValue[])
 1 args, #1 int: value min(PhpArray); typed long min(params PhpValue[])
 1 args, #1 float: value min(PhpArray); typed double min(params PhpValue[])
@@ -285,9 +285,9 @@ namespace Peachpie.Runtime.Tests
 1 args, #1 string: value min(PhpArray); typed string min(params PhpValue[])
 1 args, #1 mutable-string: value min(PhpArray); typed PhpString min(params PhpValue[])
 1 args, #1 array: value min(PhpArray); typed PhpArray min(PhpArray)
-1 args, #1 object: value min(params PhpValue[]); typed stdClass throws NotImplementedException
+1 args, #1 object: value min(params PhpValue[]); typed stdClass min(params PhpValue[])
 1 args, #1 reference: value min(params PhpValue[]); typed PhpAlias min(params PhpValue[])
-2 args, #1 null: value min(params PhpValue[]); typed object throws NotImplementedException
+2 args, #1 null: value min(params PhpValue[]); typed object min(params PhpValue[])
 2 args, #1 bool: value min(long, long); typed bool min(params PhpValue[])
 2 args, #1 int: value min(long, long); typed long min(long, long)
 2 args, #1 float: value min(long, long); typed double min(params PhpValue[])
@@ -295,10 +295,10 @@ namespace Peachpie.Runtime.Tests
 2 args, #1 string: value min(long, long); typed string min(params PhpValue[])
 2 args, #1 mutable-string: value min(long, long); typed PhpString min(params PhpValue[])
 2 args, #1 array: value min(params PhpValue[]); typed PhpArray min(params PhpValue[])
-2 args, #1 object: value min(params PhpValue[]); typed stdClass throws NotImplementedException
+2 args, #1 object: value min(params PhpValue[]); typed stdClass min(params PhpValue[])
 2 args, #1 reference: value min(params PhpValue[]); typed PhpAlias min(long, long)
 ## range: range(PhpValue, PhpValue) | range(PhpValue, PhpValue, PhpValue) | range(long, long)
-2 args, #1 null: value range(PhpValue, PhpValue); typed object throws NotImplementedException
+2 args, #1 null: value range(PhpValue, PhpValue); typed object range(PhpValue, PhpValue)
 2 args, #1 bool: value range(PhpValue, PhpValue); typed bool range(PhpValue, PhpValue)
 2 args, #1 int: value range(PhpValue, PhpValue); typed long range(PhpValue, PhpValue)
 2 args, #1 float: value range(PhpValue, PhpValue); typed double range(PhpValue, PhpValue)
@@ -306,9 +306,9 @@ namespace Peachpie.Runtime.Tests
 2 args, #1 string: value range(PhpValue, PhpValue); typed string range(PhpValue, PhpValue)
 2 args, #1 mutable-string: value range(PhpValue, PhpValue); typed PhpString range(PhpValue, PhpValue)
 2 args, #1 array: value range(PhpValue, PhpValue); typed PhpArray range(PhpValue, PhpValue)
-2 args, #1 object: value range(PhpValue, PhpValue); typed stdClass throws NotImplementedException
+2 args, #1 object: value range(PhpValue, PhpValue); typed stdClass range(PhpValue, PhpValue)
 2 args, #1 reference: value range(PhpValue, PhpValue); typed PhpAlias range(PhpValue, PhpValue)
-2 args, #2 null: value range(PhpValue, PhpValue); typed object throws NotImplementedException
+2 args, #2 null: value range(PhpValue, PhpValue); typed object range(PhpValue, PhpValue)
 2 args, #2 bool: value range(PhpValue, PhpValue); typed bool range(PhpValue, PhpValue)
 2 args, #2 int: value range(PhpValue, PhpValue); typed long range(PhpValue, PhpValue)
 2 args, #2 float: value range(PhpValue, PhpValue); typed double range(PhpValue, PhpValue)
@@ -316,9 +316,9 @@ namespace Peachpie.Runtime.Tests
 2 args, #2 string: value range(PhpValue, PhpValue); typed string range(PhpValue, PhpValue)
 2 args, #2 mutable-string: value range(PhpValue, PhpValue); typed PhpString range(PhpValue, PhpValue)
 2 args, #2 array: value range(PhpValue, PhpValue); typed PhpArray range(PhpValue, PhpValue)
-2 args, #2 object: value range(PhpValue, PhpValue); typed stdClass throws NotImplementedException
+2 args, #2 object: value range(PhpValue, PhpValue); typed stdClass range(PhpValue, PhpValue)
 2 args, #2 reference: value range(PhpValue, PhpValue); typed PhpAlias range(PhpValue, PhpValue)
-3 args, #1 null: value range(PhpValue, PhpValue, PhpValue); typed object throws NotImplementedException
+3 args, #1 null: value range(PhpValue, PhpValue, PhpValue); typed object range(PhpValue, PhpValue, PhpValue)
 3 args, #1 bool: value range(PhpValue, PhpValue, PhpValue); typed bool range(PhpValue, PhpValue, PhpValue)
 3 args, #1 int: value range(PhpValue, PhpValue, PhpValue); typed long range(PhpValue, PhpValue, PhpValue)
 3 args, #1 float: value range(PhpValue, PhpValue, PhpValue); typed double range(PhpValue, PhpValue, PhpValue)
@@ -326,9 +326,9 @@ namespace Peachpie.Runtime.Tests
 3 args, #1 string: value range(PhpValue, PhpValue, PhpValue); typed string range(PhpValue, PhpValue, PhpValue)
 3 args, #1 mutable-string: value range(PhpValue, PhpValue, PhpValue); typed PhpString range(PhpValue, PhpValue, PhpValue)
 3 args, #1 array: value range(PhpValue, PhpValue, PhpValue); typed PhpArray range(PhpValue, PhpValue, PhpValue)
-3 args, #1 object: value range(PhpValue, PhpValue, PhpValue); typed stdClass throws NotImplementedException
+3 args, #1 object: value range(PhpValue, PhpValue, PhpValue); typed stdClass range(PhpValue, PhpValue, PhpValue)
 3 args, #1 reference: value range(PhpValue, PhpValue, PhpValue); typed PhpAlias range(PhpValue, PhpValue, PhpValue)
-3 args, #2 null: value range(PhpValue, PhpValue, PhpValue); typed object throws NotImplementedException
+3 args, #2 null: value range(PhpValue, PhpValue, PhpValue); typed object range(PhpValue, PhpValue, PhpValue)
 3 args, #2 bool: value range(PhpValue, PhpValue, PhpValue); typed bool range(PhpValue, PhpValue, PhpValue)
 3 args, #2 int: value range(PhpValue, PhpValue, PhpValue); typed long range(PhpValue, PhpValue, PhpValue)
 3 args, #2 float: value range(PhpValue, PhpValue, PhpValue); typed double range(PhpValue, PhpValue, PhpValue)
@@ -336,10 +336,10 @@ namespace Peachpie.Runtime.Tests
 3 args, #2 string: value range(PhpValue, PhpValue, PhpValue); typed string range(PhpValue, PhpValue, PhpValue)
 3 args, #2 mutable-string: value range(PhpValue, PhpValue, PhpValue); typed PhpString range(PhpValue, PhpValue, PhpValue)
 3 args, #2 array: value range(PhpValue, PhpValue, PhpValue); typed PhpArray range(PhpValue, PhpValue, PhpValue)
-3 args, #2 object: value range(PhpValue, PhpValue, PhpValue); typed stdClass throws NotImplementedException
+3 args, #2 object: value range(PhpValue, PhpValue, PhpValue); typed stdClass range(PhpValue, PhpValue, PhpValue)
 3 args, #2 reference: value range(PhpValue, PhpValue, PhpValue); typed PhpAlias range(PhpValue, PhpValue, PhpValue)
 ## session_set_cookie_params: session_set_cookie_params(PhpArray) | session_set_cookie_params(int) | session_set_cookie_params(int, string) | session_set_cookie_params(int, string, string) | session_set_cookie_params(int, string, string, bool=, bool=)
-1 args, #1 null: value session_set_cookie_params(PhpArray); typed object throws NotImplementedException
+1 args, #1 null: value session_set_cookie_params(PhpArray); typed object session_set_cookie_params(int)
 1 args, #1 bool: value session_set_cookie_params(int); typed bool session_set_cookie_params(int)
 1 args, #1 int: value session_set_cookie_params(int); typed long session_set_cookie_params(int)
 1 args, #1 float: value session_set_cookie_params(int); typed double session_set_cookie_params(int)
@@ -347,9 +347,9 @@ namespace Peachpie.Runtime.Tests
 1 args, #1 string: value session_set_cookie_params(int); typed string session_set_cookie_params(int)
 1 args, #1 mutable-string: value session_set_cookie_params(int); typed PhpString session_set_cookie_params(int)
 1 args, #1 array: value session_set_cookie_params(PhpArray); typed PhpArray session_set_cookie_params(PhpArray)
-1 args, #1 object: value session_set_cookie_params(PhpArray); typed stdClass throws NotImplementedException
+1 args, #1 object: value session_set_cookie_params(PhpArray); typed stdClass session_set_cookie_params(int)
 1 args, #1 reference: value session_set_cookie_params(PhpArray); typed PhpAlias session_set_cookie_params(int)
-2 args, #1 null: value session_set_cookie_params(PhpArray); typed object throws NotImplementedException
+2 args, #1 null: value session_set_cookie_params(PhpArray); typed object session_set_cookie_params(int, string)
 2 args, #1 bool: value session_set_cookie_params(int, string); typed bool session_set_cookie_params(int, string)
 2 args, #1 int: value session_set_cookie_params(int, string); typed long session_set_cookie_params(int, string)
 2 args, #1 float: value session_set_cookie_params(int, string); typed double session_set_cookie_params(int, string)
@@ -357,9 +357,9 @@ namespace Peachpie.Runtime.Tests
 2 args, #1 string: value session_set_cookie_params(int, string); typed string session_set_cookie_params(int, string)
 2 args, #1 mutable-string: value session_set_cookie_params(int, string); typed PhpString session_set_cookie_params(int, string)
 2 args, #1 array: value session_set_cookie_params(PhpArray); typed PhpArray session_set_cookie_params(int, string)
-2 args, #1 object: value session_set_cookie_params(int, string); typed stdClass throws NotImplementedException
+2 args, #1 object: value session_set_cookie_params(int, string); typed stdClass session_set_cookie_params(int, string)
 2 args, #1 reference: value session_set_cookie_params(int, string); typed PhpAlias session_set_cookie_params(int, string)
-3 args, #1 null: value session_set_cookie_params(PhpArray); typed object throws NotImplementedException
+3 args, #1 null: value session_set_cookie_params(PhpArray); typed object session_set_cookie_params(int, string, string)
 3 args, #1 bool: value session_set_cookie_params(int, string, string); typed bool session_set_cookie_params(int, string, string)
 3 args, #1 int: value session_set_cookie_params(int, string, string); typed long session_set_cookie_params(int, string, string)
 3 args, #1 float: value session_set_cookie_params(int, string, string); typed double session_set_cookie_params(int, string, string)
@@ -367,9 +367,9 @@ namespace Peachpie.Runtime.Tests
 3 args, #1 string: value session_set_cookie_params(int, string, string); typed string session_set_cookie_params(int, string, string)
 3 args, #1 mutable-string: value session_set_cookie_params(int, string, string); typed PhpString session_set_cookie_params(int, string, string)
 3 args, #1 array: value session_set_cookie_params(PhpArray); typed PhpArray session_set_cookie_params(int, string, string)
-3 args, #1 object: value session_set_cookie_params(int, string, string); typed stdClass throws NotImplementedException
+3 args, #1 object: value session_set_cookie_params(int, string, string); typed stdClass session_set_cookie_params(int, string, string)
 3 args, #1 reference: value session_set_cookie_params(int, string, string); typed PhpAlias session_set_cookie_params(int, string, string)
-5 args, #1 null: value session_set_cookie_params(PhpArray); typed object throws NotImplementedException
+5 args, #1 null: value session_set_cookie_params(PhpArray); typed object session_set_cookie_params(int, string, string, bool=, bool=)
 5 args, #1 bool: value session_set_cookie_params(int, string, string, bool=, bool=); typed bool session_set_cookie_params(int, string, string, bool=, bool=)
 5 args, #1 int: value session_set_cookie_params(int, string, string, bool=, bool=); typed long session_set_cookie_params(int, string, string, bool=, bool=)
 5 args, #1 float: value session_set_cookie_params(int, string, string, bool=, bool=); typed double session_set_cookie_params(int, string, string, bool=, bool=)
@@ -377,10 +377,10 @@ namespace Peachpie.Runtime.Tests
 5 args, #1 string: value session_set_cookie_params(int, string, string, bool=, bool=); typed string session_set_cookie_params(int, string, string, bool=, bool=)
 5 args, #1 mutable-string: value session_set_cookie_params(int, string, string, bool=, bool=); typed PhpString session_set_cookie_params(int, string, string, bool=, bool=)
 5 args, #1 array: value session_set_cookie_params(PhpArray); typed PhpArray session_set_cookie_params(int, string, string, bool=, bool=)
-5 args, #1 object: value session_set_cookie_params(int, string, string, bool=, bool=); typed stdClass throws NotImplementedException
+5 args, #1 object: value session_set_cookie_params(int, string, string, bool=, bool=); typed stdClass session_set_cookie_params(int, string, string, bool=, bool=)
 5 args, #1 reference: value session_set_cookie_params(int, string, string, bool=, bool=); typed PhpAlias session_set_cookie_params(int, string, string, bool=, bool=)
 ## session_set_save_handler: session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=) | session_set_save_handler(SessionHandlerInterface, bool=)
-1 args, #1 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object throws NotImplementedException
+1 args, #1 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object session_set_save_handler(SessionHandlerInterface, bool=)
 1 args, #1 bool: value session_set_save_handler(SessionHandlerInterface, bool=); typed bool throws ArgumentException
 1 args, #1 int: value session_set_save_handler(SessionHandlerInterface, bool=); typed long throws ArgumentException
 1 args, #1 float: value session_set_save_handler(SessionHandlerInterface, bool=); typed double throws ArgumentException
@@ -388,9 +388,9 @@ namespace Peachpie.Runtime.Tests
 1 args, #1 string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed string session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 1 args, #1 mutable-string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpString session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 1 args, #1 array: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpArray session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-1 args, #1 object: value session_set_save_handler(SessionHandlerInterface, bool=); typed stdClass throws NotImplementedException
+1 args, #1 object: value session_set_save_handler(SessionHandlerInterface, bool=); typed stdClass session_set_save_handler(SessionHandlerInterface, bool=)
 1 args, #1 reference: value session_set_save_handler(SessionHandlerInterface, bool=); typed PhpAlias session_set_save_handler(SessionHandlerInterface, bool=)
-2 args, #1 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object throws NotImplementedException
+2 args, #1 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object session_set_save_handler(SessionHandlerInterface, bool=)
 2 args, #1 bool: value session_set_save_handler(SessionHandlerInterface, bool=); typed bool throws ArgumentException
 2 args, #1 int: value session_set_save_handler(SessionHandlerInterface, bool=); typed long throws ArgumentException
 2 args, #1 float: value session_set_save_handler(SessionHandlerInterface, bool=); typed double throws ArgumentException
@@ -398,9 +398,9 @@ namespace Peachpie.Runtime.Tests
 2 args, #1 string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed string session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 2 args, #1 mutable-string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpString session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 2 args, #1 array: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpArray session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-2 args, #1 object: value session_set_save_handler(SessionHandlerInterface, bool=); typed stdClass throws NotImplementedException
+2 args, #1 object: value session_set_save_handler(SessionHandlerInterface, bool=); typed stdClass session_set_save_handler(SessionHandlerInterface, bool=)
 2 args, #1 reference: value session_set_save_handler(SessionHandlerInterface, bool=); typed PhpAlias session_set_save_handler(SessionHandlerInterface, bool=)
-2 args, #2 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object throws NotImplementedException
+2 args, #2 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 2 args, #2 bool: value session_set_save_handler(SessionHandlerInterface, bool=); typed bool throws ArgumentException
 2 args, #2 int: value session_set_save_handler(SessionHandlerInterface, bool=); typed long throws ArgumentException
 2 args, #2 float: value session_set_save_handler(SessionHandlerInterface, bool=); typed double throws ArgumentException
@@ -408,9 +408,9 @@ namespace Peachpie.Runtime.Tests
 2 args, #2 string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed string session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 2 args, #2 mutable-string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpString session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 2 args, #2 array: value throws TypeError; typed PhpArray session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-2 args, #2 object: value throws TypeError; typed stdClass throws NotImplementedException
+2 args, #2 object: value throws TypeError; typed stdClass session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 2 args, #2 reference: value session_set_save_handler(SessionHandlerInterface, bool=); typed PhpAlias session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-6 args, #1 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object throws NotImplementedException
+6 args, #1 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object session_set_save_handler(SessionHandlerInterface, bool=)
 6 args, #1 bool: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed bool throws ArgumentException
 6 args, #1 int: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed long throws ArgumentException
 6 args, #1 float: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed double throws ArgumentException
@@ -418,9 +418,9 @@ namespace Peachpie.Runtime.Tests
 6 args, #1 string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed string session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 6 args, #1 mutable-string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpString session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 6 args, #1 array: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpArray session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-6 args, #1 object: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed stdClass throws NotImplementedException
+6 args, #1 object: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed stdClass session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 6 args, #1 reference: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpAlias session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-6 args, #2 null: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed object throws NotImplementedException
+6 args, #2 null: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed object session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 6 args, #2 bool: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed bool throws ArgumentException
 6 args, #2 int: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed long throws ArgumentException
 6 args, #2 float: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed double throws ArgumentException
@@ -428,9 +428,9 @@ namespace Peachpie.Runtime.Tests
 6 args, #2 string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed string session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 6 args, #2 mutable-string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpString session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 6 args, #2 array: value throws TypeError; typed PhpArray session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-6 args, #2 object: value throws TypeError; typed stdClass throws NotImplementedException
+6 args, #2 object: value throws TypeError; typed stdClass session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 6 args, #2 reference: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpAlias session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-9 args, #1 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object throws NotImplementedException
+9 args, #1 null: value session_set_save_handler(SessionHandlerInterface, bool=); typed object session_set_save_handler(SessionHandlerInterface, bool=)
 9 args, #1 bool: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed bool throws ArgumentException
 9 args, #1 int: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed long throws ArgumentException
 9 args, #1 float: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed double throws ArgumentException
@@ -438,9 +438,9 @@ namespace Peachpie.Runtime.Tests
 9 args, #1 string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed string session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 9 args, #1 mutable-string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpString session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 9 args, #1 array: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpArray session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-9 args, #1 object: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed stdClass throws NotImplementedException
+9 args, #1 object: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed stdClass session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 9 args, #1 reference: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpAlias session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-9 args, #2 null: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed object throws NotImplementedException
+9 args, #2 null: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed object session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 9 args, #2 bool: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed bool throws ArgumentException
 9 args, #2 int: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed long throws ArgumentException
 9 args, #2 float: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed double throws ArgumentException
@@ -448,10 +448,10 @@ namespace Peachpie.Runtime.Tests
 9 args, #2 string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed string session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 9 args, #2 mutable-string: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpString session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 9 args, #2 array: value throws TypeError; typed PhpArray session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
-9 args, #2 object: value throws TypeError; typed stdClass throws NotImplementedException
+9 args, #2 object: value throws TypeError; typed stdClass session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 9 args, #2 reference: value session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=); typed PhpAlias session_set_save_handler(IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable, IPhpCallable=, IPhpCallable=, IPhpCallable=)
 ## setcookie: setcookie(string, string, PhpArray) | setcookie(string, string, int, string=, string=, bool=, bool=) | setcookie(string, string=)
-3 args, #3 null: value setcookie(string, string, PhpArray); typed object throws NotImplementedException
+3 args, #3 null: value setcookie(string, string, PhpArray); typed object setcookie(string, string=)
 3 args, #3 bool: value setcookie(string, string, PhpArray); typed bool setcookie(string, string, int, string=, string=, bool=, bool=)
 3 args, #3 int: value setcookie(string, string, PhpArray); typed long setcookie(string, string, PhpArray)
 3 args, #3 float: value setcookie(string, string, PhpArray); typed double setcookie(string, string, PhpArray)
@@ -459,9 +459,9 @@ namespace Peachpie.Runtime.Tests
 3 args, #3 string: value setcookie(string, string, PhpArray); typed string setcookie(string, string, PhpArray)
 3 args, #3 mutable-string: value setcookie(string, string, PhpArray); typed PhpString setcookie(string, string, PhpArray)
 3 args, #3 array: value setcookie(string, string, PhpArray); typed PhpArray setcookie(string, string, PhpArray)
-3 args, #3 object: value setcookie(string, string=); typed stdClass throws NotImplementedException
+3 args, #3 object: value setcookie(string, string=); typed stdClass setcookie(string, string=)
 3 args, #3 reference: value setcookie(string, string=); typed PhpAlias setcookie(string, string, PhpArray)
-7 args, #3 null: value setcookie(string, string=); typed object throws NotImplementedException
+7 args, #3 null: value setcookie(string, string=); typed object setcookie(string, string=)
 7 args, #3 bool: value setcookie(string, string, int, string=, string=, bool=, bool=); typed bool setcookie(string, string, int, string=, string=, bool=, bool=)
 7 args, #3 int: value setcookie(string, string, int, string=, string=, bool=, bool=); typed long setcookie(string, string, int, string=, string=, bool=, bool=)
 7 args, #3 float: value setcookie(string, string, int, string=, string=, bool=, bool=); typed double setcookie(string, string, int, string=, string=, bool=, bool=)
@@ -469,10 +469,10 @@ namespace Peachpie.Runtime.Tests
 7 args, #3 string: value setcookie(string, string, int, string=, string=, bool=, bool=); typed string setcookie(string, string, int, string=, string=, bool=, bool=)
 7 args, #3 mutable-string: value setcookie(string, string, int, string=, string=, bool=, bool=); typed PhpString setcookie(string, string, int, string=, string=, bool=, bool=)
 7 args, #3 array: value setcookie(string, string=); typed PhpArray setcookie(string, string, int, string=, string=, bool=, bool=)
-7 args, #3 object: value setcookie(string, string=); typed stdClass throws NotImplementedException
+7 args, #3 object: value setcookie(string, string=); typed stdClass setcookie(string, string=)
 7 args, #3 reference: value setcookie(string, string=); typed PhpAlias setcookie(string, string, int, string=, string=, bool=, bool=)
 ## setrawcookie: setrawcookie(string, string, PhpArray) | setrawcookie(string, string, int, string=, string=, bool=, bool=) | setrawcookie(string, string=)
-3 args, #3 null: value setrawcookie(string, string, PhpArray); typed object throws NotImplementedException
+3 args, #3 null: value setrawcookie(string, string, PhpArray); typed object setrawcookie(string, string=)
 3 args, #3 bool: value setrawcookie(string, string, PhpArray); typed bool setrawcookie(string, string, int, string=, string=, bool=, bool=)
 3 args, #3 int: value setrawcookie(string, string, PhpArray); typed long setrawcookie(string, string, PhpArray)
 3 args, #3 float: value setrawcookie(string, string, PhpArray); typed double setrawcookie(string, string, PhpArray)
@@ -480,9 +480,9 @@ namespace Peachpie.Runtime.Tests
 3 args, #3 string: value setrawcookie(string, string, PhpArray); typed string setrawcookie(string, string, PhpArray)
 3 args, #3 mutable-string: value setrawcookie(string, string, PhpArray); typed PhpString setrawcookie(string, string, PhpArray)
 3 args, #3 array: value setrawcookie(string, string, PhpArray); typed PhpArray setrawcookie(string, string, PhpArray)
-3 args, #3 object: value setrawcookie(string, string=); typed stdClass throws NotImplementedException
+3 args, #3 object: value setrawcookie(string, string=); typed stdClass setrawcookie(string, string=)
 3 args, #3 reference: value setrawcookie(string, string=); typed PhpAlias setrawcookie(string, string, PhpArray)
-7 args, #3 null: value setrawcookie(string, string=); typed object throws NotImplementedException
+7 args, #3 null: value setrawcookie(string, string=); typed object setrawcookie(string, string=)
 7 args, #3 bool: value setrawcookie(string, string, int, string=, string=, bool=, bool=); typed bool setrawcookie(string, string, int, string=, string=, bool=, bool=)
 7 args, #3 int: value setrawcookie(string, string, int, string=, string=, bool=, bool=); typed long setrawcookie(string, string, int, string=, string=, bool=, bool=)
 7 args, #3 float: value setrawcookie(string, string, int, string=, string=, bool=, bool=); typed double setrawcookie(string, string, int, string=, string=, bool=, bool=)
@@ -490,7 +490,7 @@ namespace Peachpie.Runtime.Tests
 7 args, #3 string: value setrawcookie(string, string, int, string=, string=, bool=, bool=); typed string setrawcookie(string, string, int, string=, string=, bool=, bool=)
 7 args, #3 mutable-string: value setrawcookie(string, string, int, string=, string=, bool=, bool=); typed PhpString setrawcookie(string, string, int, string=, string=, bool=, bool=)
 7 args, #3 array: value setrawcookie(string, string=); typed PhpArray setrawcookie(string, string, int, string=, string=, bool=, bool=)
-7 args, #3 object: value setrawcookie(string, string=); typed stdClass throws NotImplementedException
+7 args, #3 object: value setrawcookie(string, string=); typed stdClass setrawcookie(string, string=)
 7 args, #3 reference: value setrawcookie(string, string=); typed PhpAlias setrawcookie(string, string, int, string=, string=, bool=, bool=)
 ## stream_context_set_option: stream_context_set_option(PhpResource, PhpArray) | stream_context_set_option(PhpResource, string, string, PhpValue)
 2 args, #2 null: value stream_context_set_option(PhpResource, PhpArray); typed object stream_context_set_option(PhpResource, string, string, PhpValue)
@@ -577,7 +577,7 @@ namespace Peachpie.Runtime.Tests
 3 args, #2 array: value substr_replace(string, string, int, int=); typed PhpArray substr_replace(string, string, int, int=)
 3 args, #2 object: value substr_replace(string, string, int, int=); typed stdClass substr_replace(string, string, int, int=)
 3 args, #2 reference: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpAlias substr_replace(string, string, int, int=)
-3 args, #3 null: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed object throws NotImplementedException
+3 args, #3 null: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed object substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 3 args, #3 bool: value substr_replace(string, string, int, int=); typed bool substr_replace(string, string, int, int=)
 3 args, #3 int: value substr_replace(string, string, int, int=); typed long substr_replace(string, string, int, int=)
 3 args, #3 float: value substr_replace(string, string, int, int=); typed double substr_replace(string, string, int, int=)
@@ -585,7 +585,7 @@ namespace Peachpie.Runtime.Tests
 3 args, #3 string: value substr_replace(string, string, int, int=); typed string substr_replace(string, string, int, int=)
 3 args, #3 mutable-string: value substr_replace(string, string, int, int=); typed PhpString substr_replace(string, string, int, int=)
 3 args, #3 array: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpArray substr_replace(string, string, int, int=)
-3 args, #3 object: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed stdClass throws NotImplementedException
+3 args, #3 object: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed stdClass substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 3 args, #3 reference: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpAlias substr_replace(string, string, int, int=)
 4 args, #1 null: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed object substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #1 bool: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed bool substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
@@ -607,7 +607,7 @@ namespace Peachpie.Runtime.Tests
 4 args, #2 array: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpArray substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #2 object: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed stdClass substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #2 reference: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpAlias substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
-4 args, #3 null: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed object throws NotImplementedException
+4 args, #3 null: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed object substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #3 bool: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed bool substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #3 int: value substr_replace(string, string, int, int=); typed long substr_replace(string, string, int, int=)
 4 args, #3 float: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed double substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
@@ -615,9 +615,9 @@ namespace Peachpie.Runtime.Tests
 4 args, #3 string: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed string substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #3 mutable-string: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpString substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #3 array: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpArray substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
-4 args, #3 object: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed stdClass throws NotImplementedException
+4 args, #3 object: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed stdClass substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #3 reference: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpAlias substr_replace(string, string, int, int=)
-4 args, #4 null: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed object throws NotImplementedException
+4 args, #4 null: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed object substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #4 bool: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed bool substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #4 int: value substr_replace(string, string, int, int=); typed long substr_replace(string, string, int, int=)
 4 args, #4 float: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed double substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
@@ -625,10 +625,10 @@ namespace Peachpie.Runtime.Tests
 4 args, #4 string: value throws TypeError; typed string substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #4 mutable-string: value throws TypeError; typed PhpString substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #4 array: value throws TypeError; typed PhpArray substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
-4 args, #4 object: value throws TypeError; typed stdClass throws NotImplementedException
+4 args, #4 object: value throws TypeError; typed stdClass substr_replace(PhpValue, PhpValue, PhpValue, PhpValue)
 4 args, #4 reference: value substr_replace(PhpValue, PhpValue, PhpValue, PhpValue); typed PhpAlias substr_replace(string, string, int, int=)
 ## DatePeriod::__construct: __construct(DateTimeInterface, DateInterval, DateTimeInterface, int=) | __construct(DateTimeInterface, DateInterval, int, int=)
-3 args, #3 null: value __construct(DateTimeInterface, DateInterval, DateTimeInterface, int=); typed object throws NotImplementedException
+3 args, #3 null: value __construct(DateTimeInterface, DateInterval, DateTimeInterface, int=); typed object __construct(DateTimeInterface, DateInterval, DateTimeInterface, int=)
 3 args, #3 bool: value __construct(DateTimeInterface, DateInterval, int, int=); typed bool __construct(DateTimeInterface, DateInterval, int, int=)
 3 args, #3 int: value __construct(DateTimeInterface, DateInterval, int, int=); typed long __construct(DateTimeInterface, DateInterval, int, int=)
 3 args, #3 float: value __construct(DateTimeInterface, DateInterval, int, int=); typed double __construct(DateTimeInterface, DateInterval, int, int=)
@@ -636,9 +636,9 @@ namespace Peachpie.Runtime.Tests
 3 args, #3 string: value __construct(DateTimeInterface, DateInterval, int, int=); typed string __construct(DateTimeInterface, DateInterval, int, int=)
 3 args, #3 mutable-string: value __construct(DateTimeInterface, DateInterval, int, int=); typed PhpString __construct(DateTimeInterface, DateInterval, int, int=)
 3 args, #3 array: value __construct(DateTimeInterface, DateInterval, int, int=); typed PhpArray __construct(DateTimeInterface, DateInterval, int, int=)
-3 args, #3 object: value __construct(DateTimeInterface, DateInterval, int, int=); typed stdClass throws NotImplementedException
+3 args, #3 object: value __construct(DateTimeInterface, DateInterval, int, int=); typed stdClass __construct(DateTimeInterface, DateInterval, int, int=)
 3 args, #3 reference: value __construct(DateTimeInterface, DateInterval, int, int=); typed PhpAlias __construct(DateTimeInterface, DateInterval, int, int=)
-4 args, #3 null: value __construct(DateTimeInterface, DateInterval, DateTimeInterface, int=); typed object throws NotImplementedException
+4 args, #3 null: value __construct(DateTimeInterface, DateInterval, DateTimeInterface, int=); typed object __construct(DateTimeInterface, DateInterval, DateTimeInterface, int=)
 4 args, #3 bool: value __construct(DateTimeInterface, DateInterval, int, int=); typed bool __construct(DateTimeInterface, DateInterval, int, int=)
 4 args, #3 int: value __construct(DateTimeInterface, DateInterval, int, int=); typed long __construct(DateTimeInterface, DateInterval, int, int=)
 4 args, #3 float: value __construct(DateTimeInterface, DateInterval, int, int=); typed double __construct(DateTimeInterface, DateInterval, int, int=)
@@ -646,7 +646,7 @@ namespace Peachpie.Runtime.Tests
 4 args, #3 string: value __construct(DateTimeInterface, DateInterval, int, int=); typed string __construct(DateTimeInterface, DateInterval, int, int=)
 4 args, #3 mutable-string: value __construct(DateTimeInterface, DateInterval, int, int=); typed PhpString __construct(DateTimeInterface, DateInterval, int, int=)
 4 args, #3 array: value __construct(DateTimeInterface, DateInterval, int, int=); typed PhpArray __construct(DateTimeInterface, DateInterval, int, int=)
-4 args, #3 object: value __construct(DateTimeInterface, DateInterval, int, int=); typed stdClass throws NotImplementedException
+4 args, #3 object: value __construct(DateTimeInterface, DateInterval, int, int=); typed stdClass __construct(DateTimeInterface, DateInterval, int, int=)
 4 args, #3 reference: value __construct(DateTimeInterface, DateInterval, int, int=); typed PhpAlias __construct(DateTimeInterface, DateInterval, int, int=)
 ## ReflectionMethod::__construct: __construct(PhpValue, string) | __construct(string)
 1 args, #1 null: value __construct(PhpValue, string); typed object __construct(string)
@@ -711,7 +711,7 @@ namespace Peachpie.Runtime.Tests
 2 args, #1 array: value throws TypeError; typed PhpArray throws ArgumentException
 2 args, #1 object: value throws TypeError; typed stdClass __construct(Traversable, string=)
 2 args, #1 reference: value throws TypeError; typed PhpAlias __construct(Traversable, string=)
-2 args, #2 null: value __construct(Traversable, string=); typed object throws NotImplementedException
+2 args, #2 null: value __construct(Traversable, string=); typed object __construct(Traversable, string=)
 2 args, #2 bool: value __construct(Traversable, string=); typed bool __construct(Traversable, string=)
 2 args, #2 int: value __construct(Iterator, int=); typed long __construct(Iterator, int=)
 2 args, #2 float: value __construct(Traversable, string=); typed double __construct(Traversable, string=)
@@ -719,10 +719,10 @@ namespace Peachpie.Runtime.Tests
 2 args, #2 string: value throws TypeError; typed string __construct(Traversable, string=)
 2 args, #2 mutable-string: value throws TypeError; typed PhpString __construct(Traversable, string=)
 2 args, #2 array: value throws TypeError; typed PhpArray __construct(Iterator, int=)
-2 args, #2 object: value throws TypeError; typed stdClass throws NotImplementedException
+2 args, #2 object: value throws TypeError; typed stdClass __construct(Traversable, string=)
 2 args, #2 reference: value __construct(Traversable, string=); typed PhpAlias __construct(Iterator, int=)
 ## CallbackFilterIterator::__construct: __construct(Traversable, IPhpCallable) | __construct(Traversable, string=)
-2 args, #2 null: value __construct(Traversable, string=); typed object throws NotImplementedException
+2 args, #2 null: value __construct(Traversable, string=); typed object __construct(Traversable, string=)
 2 args, #2 bool: value __construct(Traversable, string=); typed bool __construct(Traversable, string=)
 2 args, #2 int: value __construct(Traversable, string=); typed long __construct(Traversable, string=)
 2 args, #2 float: value __construct(Traversable, string=); typed double __construct(Traversable, string=)
@@ -730,10 +730,10 @@ namespace Peachpie.Runtime.Tests
 2 args, #2 string: value __construct(Traversable, string=); typed string __construct(Traversable, string=)
 2 args, #2 mutable-string: value __construct(Traversable, string=); typed PhpString __construct(Traversable, string=)
 2 args, #2 array: value throws TypeError; typed PhpArray __construct(Traversable, IPhpCallable)
-2 args, #2 object: value throws TypeError; typed stdClass throws NotImplementedException
+2 args, #2 object: value throws TypeError; typed stdClass __construct(Traversable, string=)
 2 args, #2 reference: value __construct(Traversable, string=); typed PhpAlias __construct(Traversable, string=)
 ## LimitIterator::__construct: __construct(Traversable, long=, long=) | __construct(Traversable, string=)
-2 args, #2 null: value __construct(Traversable, string=); typed object throws NotImplementedException
+2 args, #2 null: value __construct(Traversable, string=); typed object __construct(Traversable, string=)
 2 args, #2 bool: value __construct(Traversable, string=); typed bool __construct(Traversable, string=)
 2 args, #2 int: value __construct(Traversable, string=); typed long __construct(Traversable, string=)
 2 args, #2 float: value __construct(Traversable, string=); typed double __construct(Traversable, string=)
@@ -741,9 +741,9 @@ namespace Peachpie.Runtime.Tests
 2 args, #2 string: value throws TypeError; typed string __construct(Traversable, string=)
 2 args, #2 mutable-string: value throws TypeError; typed PhpString __construct(Traversable, string=)
 2 args, #2 array: value throws TypeError; typed PhpArray __construct(Traversable, string=)
-2 args, #2 object: value throws TypeError; typed stdClass throws NotImplementedException
+2 args, #2 object: value throws TypeError; typed stdClass __construct(Traversable, string=)
 2 args, #2 reference: value __construct(Traversable, string=); typed PhpAlias __construct(Traversable, string=)
-3 args, #2 null: value __construct(Traversable, long=, long=); typed object throws NotImplementedException
+3 args, #2 null: value __construct(Traversable, long=, long=); typed object __construct(Traversable, string=)
 3 args, #2 bool: value __construct(Traversable, long=, long=); typed bool __construct(Traversable, long=, long=)
 3 args, #2 int: value __construct(Traversable, long=, long=); typed long __construct(Traversable, long=, long=)
 3 args, #2 float: value __construct(Traversable, long=, long=); typed double __construct(Traversable, long=, long=)
@@ -751,7 +751,7 @@ namespace Peachpie.Runtime.Tests
 3 args, #2 string: value throws TypeError; typed string __construct(Traversable, long=, long=)
 3 args, #2 mutable-string: value throws TypeError; typed PhpString __construct(Traversable, long=, long=)
 3 args, #2 array: value throws TypeError; typed PhpArray __construct(Traversable, long=, long=)
-3 args, #2 object: value throws TypeError; typed stdClass throws NotImplementedException
+3 args, #2 object: value throws TypeError; typed stdClass __construct(Traversable, string=)
 3 args, #2 reference: value __construct(Traversable, long=, long=); typed PhpAlias __construct(Traversable, long=, long=)
 ## RecursiveRegexIterator::__construct: __construct(Iterator, string, int, int, int) | __construct(RecursiveIterator, string, int=, int=, int=)
 2 args, #1 null: value __construct(RecursiveIterator, string, int=, int=, int=); typed object __construct(RecursiveIterator, string, int=, int=, int=)

@@ -143,9 +143,19 @@ function row($id, $fn) {
         /// Writes the calls whose overload would change under the proposed ranking to <c>overload-proposal.md</c> next to the test assembly.
         /// Checks only that the model chooses an overload whose arguments all convert whenever one exists.
         /// </summary>
-        [TestMethod]
+        /// <summary>Environment variable that enables <see cref="ProposedRankingReport"/>; normal runs and CI skip it.</summary>
+        const string ReportVariable = "PEACHPIE_OVERLOAD_REPORT";
+
+        [TestMethod, TestCategory("Report")]
         public void ProposedRankingReport()
         {
+            // a reference model that runs library functions and writes report files, not a test of PeachPie:
+            // run it explicitly with PEACHPIE_OVERLOAD_REPORT=1 dotnet test --filter TestCategory=Report
+            if (Environment.GetEnvironmentVariable(ReportVariable) != "1")
+            {
+                Assert.Inconclusive($"Report generator; set {ReportVariable}=1 to run it.");
+            }
+
             var sb = new StringBuilder();
             var tsv = new StringBuilder();
             var php = new StringBuilder("<?php\n// Calls of the stage 4b proposal report (OverloadRankingProposalTest), for real PHP. Output: id => result, rendered as the test renders it.\n");

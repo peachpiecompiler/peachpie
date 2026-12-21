@@ -61,7 +61,8 @@ namespace Pchp.Library.DateTime
         {
             this.start = start ?? throw new ArgumentNullException(nameof(start));
             this.interval = interval;
-            this.end = end ?? throw new ArgumentNullException(nameof(end));
+            // null is the recurrence count 0 in PHP (the int overload); PHP 8.3+ throws DateMalformedPeriodStringException, which PeachPie does not have yet
+            this.end = end ?? throw new Spl.Exception("DatePeriod::__construct(): Recurrence count must be greater or equal to 1 and lower than 2147483640");
             this.include_start_date = (options & EXCLUDE_START_DATE) == 0;
         }
 

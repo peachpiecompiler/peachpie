@@ -111,75 +111,8 @@ function values(): array {
 
 # (call, form, kind) left out of the generated scripts because PeachPie crashes on them
 # (compile error or a .NET exception PHP code cannot catch); see crash_*.php and the stage 4b report.
-CRASHES = {
-    ('abs(ARG)', 'direct', 'null'),  # System.NotImplementedException: costof(System.Object -> Pchp.Core.PhpNumber)
-    ('abs(ARG)', 'direct', 'object'),  # System.NotImplementedException: costof(stdClass -> Pchp.Core.PhpNumber)
-    ('implode(ARG)', 'cuf', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('implode(ARG)', 'direct', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('implode(ARG)', 'dyn', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('implode(ARG)', 'var', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('is_callable(ARG)', 'cuf', 'array'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'bool'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'float'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'int'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'mutable-string'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'null'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'numeric-string'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'object'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'reference'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'cuf', 'string'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'direct', 'bool'),  # compile error: Boolean cannot be converted to a class of type IPhpCallable!
-    ('is_callable(ARG)', 'direct', 'float'),  # compile error: Double cannot be converted to a class of type IPhpCallable!
-    ('is_callable(ARG)', 'dyn', 'array'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'bool'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'float'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'int'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'mutable-string'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'null'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'numeric-string'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'object'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'reference'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('is_callable(ARG)', 'dyn', 'string'),  # System.ArgumentException: Argument must be array (Parameter 'array')
-    ('join(ARG)', 'cuf', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('join(ARG)', 'direct', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('join(ARG)', 'dyn', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('join(ARG)', 'var', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('max(ARG)', 'cuf', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('max(ARG)', 'direct', 'null'),  # System.NotImplementedException: costof(System.Object -> System.Int64)
-    ('max(ARG)', 'direct', 'object'),  # System.NotImplementedException: costof(stdClass -> System.Int64)
-    ('max(ARG)', 'dyn', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('max(ARG, 3)', 'direct', 'null'),  # System.NotImplementedException: costof(System.Object -> System.Int64)
-    ('max(ARG, 3)', 'direct', 'object'),  # System.NotImplementedException: costof(stdClass -> System.Int64)
-    ('mb_str_split(ARG)', 'cuf', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('mb_str_split(ARG)', 'direct', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('mb_str_split(ARG)', 'dyn', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('mb_str_split(ARG)', 'var', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('min(ARG)', 'cuf', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('min(ARG)', 'direct', 'null'),  # System.NotImplementedException: costof(System.Object -> System.Int64)
-    ('min(ARG)', 'direct', 'object'),  # System.NotImplementedException: costof(stdClass -> System.Int64)
-    ('min(ARG)', 'dyn', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('min(ARG, 3)', 'direct', 'null'),  # System.NotImplementedException: costof(System.Object -> System.Int64)
-    ('min(ARG, 3)', 'direct', 'object'),  # System.NotImplementedException: costof(stdClass -> System.Int64)
-    ('new CachingIterator(ARG)', 'direct', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('new CachingIterator(ARG)', 'dyn', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('new CachingIterator(ARG)', 'var', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-    ('new DatePeriod(new \\DateTime("2020-01-01"), new \\DateInterval("P1D"), ARG)', 'direct', 'null'),  # System.ArgumentNullException: Value cannot be null. (Parameter 'end')
-    ('new DatePeriod(new \\DateTime("2020-01-01"), new \\DateInterval("P1D"), ARG)', 'dyn', 'null'),  # System.ArgumentNullException: Value cannot be null. (Parameter 'end')
-    ('new DatePeriod(new \\DateTime("2020-01-01"), new \\DateInterval("P1D"), ARG)', 'var', 'null'),  # System.ArgumentNullException: Value cannot be null. (Parameter 'end')
-    ('range(1, ARG)', 'direct', 'null'),  # System.NotImplementedException: costof(System.Object -> System.Int64)
-    ('range(1, ARG)', 'direct', 'object'),  # System.NotImplementedException: costof(stdClass -> System.Int64)
-    ('range(ARG, 3)', 'direct', 'null'),  # System.NotImplementedException: costof(System.Object -> System.Int64)
-    ('range(ARG, 3)', 'direct', 'object'),  # System.NotImplementedException: costof(stdClass -> System.Int64)
-    ('strtr("abc", ARG)', 'cuf', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('strtr("abc", ARG)', 'direct', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('strtr("abc", ARG)', 'dyn', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('strtr("abc", ARG)', 'var', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('strtr("abc", ARG, "x")', 'cuf', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('strtr("abc", ARG, "x")', 'dyn', 'null'),  # System.ArgumentException: Value does not fall within the expected range.
-    ('substr_replace("abcdef", "X", ARG)', 'direct', 'null'),  # System.NotImplementedException: costof(System.Object -> System.Int32)
-    ('substr_replace("abcdef", "X", ARG)', 'direct', 'object'),  # System.NotImplementedException: costof(stdClass -> System.Int32)
-    ('substr_replace(ARG, "X", 1)', 'direct', 'null'),  # System.NullReferenceException: Object reference not set to an instance of an object.
-}
+# Empty since stage 4b step 1, which fixed the crashes listed here before.
+CRASHES = set()
 
 
 def emit(out, call, forms, p):

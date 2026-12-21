@@ -425,15 +425,9 @@ namespace Pchp.CodeAnalysis.CodeGen
                     EmitThisOrNull();
                     EmitCall(ILOpCode.Call, CoreMethods.Operators.AsCallable_String_RuntimeTypeHandle_Object);
                 }
-                else if (
-                    from.SpecialType == SpecialType.System_Int64 ||
-                    from.SpecialType == SpecialType.System_Boolean ||
-                    from.SpecialType == SpecialType.System_Double)
-                {
-                    throw new ArgumentException($"{from.Name} cannot be converted to a class of type IPhpCallable!");  // TODO: ErrCode
-                }
                 else
                 {
+                    // int, bool, float, ...: through PhpValue, the runtime makes an invalid callable of it
                     EmitConvertToPhpValue(from, fromHint);
                     EmitCallerTypeHandle();
                     EmitThisOrNull();

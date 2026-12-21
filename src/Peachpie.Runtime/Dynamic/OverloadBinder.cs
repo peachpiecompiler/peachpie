@@ -564,11 +564,23 @@ namespace Pchp.Core.Dynamic
 
                 public override Expression BindWriteBack(int targetarg, Expression expression)
                 {
-                    // args[ targetarg ]
-                    var element = Expression.ArrayAccess(_argsarray, Expression.Constant(targetarg));
+                    // the span is read-only: only an argument passed by reference (an alias) can be written back
 
-                    // args[ targetarg ] = (T)expression
-                    return Expression.Assign(element, ConvertExpression.Bind(expression, element.Type, _ctx));
+                    // Template:
+                    // if (argc > targetarg && (arg = argv[targetarg]).IsAlias) arg.Alias.Value = (PhpValue)expression;
+                    var arg = Expression.Variable(Cache.Types.PhpValue, "writeback_" + targetarg);
+
+                    return Expression.Block(
+                        new[] { arg },
+                        Expression.IfThen(
+                            Expression.AndAlso(
+                                Expression.GreaterThan(BindArgsCount(), Expression.Constant(targetarg)),
+                                Expression.Property(
+                                    Expression.Assign(arg, Expression.Call(Cache.Operators.GetItem_ReadOnlySpanPhpValue_Int, _argsarray, Expression.Constant(targetarg))),
+                                    nameof(PhpValue.IsAlias))),
+                            Expression.Assign(
+                                Expression.Property(Expression.Property(arg, nameof(PhpValue.Alias)), Cache.PhpAlias.Value),
+                                ConvertExpression.BindToValue(expression))));
                 }
 
                 public override Expression BindParamsArray(int fromarg, Type element_type)

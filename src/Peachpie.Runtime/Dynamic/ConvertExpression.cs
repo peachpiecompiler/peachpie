@@ -1157,6 +1157,12 @@ namespace Pchp.Core.Dynamic
 
             // return Expression.Constant(ConversionCost.AttemptConvert);
 
+            // other objects (a literal null, stdClass, ...) cost what the same value as PhpValue costs
+            if (!t.IsValueType)
+            {
+                return BindCost(BindToValue(arg), target);
+            }
+
             //
             throw new NotImplementedException($"costof({t} -> {target})");
         }

@@ -743,7 +743,7 @@ namespace Pchp.Library
         /// <param name="ctx">Runtime context.</param>
         /// <param name="pieces">The array to be impleded.</param>
         /// <returns>The glued string.</returns>
-        public static PhpString join(Context ctx, PhpArray pieces) => implode(ctx, pieces);
+        public static PhpString join(Context ctx, PhpArray pieces) => ImplodeInternal(ctx, PhpValue.Null, pieces ?? throw ImplodeTypeError(nameof(join)));
 
         /// <summary>
         /// Concatenates items of an array into a string separating them by a glue.
@@ -765,13 +765,15 @@ namespace Pchp.Library
         {
             if (pieces == null)
             {
-                //PhpException.ArgumentNull("pieces");
-                //return null;
-                throw new ArgumentException();
+                throw ImplodeTypeError(nameof(implode));
             }
 
             return ImplodeInternal(ctx, PhpValue.Null, pieces);
         }
+
+        /// <summary>PHP 8 <c>TypeError</c> of <c>implode()</c> with a single argument that is not an array.</summary>
+        static Exception ImplodeTypeError(string function)
+            => PhpException.TypeErrorException(function + "(): If argument #1 ($separator) is of type string, argument #2 ($array) must be of type array, null given");
 
         /// <summary>
         /// Concatenates items of an array into a string separating them by a glue.
@@ -947,9 +949,7 @@ namespace Pchp.Library
         {
             if (replacePairs == null)
             {
-                //PhpException.ArgumentNull("replacePairs");
-                //return null;
-                throw new ArgumentException();
+                throw PhpException.TypeErrorException("strtr(): Argument #2 ($from) must be of type array, null given");
             }
 
             if (string.IsNullOrEmpty(str))
@@ -1350,6 +1350,8 @@ namespace Pchp.Library
         /// </summary>
         static string SubstringReplace(string subject, string replacement, int offset, int length)
         {
+            subject ??= string.Empty; // null converts to ""
+
             PhpMath.AbsolutizeRange(ref offset, ref length, subject.Length);
 
             return (offset < subject.Length)
