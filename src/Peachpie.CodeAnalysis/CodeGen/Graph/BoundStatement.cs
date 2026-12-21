@@ -92,7 +92,7 @@ namespace Pchp.CodeAnalysis.Semantics
                 if (target.HasValue)
                 {
                     // declared return type: converted in the declaring file's mode
-                    cg.EmitConvert(this.Returned, target.Value, cg.GetReturnConversionMode());
+                    cg.EmitConvert(this.Returned, target.Value, cg.GetReturnConversionMode(), site: cg.GetReturnTypeErrorSite());
                 }
                 else
                 {

@@ -1,0 +1,49 @@
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, string given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, true given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, false given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, float given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, array given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, array given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, ArrayObject given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, ArrayObject given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, resource given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, resource given
+TypeError: NS\g(): Argument #1 ($x) must be of type string|int, float given
+TypeError: NS\g(): Argument #1 ($x) must be of type string|int, false given
+TypeError: NS\g(): Argument #1 ($x) must be of type string|int, null given
+TypeError: NS\g(): Argument #1 ($x) must be of type string|int, null given
+TypeError: NS\h(): Argument #1 ($a) must be of type int, string given
+TypeError: NS\h(): Argument #2 ($b) must be of type string, int given
+TypeError: NS\h(): Argument #3 ($c) must be of type float, string given
+TypeError: NS\h(): Argument #4 ($d) must be of type bool, int given
+TypeError: NS\h(): Argument #5 ($e) must be of type array, string given
+TypeError: NS\h(): Argument #5 ($e) must be of type array, string given
+TypeError: NS\h(): Argument #6 ($o) must be of type ?stdClass, int given
+TypeError: NS\h(): Argument #6 ($o) must be of type ?stdClass, int given
+TypeError: NS\h(): Argument #6 ($o) must be of type ?stdClass, ArrayObject given
+TypeError: NS\h(): Argument #6 ($o) must be of type ?stdClass, ArrayObject given
+TypeError: NS\h(): Argument #7 ($n) must be of type int|float, string given
+TypeError: NS\h(): Argument #8 ($p) must be of type ?object, int given
+TypeError: NS\h(): Argument #8 ($p) must be of type ?object, int given
+direct:
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, string given
+TypeError: NS\g(): Argument #1 ($x) must be of type string|int, null given
+TypeError: NS\h(): Argument #2 ($b) must be of type string, int given
+TypeError: NS\h(): Argument #4 ($d) must be of type bool, int given
+TypeError: NS\h(): Argument #7 ($n) must be of type int|float, string given
+return:
+TypeError: NS\r(): Return value must be of type int, string returned
+TypeError: NS\r(): Return value must be of type int, float returned
+TypeError: NS\r(): Return value must be of type int, false returned
+TypeError: NS\rs(): Return value must be of type string, int returned
+TypeError: NS\rn(): Return value must be of type ?array, string returned
+TypeError: NS\ru(): Return value must be of type string|int|null, float returned
+TypeError: NS\rc(): Return value must be of type stdClass, array returned
+methods:
+TypeError: NS\A::m(): Argument #1 ($x) must be of type int, string given
+TypeError: NS\A::m(): Argument #1 ($x) must be of type int, string given
+TypeError: NS\A::s(): Argument #1 ($x) must be of type string, int given
+TypeError: NS\A::__construct(): Argument #1 ($x) must be of type int, string given
+TypeError: NS\C::t(): Argument #1 ($x) must be of type int, string given
+TypeError: NS\A::m(): Argument #1 ($x) must be of type int, string given
+TypeError: NS\A::__construct(): Argument #1 ($x) must be of type int, string given

@@ -118,6 +118,8 @@ namespace Pchp.CodeAnalysis.Semantics
 
         public MethodSymbol MakeGeneric(MethodSymbol definition, TypeSymbol typeArgument) => definition.Construct(typeArgument);
 
+        public string MethodName(MethodSymbol method) => method.Name;
+
         public string PhpTypeName(TypeSymbol type) => Classify(type) switch
         {
             PhpKind.Boolean => "bool",

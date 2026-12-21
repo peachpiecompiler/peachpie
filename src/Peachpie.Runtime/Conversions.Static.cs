@@ -376,10 +376,22 @@ namespace Pchp.Core
         #region Coercive mode
 
         static Exception TypeError(string expected, PhpValue given) =>
-            PhpException.TypeErrorException(string.Format("must be of type {0}, {1} given", expected, PhpVariable.GetDebugType(given)));
+            PhpException.TypeErrorException(string.Format("must be of type {0}, {1} given", expected, ValueName(given)));
 
         static Exception TypeError(string expected, string given) =>
             PhpException.TypeErrorException(string.Format("must be of type {0}, {1} given", expected, given));
+
+        /// <summary>
+        /// The value as PHP 8.3+ names it in a <c>TypeError</c> (<c>zend_zval_value_name</c>):
+        /// <c>true</c> or <c>false</c> for a boolean, the class name of an object, <c>resource</c> for any resource, otherwise the type.
+        /// </summary>
+        internal static string ValueName(PhpValue value) => value.TypeCode switch
+        {
+            PhpTypeCode.Boolean => value.Boolean ? "true" : "false",
+            PhpTypeCode.Object when value.Object is PhpResource => PhpResource.PhpTypeName,
+            PhpTypeCode.Alias => ValueName(value.Alias.Value),
+            _ => PhpVariable.GetDebugType(value),
+        };
 
         /// <summary>
         /// Coercive float to int: the value must be finite and in range; a fractional part is truncated (PHP 8.1+ deprecates it).
@@ -590,13 +602,21 @@ namespace Pchp.Core
         /// <summary>
         /// <c>strict_types</c> conversion to <c>int|float</c>: integers and floats only.
         /// </summary>
-        public static PhpNumber StrictToPhpNumber(PhpValue value) => value.TypeCode switch
+        public static PhpNumber StrictToPhpNumber(PhpValue value) => TryStrictToPhpNumber(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt + "|" + PhpVariable.TypeNameFloat, value);
+
+        /// <summary>
+        /// <c>strict_types</c> conversion to <c>int|float</c> (<see cref="StrictToPhpNumber(PhpValue)"/>); <c>false</c> instead of <c>TypeError</c>.
+        /// </summary>
+        public static bool TryStrictToPhpNumber(PhpValue value, out PhpNumber result)
         {
-            PhpTypeCode.Long => PhpNumber.Create(value.Long),
-            PhpTypeCode.Double => PhpNumber.Create(value.Double),
-            PhpTypeCode.Alias => StrictToPhpNumber(value.Alias.Value),
-            _ => throw TypeError(PhpVariable.TypeNameInt + "|" + PhpVariable.TypeNameFloat, value),
-        };
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.Long: result = PhpNumber.Create(value.Long); return true;
+                case PhpTypeCode.Double: result = PhpNumber.Create(value.Double); return true;
+                case PhpTypeCode.Alias: return TryStrictToPhpNumber(value.Alias.Value, out result);
+                default: result = default; return false;
+            }
+        }
 
         /// <summary>Coercive string to bool (same as the cast).</summary>
         public static bool CoerceToBoolean(string value) => CastToBoolean(value);
@@ -671,46 +691,90 @@ namespace Pchp.Core
         /// <summary>
         /// Coercive conversion to a PHP string; keeps a byte string as it is.
         /// </summary>
-        public static PhpString CoerceToPhpString(PhpValue value, Context ctx) => value.TypeCode switch
+        public static PhpString CoerceToPhpString(PhpValue value, Context ctx) => TryCoerceToPhpString(value, ctx, out var result) ? result : throw TypeError(PhpVariable.TypeNameString, value);
+
+        /// <summary>
+        /// Coercive conversion to a PHP string (<see cref="CoerceToPhpString(PhpValue, Context)"/>); <c>false</c> instead of <c>TypeError</c>.
+        /// </summary>
+        public static bool TryCoerceToPhpString(PhpValue value, Context ctx, out PhpString result)
         {
-            PhpTypeCode.MutableString => value.MutableString,
-            PhpTypeCode.Alias => CoerceToPhpString(value.Alias.Value, ctx),
-            _ => new PhpString(CoerceToString(value, ctx)),
-        };
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.MutableString: result = value.MutableString; return true;
+                case PhpTypeCode.Alias: return TryCoerceToPhpString(value.Alias.Value, ctx, out result);
+                default:
+                    var ok = TryCoerceToString(value, ctx, out var str);
+                    result = ok ? new PhpString(str) : default;
+                    return ok;
+            }
+        }
 
         /// <summary>
         /// Coercive conversion to <c>array</c>: arrays only.
         /// </summary>
-        public static PhpArray CoerceToPhpArray(PhpValue value) => value.TypeCode switch
+        public static PhpArray CoerceToPhpArray(PhpValue value) => TryCoerceToPhpArray(value, out var result) ? result : throw TypeError(PhpArray.PhpTypeName, value);
+
+        /// <summary>
+        /// Coercive conversion to <c>array</c> (<see cref="CoerceToPhpArray(PhpValue)"/>); <c>false</c> instead of <c>TypeError</c>.
+        /// </summary>
+        public static bool TryCoerceToPhpArray(PhpValue value, out PhpArray result)
         {
-            PhpTypeCode.PhpArray => value.Array,
-            PhpTypeCode.Alias => CoerceToPhpArray(value.Alias.Value),
-            _ => throw TypeError(PhpArray.PhpTypeName, value),
-        };
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.PhpArray: result = value.Array; return true;
+                case PhpTypeCode.Alias: return TryCoerceToPhpArray(value.Alias.Value, out result);
+                default: result = null!; return false;
+            }
+        }
 
         /// <summary>
         /// Coercive conversion to <c>object</c>: objects only (not resources).
         /// </summary>
-        public static object CoerceToObject(PhpValue value) => value.TypeCode switch
+        public static object CoerceToObject(PhpValue value) => TryCoerceToObject(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameObject, value);
+
+        /// <summary>
+        /// Coercive conversion to <c>object</c> (<see cref="CoerceToObject(PhpValue)"/>); <c>false</c> instead of <c>TypeError</c>.
+        /// </summary>
+        public static bool TryCoerceToObject(PhpValue value, out object result)
         {
-            PhpTypeCode.Object when value.Object is not PhpResource => value.Object,
-            PhpTypeCode.Alias => CoerceToObject(value.Alias.Value),
-            _ => throw TypeError(PhpVariable.TypeNameObject, value),
-        };
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.Object when value.Object is not PhpResource: result = value.Object; return true;
+                case PhpTypeCode.Alias: return TryCoerceToObject(value.Alias.Value, out result);
+                default: result = null!; return false;
+            }
+        }
 
         /// <summary>
         /// Conversion to a class type, the same in coercive and strict mode: an instance of <typeparamref name="T"/>, otherwise <c>TypeError</c>.
         /// </summary>
         public static T CoerceToClass<T>(PhpValue value) where T : class
         {
-            return value.AsObject() as T ?? throw TypeError(typeof(T).GetPhpTypeInfo().Name, value);
+            return TryCoerceToClass<T>(value, out var result) ? result : throw TypeError(typeof(T).GetPhpTypeInfo().Name, value);
+        }
+
+        /// <summary>
+        /// Conversion to a class type (<see cref="CoerceToClass{T}(PhpValue)"/>); <c>false</c> instead of <c>TypeError</c>.
+        /// </summary>
+        public static bool TryCoerceToClass<T>(PhpValue value, out T result) where T : class
+        {
+            result = (value.AsObject() as T)!;
+            return result != null;
         }
 
         /// <summary>
         /// Coercive conversion to a resource.
         /// </summary>
-        public static PhpResource CoerceToResource(PhpValue value) =>
-            value.AsObject() as PhpResource ?? throw TypeError(PhpResource.PhpTypeName, value);
+        public static PhpResource CoerceToResource(PhpValue value) => TryCoerceToResource(value, out var result) ? result : throw TypeError(PhpResource.PhpTypeName, value);
+
+        /// <summary>
+        /// Coercive conversion to a resource (<see cref="CoerceToResource(PhpValue)"/>); <c>false</c> instead of <c>TypeError</c>.
+        /// </summary>
+        public static bool TryCoerceToResource(PhpValue value, out PhpResource result)
+        {
+            result = (value.AsObject() as PhpResource)!;
+            return result != null;
+        }
 
         #endregion
 
@@ -805,12 +869,23 @@ namespace Pchp.Core
         /// <summary>
         /// <c>strict_types</c> conversion to a PHP string: strings only.
         /// </summary>
-        public static PhpString StrictToPhpString(PhpValue value, Context ctx) => value.TypeCode switch
+        public static PhpString StrictToPhpString(PhpValue value, Context ctx) => TryStrictToPhpString(value, ctx, out var result) ? result : throw TypeError(PhpVariable.TypeNameString, value);
+
+        /// <summary>
+        /// <c>strict_types</c> conversion to a PHP string (<see cref="StrictToPhpString(PhpValue, Context)"/>); <c>false</c> instead of <c>TypeError</c>.
+        /// </summary>
+        public static bool TryStrictToPhpString(PhpValue value, Context ctx, out PhpString result)
         {
-            PhpTypeCode.MutableString => value.MutableString,
-            PhpTypeCode.Alias => StrictToPhpString(value.Alias.Value, ctx),
-            _ => new PhpString(StrictToString(value, ctx)),
-        };
+            switch (value.TypeCode)
+            {
+                case PhpTypeCode.MutableString: result = value.MutableString; return true;
+                case PhpTypeCode.Alias: return TryStrictToPhpString(value.Alias.Value, ctx, out result);
+                default:
+                    var ok = TryStrictToString(value, ctx, out var str);
+                    result = ok ? new PhpString(str) : default;
+                    return ok;
+            }
+        }
 
         /// <summary>
         /// <c>strict_types</c> conversion to a resource (same as coercive).
@@ -905,9 +980,17 @@ namespace Pchp.Core
         }
 
         /// <summary>
-        /// <c>TypeError</c> for a value that does not convert to any member of a union type.
+        /// <c>TypeError</c> for a value that does not convert to a declared type: a union type, or a typed parameter or return value.
+        /// <paramref name="message"/> is the whole message with <c>{0}</c> for the value's name
+        /// (<c>"f(): Argument #1 ($x) must be of type ?int, {0} given"</c>); the compiler and the runtime binder build it with the shared resolver.
+        /// The caller throws the result, so the routine, argument and type names cost nothing until the conversion fails.
         /// </summary>
-        public static Exception UnionTypeError(PhpValue value, string expected) => TypeError(expected, value);
+        public static Exception DeclaredTypeError(PhpValue value, string message)
+        {
+            // the value's name replaces the last "{0}" (the routine name may contain braces, as "{closure}" does)
+            var at = message.LastIndexOf("{0}", StringComparison.Ordinal);
+            return PhpException.TypeErrorException(at < 0 ? message : message.Substring(0, at) + ValueName(value) + message.Substring(at + 3));
+        }
 
         #endregion
     }

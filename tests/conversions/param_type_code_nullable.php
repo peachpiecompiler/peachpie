@@ -7,7 +7,7 @@ error_reporting(E_ALL & ~E_DEPRECATED);
 $messages = 0;
 set_error_handler(function ($no, $str) use (&$messages) { $messages++; echo "  [message] ", $str, "\n"; return true; }, E_ALL & ~E_DEPRECATED);
 
-// which value made it throw; the message wording is #1213 (PHP 8 says "false given" or "true given" where PeachPie says "bool given")
+// which value made it throw; PHP 7.4 says "bool given" where PHP 8 says "true given" or "false given" (7.x wording: #1230), so both are read as "bool"
 function given($e) { return get_class($e) . (preg_match('/, (\S+) given/', $e->getMessage(), $m) ? " (" . strtr($m[1], ["false" => "bool", "true" => "bool"]) . ")" : ""); }
 
 function t($label, callable $c) {

@@ -57,10 +57,47 @@ namespace Pchp.Core.Dynamic
                     target = declared;
                 }
 
-                return Bind(arg, target, mode, language, ctx);
+                return Bind(arg, target, mode, language, ctx, ArgumentTypeErrorSite(method, p));
             }
 
             return Bind(arg, ptype, ctx);
+        }
+
+        /// <summary>
+        /// The parameter of a user routine as PHP names it in a <c>TypeError</c> (<c>f(): Argument #1 ($x)</c>), the same as the compiler names it;
+        /// <c>null</c> for library routines (their argument errors are not worded as PHP's yet).
+        /// </summary>
+        internal static TypeErrorSite? ArgumentTypeErrorSite(MethodBase method, ParameterInfo p)
+        {
+            if (!method.IsUserRoutine() || p.Member != method)
+            {
+                return null;
+            }
+
+            // the number among PHP parameters: implicit parameters (Context, <this>, <static>, <closure>, ...) come first
+            var number = 1;
+            foreach (var x in method.GetParameters())
+            {
+                if (x.Position >= p.Position) break;
+                if (!BinderHelpers.IsImplicitParameter(x) && !x.Name.StartsWith("<", StringComparison.Ordinal)) number++;
+            }
+
+            return TypeErrorSite.ForArgument(TypeErrorRoutineName(method), number, p.Name);
+        }
+
+        static string TypeErrorRoutineName(MethodBase method)
+        {
+            var type = method.DeclaringType;
+            var name = method is ConstructorInfo ? "__construct"
+                : method.Name.StartsWith("anonymous@", StringComparison.Ordinal) ? "{closure}" // a lambda (PHP 8.4 adds the file and line, not done)
+                : method.Name.Replace('.', '\\'); // namespace separator of a global function
+
+            if (type != null && type.GetCustomAttribute<PhpTypeAttribute>(false) != null)
+            {
+                return type.GetPhpTypeInfo().Name + "::" + name;
+            }
+
+            return name;
         }
 
         /// <summary>
@@ -119,26 +156,35 @@ namespace Pchp.Core.Dynamic
         /// Creates expression that converts <paramref name="arg"/> to <paramref name="target"/> in the given mode.
         /// Conversions the shared resolver decides are built from its plan, others by the CLR interop rules below.
         /// </summary>
-        internal static Expression Bind(Expression arg, TargetType<Type> target, ConversionMode mode, Version language, Expression ctx)
+        /// <param name="site">An argument of a user routine, named by the <c>TypeError</c> of a failed conversion.</param>
+        internal static Expression Bind(Expression arg, TargetType<Type> target, ConversionMode mode, Version language, Expression ctx, TypeErrorSite? site = null)
         {
             // dereference
             if (arg.Type == Cache.Types.PhpAlias[0] && target.Clr != Cache.Types.PhpAlias[0])
             {
-                return Bind(Expression.Property(arg, Cache.PhpAlias.Value), target, mode, language, ctx);
+                return Bind(Expression.Property(arg, Cache.PhpAlias.Value), target, mode, language, ctx, site);
             }
 
             if (arg.Type == Cache.Types.IndirectLocal && target.Clr != Cache.Types.PhpAlias[0])
             {
                 // Template: arg.GetValue()
-                return Bind(Expression.Call(arg, Cache.IndirectLocal.GetValue), target, mode, language, ctx);
+                return Bind(Expression.Call(arg, Cache.IndirectLocal.GetValue), target, mode, language, ctx, site);
             }
 
             if ((arg.Type != target.Clr || target.Members.Length != 0) && UsesResolver(arg, target, mode))
             {
-                var plan = ConversionResolver<Type, MethodInfo>.Resolve(arg.Type, target, mode, language, RuntimeTypeFacts.Instance);
+                var facts = RuntimeTypeFacts.Instance;
+                var plan = ConversionResolver<Type, MethodInfo>.Resolve(arg.Type, target, mode, language, facts);
                 if (plan.Exists)
                 {
-                    return ConversionPlanExpression.Build(arg, plan, ctx);
+                    string message = null;
+                    if (site.HasValue && mode != ConversionMode.Cast)
+                    {
+                        plan = ConversionResolver<Type, MethodInfo>.WithTypeError(plan, language, facts);
+                        message = TypeErrorMessages.For(site.Value, ConversionResolver<Type, MethodInfo>.TypeErrorName(target, facts));
+                    }
+
+                    return ConversionPlanExpression.Build(arg, plan, ctx, message);
                 }
             }
 

@@ -110,7 +110,11 @@ namespace Pchp.CodeAnalysis.Semantics
         /// <summary>
         /// Union type on a <c>PhpValue</c>. Each step is a <c>Try*</c> call (<c>bool Try(PhpValue value, [Context,] out T result)</c>);
         /// the first that succeeds gives the result (converted back to <c>PhpValue</c> by <c>Steps[i].Steps[0]</c>).
-        /// When none succeeds, <see cref="ConversionPlan{TType, TMethod}.Method"/> (<c>Exception UnionTypeError(PhpValue, string)</c>) is called with <see cref="ConversionPlan{TType, TMethod}.TypeName"/> and its result thrown.
+        /// When none succeeds, <see cref="ConversionPlan{TType, TMethod}.Method"/> (<c>Exception DeclaredTypeError(PhpValue, string)</c>) is called
+        /// with the value (as <c>PhpValue</c>) and the message, and its result thrown. The message is the emitter's: the routine, argument and type
+        /// (<see cref="TypeErrorMessages"/>), or <see cref="TypeErrorMessages.Plain"/> with <see cref="ConversionPlan{TType, TMethod}.TypeName"/>.
+        /// Also the form <see cref="ConversionResolver{TType, TMethod}.WithTypeError"/> gives a single conversion that may fail
+        /// (one <c>Try*</c> step, from and to any type).
         /// </summary>
         UnionDispatch,
     }
@@ -214,6 +218,57 @@ namespace Pchp.CodeAnalysis.Semantics
 
         /// <summary>PHP name of the type for <c>TypeError</c> messages.</summary>
         string PhpTypeName(TType type);
+
+        /// <summary>Name of the method (of a constructed generic method, the name of its definition).</summary>
+        string MethodName(TMethod method);
+    }
+
+    /// <summary>
+    /// Where a value is converted to a declared type, for the <c>TypeError</c> message: an argument of a routine, or its return value.
+    /// </summary>
+    internal readonly struct TypeErrorSite
+    {
+        /// <summary>The routine as PHP names it in messages: <c>f</c>, <c>A::m</c>, <c>{closure}</c>.</summary>
+        public string Routine { get; }
+
+        /// <summary>1-based number of the argument, <c>0</c> for the return value.</summary>
+        public int Argument { get; }
+
+        /// <summary>Name of the parameter (without <c>$</c>), or <c>null</c>.</summary>
+        public string? Parameter { get; }
+
+        /// <summary>The declared type as PHP prints it, if the conversion target does not tell it (a copy of a parameter); otherwise <c>null</c>.</summary>
+        public string? TypeName { get; }
+
+        TypeErrorSite(string routine, int argument, string? parameter, string? typeName)
+        {
+            Routine = routine;
+            Argument = argument;
+            Parameter = parameter;
+            TypeName = typeName;
+        }
+
+        public static TypeErrorSite ForArgument(string routine, int number, string? parameter, string? typeName = null) => new TypeErrorSite(routine, number, parameter, typeName);
+
+        public static TypeErrorSite ForReturn(string routine) => new TypeErrorSite(routine, 0, null, null);
+
+        public bool IsReturn => Argument == 0;
+    }
+
+    /// <summary>
+    /// <c>TypeError</c> messages of declared types, as PHP 8 words them (<c>zend_verify_arg_error</c>, <c>zend_verify_return_error</c>),
+    /// with <c>{0}</c> for the value's name, which <c>Conversions.DeclaredTypeError</c> fills in when the conversion fails.
+    /// PHP adds <c>", called in FILE on line N"</c> to an argument of a user routine called from user code; that is left out (the callee does not know its caller).
+    /// </summary>
+    internal static class TypeErrorMessages
+    {
+        /// <summary><c>must be of type int, {0} given</c>: no routine known.</summary>
+        public static string Plain(string typeName) => "must be of type " + typeName + ", {0} given";
+
+        /// <summary><c>f(): Argument #1 ($x) must be of type int, {0} given</c>, or <c>f(): Return value must be of type int, {0} returned</c>.</summary>
+        public static string For(TypeErrorSite site, string typeName) => site.TypeName != null && site.TypeName != typeName ? For(site, site.TypeName) : site.IsReturn
+            ? site.Routine + "(): Return value must be of type " + typeName + ", {0} returned"
+            : site.Routine + "(): Argument #" + site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture) + (site.Parameter != null ? " ($" + site.Parameter + ")" : "") + " must be of type " + typeName + ", {0} given";
     }
 
     /// <summary>
@@ -692,10 +747,101 @@ namespace Pchp.CodeAnalysis.Semantics
                 }
             }
 
-            var error = FindUnique(facts.ConversionMethods, m => m.Name == "UnionTypeError" && m.ExtraParameters == 1 && s_eq.Equals(m.ParameterType, phpvalue), phpvalue, to.Clr);
+            var error = FindTypeError(facts);
             if (error == null) return None(phpvalue, to.Clr);
 
             return new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, CallRank(mode), phpvalue, phpvalue, error.Method, false, steps.ToArray(), name);
+        }
+
+        /// <summary><c>Exception DeclaredTypeError(PhpValue value, string message)</c>.</summary>
+        static ConversionMethod<TType, TMethod>? FindTypeError(ITypeFacts<TType, TMethod> facts)
+        {
+            var phpvalue = facts.PhpValue;
+            return FindUnique(facts.ConversionMethods, m => m.Name == "DeclaredTypeError" && !m.IsTry && m.ExtraParameters == 1 && s_eq.Equals(m.ParameterType, phpvalue), phpvalue, phpvalue);
+        }
+
+        /// <summary>
+        /// The plan with every conversion call that may fail with <c>TypeError</c> in the form of <see cref="PlanKind.UnionDispatch"/>:
+        /// its <c>Try*</c> counterpart (the method named <c>Try</c> + its name, taking the same value and giving the same type) and the error,
+        /// so the emitter can throw the error with the routine, argument and type (<see cref="TypeErrorMessages"/>).
+        /// Values convert exactly as by <paramref name="plan"/>; a call with no <c>Try*</c> counterpart stays as it is (and throws its own, plain message).
+        /// </summary>
+        public static ConversionPlan<TType, TMethod> WithTypeError(ConversionPlan<TType, TMethod> plan, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            switch (plan.Kind)
+            {
+                case PlanKind.Call:
+                    return TryForm(plan, language, facts) ?? plan;
+
+                case PlanKind.Sequence:
+                case PlanKind.NullCheck:
+                case PlanKind.TypeCheck:
+                    var steps = plan.Steps;
+                    for (int i = 0; i < steps.Length; i++)
+                    {
+                        var step = WithTypeError(steps[i], language, facts);
+                        if (!ReferenceEquals(step, steps[i]))
+                        {
+                            if (ReferenceEquals(steps, plan.Steps)) steps = (ConversionPlan<TType, TMethod>[])steps.Clone();
+                            steps[i] = step;
+                        }
+                    }
+
+                    return ReferenceEquals(steps, plan.Steps)
+                        ? plan
+                        : new ConversionPlan<TType, TMethod>(plan.Kind, plan.Rank, plan.From, plan.To, plan.Method, plan.TakesContext, steps, plan.TypeName, plan.PassKinds);
+
+                default:
+                    // a union already throws through the error method
+                    return plan;
+            }
+        }
+
+        static ConversionPlan<TType, TMethod>? TryForm(ConversionPlan<TType, TMethod> call, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            if (call.Method == null)
+            {
+                return null;
+            }
+
+            var name = "Try" + facts.MethodName(call.Method);
+            var generic = facts.Classify(call.To) == PhpKind.Class;
+            var t = FindUnique(facts.ConversionMethods, m =>
+                m.IsTry && m.ExtraParameters == 0 && m.Name == name && m.IsGenericDefinition == generic && m.TakesContext == call.TakesContext &&
+                s_eq.Equals(m.ParameterType, call.From) && (generic || s_eq.Equals(m.ResultType, call.To)) && m.AppliesTo(language), call.From, call.To);
+
+            var error = t != null ? FindTypeError(facts) : null;
+            if (t == null || error == null)
+            {
+                return null;
+            }
+
+            var method = generic ? facts.MakeGeneric(t.Method, call.To) : t.Method;
+            var identity = new ConversionPlan<TType, TMethod>(PlanKind.Identity, ConversionRank.Identity, call.To, call.To);
+            var step = new ConversionPlan<TType, TMethod>(PlanKind.Call, call.Rank, call.From, call.To, method, t.TakesContext, new[] { identity });
+
+            return new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, call.Rank, call.From, call.To, error.Method, false, new[] { step }, TypeErrorName(new TargetType<TType>(call.To, allowsNull: false), facts));
+        }
+
+        /// <summary>
+        /// The PHP name of a conversion target as PHP prints it in a <c>TypeError</c>: <see cref="DeclaredTypeName"/> for a declared type
+        /// with <see cref="TargetType{TType}.Members"/>, otherwise the name of the CLR type (<c>?A</c> if it allows <c>null</c>).
+        /// </summary>
+        public static string TypeErrorName(TargetType<TType> to, ITypeFacts<TType, TMethod> facts)
+        {
+            if (to.Members.Length != 0)
+            {
+                return DeclaredTypeName(to, facts);
+            }
+
+            var kind = facts.Classify(to.Clr);
+            if (kind == PhpKind.PhpNumber)
+            {
+                return to.AllowsNull ? "int|float|null" : "int|float";
+            }
+
+            var name = facts.PhpTypeName(to.Clr);
+            return to.AllowsNull && kind != PhpKind.PhpValue && facts.IsReferenceType(to.Clr) ? "?" + name : name;
         }
 
         /// <summary>

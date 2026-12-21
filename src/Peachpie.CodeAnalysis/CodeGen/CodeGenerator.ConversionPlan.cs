@@ -115,6 +115,69 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
+        /// The parameter of a user routine of this compilation as PHP names it in a <c>TypeError</c> (<c>f(): Argument #1 ($x)</c>),
+        /// or <c>null</c> for other parameters (library routines, parameters filled from an implicit params array).
+        /// </summary>
+        internal TypeErrorSite? GetArgumentTypeErrorSite(ParameterSymbol targetp) => GetArgumentTypeErrorSite(DeclaringCompilation, targetp);
+
+        internal static TypeErrorSite? GetArgumentTypeErrorSite(PhpCompilation compilation, ParameterSymbol targetp)
+        {
+            var srcp = targetp as SourceParameterSymbol;
+            var classname = default(string);
+
+            if (srcp == null && targetp.OriginalDefinition is SynthesizedParameterSymbol syn && syn.SourceParameter != null)
+            {
+                // a copy of a PHP parameter: an overload, a CLR constructor, a trait method in the class using the trait (PHP names that class)
+                srcp = syn.SourceParameter;
+                if (srcp.Routine.ContainingType.IsTraitType() && targetp.ContainingType is SourceTypeSymbol t && !t.IsTraitType())
+                {
+                    classname = t.FullNameString;
+                }
+            }
+
+            if (srcp != null && srcp.Syntax != null && !srcp.IsFake)
+            {
+                var number = srcp.ParameterIndex + 1;
+                if (srcp.Routine is SourceLambdaSymbol lambda)
+                {
+                    number -= lambda.UseParams.Count; // the use() variables come first
+                }
+
+                var routine = classname != null ? classname + "::" + srcp.Routine.RoutineName : GetTypeErrorRoutineName(srcp.Routine);
+
+                // a copy converts to its own CLR type; the message names the declared type of the PHP parameter
+                var typename = targetp != srcp
+                    ? ConversionResolver<TypeSymbol, MethodSymbol>.TypeErrorName(GetParameterTarget(compilation, srcp), compilation.Conversions.TypeFacts)
+                    : null;
+
+                return TypeErrorSite.ForArgument(routine, number, srcp.Name, typename);
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// The return value of this routine as PHP names it in a <c>TypeError</c> (<c>f(): Return value</c>).
+        /// </summary>
+        internal TypeErrorSite? GetReturnTypeErrorSite() => this.Routine is SourceRoutineSymbol routine
+            ? TypeErrorSite.ForReturn(GetTypeErrorRoutineName(routine))
+            : (TypeErrorSite?)null;
+
+        /// <summary>
+        /// The routine as PHP names it in a <c>TypeError</c>: <c>f</c> (with its namespace), <c>A::m</c> (the declaring class, or the trait),
+        /// <c>{closure}</c> (<c>A::{closure}</c> in a class; PHP 8.4 adds the file and line, <c>{closure:FILE:LINE}</c>, which is not done).
+        /// </summary>
+        static string GetTypeErrorRoutineName(SourceRoutineSymbol routine)
+        {
+            var type = routine.ContainingType as SourceTypeSymbol;
+            var name = routine is SourceLambdaSymbol ? "{closure}" : routine.RoutineName;
+
+            return type != null && routine is not SourceFunctionSymbol
+                ? type.FullNameString + "::" + name
+                : name;
+        }
+
+        /// <summary>
         /// A declared PHP type as a conversion target.
         /// </summary>
         static TargetType<TypeSymbol> GetDeclaredTarget(PhpCompilation compilation, TypeSymbol clr, Ast.TypeRef hint, SourceTypeSymbol self, bool defaultsToNull)
@@ -210,7 +273,12 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Emits the conversion of the value on the stack by the resolver's plan, if the resolver decides this conversion.
         /// </summary>
-        bool TryEmitConversionPlan(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, bool explicitCast)
+        /// <param name="from">Type of the value on the stack.</param>
+        /// <param name="to">The target.</param>
+        /// <param name="mode">The conversion mode.</param>
+        /// <param name="explicitCast">A PHP cast (<c>(array)$x</c>).</param>
+        /// <param name="site">An argument or a return value of a routine: a failed conversion throws <c>TypeError</c> naming them, as PHP words it.</param>
+        bool TryEmitConversionPlan(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, bool explicitCast, TypeErrorSite? site = null)
         {
             if (!UsesResolver(from, to, mode, explicitCast))
             {
@@ -223,7 +291,15 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return false;
             }
 
-            EmitConversionPlan(plan);
+            string message = null;
+            if (site.HasValue && mode != ConversionMode.Cast)
+            {
+                var facts = DeclaringCompilation.Conversions.TypeFacts;
+                plan = ConversionResolver<TypeSymbol, MethodSymbol>.WithTypeError(plan, DeclaringCompilation.Options.LanguageVersion, facts);
+                message = TypeErrorMessages.For(site.Value, ConversionResolver<TypeSymbol, MethodSymbol>.TypeErrorName(to, facts));
+            }
+
+            EmitConversionPlan(plan, message);
             return true;
         }
 
@@ -239,7 +315,10 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Emits a conversion plan; the value of type <c>plan.From</c> is on the stack.
         /// </summary>
-        internal TypeSymbol EmitConversionPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan)
+        /// <param name="plan">The plan.</param>
+        /// <param name="typeErrorMessage">Message of the <c>TypeError</c> a <see cref="PlanKind.UnionDispatch"/> throws (<see cref="TypeErrorMessages"/>),
+        /// or <c>null</c> for <see cref="TypeErrorMessages.Plain"/> with its type name.</param>
+        internal TypeSymbol EmitConversionPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, string typeErrorMessage = null)
         {
             switch (plan.Kind)
             {
@@ -258,18 +337,18 @@ namespace Pchp.CodeAnalysis.CodeGen
                 case PlanKind.Sequence:
                     foreach (var step in plan.Steps)
                     {
-                        EmitConversionPlan(step);
+                        EmitConversionPlan(step, typeErrorMessage);
                     }
                     return plan.To;
 
                 case PlanKind.NullCheck:
-                    return EmitNullCheckPlan(plan);
+                    return EmitNullCheckPlan(plan, typeErrorMessage);
 
                 case PlanKind.TypeCheck:
-                    return EmitTypeCheckPlan(plan);
+                    return EmitTypeCheckPlan(plan, typeErrorMessage);
 
                 case PlanKind.UnionDispatch:
-                    return EmitUnionPlan(plan);
+                    return EmitUnionPlan(plan, typeErrorMessage);
 
                 default:
                     throw this.NotImplementedException($"Conversion from '{plan.From}' to '{plan.To}'");
@@ -281,7 +360,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Template: tmp = STACK; tmp is null ? (tmp | default) : plan(tmp)
         /// </summary>
-        TypeSymbol EmitNullCheckPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan)
+        TypeSymbol EmitNullCheckPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, string typeErrorMessage)
         {
             var from = plan.From;
             var tmp = GetTemporaryLocal(from);
@@ -313,7 +392,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             // not null:
             _il.EmitLocalLoad(tmp);
-            EmitConversionPlan(plan.Steps[0]);
+            EmitConversionPlan(plan.Steps[0], typeErrorMessage);
             _il.EmitBranch(ILOpCode.Br, endLbl);
             _il.AdjustStack(-1);
 
@@ -340,7 +419,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// Template: tmp = STACK; (tmp.TypeCode == A || tmp.TypeCode == B ...) ? tmp : plan(tmp)
         /// The <c>PhpTypeCode</c> values are read from the runtime's metadata.
         /// </summary>
-        TypeSymbol EmitTypeCheckPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan)
+        TypeSymbol EmitTypeCheckPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, string typeErrorMessage)
         {
             Debug.Assert(plan.From == CoreTypes.PhpValue && plan.To == CoreTypes.PhpValue);
 
@@ -369,7 +448,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             // other types:
             _il.EmitLocalLoad(tmp);
-            EmitConversionPlan(plan.Steps[0]);
+            EmitConversionPlan(plan.Steps[0], typeErrorMessage);
             _il.EmitBranch(ILOpCode.Br, endLbl);
             _il.AdjustStack(-1);
 
@@ -386,14 +465,18 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Template:
         /// v = STACK;
-        /// if (TryStrictToA(v, out a)) result = a; else if ... else if (TryCoerceToX(v, out x)) result = x; else throw UnionTypeError(v, "A|B");
+        /// if (TryStrictToA(v, out a)) result = a; else if ... else if (TryCoerceToX(v, out x)) result = x; else throw DeclaredTypeError(v, "... must be of type A|X, {0} given");
+        /// A single <c>Try*</c> step (<see cref="ConversionResolver{TType, TMethod}.WithTypeError"/>) may convert from and to any type.
         /// </summary>
-        TypeSymbol EmitUnionPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan)
+        TypeSymbol EmitUnionPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, string typeErrorMessage)
         {
-            Debug.Assert(plan.From == CoreTypes.PhpValue);
+            if (plan.Steps.Length == 1)
+            {
+                return EmitTryPlan(plan, typeErrorMessage);
+            }
 
-            var v = GetTemporaryLocal(CoreTypes.PhpValue);
-            var result = GetTemporaryLocal(CoreTypes.PhpValue);
+            var v = GetTemporaryLocal(plan.From);
+            var result = GetTemporaryLocal(plan.To);
             _il.EmitLocalStore(v);
 
             var endLbl = new object();
@@ -410,7 +493,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 EmitCall(ILOpCode.Call, step.Method);
                 _il.EmitBranch(ILOpCode.Brfalse, nextLbl);
 
-                // result = (PhpValue)member
+                // result = (T)member
                 _il.EmitLocalLoad(member);
                 EmitConversionPlan(step.Steps[0]);
                 _il.EmitLocalStore(result);
@@ -420,11 +503,8 @@ namespace Pchp.CodeAnalysis.CodeGen
                 ReturnTemporaryLocal(member);
             }
 
-            // throw UnionTypeError(v, "int|string")
-            _il.EmitLocalLoad(v);
-            _il.EmitStringConstant(plan.TypeName);
-            EmitCall(ILOpCode.Call, plan.Method);
-            _il.EmitThrow(false);
+            // throw DeclaredTypeError((PhpValue)v, "must be of type int|string, {0} given")
+            EmitThrowTypeError(plan, v, typeErrorMessage);
 
             _il.MarkLabel(endLbl);
             _il.EmitLocalLoad(result);
@@ -432,7 +512,55 @@ namespace Pchp.CodeAnalysis.CodeGen
             ReturnTemporaryLocal(v);
             ReturnTemporaryLocal(result);
 
-            return CoreTypes.PhpValue;
+            return plan.To;
+        }
+
+        /// <summary>
+        /// Template (one step):
+        /// v = STACK;
+        /// if (!TryX(v, [ctx,] out x)) throw DeclaredTypeError((PhpValue)v, "f(): Argument #1 ($x) must be of type int, {0} given");
+        /// back(x)
+        /// </summary>
+        TypeSymbol EmitTryPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, string typeErrorMessage)
+        {
+            var step = plan.Steps[0];
+            var v = GetTemporaryLocal(plan.From);
+            var member = GetTemporaryLocal(step.To);
+            var okLbl = new object();
+
+            _il.EmitLocalStore(v);
+
+            // if (Try(v, [ctx,] out member)) goto ok;
+            _il.EmitLocalLoad(v);
+            if (step.TakesContext) EmitLoadContext();
+            _il.EmitLocalAddress(member);
+            EmitCall(ILOpCode.Call, step.Method);
+            _il.EmitBranch(ILOpCode.Brtrue, okLbl);
+
+            EmitThrowTypeError(plan, v, typeErrorMessage);
+
+            // ok: back(member)
+            _il.MarkLabel(okLbl);
+            _il.EmitLocalLoad(member);
+            EmitConversionPlan(step.Steps[0]);
+
+            ReturnTemporaryLocal(v);
+            ReturnTemporaryLocal(member);
+
+            return plan.To;
+        }
+
+        /// <summary>throw DeclaredTypeError((PhpValue)v, message);</summary>
+        void EmitThrowTypeError(ConversionPlan<TypeSymbol, MethodSymbol> plan, Microsoft.CodeAnalysis.CodeGen.LocalDefinition v, string typeErrorMessage)
+        {
+            _il.EmitLocalLoad(v);
+            if (plan.From != CoreTypes.PhpValue)
+            {
+                EmitConvertToPhpValue(plan.From, 0);
+            }
+            _il.EmitStringConstant(typeErrorMessage ?? TypeErrorMessages.Plain(plan.TypeName));
+            EmitCall(ILOpCode.Call, plan.Method);
+            _il.EmitThrow(false);
         }
 
         #endregion

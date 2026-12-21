@@ -240,6 +240,49 @@ namespace Peachpie.Runtime.Tests
             Assert.AreEqual("Identity", PlanText(Resolve(phpvalue, new TargetType<Type>(phpvalue, false, new[] { typeof(long), typeof(string) }), ConversionMode.Cast)));
         }
 
+        [TestMethod]
+        public void TypeErrorForms()
+        {
+            var phpvalue = typeof(PhpValue);
+            var facts = RuntimeTypeFacts.Instance;
+            ConversionPlan<Type, MethodInfo> Checked(Type from, TargetType<Type> to, ConversionMode mode, Version language = null) =>
+                ConversionResolver<Type, MethodInfo>.WithTypeError(Resolve(from, to, mode, language), language, facts);
+
+            // a conversion that may fail becomes its Try* counterpart and the error, which the emitter throws with the routine, argument and type
+            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong(PhpValue, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Coerce)));
+            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong_Php7(PhpValue, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Coerce, new Version(7, 4))));
+            Assert.AreEqual("UnionDispatch(Conversions.TryStrictToLong(PhpValue, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Strict)));
+            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong(String, Int64&))", PlanText(Checked(typeof(string), typeof(long), ConversionMode.Coerce)));
+            Assert.AreEqual("NullCheck(UnionDispatch(Conversions.TryCoerceToClass<S>(PhpValue, S&)))", PlanText(Checked(phpvalue, new TargetType<Type>(typeof(S), true), ConversionMode.Coerce)));
+            Assert.AreEqual("UnionDispatch(Conversions.TryStrictToClass<S>(PhpValue, S&))", PlanText(Checked(phpvalue, new TargetType<Type>(typeof(S), false), ConversionMode.Strict)));
+            Assert.AreEqual(
+                "TypeCheck[Long, Null](NullCheck(Sequence(UnionDispatch(Conversions.TryCoerceToLong(PhpValue, Int64&)), PhpValue.op_Implicit(Int64))))",
+                PlanText(Checked(phpvalue, new TargetType<Type>(phpvalue, true, new[] { typeof(long) }), ConversionMode.Coerce)));
+
+            // a union already throws through the error; a cast and a widening do not fail
+            var union = Resolve(phpvalue, new TargetType<Type>(phpvalue, false, new[] { typeof(long), typeof(string) }), ConversionMode.Coerce);
+            Assert.AreSame(union, ConversionResolver<Type, MethodInfo>.WithTypeError(union, null, facts));
+            var cast = Resolve(phpvalue, typeof(long), ConversionMode.Cast);
+            Assert.AreSame(cast, ConversionResolver<Type, MethodInfo>.WithTypeError(cast, null, facts));
+            Assert.AreEqual("NumericIL", PlanText(Checked(typeof(long), typeof(double), ConversionMode.Strict)));
+
+            // type names as PHP prints them
+            string Name(TargetType<Type> to) => ConversionResolver<Type, MethodInfo>.TypeErrorName(to, facts);
+            Assert.AreEqual("int", Name(new TargetType<Type>(typeof(long), true)));
+            Assert.AreEqual("?int", Name(new TargetType<Type>(phpvalue, true, new[] { typeof(long) })));
+            Assert.AreEqual("string|int|null", Name(new TargetType<Type>(phpvalue, true, new[] { typeof(long), typeof(string) })));
+            Assert.AreEqual("int|float", Name(new TargetType<Type>(typeof(PhpNumber), false)));
+            Assert.AreEqual("?array", Name(new TargetType<Type>(typeof(PhpArray), true)));
+            Assert.AreEqual("string", Name(new TargetType<Type>(typeof(PhpString), false)));
+
+            // messages
+            Assert.AreEqual("A::m(): Argument #2 ($x) must be of type ?int, {0} given", TypeErrorMessages.For(TypeErrorSite.ForArgument("A::m", 2, "x"), "?int"));
+            Assert.AreEqual("f(): Return value must be of type int, {0} returned", TypeErrorMessages.For(TypeErrorSite.ForReturn("f"), "int"));
+            Assert.AreEqual("must be of type int, {0} given", TypeErrorMessages.Plain("int"));
+            Assert.AreEqual("{closure}(): Argument #1 ($x) must be of type int, true given",
+                Conversions.DeclaredTypeError(PhpValue.True, TypeErrorMessages.For(TypeErrorSite.ForArgument("{closure}", 1, "x"), "int")).Message);
+        }
+
         /// <summary>Type facts with extra conversion methods, to test the resolver's rules on a method set that is not the real one.</summary>
         sealed class ExtraFacts : ITypeFacts<Type, MethodInfo>
         {
@@ -255,6 +298,7 @@ namespace Peachpie.Runtime.Tests
             public MethodInfo MakeGeneric(MethodInfo definition, Type typeArgument) => RuntimeTypeFacts.Instance.MakeGeneric(definition, typeArgument);
             public IReadOnlyList<ConversionMethod<Type, MethodInfo>> Operators(Type type) => RuntimeTypeFacts.Instance.Operators(type);
             public string PhpTypeName(Type type) => RuntimeTypeFacts.Instance.PhpTypeName(type);
+            public string MethodName(MethodInfo method) => RuntimeTypeFacts.Instance.MethodName(method);
         }
 
         static ConversionMethod<Type, MethodInfo> Variant(string name, string min, string max) =>
