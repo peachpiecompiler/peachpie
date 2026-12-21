@@ -359,7 +359,7 @@ namespace Peachpie.DiagnosticTests
             return isCorrect;
         }
 
-        private static PhpCompilation CreateEmptyCompilation()
+        internal static PhpCompilation CreateEmptyCompilation()
         {
             var compilation = PhpCompilation.Create("project",
                 references: MetadataReferences().Select((string path) => MetadataReference.CreateFromFile(path)),
