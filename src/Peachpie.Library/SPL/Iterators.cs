@@ -1234,6 +1234,11 @@ namespace Pchp.Library.Spl
 
         public virtual void __construct(Iterator iterator, int flags = CALL_TOSTRING)
         {
+            if (iterator == null)
+            {
+                throw PhpException.TypeErrorException("CachingIterator::__construct(): Argument #1 ($iterator) must be of type Iterator, null given");
+            }
+
             base.__construct(iterator);
 
             if (!ValidateFlags(flags))

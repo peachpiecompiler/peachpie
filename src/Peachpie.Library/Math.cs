@@ -1191,12 +1191,15 @@ namespace Pchp.Library
         /// <summary>
         /// Find highest value.
         /// </summary>
-        public static PhpValue max(PhpArray values) => FindExtreme(values.Values, true);
+        public static PhpValue max(PhpArray values) => FindExtreme((values ?? throw ExtremeTypeError(nameof(max))).Values, true);
 
         /// <summary>
         /// Find lowest value.
         /// </summary>
-        public static PhpValue min(PhpArray values) => FindExtreme(values.Values, false);
+        public static PhpValue min(PhpArray values) => FindExtreme((values ?? throw ExtremeTypeError(nameof(min))).Values, false);
+
+        /// <summary>PHP 8 <c>TypeError</c> of <c>max()</c>/<c>min()</c> with a single <c>null</c> argument.</summary>
+        static Exception ExtremeTypeError(string function) => PhpException.TypeErrorException(function + "(): Argument #1 ($value) must be of type array, null given");
 
         /// <summary>
         /// Find highest value.
