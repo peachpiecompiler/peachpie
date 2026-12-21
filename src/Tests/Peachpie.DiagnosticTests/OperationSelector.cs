@@ -27,6 +27,12 @@ namespace Peachpie.DiagnosticTests
             return visitor._result;
         }
 
+        protected override VoidStruct VisitRoutineCall(BoundRoutineCall x)
+        {
+            _result.Add(x);
+            return base.VisitRoutineCall(x);
+        }
+
         public override VoidStruct VisitCopyValue(BoundCopyValue x)
         {
             _result.Add(x);

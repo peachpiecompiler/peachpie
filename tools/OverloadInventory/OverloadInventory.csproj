@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Lists every routine visible to PHP code that has more than one CLR overload
+    (library functions and methods of library/runtime PHP classes).
+    Reporting tool for the overload-ranking work (stage 4b); not part of the build or the tests.
+    Usage: dotnet run -f net6.0, with the output file as the only argument (default overloads.md)
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Peachpie.Runtime\Peachpie.Runtime.csproj" />
+    <ProjectReference Include="..\..\src\Peachpie.Library\Peachpie.Library.csproj" />
+    <ProjectReference Include="..\..\src\Peachpie.Library.Graphics\Peachpie.Library.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\Peachpie.Library.MsSql\Peachpie.Library.MsSql.csproj" />
+    <ProjectReference Include="..\..\src\Peachpie.Library.MySql\Peachpie.Library.MySql.csproj" />
+    <ProjectReference Include="..\..\src\Peachpie.Library.Network\Peachpie.Library.Network.csproj" />
+    <ProjectReference Include="..\..\src\Peachpie.Library.Scripting\Peachpie.Library.Scripting.csproj" />
+    <ProjectReference Include="..\..\src\Peachpie.Library.XmlDom\Peachpie.Library.XmlDom.csproj" />
+    <ProjectReference Include="..\..\src\PDO\Peachpie.Library.PDO\Peachpie.Library.PDO.csproj" />
+    <ProjectReference Include="..\..\src\PDO\Peachpie.Library.PDO.Firebird\Peachpie.Library.PDO.Firebird.csproj" />
+    <ProjectReference Include="..\..\src\PDO\Peachpie.Library.PDO.MySQL\Peachpie.Library.PDO.MySQL.csproj" />
+    <ProjectReference Include="..\..\src\PDO\Peachpie.Library.PDO.PgSQL\Peachpie.Library.PDO.PgSQL.csproj" />
+    <ProjectReference Include="..\..\src\PDO\Peachpie.Library.PDO.Sqlite\Peachpie.Library.PDO.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\PDO\Peachpie.Library.PDO.SqlSrv\Peachpie.Library.PDO.SqlSrv.csproj" />
+  </ItemGroup>
+
+</Project>
