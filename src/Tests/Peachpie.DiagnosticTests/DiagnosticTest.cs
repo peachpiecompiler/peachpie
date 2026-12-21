@@ -32,6 +32,7 @@ namespace Peachpie.DiagnosticTests
         private static readonly Regex RoutinePropertiesRegex = new Regex(@"/\*{version:([0-9]+)}\*/");
         private static readonly Regex ParameterPropertiesRegex = new Regex(@"/\*{skipPass:([01])}\*/");
         private static readonly Regex OperationPropertiesRegex = new Regex(@"/\*{skipCopy:([01])}\*/");
+        private static readonly Regex OverloadRegex = new Regex(@"/\*{overload:([^}]*)}\*/");
 
         /// <summary>
         /// Init test class.
@@ -99,6 +100,19 @@ namespace Peachpie.DiagnosticTests
                     .ToArray();
 
                 isCorrect &= CheckOperationProperties(syntaxTree, interestingOps, expectedOpProps);
+            }
+
+            // Gather and check the overload chosen at compile time if there are any annotations
+            var expectedOverloads = OverloadRegex.Matches(code);
+            if (expectedOverloads.Count > 0)
+            {
+                var calls = compilation.UserDeclaredRoutines
+                    .OfType<SourceRoutineSymbol>()
+                    .SelectMany(r => OperationSelector.Select(r))
+                    .OfType<BoundRoutineCall>()
+                    .ToArray();
+
+                isCorrect &= CheckOverloads(syntaxTree, calls, expectedOverloads);
             }
 
             Assert.True(isCorrect);
@@ -357,6 +371,70 @@ namespace Peachpie.DiagnosticTests
             }
 
             return isCorrect;
+        }
+
+        /// <summary>
+        /// Checks <c>/*{overload:...}*/</c> written right after a call: the CLR overload the compiler calls directly,
+        /// as <c>name(T1, T2=)</c> over the PHP parameters, or <c>runtime</c> when the choice is left to the runtime binder.
+        /// </summary>
+        private bool CheckOverloads(PhpSyntaxTree syntaxTree, IEnumerable<BoundRoutineCall> calls, MatchCollection expected)
+        {
+            var byEnd = new Dictionary<int, BoundRoutineCall>();
+            foreach (var c in calls)
+            {
+                if (c.PhpSyntax != null) byEnd[c.PhpSyntax.Span.End] = c;
+            }
+
+            bool isCorrect = true;
+            foreach (Match match in expected)
+            {
+                var linePos = GetLinePosition(syntaxTree.GetLineSpan(match.GetTextSpan()));
+                var expectedSig = match.Groups[1].Value;
+
+                if (!byEnd.TryGetValue(match.Index, out var call))
+                {
+                    _output.WriteLine($"No call ends at the overload annotation on {linePos.Line},{linePos.Character}");
+                    isCorrect = false;
+                    continue;
+                }
+
+                var m = call.TargetMethod;
+                string actualSig;
+                if (m is AmbiguousMethodSymbol || m == null || !m.IsValidMethod())
+                {
+                    actualSig = "runtime";
+                }
+                else
+                {
+                    var ps = m.Parameters.Where(p => !p.IsImplicitlyDeclared).Select(p =>
+                        (p.IsParams ? "params " : "") + (p.RefKind != RefKind.None ? "ref " : "") + OverloadTypeName(p.Type) + (p.IsOptional ? "=" : ""));
+                    actualSig = m.Name + "(" + string.Join(", ", ps) + ")";
+                }
+
+                if (actualSig != expectedSig)
+                {
+                    _output.WriteLine($"Overload {actualSig} instead of {expectedSig} on {linePos.Line},{linePos.Character}");
+                    isCorrect = false;
+                }
+            }
+
+            return isCorrect;
+        }
+
+        static string OverloadTypeName(TypeSymbol t)
+        {
+            if (t is ArrayTypeSymbol arr) return OverloadTypeName(arr.ElementType) + "[]";
+            switch (t.SpecialType)
+            {
+                case SpecialType.System_Int64: return "long";
+                case SpecialType.System_Int32: return "int";
+                case SpecialType.System_Double: return "double";
+                case SpecialType.System_Boolean: return "bool";
+                case SpecialType.System_String: return "string";
+                case SpecialType.System_Object: return "object";
+                case SpecialType.System_Byte: return "Byte";
+            }
+            return t.Name;
         }
 
         private static PhpCompilation CreateEmptyCompilation()
