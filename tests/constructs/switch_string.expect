@@ -1,0 +1,17 @@
+1:2:3:4:5:6:7:8:-1:-1:
+0:1:0:3:3:3:3:5:5:5:6:7:-1:
+AB:A
+B:B
+CX:C
+DCX:none
+A:1
+B:2
+C:3
+D:4
+A:0
+B:1
+D:2
+none:3
+empty:empty:A:none:
+A:empty:empty:empty:A:none:
+A:B:C:none:
