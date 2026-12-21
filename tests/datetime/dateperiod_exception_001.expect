@@ -1,0 +1,11 @@
+caught DateMalformedPeriodStringException
+caught as DateException: DateMalformedPeriodStringException
+caught as Exception: DateMalformedPeriodStringException
+instanceof Exception: true
+instanceof DateException: true
+instanceof Error: false
+message: DatePeriod::__construct(): Recurrence count must be greater or equal to 1 and lower than 2147483640
+code: 0
+parent of DateMalformedPeriodStringException: DateException
+parent of DateException: Exception
+DateMalformedPeriodStringException custom 5
