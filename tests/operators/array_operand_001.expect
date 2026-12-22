@@ -1,0 +1,73 @@
+array, int: $a + $b: TypeError: Unsupported operand types: array + int
+array, int: $a += $b: TypeError: Unsupported operand types: array + int
+int, array: $a + $b: TypeError: Unsupported operand types: int + array
+int, array: $a += $b: TypeError: Unsupported operand types: int + array
+array, array: $a + $b: array array (
+  0 => 5,
+)
+array, array: $a += $b: array array (
+  0 => 5,
+)
+array, int: $a - $b: TypeError: Unsupported operand types: array - int
+array, int: $a -= $b: TypeError: Unsupported operand types: array - int
+int, array: $a - $b: TypeError: Unsupported operand types: int - array
+int, array: $a -= $b: TypeError: Unsupported operand types: int - array
+array, array: $a - $b: TypeError: Unsupported operand types: array - array
+array, array: $a -= $b: TypeError: Unsupported operand types: array - array
+array, int: $a * $b: TypeError: Unsupported operand types: array * int
+array, int: $a *= $b: TypeError: Unsupported operand types: array * int
+int, array: $a * $b: TypeError: Unsupported operand types: int * array
+int, array: $a *= $b: TypeError: Unsupported operand types: int * array
+array, array: $a * $b: TypeError: Unsupported operand types: array * array
+array, array: $a *= $b: TypeError: Unsupported operand types: array * array
+array, int: $a / $b: TypeError: Unsupported operand types: array / int
+array, int: $a /= $b: TypeError: Unsupported operand types: array / int
+int, array: $a / $b: TypeError: Unsupported operand types: int / array
+int, array: $a /= $b: TypeError: Unsupported operand types: int / array
+array, array: $a / $b: TypeError: Unsupported operand types: array / array
+array, array: $a /= $b: TypeError: Unsupported operand types: array / array
+array, int: $a % $b: TypeError: Unsupported operand types: array % int
+array, int: $a %= $b: TypeError: Unsupported operand types: array % int
+int, array: $a % $b: TypeError: Unsupported operand types: int % array
+int, array: $a %= $b: TypeError: Unsupported operand types: int % array
+array, array: $a % $b: TypeError: Unsupported operand types: array % array
+array, array: $a %= $b: TypeError: Unsupported operand types: array % array
+array, int: $a ** $b: TypeError: Unsupported operand types: array ** int
+array, int: $a **= $b: TypeError: Unsupported operand types: array ** int
+int, array: $a ** $b: TypeError: Unsupported operand types: int ** array
+int, array: $a **= $b: TypeError: Unsupported operand types: int ** array
+array, array: $a ** $b: TypeError: Unsupported operand types: array ** array
+array, array: $a **= $b: TypeError: Unsupported operand types: array ** array
+array, int: $a << $b: TypeError: Unsupported operand types: array << int
+array, int: $a <<= $b: TypeError: Unsupported operand types: array << int
+int, array: $a << $b: TypeError: Unsupported operand types: int << array
+int, array: $a <<= $b: TypeError: Unsupported operand types: int << array
+array, array: $a << $b: TypeError: Unsupported operand types: array << array
+array, array: $a <<= $b: TypeError: Unsupported operand types: array << array
+array, int: $a >> $b: TypeError: Unsupported operand types: array >> int
+array, int: $a >>= $b: TypeError: Unsupported operand types: array >> int
+int, array: $a >> $b: TypeError: Unsupported operand types: int >> array
+int, array: $a >>= $b: TypeError: Unsupported operand types: int >> array
+array, array: $a >> $b: TypeError: Unsupported operand types: array >> array
+array, array: $a >>= $b: TypeError: Unsupported operand types: array >> array
+array, int: $a & $b: TypeError: Unsupported operand types: array & int
+array, int: $a &= $b: TypeError: Unsupported operand types: array & int
+int, array: $a & $b: TypeError: Unsupported operand types: int & array
+int, array: $a &= $b: TypeError: Unsupported operand types: int & array
+array, array: $a & $b: TypeError: Unsupported operand types: array & array
+array, array: $a &= $b: TypeError: Unsupported operand types: array & array
+array, int: $a | $b: TypeError: Unsupported operand types: array | int
+array, int: $a |= $b: TypeError: Unsupported operand types: array | int
+int, array: $a | $b: TypeError: Unsupported operand types: int | array
+int, array: $a |= $b: TypeError: Unsupported operand types: int | array
+array, array: $a | $b: TypeError: Unsupported operand types: array | array
+array, array: $a |= $b: TypeError: Unsupported operand types: array | array
+array, int: $a ^ $b: TypeError: Unsupported operand types: array ^ int
+array, int: $a ^= $b: TypeError: Unsupported operand types: array ^ int
+int, array: $a ^ $b: TypeError: Unsupported operand types: int ^ array
+int, array: $a ^= $b: TypeError: Unsupported operand types: int ^ array
+array, array: $a ^ $b: TypeError: Unsupported operand types: array ^ array
+array, array: $a ^= $b: TypeError: Unsupported operand types: array ^ array
+-array: TypeError: Unsupported operand types: array * int
++array: TypeError: Unsupported operand types: array * int
+~array: TypeError: Cannot perform bitwise not on array

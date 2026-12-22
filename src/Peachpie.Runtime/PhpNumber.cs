@@ -829,9 +829,7 @@ namespace Pchp.Core
             PhpNumber ynumber;
             if ((y.ToNumber(out ynumber) & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
-                //PhpException.UnsupportedOperandTypes();
-                //return 0.0;
-                throw new ArgumentException();
+                throw Operators.UnsupportedOperandTypes(x, "/", y);
             }
 
             //

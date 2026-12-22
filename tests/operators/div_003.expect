@@ -1,0 +1,4 @@
+string / array: TypeError: Unsupported operand types: string / array
+bool / array: TypeError: Unsupported operand types: bool / array
+string / int: double 2.5
+bool / int: double 0.5
