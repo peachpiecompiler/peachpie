@@ -22,7 +22,7 @@ On a machine with little memory, add `-m:1 -nodeReuse:false -p:UseSharedCompilat
 The output ends with the totals, for example:
 
 ```
-Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 9 s - Peachpie.DiagnosticTests.dll (net6.0)
+Passed!  - Failed:     0, Passed:    54, Skipped:     0, Total:    54, Duration: 1 s - Peachpie.DiagnosticTests.dll (net6.0)
 ```
 
 The test assemblies are built to `src/Tests/<project>/bin/Debug/net6.0/`.
