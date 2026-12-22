@@ -889,7 +889,7 @@ namespace Pchp.CodeAnalysis.Semantics
                     // Template: <param> = convert(<param>)
                     valueplace.EmitStorePrepare(cg.Builder);
                     valueplace.EmitLoad(cg.Builder);
-                    cg.EmitConvert(cg.CoreTypes.PhpValue, 0, target, cg.GetParameterCheckConversionMode());
+                    cg.EmitConvert(cg.CoreTypes.PhpValue, 0, target, cg.GetParameterCheckConversionMode(), cg.GetArgumentTypeErrorSite(srcparam));
                     valueplace.EmitStore(cg.Builder);
                 }
             }

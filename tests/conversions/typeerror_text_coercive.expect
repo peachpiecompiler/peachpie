@@ -1,0 +1,22 @@
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, array given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, array given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, ArrayObject given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, ArrayObject given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, resource given
+TypeError: NS\f(): Argument #1 ($x) must be of type ?int, resource given
+TypeError: NS\g(): Argument #1 ($x) must be of type string|int, null given
+TypeError: NS\g(): Argument #1 ($x) must be of type string|int, null given
+TypeError: NS\h(): Argument #5 ($e) must be of type array, string given
+TypeError: NS\h(): Argument #5 ($e) must be of type array, string given
+TypeError: NS\h(): Argument #6 ($o) must be of type ?stdClass, int given
+TypeError: NS\h(): Argument #6 ($o) must be of type ?stdClass, int given
+TypeError: NS\h(): Argument #6 ($o) must be of type ?stdClass, ArrayObject given
+TypeError: NS\h(): Argument #6 ($o) must be of type ?stdClass, ArrayObject given
+TypeError: NS\h(): Argument #8 ($p) must be of type ?object, int given
+TypeError: NS\h(): Argument #8 ($p) must be of type ?object, int given
+direct:
+TypeError: NS\g(): Argument #1 ($x) must be of type string|int, null given
+return:
+TypeError: NS\rn(): Return value must be of type ?array, string returned
+TypeError: NS\rc(): Return value must be of type stdClass, array returned
+methods:

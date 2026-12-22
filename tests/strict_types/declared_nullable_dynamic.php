@@ -9,7 +9,7 @@ function show_value($x) {
     if ($x === null) return "NULL";
     return gettype($x);
 }
-// which value made it throw; the message wording is #1213 (PHP 8 says "true given", PeachPie "bool given")
+// which value made it throw; PHP 7.4 says "bool given" where PHP 8 says "true given" or "false given" (7.x wording: #1230), so both are read as "bool"
 function message($e) { return get_class($e) . (preg_match('/, (\S+) (given|returned)/', $e->getMessage(), $m) ? " (" . strtr($m[1], ["true" => "bool", "false" => "bool"]) . ")" : ""); }
 
 function f_nint(?int $x) { echo show_value($x), "\n"; }

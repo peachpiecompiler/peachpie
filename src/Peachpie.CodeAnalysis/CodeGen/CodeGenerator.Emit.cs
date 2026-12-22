@@ -2770,7 +2770,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 else
                 {
                     var mode = GetArgumentConversionMode(targetp);
-                    EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull);
+                    EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: GetArgumentTypeErrorSite(targetp));
                 }
             }
             else
@@ -2818,7 +2818,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 _il.EmitOpCode(ILOpCode.Ldelem);
                 EmitSymbolToken(arr_element, null);
                 var mode = GetArgumentConversionMode(targetp);
-                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode);
+                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, GetArgumentTypeErrorSite(targetp));
             }
             else
             {

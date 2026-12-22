@@ -104,6 +104,8 @@ namespace Pchp.Core.Dynamic
 
         public MethodInfo MakeGeneric(MethodInfo definition, Type typeArgument) => definition.MakeGenericMethod(typeArgument);
 
+        public string MethodName(MethodInfo method) => method.Name;
+
         public string PhpTypeName(Type type) => Classify(type) switch
         {
             PhpKind.Boolean => PhpVariable.TypeNameBool,

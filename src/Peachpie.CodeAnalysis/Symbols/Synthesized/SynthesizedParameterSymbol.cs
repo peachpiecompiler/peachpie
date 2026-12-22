@@ -36,6 +36,11 @@ namespace Pchp.CodeAnalysis.Symbols
         /// </summary>
         internal string PhpDeclaredTypeName { get; private set; }
 
+        /// <summary>
+        /// The PHP parameter this one copies (an overload, a CLR constructor or a trait method calling the PHP routine), or <c>null</c>.
+        /// </summary>
+        internal SourceParameterSymbol SourceParameter { get; private set; }
+
         public SynthesizedParameterSymbol(
             MethodSymbol container,
             TypeSymbol type,
@@ -106,6 +111,12 @@ namespace Pchp.CodeAnalysis.Symbols
                 {
                     SourceParameterSymbol sp => sp.PhpDeclaredTypeName,
                     SynthesizedParameterSymbol syn => syn.PhpDeclaredTypeName,
+                    _ => null,
+                },
+                SourceParameter = p.OriginalDefinition switch
+                {
+                    SourceParameterSymbol sp => sp,
+                    SynthesizedParameterSymbol syn => syn.SourceParameter,
                     _ => null,
                 },
             };

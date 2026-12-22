@@ -767,7 +767,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Emits conversion of the value on the stack to a declared PHP type, in the given mode.
         /// </summary>
-        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TargetType<TypeSymbol> to, ConversionMode mode)
+        /// <param name="site">An argument or a return value of a routine, named by the <c>TypeError</c> of a failed conversion.</param>
+        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite? site = null)
         {
             Contract.ThrowIfNull(from);
 
@@ -779,7 +780,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             from = EmitSpecialize(from, fromHint);
 
-            if (!TryEmitConversionPlan(from, to, mode, explicitCast: false))
+            if (!TryEmitConversionPlan(from, to, mode, explicitCast: false, site))
             {
                 EmitConvert(from, 0, to.Clr, LegacyKindOf(mode), useResolver: false);
             }
@@ -788,7 +789,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Emits expression and converts it to a declared PHP type, in the given mode.
         /// </summary>
-        public void EmitConvert(BoundExpression expr, TargetType<TypeSymbol> target, ConversionMode mode, bool notNull = false)
+        /// <param name="site">An argument or a return value of a routine, named by the <c>TypeError</c> of a failed conversion.</param>
+        public void EmitConvert(BoundExpression expr, TargetType<TypeSymbol> target, ConversionMode mode, bool notNull = false, TypeErrorSite? site = null)
         {
             Debug.Assert(expr != null);
             var to = target.Clr;
@@ -815,7 +817,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                         ResolveConversion(natural, target, mode).Exists)
                     {
                         var t = value == null ? Emit_PhpValue_Null() : EmitLoadConstant(value, natural);
-                        EmitConvert(t, 0, target, mode);
+                        EmitConvert(t, 0, target, mode, site);
                         return;
                     }
 
@@ -830,13 +832,13 @@ namespace Pchp.CodeAnalysis.CodeGen
                     var type = TryEmitVariableSpecialize(place, expr.TypeRefMask);
                     if (type != null)
                     {
-                        EmitConvert(type, 0, target, mode);
+                        EmitConvert(type, 0, target, mode, site);
                         return;
                     }
                 }
             }
 
-            EmitConvert(expr.Emit(this), expr.TypeRefMask, target, mode);
+            EmitConvert(expr.Emit(this), expr.TypeRefMask, target, mode, site);
         }
 
         /// <summary>CLR type a constant is loaded as before its conversion; <c>PhpValue</c> for <c>null</c>.</summary>

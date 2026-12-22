@@ -11,8 +11,8 @@ function show_value($x) {
     if ($x === null) return "NULL";
     return gettype($x);
 }
-// which value made it throw; the message wording is #1213 (PHP says "true given", PeachPie "bool given")
-function message($e) { return get_class($e) . (preg_match('/, (\S+) (given|returned)/', $e->getMessage(), $m) ? " (" . strtr($m[1], ["true" => "bool", "false" => "bool"]) . ")" : ""); }
+// which value made it throw; the full message is tested in conversions/param_narrow_type
+function message($e) { return get_class($e) . (preg_match('/, (\S+) (given|returned)/', $e->getMessage(), $m) ? " (" . $m[1] . ")" : ""); }
 
 function f_nint(?int $x) { echo show_value($x), "\n"; }
 function f_union(int|string $x) { echo show_value($x), "\n"; }

@@ -20,10 +20,14 @@ namespace Pchp.Core.Dynamic
         public static Expression? TryBuild(Expression value, TargetType<Type> target, ConversionMode mode, Version? language, Expression ctx)
         {
             var plan = ConversionResolver<Type, MethodInfo>.Resolve(value.Type, target, mode, language, RuntimeTypeFacts.Instance);
-            return plan.Exists ? Build(value, plan, ctx) : null;
+            return plan.Exists ? Build(value, plan, ctx, null) : null;
         }
 
-        public static Expression Build(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx)
+        /// <param name="value">The value.</param>
+        /// <param name="plan">The plan.</param>
+        /// <param name="ctx">The context, for plans that take it.</param>
+        /// <param name="typeErrorMessage">Message of the <c>TypeError</c> a <see cref="PlanKind.UnionDispatch"/> throws, or <c>null</c> for the plain one.</param>
+        public static Expression Build(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, string? typeErrorMessage = null)
         {
             switch (plan.Kind)
             {
@@ -40,18 +44,18 @@ namespace Pchp.Core.Dynamic
                 case PlanKind.Sequence:
                     foreach (var step in plan.Steps)
                     {
-                        value = Build(value, step, ctx);
+                        value = Build(value, step, ctx, typeErrorMessage);
                     }
                     return value;
 
                 case PlanKind.NullCheck:
-                    return NullCheck(value, plan, ctx);
+                    return NullCheck(value, plan, ctx, typeErrorMessage);
 
                 case PlanKind.TypeCheck:
-                    return TypeCheck(value, plan, ctx);
+                    return TypeCheck(value, plan, ctx, typeErrorMessage);
 
                 case PlanKind.UnionDispatch:
-                    return Union(value, plan, ctx);
+                    return Union(value, plan, ctx, typeErrorMessage);
 
                 default:
                     throw new ArgumentException($"Conversion from '{plan.From}' to '{plan.To}' does not exist.");
@@ -72,10 +76,10 @@ namespace Pchp.Core.Dynamic
             return Expression.Call(method, args);
         }
 
-        static Expression NullCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx)
+        static Expression NullCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, string? typeErrorMessage)
         {
             var tmp = Expression.Variable(value.Type, "value");
-            var inner = Build(tmp, plan.Steps[0], ctx);
+            var inner = Build(tmp, plan.Steps[0], ctx, typeErrorMessage);
 
             Expression isnull = value.Type == typeof(PhpValue)
                 ? Expression.Property(tmp, nameof(PhpValue.IsNull))
@@ -92,7 +96,7 @@ namespace Pchp.Core.Dynamic
         }
 
         /// <summary>(value.TypeCode == A || value.TypeCode == B ...) ? value : plan(value)</summary>
-        static Expression TypeCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx)
+        static Expression TypeCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, string? typeErrorMessage)
         {
             var tmp = Expression.Variable(typeof(PhpValue), "value");
             var typecode = Expression.Property(tmp, nameof(PhpValue.TypeCode));
@@ -109,15 +113,19 @@ namespace Pchp.Core.Dynamic
 
             return Expression.Block(typeof(PhpValue), new[] { tmp },
                 Expression.Assign(tmp, value),
-                Expression.Condition(pass!, tmp, Build(tmp, plan.Steps[0], ctx), typeof(PhpValue)));
+                Expression.Condition(pass!, tmp, Build(tmp, plan.Steps[0], ctx, typeErrorMessage), typeof(PhpValue)));
         }
 
-        static Expression Union(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx)
+        /// <summary>
+        /// if (TryX(v, [ctx,] out tmp)) return back(tmp); ... throw DeclaredTypeError((PhpValue)v, message);
+        /// A single <c>Try*</c> step (<see cref="ConversionResolver{TType, TMethod}.WithTypeError"/>) may convert from and to any type.
+        /// </summary>
+        static Expression Union(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, string? typeErrorMessage)
         {
-            var v = Expression.Variable(typeof(PhpValue), "value");
-            var end = Expression.Label(typeof(PhpValue), "end");
+            var v = Expression.Variable(plan.From, "value");
+            var end = Expression.Label(plan.To, "end");
             var vars = new List<ParameterExpression> { v };
-            var body = new List<Expression> { Expression.Assign(v, value) };
+            var body = new List<Expression> { Expression.Assign(v, value.Type == plan.From ? value : Expression.Convert(value, plan.From)) };
 
             foreach (var step in plan.Steps)
             {
@@ -130,10 +138,11 @@ namespace Pchp.Core.Dynamic
                     Expression.Return(end, Build(tmp, step.Steps[0], ctx))));
             }
 
-            body.Add(Expression.Throw(Expression.Call(plan.Method!, v, Expression.Constant(plan.TypeName))));
-            body.Add(Expression.Label(end, Expression.Default(typeof(PhpValue))));
+            var message = typeErrorMessage ?? TypeErrorMessages.Plain(plan.TypeName!);
+            body.Add(Expression.Throw(Expression.Call(plan.Method!, ConvertExpression.BindToValue(v), Expression.Constant(message))));
+            body.Add(Expression.Label(end, Expression.Default(plan.To)));
 
-            return Expression.Block(typeof(PhpValue), vars, body);
+            return Expression.Block(plan.To, vars, body);
         }
     }
 }
