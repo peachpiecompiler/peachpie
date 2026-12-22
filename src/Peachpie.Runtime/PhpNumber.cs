@@ -351,6 +351,7 @@ namespace Pchp.Core
             var x_info = x.ToNumber(out var x_number);
             if ((x_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "+", y);
                 throw new NotImplementedException();
             }
 
@@ -365,6 +366,7 @@ namespace Pchp.Core
             var y_info = y.ToNumber(out var y_number);
             if ((y_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "+", y);
                 throw new NotImplementedException();    // TODO: PhpException; return 0
             }
 
@@ -412,6 +414,7 @@ namespace Pchp.Core
             var x_info = x.ToNumber(out var x_number);
             if ((x_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "+", y);
                 throw new ArgumentException();
             }
 
@@ -426,6 +429,7 @@ namespace Pchp.Core
             var x_info = x.ToNumber(out var x_number);
             if ((x_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "+", y);
                 throw new ArgumentException();
             }
 
@@ -441,6 +445,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(x, "+", y);
                 throw new ArgumentException();  // TODO: ErrCode & return 0
             }
 
@@ -457,6 +462,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(x, "+", y);
                 throw new ArgumentException();  // TODO: ErrCode & return 0
             }
 
@@ -500,6 +506,7 @@ namespace Pchp.Core
 
             //PhpException.UnsupportedOperandTypes();
             //return 0;
+            Operators.ThrowIfArrayOperand(x, "+", y);
             throw new ArgumentException();  // TODO: ErrCode & return 0
         }
 
@@ -516,6 +523,7 @@ namespace Pchp.Core
 
             //PhpException.UnsupportedOperandTypes();
             //return 0;
+            Operators.ThrowIfArrayOperand(x, "+", (PhpValue)y);
             throw new ArgumentException();  // TODO: ErrCode & return 0
         }
 
@@ -532,6 +540,7 @@ namespace Pchp.Core
 
             //PhpException.UnsupportedOperandTypes();
             //return 0;
+            Operators.ThrowIfArrayOperand((PhpValue)x, "+", y);
             throw new ArgumentException();  // TODO: ErrCode & return 0
         }
 
@@ -638,6 +647,7 @@ namespace Pchp.Core
             var x_info = x.ToNumber(out x_number);
             if ((x_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "-", ly);
                 throw new ArgumentException(); // return 0
             }
 
@@ -655,6 +665,7 @@ namespace Pchp.Core
             var x_info = x.ToNumber(out x_number);
             if ((x_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "-", dy);
                 throw new ArgumentException();  // return 0
             }
 
@@ -672,6 +683,7 @@ namespace Pchp.Core
             var y_info = y.ToNumber(out y_number);
             if ((y_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(dx, "-", y);
                 throw new ArgumentException();  // return 0
             }
 
@@ -689,6 +701,7 @@ namespace Pchp.Core
             var x_info = x.ToNumber(out x_number);
             if ((x_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "-", y);
                 throw new ArgumentException();  // return 0
             }
 
@@ -706,6 +719,7 @@ namespace Pchp.Core
             var y_info = y.ToNumber(out y_number);
             if ((y_info & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "-", y);
                 throw new NotImplementedException();    // TODO: PhpException; return 0
             }
 
@@ -722,6 +736,7 @@ namespace Pchp.Core
             // converts x and y to numbers:
             if (((x.ToNumber(out xnumber) | y.ToNumber(out ynumber)) & (Convert.NumberInfo.IsPhpArray | Convert.NumberInfo.Unconvertible)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "-", y);
                 throw new ArgumentException();
             }
 
@@ -739,6 +754,7 @@ namespace Pchp.Core
             // converts x and y to numbers:
             if ((y.ToNumber(out ynumber) & (Convert.NumberInfo.IsPhpArray | Convert.NumberInfo.Unconvertible)) != 0)
             {
+                Operators.ThrowIfArrayOperand(lx, "-", y);
                 throw new ArgumentException();
             }
 
@@ -959,6 +975,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(x, "*", y);
                 throw new ArgumentException();
             }
 
@@ -976,6 +993,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(x, "*", y);
                 throw new ArgumentException();
             }
 
@@ -993,6 +1011,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(lx, "*", y);
                 throw new ArgumentException();
             }
 
@@ -1010,6 +1029,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(dx, "*", y);
                 throw new ArgumentException();
             }
 
@@ -1027,6 +1047,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(x, "*", y);
                 throw new ArgumentException();
             }
 
@@ -1044,6 +1065,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(x, "*", ly);
                 throw new ArgumentException();
             }
 
@@ -1061,6 +1083,7 @@ namespace Pchp.Core
             {
                 //PhpException.UnsupportedOperandTypes();
                 //return 0.0;
+                Operators.ThrowIfArrayOperand(x, "*", dy);
                 throw new ArgumentException();
             }
 
@@ -1078,6 +1101,7 @@ namespace Pchp.Core
             PhpNumber xnumber, ynumber;
             if (((x.ToNumber(out xnumber) | y.ToNumber(out ynumber)) & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "**", y);
                 throw new ArgumentException();  // TODO: ErrCode and return 0;
             }
 
@@ -1157,6 +1181,7 @@ namespace Pchp.Core
             PhpNumber ynumber;
             if ((y.ToNumber(out ynumber) & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(lx, "**", y);
                 throw new ArgumentException();  // TODO: ErrCode and return 0.0;
             }
 
@@ -1178,6 +1203,7 @@ namespace Pchp.Core
             PhpNumber ynumber;
             if ((y.ToNumber(out ynumber) & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "**", y);
                 throw new ArgumentException();  // TODO: ErrCode and return 0.0;
             }
 
@@ -1190,6 +1216,7 @@ namespace Pchp.Core
             PhpNumber ynumber;
             if ((y.ToNumber(out ynumber) & (Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray)) != 0)
             {
+                Operators.ThrowIfArrayOperand(dx, "**", y);
                 throw new ArgumentException();  // TODO: ErrCode and return 0.0;
             }
 
@@ -1208,6 +1235,7 @@ namespace Pchp.Core
             var info = x.ToNumber(out nx) | y.ToNumber(out ny);
             if ((info & Convert.NumberInfo.IsPhpArray) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "%", y);
                 throw new ArgumentException();
                 // TODO: Err UnsupportedOperandTypes
             }
@@ -1222,6 +1250,7 @@ namespace Pchp.Core
             var info = x.ToNumber(out nx);
             if ((info & Convert.NumberInfo.IsPhpArray) != 0)
             {
+                Operators.ThrowIfArrayOperand(x, "%", ly);
                 throw new ArgumentException();
                 // TODO: Err UnsupportedOperandTypes
             }
@@ -1236,6 +1265,7 @@ namespace Pchp.Core
             var info = y.ToNumber(out ny);
             if ((info & Convert.NumberInfo.IsPhpArray) != 0)
             {
+                Operators.ThrowIfArrayOperand(lx, "%", y);
                 throw new ArgumentException();
                 // TODO: Err UnsupportedOperandTypes
             }

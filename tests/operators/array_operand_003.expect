@@ -1,0 +1,80 @@
+string + array: TypeError: Unsupported operand types: string + array
+bool + array: TypeError: Unsupported operand types: bool + array
+float + array: TypeError: Unsupported operand types: float + array
+string, bool, float + int: array array (
+  0 => 9,
+  1 => 4,
+  2 => 9.5,
+)
+string - array: TypeError: Unsupported operand types: string - array
+bool - array: TypeError: Unsupported operand types: bool - array
+float - array: TypeError: Unsupported operand types: float - array
+string, bool, float - int: array array (
+  0 => 3,
+  1 => -2,
+  2 => 3.5,
+)
+string * array: TypeError: Unsupported operand types: string * array
+bool * array: TypeError: Unsupported operand types: bool * array
+float * array: TypeError: Unsupported operand types: float * array
+string, bool, float * int: array array (
+  0 => 18,
+  1 => 3,
+  2 => 19.5,
+)
+string % array: TypeError: Unsupported operand types: string % array
+bool % array: TypeError: Unsupported operand types: bool % array
+float % array: TypeError: Unsupported operand types: float % array
+string, bool, float % int: array array (
+  0 => 0,
+  1 => 1,
+  2 => 0,
+)
+string ** array: TypeError: Unsupported operand types: string ** array
+bool ** array: TypeError: Unsupported operand types: bool ** array
+float ** array: TypeError: Unsupported operand types: float ** array
+string, bool, float ** int: array array (
+  0 => 216,
+  1 => 1,
+  2 => 274.625,
+)
+string << array: TypeError: Unsupported operand types: string << array
+bool << array: TypeError: Unsupported operand types: bool << array
+float << array: TypeError: Unsupported operand types: float << array
+string, bool, float << int: array array (
+  0 => 48,
+  1 => 8,
+  2 => 48,
+)
+string >> array: TypeError: Unsupported operand types: string >> array
+bool >> array: TypeError: Unsupported operand types: bool >> array
+float >> array: TypeError: Unsupported operand types: float >> array
+string, bool, float >> int: array array (
+  0 => 0,
+  1 => 0,
+  2 => 0,
+)
+string & array: TypeError: Unsupported operand types: string & array
+bool & array: TypeError: Unsupported operand types: bool & array
+float & array: TypeError: Unsupported operand types: float & array
+string, bool, float & int: array array (
+  0 => 2,
+  1 => 1,
+  2 => 2,
+)
+string | array: TypeError: Unsupported operand types: string | array
+bool | array: TypeError: Unsupported operand types: bool | array
+float | array: TypeError: Unsupported operand types: float | array
+string, bool, float | int: array array (
+  0 => 7,
+  1 => 3,
+  2 => 7,
+)
+string ^ array: TypeError: Unsupported operand types: string ^ array
+bool ^ array: TypeError: Unsupported operand types: bool ^ array
+float ^ array: TypeError: Unsupported operand types: float ^ array
+string, bool, float ^ int: array array (
+  0 => 5,
+  1 => 2,
+  2 => 5,
+)

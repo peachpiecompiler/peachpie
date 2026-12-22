@@ -1,0 +1,73 @@
+array, int: $a + $b: Error: Unsupported operand types
+array, int: $a += $b: Error: Unsupported operand types
+int, array: $a + $b: Error: Unsupported operand types
+int, array: $a += $b: Error: Unsupported operand types
+array, array: $a + $b: array array (
+  0 => 5,
+)
+array, array: $a += $b: array array (
+  0 => 5,
+)
+array, int: $a - $b: Error: Unsupported operand types
+array, int: $a -= $b: Error: Unsupported operand types
+int, array: $a - $b: Error: Unsupported operand types
+int, array: $a -= $b: Error: Unsupported operand types
+array, array: $a - $b: Error: Unsupported operand types
+array, array: $a -= $b: Error: Unsupported operand types
+array, int: $a * $b: Error: Unsupported operand types
+array, int: $a *= $b: Error: Unsupported operand types
+int, array: $a * $b: Error: Unsupported operand types
+int, array: $a *= $b: Error: Unsupported operand types
+array, array: $a * $b: Error: Unsupported operand types
+array, array: $a *= $b: Error: Unsupported operand types
+array, int: $a / $b: Error: Unsupported operand types
+array, int: $a /= $b: Error: Unsupported operand types
+int, array: $a / $b: Error: Unsupported operand types
+int, array: $a /= $b: Error: Unsupported operand types
+array, array: $a / $b: Error: Unsupported operand types
+array, array: $a /= $b: Error: Unsupported operand types
+array, int: $a % $b: integer 1
+array, int: $a %= $b: integer 1
+int, array: $a % $b: integer 0
+int, array: $a %= $b: integer 0
+array, array: $a % $b: integer 0
+array, array: $a %= $b: integer 0
+array, int: $a ** $b: integer 0
+array, int: $a **= $b: integer 0
+int, array: $a ** $b: integer 1
+int, array: $a **= $b: integer 1
+array, array: $a ** $b: integer 0
+array, array: $a **= $b: integer 0
+array, int: $a << $b: integer 4
+array, int: $a <<= $b: integer 4
+int, array: $a << $b: integer 10
+int, array: $a <<= $b: integer 10
+array, array: $a << $b: integer 2
+array, array: $a <<= $b: integer 2
+array, int: $a >> $b: integer 0
+array, int: $a >>= $b: integer 0
+int, array: $a >> $b: integer 2
+int, array: $a >>= $b: integer 2
+array, array: $a >> $b: integer 0
+array, array: $a >>= $b: integer 0
+array, int: $a & $b: integer 0
+array, int: $a &= $b: integer 0
+int, array: $a & $b: integer 1
+int, array: $a &= $b: integer 1
+array, array: $a & $b: integer 1
+array, array: $a &= $b: integer 1
+array, int: $a | $b: integer 3
+array, int: $a |= $b: integer 3
+int, array: $a | $b: integer 5
+int, array: $a |= $b: integer 5
+array, array: $a | $b: integer 1
+array, array: $a |= $b: integer 1
+array, int: $a ^ $b: integer 3
+array, int: $a ^= $b: integer 3
+int, array: $a ^ $b: integer 4
+int, array: $a ^= $b: integer 4
+array, array: $a ^ $b: integer 0
+array, array: $a ^= $b: integer 0
+-array: Error: Unsupported operand types
++array: Error: Unsupported operand types
+~array: Error: Unsupported operand types

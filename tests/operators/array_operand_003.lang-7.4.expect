@@ -1,0 +1,80 @@
+string + array: Error: Unsupported operand types
+bool + array: Error: Unsupported operand types
+float + array: Error: Unsupported operand types
+string, bool, float + int: array array (
+  0 => 9,
+  1 => 4,
+  2 => 9.5,
+)
+string - array: Error: Unsupported operand types
+bool - array: Error: Unsupported operand types
+float - array: Error: Unsupported operand types
+string, bool, float - int: array array (
+  0 => 3,
+  1 => -2,
+  2 => 3.5,
+)
+string * array: Error: Unsupported operand types
+bool * array: Error: Unsupported operand types
+float * array: Error: Unsupported operand types
+string, bool, float * int: array array (
+  0 => 18,
+  1 => 3,
+  2 => 19.5,
+)
+string % array: integer 0
+bool % array: integer 0
+float % array: integer 0
+string, bool, float % int: array array (
+  0 => 0,
+  1 => 1,
+  2 => 0,
+)
+string ** array: integer 1
+bool ** array: integer 1
+float ** array: integer 1
+string, bool, float ** int: array array (
+  0 => 216,
+  1 => 1,
+  2 => 274.625,
+)
+string << array: integer 10
+bool << array: integer 2
+float << array: integer 10
+string, bool, float << int: array array (
+  0 => 48,
+  1 => 8,
+  2 => 48,
+)
+string >> array: integer 2
+bool >> array: integer 0
+float >> array: integer 2
+string, bool, float >> int: array array (
+  0 => 0,
+  1 => 0,
+  2 => 0,
+)
+string & array: integer 1
+bool & array: integer 1
+float & array: integer 1
+string, bool, float & int: array array (
+  0 => 2,
+  1 => 1,
+  2 => 2,
+)
+string | array: integer 5
+bool | array: integer 1
+float | array: integer 5
+string, bool, float | int: array array (
+  0 => 7,
+  1 => 3,
+  2 => 7,
+)
+string ^ array: integer 4
+bool ^ array: integer 0
+float ^ array: integer 4
+string, bool, float ^ int: array array (
+  0 => 5,
+  1 => 2,
+  2 => 5,
+)

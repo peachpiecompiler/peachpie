@@ -14,7 +14,7 @@ namespace Benchmarks
             else
             {
                 // dotnet run -c Release -- --filter *DeclaredType*
-                BenchmarkSwitcher.FromTypes(new[] { typeof(PhpArrayBenchmark), typeof(DeclaredTypeBenchmark) }).Run(args);
+                BenchmarkSwitcher.FromTypes(new[] { typeof(PhpArrayBenchmark), typeof(DeclaredTypeBenchmark), typeof(OperatorBenchmark) }).Run(args);
             }
 
             //var b = new PhpArrayBenchmark { Index = 47, };

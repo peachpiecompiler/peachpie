@@ -460,6 +460,24 @@ namespace Pchp.CodeAnalysis.Symbols
                 BitwiseAnd_PhpValue_PhpValue = ct.PhpValue.Method(WellKnownMemberNames.BitwiseAndOperatorName, ct.PhpValue, ct.PhpValue);
                 BitwiseXor_PhpValue_PhpValue = ct.PhpValue.Method(WellKnownMemberNames.ExclusiveOrOperatorName, ct.PhpValue, ct.PhpValue);
                 BitwiseNot_PhpValue = ct.PhpValue.Method(WellKnownMemberNames.OnesComplementOperatorName, ct.PhpValue);
+
+                ShiftLeftAsLong_PhpValue_PhpValue = ct.Operators.Method("ShiftLeftAsLong", ct.PhpValue, ct.PhpValue);
+                ShiftRightAsLong_PhpValue_PhpValue = ct.Operators.Method("ShiftRightAsLong", ct.PhpValue, ct.PhpValue);
+                BitAndAsLong_PhpValue_PhpValue = ct.Operators.Method("BitAndAsLong", ct.PhpValue, ct.PhpValue);
+                BitOrAsLong_PhpValue_PhpValue = ct.Operators.Method("BitOrAsLong", ct.PhpValue, ct.PhpValue);
+                BitXorAsLong_PhpValue_PhpValue = ct.Operators.Method("BitXorAsLong", ct.PhpValue, ct.PhpValue);
+                ShiftLeftAsLong_PhpValue_long = ct.Operators.Method("ShiftLeftAsLong", ct.PhpValue, ct.Long);
+                ShiftLeftAsLong_long_PhpValue = ct.Operators.Method("ShiftLeftAsLong", ct.Long, ct.PhpValue);
+                ShiftRightAsLong_PhpValue_long = ct.Operators.Method("ShiftRightAsLong", ct.PhpValue, ct.Long);
+                ShiftRightAsLong_long_PhpValue = ct.Operators.Method("ShiftRightAsLong", ct.Long, ct.PhpValue);
+                BitAndAsLong_PhpValue_long = ct.Operators.Method("BitAndAsLong", ct.PhpValue, ct.Long);
+                BitAndAsLong_long_PhpValue = ct.Operators.Method("BitAndAsLong", ct.Long, ct.PhpValue);
+                BitOrAsLong_PhpValue_long = ct.Operators.Method("BitOrAsLong", ct.PhpValue, ct.Long);
+                BitOrAsLong_long_PhpValue = ct.Operators.Method("BitOrAsLong", ct.Long, ct.PhpValue);
+                BitXorAsLong_PhpValue_long = ct.Operators.Method("BitXorAsLong", ct.PhpValue, ct.Long);
+                BitXorAsLong_long_PhpValue = ct.Operators.Method("BitXorAsLong", ct.Long, ct.PhpValue);
+                UnaryMinus_PhpValue = ct.Operators.Method("UnaryMinus", ct.PhpValue);
+                UnaryPlus_PhpValue = ct.Operators.Method("UnaryPlus", ct.PhpValue);
                 ToReadOnlySpanChar_String = ct.String.CastImplicit(ct.ReadOnlySpan_T);
             }
 
@@ -530,6 +548,9 @@ namespace Pchp.CodeAnalysis.Symbols
 
                 Div_PhpValue_PhpValue, Div_long_PhpValue, Div_double_PhpValue,
                 BitwiseAnd_PhpValue_PhpValue, BitwiseOr_PhpValue_PhpValue, BitwiseXor_PhpValue_PhpValue, BitwiseNot_PhpValue,
+                ShiftLeftAsLong_PhpValue_PhpValue, ShiftRightAsLong_PhpValue_PhpValue, BitAndAsLong_PhpValue_PhpValue, BitOrAsLong_PhpValue_PhpValue, BitXorAsLong_PhpValue_PhpValue,
+                ShiftLeftAsLong_PhpValue_long, ShiftLeftAsLong_long_PhpValue, ShiftRightAsLong_PhpValue_long, ShiftRightAsLong_long_PhpValue, BitAndAsLong_PhpValue_long, BitAndAsLong_long_PhpValue, BitOrAsLong_PhpValue_long, BitOrAsLong_long_PhpValue, BitXorAsLong_PhpValue_long, BitXorAsLong_long_PhpValue,
+                UnaryMinus_PhpValue, UnaryPlus_PhpValue,
                 ToReadOnlySpanChar_String
                 ;
 
