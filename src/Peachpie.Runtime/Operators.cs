@@ -38,7 +38,7 @@ namespace Pchp.Core
             }
 
             //
-            return PhpValue.Create(x.ToLong() & y.ToLong());
+            return PhpValue.Create(LongOperands(x, "&", y, out var ly) & ly);
         }
 
         /// <summary>
@@ -57,7 +57,7 @@ namespace Pchp.Core
             }
 
             //
-            return PhpValue.Create(x.ToLong() | y.ToLong());
+            return PhpValue.Create(LongOperands(x, "|", y, out var ly) | ly);
         }
 
         /// <summary>
@@ -76,7 +76,7 @@ namespace Pchp.Core
             }
 
             //
-            return PhpValue.Create(x.ToLong() ^ y.ToLong());
+            return PhpValue.Create(LongOperands(x, "^", y, out var ly) ^ ly);
         }
 
         static byte[] BitAnd(byte[] bx, byte[] by)
@@ -174,11 +174,48 @@ namespace Pchp.Core
                     }
                     goto default;
 
+                case PhpTypeCode.PhpArray:
+                    throw PhpException.TypeErrorException("Cannot perform bitwise not on array");
+
                 default:
                     // TODO: Err UnsupportedOperandTypes
                     return PhpValue.Null;
             }
         }
+
+        /// <summary>
+        /// Throws <see cref="UnsupportedOperandTypes"/> if <paramref name="x"/> or <paramref name="y"/> is an array (or a reference to one).
+        /// Called on the error path of arithmetic operators only.
+        /// </summary>
+        internal static void ThrowIfArrayOperand(in PhpValue x, string op, in PhpValue y)
+        {
+            if (x.AsArray() != null || y.AsArray() != null)
+            {
+                throw UnsupportedOperandTypes(x, op, y);
+            }
+        }
+
+        /// <summary>
+        /// Converts both operands of a bitwise or shift operator to <see cref="long"/>, as <see cref="PhpValue.ToLong"/> does.
+        /// Throws <see cref="UnsupportedOperandTypes"/> if one of them is an array (php-src <c>zendi_try_get_long</c>).
+        /// </summary>
+        /// <returns>The left operand.</returns>
+        internal static long LongOperands(in PhpValue x, string op, in PhpValue y, out long ly)
+        {
+            if (IsArrayOperand(x) || IsArrayOperand(y))
+            {
+                throw UnsupportedOperandTypes(x, op, y);
+            }
+
+            var lx = x.ToLong();
+            ly = y.ToLong();
+            return lx;
+        }
+
+        /// <summary>The value is an array or a reference to an array.</summary>
+        static bool IsArrayOperand(in PhpValue value) =>
+            value.TypeCode == PhpTypeCode.PhpArray ||
+            (value.TypeCode == PhpTypeCode.Alias && value.Alias.Value.TypeCode == PhpTypeCode.PhpArray);
 
         /// <summary>
         /// PHP 8 <c>TypeError</c> for an operator with an operand of an unsupported type,
@@ -197,6 +234,141 @@ namespace Pchp.Core
             PhpTypeCode.Alias => OperandTypeName(value.Alias.Value),
             _ => PhpVariable.GetDebugType(value),
         };
+
+        #region Bitwise, Shift, unary Plus and Minus on values (compiled code)
+
+        // Used by compiled code when an operand may hold an array (PhpValue); named apart from the PhpValue-returning BitAnd/BitOr/BitXor above;
+        // typed operands (long, double, bool, string) are emitted as raw IL by the compiler.
+        // An array operand throws PHP 8's TypeError "Unsupported operand types" (php-src zend_binop_error).
+
+        /// <summary>Implements <c>&lt;&lt;</c> operator on values converted to <see cref="long"/>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long ShiftLeftAsLong(PhpValue x, PhpValue y) =>
+            x.TypeCode == PhpTypeCode.Long && y.TypeCode == PhpTypeCode.Long
+                ? x.Long << (int)y.Long
+                : LongOperand(x, "<<", y) << (int)LongOperand(y, "<<", x, right: true);
+
+        /// <summary>Implements <c>&lt;&lt;</c> operator on a value and an integer.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long ShiftLeftAsLong(PhpValue x, long y) =>
+            x.TypeCode == PhpTypeCode.Long ? x.Long << (int)y : LongOperand(x, "<<", y) << (int)y;
+
+        /// <summary>Implements <c>&lt;&lt;</c> operator on an integer and a value.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long ShiftLeftAsLong(long x, PhpValue y) =>
+            y.TypeCode == PhpTypeCode.Long ? x << (int)y.Long : x << (int)LongOperand(x, "<<", y);
+
+        /// <summary>Implements <c>&gt;&gt;</c> operator on values converted to <see cref="long"/>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long ShiftRightAsLong(PhpValue x, PhpValue y) =>
+            x.TypeCode == PhpTypeCode.Long && y.TypeCode == PhpTypeCode.Long
+                ? x.Long >> (int)y.Long
+                : LongOperand(x, ">>", y) >> (int)LongOperand(y, ">>", x, right: true);
+
+        /// <summary>Implements <c>&gt;&gt;</c> operator on a value and an integer.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long ShiftRightAsLong(PhpValue x, long y) =>
+            x.TypeCode == PhpTypeCode.Long ? x.Long >> (int)y : LongOperand(x, ">>", y) >> (int)y;
+
+        /// <summary>Implements <c>&gt;&gt;</c> operator on an integer and a value.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long ShiftRightAsLong(long x, PhpValue y) =>
+            y.TypeCode == PhpTypeCode.Long ? x >> (int)y.Long : x >> (int)LongOperand(x, ">>", y);
+
+        /// <summary>Implements <c>&amp;</c> operator on values converted to <see cref="long"/>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitAndAsLong(PhpValue x, PhpValue y) =>
+            x.TypeCode == PhpTypeCode.Long && y.TypeCode == PhpTypeCode.Long
+                ? x.Long & y.Long
+                : LongOperand(x, "&", y) & LongOperand(y, "&", x, right: true);
+
+        /// <summary>Implements <c>&amp;</c> operator on a value and an integer.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitAndAsLong(PhpValue x, long y) =>
+            x.TypeCode == PhpTypeCode.Long ? x.Long & y : LongOperand(x, "&", y) & y;
+
+        /// <summary>Implements <c>&amp;</c> operator on an integer and a value.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitAndAsLong(long x, PhpValue y) =>
+            y.TypeCode == PhpTypeCode.Long ? x & y.Long : x & LongOperand(x, "&", y);
+
+        /// <summary>Implements <c>|</c> operator on values converted to <see cref="long"/>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitOrAsLong(PhpValue x, PhpValue y) =>
+            x.TypeCode == PhpTypeCode.Long && y.TypeCode == PhpTypeCode.Long
+                ? x.Long | y.Long
+                : LongOperand(x, "|", y) | LongOperand(y, "|", x, right: true);
+
+        /// <summary>Implements <c>|</c> operator on a value and an integer.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitOrAsLong(PhpValue x, long y) =>
+            x.TypeCode == PhpTypeCode.Long ? x.Long | y : LongOperand(x, "|", y) | y;
+
+        /// <summary>Implements <c>|</c> operator on an integer and a value.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitOrAsLong(long x, PhpValue y) =>
+            y.TypeCode == PhpTypeCode.Long ? x | y.Long : x | LongOperand(x, "|", y);
+
+        /// <summary>Implements <c>^</c> operator on values converted to <see cref="long"/>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitXorAsLong(PhpValue x, PhpValue y) =>
+            x.TypeCode == PhpTypeCode.Long && y.TypeCode == PhpTypeCode.Long
+                ? x.Long ^ y.Long
+                : LongOperand(x, "^", y) ^ LongOperand(y, "^", x, right: true);
+
+        /// <summary>Implements <c>^</c> operator on a value and an integer.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitXorAsLong(PhpValue x, long y) =>
+            x.TypeCode == PhpTypeCode.Long ? x.Long ^ y : LongOperand(x, "^", y) ^ y;
+
+        /// <summary>Implements <c>^</c> operator on an integer and a value.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long BitXorAsLong(long x, PhpValue y) =>
+            y.TypeCode == PhpTypeCode.Long ? x ^ y.Long : x ^ LongOperand(x, "^", y);
+
+        /// <summary>
+        /// Converts the operand <paramref name="x"/> (not an integer) to <see cref="long"/>, as <see cref="PhpValue.ToLong"/> does;
+        /// TypeError if one of the operands is an array (php-src <c>zendi_try_get_long</c>).
+        /// <paramref name="right"/>: <paramref name="x"/> is the right operand.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static long LongOperand(PhpValue x, string op, PhpValue other, bool right = false)
+        {
+            if (IsArrayOperand(x) || IsArrayOperand(other))
+            {
+                throw right ? UnsupportedOperandTypes(other, op, x) : UnsupportedOperandTypes(x, op, other);
+            }
+
+            return x.ToLong();
+        }
+
+        /// <summary>Converts the left operand <paramref name="x"/> (not an integer) to <see cref="long"/>; TypeError for an array.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static long LongOperand(PhpValue x, string op, long y) =>
+            IsArrayOperand(x) ? throw UnsupportedOperandTypes(x, op, y) : x.ToLong();
+
+        /// <summary>Converts the right operand <paramref name="y"/> (not an integer) to <see cref="long"/>; TypeError for an array.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static long LongOperand(long x, string op, PhpValue y) =>
+            IsArrayOperand(y) ? throw UnsupportedOperandTypes(x, op, y) : y.ToLong();
+
+        /// <summary>Implements unary <c>-</c> operator on a value. PHP compiles <c>-$a</c> as <c>$a * -1</c>.</summary>
+        public static PhpNumber UnaryMinus(PhpValue x) => -NumberOperand(x);
+
+        /// <summary>Implements unary <c>+</c> operator on a value. PHP compiles <c>+$a</c> as <c>$a * 1</c>.</summary>
+        public static PhpNumber UnaryPlus(PhpValue x) => NumberOperand(x);
+
+        static PhpNumber NumberOperand(in PhpValue x)
+        {
+            if ((x.ToNumber(out var number) & Convert.NumberInfo.IsPhpArray) != 0)
+            {
+                throw UnsupportedOperandTypes(x, "*", 1L);
+            }
+
+            return number;
+        }
+
+        #endregion
 
         /// <summary>
         /// Performs division according to PHP semantics.

@@ -72,6 +72,26 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
+        /// Gets value indicating a value of the given type may be an array (or a reference to one):
+        /// its CLR type can hold an array and type analysis does not rule an array out.
+        /// </summary>
+        internal bool CanBeArray(TypeSymbol type, TypeRefMask tmask)
+        {
+            return
+                (type == CoreTypes.PhpValue || type == CoreTypes.PhpAlias || type == CoreTypes.PhpArray) &&
+                (tmask.IsAnyType || tmask.IsRef || tmask.IsVoid || this.TypeRefContext == null || this.TypeRefContext.IsArray(tmask));
+        }
+
+        /// <summary>
+        /// Gets value indicating the expression may evaluate to an array (or a reference to one), see <see cref="CanBeArray(TypeSymbol, TypeRefMask)"/>.
+        /// Type analysis only; used before the expression is emitted.
+        /// </summary>
+        internal bool CanBeArray(TypeRefMask tmask)
+        {
+            return tmask.IsAnyType || tmask.IsRef || tmask.IsVoid || this.TypeRefContext == null || this.TypeRefContext.IsArray(tmask);
+        }
+
+        /// <summary>
         /// Gets value indicating the type can be <c>null</c>.
         /// </summary>
         internal bool CanBeNull(TypeRefMask tmask)

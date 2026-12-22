@@ -1,0 +1,361 @@
+operator +:
+  [5] + int: TypeError: Unsupported operand types: array + int
+  int + [5]: TypeError: Unsupported operand types: int + array
+  [5] + float: TypeError: Unsupported operand types: array + float
+  float + [5]: TypeError: Unsupported operand types: float + array
+  [5] + numeric string: TypeError: Unsupported operand types: array + string
+  numeric string + [5]: TypeError: Unsupported operand types: string + array
+  [5] + null: TypeError: Unsupported operand types: array + null
+  null + [5]: TypeError: Unsupported operand types: null + array
+  [5] + true: TypeError: Unsupported operand types: array + bool
+  true + [5]: TypeError: Unsupported operand types: bool + array
+  [5] + false: TypeError: Unsupported operand types: array + bool
+  false + [5]: TypeError: Unsupported operand types: bool + array
+  reference to array + int: TypeError: Unsupported operand types: array + int
+  typed int + array: TypeError: Unsupported operand types: int + array
+  array + typed int: TypeError: Unsupported operand types: array + int
+  typed float + array: TypeError: Unsupported operand types: float + array
+  typed array + int: TypeError: Unsupported operand types: array + int
+  array += int: TypeError: Unsupported operand types: array + int
+  int += array: TypeError: Unsupported operand types: int + array
+  reference array += int: TypeError: Unsupported operand types: array + int
+  typed int += array: TypeError: Unsupported operand types: int + array
+  succeeds: array array (
+  0 => 9,
+  1 => 7,
+  2 => 9,
+  3 => 9,
+  4 => 9.0,
+  5 => 9,
+  6 => 9,
+  7 => 9,
+)
+operator -:
+  [5] - int: TypeError: Unsupported operand types: array - int
+  int - [5]: TypeError: Unsupported operand types: int - array
+  [5] - float: TypeError: Unsupported operand types: array - float
+  float - [5]: TypeError: Unsupported operand types: float - array
+  [5] - numeric string: TypeError: Unsupported operand types: array - string
+  numeric string - [5]: TypeError: Unsupported operand types: string - array
+  [5] - null: TypeError: Unsupported operand types: array - null
+  null - [5]: TypeError: Unsupported operand types: null - array
+  [5] - true: TypeError: Unsupported operand types: array - bool
+  true - [5]: TypeError: Unsupported operand types: bool - array
+  [5] - false: TypeError: Unsupported operand types: array - bool
+  false - [5]: TypeError: Unsupported operand types: bool - array
+  reference to array - int: TypeError: Unsupported operand types: array - int
+  typed int - array: TypeError: Unsupported operand types: int - array
+  array - typed int: TypeError: Unsupported operand types: array - int
+  typed float - array: TypeError: Unsupported operand types: float - array
+  typed array - int: TypeError: Unsupported operand types: array - int
+  array -= int: TypeError: Unsupported operand types: array - int
+  int -= array: TypeError: Unsupported operand types: int - array
+  reference array -= int: TypeError: Unsupported operand types: array - int
+  typed int -= array: TypeError: Unsupported operand types: int - array
+  succeeds: array array (
+  0 => 3,
+  1 => 5,
+  2 => 3,
+  3 => 3,
+  4 => 3.0,
+  5 => 3,
+  6 => 3,
+  7 => 3,
+)
+operator *:
+  [5] * int: TypeError: Unsupported operand types: array * int
+  int * [5]: TypeError: Unsupported operand types: int * array
+  [5] * float: TypeError: Unsupported operand types: array * float
+  float * [5]: TypeError: Unsupported operand types: float * array
+  [5] * numeric string: TypeError: Unsupported operand types: array * string
+  numeric string * [5]: TypeError: Unsupported operand types: string * array
+  [5] * null: TypeError: Unsupported operand types: array * null
+  null * [5]: TypeError: Unsupported operand types: null * array
+  [5] * true: TypeError: Unsupported operand types: array * bool
+  true * [5]: TypeError: Unsupported operand types: bool * array
+  [5] * false: TypeError: Unsupported operand types: array * bool
+  false * [5]: TypeError: Unsupported operand types: bool * array
+  reference to array * int: TypeError: Unsupported operand types: array * int
+  typed int * array: TypeError: Unsupported operand types: int * array
+  array * typed int: TypeError: Unsupported operand types: array * int
+  typed float * array: TypeError: Unsupported operand types: float * array
+  typed array * int: TypeError: Unsupported operand types: array * int
+  array *= int: TypeError: Unsupported operand types: array * int
+  int *= array: TypeError: Unsupported operand types: int * array
+  reference array *= int: TypeError: Unsupported operand types: array * int
+  typed int *= array: TypeError: Unsupported operand types: int * array
+  succeeds: array array (
+  0 => 18,
+  1 => 6,
+  2 => 18,
+  3 => 18,
+  4 => 18.0,
+  5 => 18,
+  6 => 18,
+  7 => 18,
+)
+operator %:
+  [5] % int: TypeError: Unsupported operand types: array % int
+  int % [5]: TypeError: Unsupported operand types: int % array
+  [5] % float: TypeError: Unsupported operand types: array % float
+  float % [5]: TypeError: Unsupported operand types: float % array
+  [5] % numeric string: TypeError: Unsupported operand types: array % string
+  numeric string % [5]: TypeError: Unsupported operand types: string % array
+  [5] % null: TypeError: Unsupported operand types: array % null
+  null % [5]: TypeError: Unsupported operand types: null % array
+  [5] % true: TypeError: Unsupported operand types: array % bool
+  true % [5]: TypeError: Unsupported operand types: bool % array
+  [5] % false: TypeError: Unsupported operand types: array % bool
+  false % [5]: TypeError: Unsupported operand types: bool % array
+  reference to array % int: TypeError: Unsupported operand types: array % int
+  typed int % array: TypeError: Unsupported operand types: int % array
+  array % typed int: TypeError: Unsupported operand types: array % int
+  typed array % int: TypeError: Unsupported operand types: array % int
+  array %= int: TypeError: Unsupported operand types: array % int
+  int %= array: TypeError: Unsupported operand types: int % array
+  reference array %= int: TypeError: Unsupported operand types: array % int
+  typed int %= array: TypeError: Unsupported operand types: int % array
+  succeeds: array array (
+  0 => 0,
+  1 => 0,
+  2 => 0,
+  3 => 0,
+  4 => 0,
+  5 => 0,
+  6 => 0,
+  7 => 0,
+)
+operator **:
+  [5] ** int: TypeError: Unsupported operand types: array ** int
+  int ** [5]: TypeError: Unsupported operand types: int ** array
+  [5] ** float: TypeError: Unsupported operand types: array ** float
+  float ** [5]: TypeError: Unsupported operand types: float ** array
+  [5] ** numeric string: TypeError: Unsupported operand types: array ** string
+  numeric string ** [5]: TypeError: Unsupported operand types: string ** array
+  [5] ** null: TypeError: Unsupported operand types: array ** null
+  null ** [5]: TypeError: Unsupported operand types: null ** array
+  [5] ** true: TypeError: Unsupported operand types: array ** bool
+  true ** [5]: TypeError: Unsupported operand types: bool ** array
+  [5] ** false: TypeError: Unsupported operand types: array ** bool
+  false ** [5]: TypeError: Unsupported operand types: bool ** array
+  reference to array ** int: TypeError: Unsupported operand types: array ** int
+  typed int ** array: TypeError: Unsupported operand types: int ** array
+  array ** typed int: TypeError: Unsupported operand types: array ** int
+  typed float ** array: TypeError: Unsupported operand types: float ** array
+  typed array ** int: TypeError: Unsupported operand types: array ** int
+  array **= int: TypeError: Unsupported operand types: array ** int
+  int **= array: TypeError: Unsupported operand types: int ** array
+  reference array **= int: TypeError: Unsupported operand types: array ** int
+  typed int **= array: TypeError: Unsupported operand types: int ** array
+  succeeds: array array (
+  0 => 216,
+  1 => 6,
+  2 => 216,
+  3 => 216,
+  4 => 216.0,
+  5 => 216,
+  6 => 216,
+  7 => 216,
+)
+operator <<:
+  [5] << int: TypeError: Unsupported operand types: array << int
+  int << [5]: TypeError: Unsupported operand types: int << array
+  [5] << float: TypeError: Unsupported operand types: array << float
+  float << [5]: TypeError: Unsupported operand types: float << array
+  [5] << numeric string: TypeError: Unsupported operand types: array << string
+  numeric string << [5]: TypeError: Unsupported operand types: string << array
+  [5] << null: TypeError: Unsupported operand types: array << null
+  null << [5]: TypeError: Unsupported operand types: null << array
+  [5] << true: TypeError: Unsupported operand types: array << bool
+  true << [5]: TypeError: Unsupported operand types: bool << array
+  [5] << false: TypeError: Unsupported operand types: array << bool
+  false << [5]: TypeError: Unsupported operand types: bool << array
+  reference to array << int: TypeError: Unsupported operand types: array << int
+  typed int << array: TypeError: Unsupported operand types: int << array
+  array << typed int: TypeError: Unsupported operand types: array << int
+  typed float << array: TypeError: Unsupported operand types: float << array
+  typed array << int: TypeError: Unsupported operand types: array << int
+  array <<= int: TypeError: Unsupported operand types: array << int
+  int <<= array: TypeError: Unsupported operand types: int << array
+  reference array <<= int: TypeError: Unsupported operand types: array << int
+  typed int <<= array: TypeError: Unsupported operand types: int << array
+  succeeds: array array (
+  0 => 48,
+  1 => 12,
+  2 => 48,
+  3 => 48,
+  4 => 48,
+  5 => 48,
+  6 => 48,
+  7 => 48,
+)
+operator >>:
+  [5] >> int: TypeError: Unsupported operand types: array >> int
+  int >> [5]: TypeError: Unsupported operand types: int >> array
+  [5] >> float: TypeError: Unsupported operand types: array >> float
+  float >> [5]: TypeError: Unsupported operand types: float >> array
+  [5] >> numeric string: TypeError: Unsupported operand types: array >> string
+  numeric string >> [5]: TypeError: Unsupported operand types: string >> array
+  [5] >> null: TypeError: Unsupported operand types: array >> null
+  null >> [5]: TypeError: Unsupported operand types: null >> array
+  [5] >> true: TypeError: Unsupported operand types: array >> bool
+  true >> [5]: TypeError: Unsupported operand types: bool >> array
+  [5] >> false: TypeError: Unsupported operand types: array >> bool
+  false >> [5]: TypeError: Unsupported operand types: bool >> array
+  reference to array >> int: TypeError: Unsupported operand types: array >> int
+  typed int >> array: TypeError: Unsupported operand types: int >> array
+  array >> typed int: TypeError: Unsupported operand types: array >> int
+  typed float >> array: TypeError: Unsupported operand types: float >> array
+  typed array >> int: TypeError: Unsupported operand types: array >> int
+  array >>= int: TypeError: Unsupported operand types: array >> int
+  int >>= array: TypeError: Unsupported operand types: int >> array
+  reference array >>= int: TypeError: Unsupported operand types: array >> int
+  typed int >>= array: TypeError: Unsupported operand types: int >> array
+  succeeds: array array (
+  0 => 0,
+  1 => 3,
+  2 => 0,
+  3 => 0,
+  4 => 0,
+  5 => 0,
+  6 => 0,
+  7 => 0,
+)
+operator &:
+  [5] & int: TypeError: Unsupported operand types: array & int
+  int & [5]: TypeError: Unsupported operand types: int & array
+  [5] & float: TypeError: Unsupported operand types: array & float
+  float & [5]: TypeError: Unsupported operand types: float & array
+  [5] & numeric string: TypeError: Unsupported operand types: array & string
+  numeric string & [5]: TypeError: Unsupported operand types: string & array
+  [5] & null: TypeError: Unsupported operand types: array & null
+  null & [5]: TypeError: Unsupported operand types: null & array
+  [5] & true: TypeError: Unsupported operand types: array & bool
+  true & [5]: TypeError: Unsupported operand types: bool & array
+  [5] & false: TypeError: Unsupported operand types: array & bool
+  false & [5]: TypeError: Unsupported operand types: bool & array
+  reference to array & int: TypeError: Unsupported operand types: array & int
+  typed int & array: TypeError: Unsupported operand types: int & array
+  array & typed int: TypeError: Unsupported operand types: array & int
+  typed float & array: TypeError: Unsupported operand types: float & array
+  typed array & int: TypeError: Unsupported operand types: array & int
+  array &= int: TypeError: Unsupported operand types: array & int
+  int &= array: TypeError: Unsupported operand types: int & array
+  reference array &= int: TypeError: Unsupported operand types: array & int
+  typed int &= array: TypeError: Unsupported operand types: int & array
+  succeeds: array array (
+  0 => 2,
+  1 => 0,
+  2 => 2,
+  3 => 2,
+  4 => 2,
+  5 => 2,
+  6 => 2,
+  7 => 2,
+)
+operator |:
+  [5] | int: TypeError: Unsupported operand types: array | int
+  int | [5]: TypeError: Unsupported operand types: int | array
+  [5] | float: TypeError: Unsupported operand types: array | float
+  float | [5]: TypeError: Unsupported operand types: float | array
+  [5] | numeric string: TypeError: Unsupported operand types: array | string
+  numeric string | [5]: TypeError: Unsupported operand types: string | array
+  [5] | null: TypeError: Unsupported operand types: array | null
+  null | [5]: TypeError: Unsupported operand types: null | array
+  [5] | true: TypeError: Unsupported operand types: array | bool
+  true | [5]: TypeError: Unsupported operand types: bool | array
+  [5] | false: TypeError: Unsupported operand types: array | bool
+  false | [5]: TypeError: Unsupported operand types: bool | array
+  reference to array | int: TypeError: Unsupported operand types: array | int
+  typed int | array: TypeError: Unsupported operand types: int | array
+  array | typed int: TypeError: Unsupported operand types: array | int
+  typed float | array: TypeError: Unsupported operand types: float | array
+  typed array | int: TypeError: Unsupported operand types: array | int
+  array |= int: TypeError: Unsupported operand types: array | int
+  int |= array: TypeError: Unsupported operand types: int | array
+  reference array |= int: TypeError: Unsupported operand types: array | int
+  typed int |= array: TypeError: Unsupported operand types: int | array
+  succeeds: array array (
+  0 => 7,
+  1 => 7,
+  2 => 7,
+  3 => 7,
+  4 => 7,
+  5 => 7,
+  6 => 7,
+  7 => 7,
+)
+operator ^:
+  [5] ^ int: TypeError: Unsupported operand types: array ^ int
+  int ^ [5]: TypeError: Unsupported operand types: int ^ array
+  [5] ^ float: TypeError: Unsupported operand types: array ^ float
+  float ^ [5]: TypeError: Unsupported operand types: float ^ array
+  [5] ^ numeric string: TypeError: Unsupported operand types: array ^ string
+  numeric string ^ [5]: TypeError: Unsupported operand types: string ^ array
+  [5] ^ null: TypeError: Unsupported operand types: array ^ null
+  null ^ [5]: TypeError: Unsupported operand types: null ^ array
+  [5] ^ true: TypeError: Unsupported operand types: array ^ bool
+  true ^ [5]: TypeError: Unsupported operand types: bool ^ array
+  [5] ^ false: TypeError: Unsupported operand types: array ^ bool
+  false ^ [5]: TypeError: Unsupported operand types: bool ^ array
+  reference to array ^ int: TypeError: Unsupported operand types: array ^ int
+  typed int ^ array: TypeError: Unsupported operand types: int ^ array
+  array ^ typed int: TypeError: Unsupported operand types: array ^ int
+  typed float ^ array: TypeError: Unsupported operand types: float ^ array
+  typed array ^ int: TypeError: Unsupported operand types: array ^ int
+  array ^= int: TypeError: Unsupported operand types: array ^ int
+  int ^= array: TypeError: Unsupported operand types: int ^ array
+  reference array ^= int: TypeError: Unsupported operand types: array ^ int
+  typed int ^= array: TypeError: Unsupported operand types: int ^ array
+  succeeds: array array (
+  0 => 5,
+  1 => 7,
+  2 => 5,
+  3 => 5,
+  4 => 5,
+  5 => 5,
+  6 => 5,
+  7 => 5,
+)
+literal operands:
+  [5] + 2: TypeError: Unsupported operand types: array + int
+  5 - [2]: TypeError: Unsupported operand types: int - array
+  [5] * 2: TypeError: Unsupported operand types: array * int
+  5 % [2]: TypeError: Unsupported operand types: int % array
+  [5] ** 2: TypeError: Unsupported operand types: array ** int
+  [5] << 2: TypeError: Unsupported operand types: array << int
+  5 >> [2]: TypeError: Unsupported operand types: int >> array
+  [5] & 2: TypeError: Unsupported operand types: array & int
+  5 | [2]: TypeError: Unsupported operand types: int | array
+  2.5 ^ [2]: TypeError: Unsupported operand types: float ^ array
+right operand is evaluated before the TypeError:
+  [5] << f(): f() TypeError: Unsupported operand types: array << int
+  [5] & f(): f() TypeError: Unsupported operand types: array & int
+  [5] - f(): f() TypeError: Unsupported operand types: array - int
+unary operators:
+  minus([5]): TypeError: Unsupported operand types: array * int
+  minus(reference to array): TypeError: Unsupported operand types: array * int
+  plus([5]): TypeError: Unsupported operand types: array * int
+  plus(reference to array): TypeError: Unsupported operand types: array * int
+  bitnot([5]): TypeError: Cannot perform bitwise not on array
+  bitnot(reference to array): TypeError: Cannot perform bitwise not on array
+  minus_array([5]): TypeError: Unsupported operand types: array * int
+  minus_array(reference to array): TypeError: Unsupported operand types: array * int
+  plus_array([5]): TypeError: Unsupported operand types: array * int
+  plus_array(reference to array): TypeError: Unsupported operand types: array * int
+  bitnot_array([5]): TypeError: Cannot perform bitwise not on array
+  bitnot_array(reference to array): TypeError: Cannot perform bitwise not on array
+  succeeds: array array (
+  0 => -5,
+  1 => -5,
+  2 => 2.5,
+  3 => 0,
+  4 => -1,
+  5 => 5,
+  6 => 5,
+  7 => -2.5,
+  8 => 0,
+  9 => -6,
+)
+  -[5]: TypeError: Unsupported operand types: array * int
+  ~[5]: TypeError: Cannot perform bitwise not on array
