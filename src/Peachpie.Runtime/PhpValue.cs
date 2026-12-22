@@ -543,9 +543,7 @@ namespace Pchp.Core
         {
             if ((y.ToNumber(out var ny) & Convert.NumberInfo.IsPhpArray) != 0)
             {
-                //PhpException.UnsupportedOperandTypes();
-                //return PhpNumber.Create(0.0);
-                throw new NotImplementedException();     // PhpException
+                throw Operators.UnsupportedOperandTypes(lx, "/", y);
             }
 
             return lx / ny;
@@ -555,9 +553,7 @@ namespace Pchp.Core
         {
             if ((y.ToNumber(out var ny) & Convert.NumberInfo.IsPhpArray) != 0)
             {
-                //PhpException.UnsupportedOperandTypes();
-                //return PhpNumber.Create(0.0);
-                throw new NotImplementedException();     // PhpException
+                throw Operators.UnsupportedOperandTypes(dx, "/", y);
             }
 
             return dx / ny;

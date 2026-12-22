@@ -1,0 +1,38 @@
+value / value:
+  [5] / int: TypeError: Unsupported operand types: array / int
+  int / [5]: TypeError: Unsupported operand types: int / array
+  [5] / float: TypeError: Unsupported operand types: array / float
+  float / [5]: TypeError: Unsupported operand types: float / array
+  [5] / string: TypeError: Unsupported operand types: array / string
+  string / [5]: TypeError: Unsupported operand types: string / array
+  [5] / null: TypeError: Unsupported operand types: array / null
+  null / [5]: TypeError: Unsupported operand types: null / array
+  [5] / true: TypeError: Unsupported operand types: array / bool
+  true / [5]: TypeError: Unsupported operand types: bool / array
+  [5] / false: TypeError: Unsupported operand types: array / bool
+  false / [5]: TypeError: Unsupported operand types: bool / array
+  [5] / array: TypeError: Unsupported operand types: array / array
+  array / [5]: TypeError: Unsupported operand types: array / array
+  [5] / object: TypeError: Unsupported operand types: array / stdClass
+  object / [5]: TypeError: Unsupported operand types: stdClass / array
+  [5] / resource: TypeError: Unsupported operand types: array / resource
+  resource / [5]: TypeError: Unsupported operand types: resource / array
+typed left operand:
+  int / array: TypeError: Unsupported operand types: int / array
+  float / array: TypeError: Unsupported operand types: float / array
+  number / array: TypeError: Unsupported operand types: int / array
+  array / int: TypeError: Unsupported operand types: array / int
+  array / array: TypeError: Unsupported operand types: array / array
+compound assignment:
+  array /= int: TypeError: Unsupported operand types: array / int
+  int /= array: TypeError: Unsupported operand types: int / array
+  array /= typed int: TypeError: Unsupported operand types: array / int
+  reference array /= int: TypeError: Unsupported operand types: array / int
+literal operands:
+  [5] / 2: TypeError: Unsupported operand types: array / int
+  5 / [2]: TypeError: Unsupported operand types: int / array
+  2.5 / [2]: TypeError: Unsupported operand types: float / array
+division that succeeds:
+  6 / 3: integer 2
+  7 / 2: double 3.5
+  7.0 / "2": double 3.5

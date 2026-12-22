@@ -181,6 +181,24 @@ namespace Pchp.Core
         }
 
         /// <summary>
+        /// PHP 8 <c>TypeError</c> for an operator with an operand of an unsupported type,
+        /// e.g. <c>Unsupported operand types: array / int</c> (php-src <c>zend_binop_error</c>).
+        /// </summary>
+        internal static Exception UnsupportedOperandTypes(in PhpValue x, string op, in PhpValue y) =>
+            PhpException.TypeErrorException(string.Format("{0}: {1} {2} {3}", ErrResources.unsupported_operand_types, OperandTypeName(x), op, OperandTypeName(y)));
+
+        /// <summary>
+        /// The operand type as PHP names it in <c>zend_binop_error</c> (<c>zend_zval_type_name</c>):
+        /// <c>bool</c> for a boolean, the class name of an object, <c>resource</c> for any resource, otherwise the type.
+        /// </summary>
+        static string OperandTypeName(in PhpValue value) => value.TypeCode switch
+        {
+            PhpTypeCode.Object when value.Object is PhpResource => PhpResource.PhpTypeName,
+            PhpTypeCode.Alias => OperandTypeName(value.Alias.Value),
+            _ => PhpVariable.GetDebugType(value),
+        };
+
+        /// <summary>
         /// Performs division according to PHP semantics.
         /// </summary>
         /// <remarks>The division operator ("/") returns a float value unless the two operands are integers
@@ -192,7 +210,7 @@ namespace Pchp.Core
 
             if ((info & Convert.NumberInfo.IsPhpArray) != 0)
             {
-                throw PhpException.ErrorException(ErrResources.unsupported_operand_types);
+                throw UnsupportedOperandTypes(x, "/", y);
             }
 
             // TODO: // division by zero:
