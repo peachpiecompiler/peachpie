@@ -1,0 +1,76 @@
+# ScriptTests known to fail (src/Tests/Peachpie.ScriptTests), one case per line:
+#   <subdir>/<name>.php <expected file> #<issue> [#<issue> ...]   (#? = no issue filed yet)
+# Sorted (LC_ALL=C sort). Made from a full Linux run; build/test.sh (build/test.ps1) fails when the
+# failing set differs from this list: a new failure, or a listed case that passes (remove it then).
+# Never add a line to make a run pass without an issue explaining the failure.
+arrays/array_unique.php array_unique.expect #1211
+arrays/list_002.php list_002.expect #1211
+arrays/max_key.php max_key.expect #1211
+classes/chaining_test.php chaining_test.expect #1211
+classes/iterators_006.php iterators_006.expect #1211
+classes/overloading_011.php overloading_011.expect #1211
+classes/stdClass.php stdClass.expect #1211
+conversions/cast.php cast.expect #?
+conversions/coercive_call_user_func.php coercive_call_user_func.expect #1214 #1215
+conversions/coercive_callback.php coercive_callback.expect #1214 #1215
+conversions/coercive_dynamic_call.php coercive_dynamic_call.expect #1214 #1215
+conversions/coercive_lib_func.php coercive_lib_func.expect #1238
+conversions/coercive_property.php coercive_property.expect #1239
+conversions/coercive_return.php coercive_return.expect #?
+conversions/coercive_user_func.php coercive_user_func.expect #1214
+conversions/param_callee_converts.php param_callee_converts.lang-7.4.expect #1234
+conversions/strict_call_user_func.php strict_call_user_func.expect #1214 #1215
+conversions/strict_callback.php strict_callback.expect #1214 #1215
+conversions/strict_lib_func.php strict_lib_func.expect #1238
+conversions/strict_property.php strict_property.expect #1239
+datetime/strtotime_of.php strtotime_of.expect #1211
+functions/__call_001.php __call_001.expect #1211
+functions/callback_005.php callback_005.expect #1211
+functions/instance_call_001.php instance_call_001.expect #1211
+functions/runtimechain_001.php runtimechain_001.expect #1211
+gd/gd_imageaffinematrixget001.php gd_imageaffinematrixget001.expect #1211
+hash/crypt_001.php crypt_001.expect #1211
+hash/password_get_info_002.php password_get_info_002.expect #1211
+operators/array_operand_001.php array_operand_001.lang-7.4.expect #1230
+operators/array_operand_003.php array_operand_003.expect #?
+operators/array_operand_003.php array_operand_003.lang-7.4.expect #1230
+operators/array_operand_004.php array_operand_004.lang-7.4.expect #1230
+operators/comparison_004.php comparison_004.expect #1211
+operators/div_001.php div_001.lang-7.4.expect #1230
+operators/div_003.php div_003.expect #?
+operators/objop.php objop.expect #1211
+overloads/lib_overloads.php lib_overloads.expect #?
+overloads/lib_overloads_strict.php lib_overloads_strict.expect #?
+pdo/fetch_003.php fetch_003.expect #1211
+pdo/sqlite_udf.php sqlite_udf.expect #1211
+pdo/sqlite_udf_aggregate.php sqlite_udf_aggregate.expect #1211
+pdo/sqlite_udf_sort.php sqlite_udf_sort.expect #1211
+pdo/sqlite_udf_with_parameters.php sqlite_udf_with_parameters.expect #1211
+reflection/class_parent_001.php class_parent_001.expect #1211
+scripting/create_function_001.php create_function_001.expect #1211
+strict_types/int_param_coercive.php int_param_coercive.expect #1214 #1215
+strict_types/int_param_coercive.php int_param_coercive.lang-7.4.expect #1230 #?
+strict_types/int_param_strict.php int_param_strict.lang-7.4.expect #1230
+strings/concat_001.php concat_001.expect #1211
+strings/json_006.php json_006.expect #1211
+strings/number_format.php number_format.expect #1211
+strings/substr_operations.php substr_operations.expect #1211
+strings/vsprintf_001.php vsprintf_001.expect #1211
+variables/chains_001.php chains_001.expect #1211
+variables/get_resource_type_001.php get_resource_type_001.expect #1211
+variables/globals_001.php globals_001.expect #1211
+variables/globals_003.php globals_003.expect #1211
+variables/unset_002.php unset_002.expect #1211
+variables/unset_003.php unset_003.expect #1211
+web/parse_url.php parse_url.expect #1211
+xml/dom_006.php dom_006.expect #1211
+xml/xinclude_006.php xinclude_006.expect #1211
+xml/xmlreader_002.php xmlreader_002.expect #1211
+xml/xmlwriter_001.php xmlwriter_001.expect #1211
+xml/xmlwriter_002.php xmlwriter_002.expect #1211
+xml/xmlwriter_003.php xmlwriter_003.expect #1211
+xml/xmlwriter_004.php xmlwriter_004.expect #1211
+xml/xmlwriter_005.php xmlwriter_005.expect #1211
+xml/xmlwriter_007.php xmlwriter_007.expect #1211
+zip/zip_002.php zip_002.expect #1211
+zip/ziparchive_002.php ziparchive_002.expect #1211

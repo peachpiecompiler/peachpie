@@ -11,6 +11,15 @@ Example:
 
 PHP is not needed to run the tests.
 
+To compile and run a single script the same way and see its output (what ScriptTests compares with the expected file):
+
+```shell
+dotnet build src/Tests/Peachpie.Test
+dotnet run --no-build --no-launch-profile --project src/Tests/Peachpie.Test -- tests/operators/div_001.php --lang 7.4
+```
+
+`--lang X.Y` is optional (default: PHP 8.4). An uncaught .NET exception is printed with its type and message and the exit code is 1.
+
 ## Expected output
 
 Each test script has its expected output checked in next to it:

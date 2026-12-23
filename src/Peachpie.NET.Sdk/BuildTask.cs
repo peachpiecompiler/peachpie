@@ -431,8 +431,18 @@ namespace Peachpie.NET.Sdk.Tools
                 {
                     process.WaitForExit();
 
-                    //
-                    return process.ExitCode == 0;
+                    // WaitForExit also drains the asynchronous output handlers, so
+                    // compiler diagnostics have been logged before this check.
+                    var exitCode = process.ExitCode;
+                    if (exitCode != 0 && !Log.HasLoggedErrors && !cancellation.IsCancellationRequested)
+                    {
+                        var reason = exitCode == 137 && Environment.OSVersion.Platform == PlatformID.Unix
+                            ? " (killed, possibly out of memory)"
+                            : string.Empty;
+                        Log.LogError("PeachPie compiler exited with code {0}{1}.", exitCode, reason);
+                    }
+
+                    return exitCode == 0;
                 }
             }
         }
