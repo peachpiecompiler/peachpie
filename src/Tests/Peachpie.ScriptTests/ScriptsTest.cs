@@ -16,18 +16,6 @@ namespace ScriptsTest
         /// </summary>
         const string SkippedTestReturn = "***SKIP***";
 
-        static readonly string[] AdditionalReferences = new[]
-        {
-            typeof(Peachpie.Library.Graphics.PhpGd2).Assembly.Location,
-            typeof(Peachpie.Library.PDO.PDO).Assembly.Location,
-            typeof(Peachpie.Library.PDO.Sqlite.PDOSqliteDriver).Assembly.Location,
-            typeof(Peachpie.Library.Scripting.Standard).Assembly.Location,
-            typeof(Peachpie.Library.XmlDom.XmlDom).Assembly.Location,
-            typeof(Peachpie.Library.Network.CURLFunctions).Assembly.Location,
-        };
-
-        static readonly Context.IScriptingProvider _provider = Context.DefaultScriptingProvider; // use IScriptingProvider singleton 
-
         private readonly ITestOutputHelper _output;
 
         public ScriptsTest(ITestOutputHelper output)
@@ -130,42 +118,10 @@ namespace ScriptsTest
             return result.ToArray();
         }
 
-        byte[] CompileAndRun(string path, Version languageVersion)
+        static byte[] CompileAndRun(string path, Version languageVersion)
         {
             var outputStream = new MemoryStream();
-
-            using (var ctx = Context.CreateEmpty())
-            {
-                // mimic the execution in the given folder
-                ctx.RootPath = ctx.WorkingDirectory = Path.GetDirectoryName(path);
-
-                // redirect text output, no BOM
-                ctx.Output = new StreamWriter(outputStream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)) { AutoFlush = true };
-                ctx.OutputStream = outputStream;
-
-                // Compile and load 
-                var script = _provider.CreateScript(new Context.ScriptOptions
-                {
-                    Context = ctx,
-                    IsSubmission = false,
-                    EmitDebugInformation = true,
-                    Location = new Location(path, 0, 0),
-                    AdditionalReferences = AdditionalReferences,
-                    LanguageVersion = languageVersion,
-                }, File.ReadAllText(path));
-
-                // run
-                try
-                {
-                    script.Evaluate(ctx, ctx.Globals, null);
-                }
-                catch (ScriptDiedException ex)
-                {
-                    ex.ProcessStatus(ctx);
-                }
-            }
-
-            //
+            ScriptRunner.CompileAndRun(path, languageVersion, outputStream);
             return outputStream.ToArray();
         }
     }
