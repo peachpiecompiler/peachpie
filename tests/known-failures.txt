@@ -11,16 +11,16 @@ classes/iterators_006.php iterators_006.expect #1211
 classes/overloading_011.php overloading_011.expect #1211
 classes/stdClass.php stdClass.expect #1211
 conversions/cast.php cast.expect #1259
-conversions/coercive_call_user_func.php coercive_call_user_func.expect #1214 #1215
-conversions/coercive_callback.php coercive_callback.expect #1214 #1215
-conversions/coercive_dynamic_call.php coercive_dynamic_call.expect #1214 #1215
+conversions/coercive_call_user_func.php coercive_call_user_func.expect #1215
+conversions/coercive_callback.php coercive_callback.expect #1215
+conversions/coercive_dynamic_call.php coercive_dynamic_call.expect #1215
 conversions/coercive_lib_func.php coercive_lib_func.expect #1238
 conversions/coercive_property.php coercive_property.expect #1239
-conversions/coercive_return.php coercive_return.expect #1260
-conversions/coercive_user_func.php coercive_user_func.expect #1214
+conversions/deprecated_float_to_int_location.php deprecated_float_to_int_location.expect #?
+conversions/deprecated_float_to_int_variadic.php deprecated_float_to_int_variadic.expect #?
 conversions/param_callee_converts.php param_callee_converts.lang-7.4.expect #1234
-conversions/strict_call_user_func.php strict_call_user_func.expect #1214 #1215
-conversions/strict_callback.php strict_callback.expect #1214 #1215
+conversions/strict_call_user_func.php strict_call_user_func.expect #1215
+conversions/strict_callback.php strict_callback.expect #1215
 conversions/strict_lib_func.php strict_lib_func.expect #1238
 conversions/strict_property.php strict_property.expect #1239
 datetime/strtotime_of.php strtotime_of.expect #1211
@@ -48,7 +48,7 @@ pdo/sqlite_udf_sort.php sqlite_udf_sort.expect #1211
 pdo/sqlite_udf_with_parameters.php sqlite_udf_with_parameters.expect #1211
 reflection/class_parent_001.php class_parent_001.expect #1211
 scripting/create_function_001.php create_function_001.expect #1211
-strict_types/int_param_coercive.php int_param_coercive.expect #1214 #1215
+strict_types/int_param_coercive.php int_param_coercive.expect #1215
 strict_types/int_param_coercive.php int_param_coercive.lang-7.4.expect #1230 #1263
 strict_types/int_param_strict.php int_param_strict.lang-7.4.expect #1230
 strings/concat_001.php concat_001.expect #1211

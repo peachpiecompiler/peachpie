@@ -520,6 +520,18 @@ namespace Pchp.CodeAnalysis.Semantics
 
         static ConversionMethod<TType, TMethod>? FindMethod(TType from, TType to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
         {
+            // coercive modes: a conversion method for exactly this source type replaces op_Implicit,
+            // when the coercive conversion does more than the operator (PhpNumber to long raises the PHP 8.1 deprecation)
+            if (mode == ConversionMode.Coerce || mode == ConversionMode.CoerceInternal)
+            {
+                foreach (var prefix in Prefixes(mode))
+                {
+                    var name = prefix + Suffix(to, facts);
+                    var exact = FindUnique(facts.ConversionMethods, m => NameIs(m.Name, name) && Matches(m, from, to, true, language), from, to);
+                    if (exact != null) return exact;
+                }
+            }
+
             // op_Implicit, in all modes
             var op = FindUnique(Candidates(from, to, facts), m => m.Name == ConversionMethod<TType, TMethod>.OpImplicit && Matches(m, from, to, true, language), from, to);
             if (op != null) return op;
