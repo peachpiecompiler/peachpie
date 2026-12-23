@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using Pchp.CodeAnalysis;
 using Pchp.Core;
 using Xunit;
 using Xunit.Abstractions;
@@ -16,18 +15,6 @@ namespace ScriptsTest
         /// If the test returns this string, skip it.
         /// </summary>
         const string SkippedTestReturn = "***SKIP***";
-
-        static readonly string[] AdditionalReferences = new[]
-        {
-            typeof(Peachpie.Library.Graphics.PhpGd2).Assembly.Location,
-            typeof(Peachpie.Library.PDO.PDO).Assembly.Location,
-            typeof(Peachpie.Library.PDO.Sqlite.PDOSqliteDriver).Assembly.Location,
-            typeof(Peachpie.Library.Scripting.Standard).Assembly.Location,
-            typeof(Peachpie.Library.XmlDom.XmlDom).Assembly.Location,
-            typeof(Peachpie.Library.Network.CURLFunctions).Assembly.Location,
-        };
-
-        static readonly Context.IScriptingProvider _provider = Context.DefaultScriptingProvider; // use IScriptingProvider singleton 
 
         private readonly ITestOutputHelper _output;
 
@@ -43,8 +30,10 @@ namespace ScriptsTest
         /// </summary>
         [SkippableTheory]
         [ScriptsListData]
-        public void ScriptRunTest(string fname, string subdir, string testsdir, string expect)
+        public void ScriptRunTest(string fname, string subdir, string expect)
         {
+            // the test case is identified by "subdir/fname" (subdir uses '/') and the expected file name; see tests/known-failures.txt
+            var testsdir = ScriptsListDataAttribute.TestsDirectory;
             var path = Path.Combine(testsdir, subdir, fname);
             var isSkipTest = new Regex(@"^skip(\([^)]*\))?_.*$"); // matches either skip_<smth>.php or skip(<reason>)_<smth>.php
             Skip.If(isSkipTest.IsMatch(fname));
@@ -74,17 +63,44 @@ namespace ScriptsTest
                 result = CrLfToLf(result);
             }
 
-            if (!expected.AsSpan().SequenceEqual(result))
+            if (expected.AsSpan().SequenceEqual(result))
             {
+                // passed: remove the output of an earlier failed run
+                var actualPath = ActualOutputPath(subdir, expect);
+                if (File.Exists(actualPath)) File.Delete(actualPath);
+            }
+            else
+            {
+                // keep PeachPie's output next to the test assembly, e.g. bin/Debug/net6.0/actual/operators/div_001.lang-7.4.actual
+                var actualPath = WriteActualOutput(subdir, expect, result);
+
                 // show the difference as text
                 var expectedText = Encoding.UTF8.GetString(expected);
                 var resultText = Encoding.UTF8.GetString(result);
-                Assert.Equal(expectedText, resultText);
+                if (expectedText != resultText)
+                {
+                    throw new Xunit.Sdk.XunitException($"Output differs from {subdir}/{expect}. PeachPie's output: {actualPath}\n{TextDiff.Unified(expectedText, resultText, expect, "actual")}");
+                }
 
                 // texts are equal, bytes are not (e.g. invalid UTF-8 sequences)
                 Assert.True(false, $"Output differs from {expect} in bytes that are not valid UTF-8.\nExpected: {System.Convert.ToHexString(expected)}\nActual:   {System.Convert.ToHexString(result)}");
             }
         }
+
+        /// <summary>
+        /// Writes the output of a failed test to <c>actual/subdir/name[.lang-X.Y].actual</c> in the test output folder (not in <c>tests/</c>).
+        /// </summary>
+        static string WriteActualOutput(string subdir, string expect, byte[] result)
+        {
+            var path = ActualOutputPath(subdir, expect);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, result);
+            return path;
+        }
+
+        static string ActualOutputPath(string subdir, string expect) => Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "actual", subdir,
+            expect.Substring(0, expect.Length - ExpectedOutput.Extension.Length) + ".actual"));
 
         static byte[] CrLfToLf(byte[] bytes)
         {
@@ -102,46 +118,10 @@ namespace ScriptsTest
             return result.ToArray();
         }
 
-        byte[] CompileAndRun(string path, Version languageVersion)
+        static byte[] CompileAndRun(string path, Version languageVersion)
         {
             var outputStream = new MemoryStream();
-
-            using (var ctx = Context.CreateEmpty())
-            {
-                // mimic the execution in the given folder
-                ctx.RootPath = ctx.WorkingDirectory = Path.GetDirectoryName(path);
-
-                // redirect text output, no BOM
-                ctx.Output = new StreamWriter(outputStream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)) { AutoFlush = true };
-                ctx.OutputStream = outputStream;
-
-                // run with the language version the script is compiled for, not the one of the first loaded assembly
-                languageVersion ??= PhpSyntaxTree.DefaultLanguageVersion;
-                ctx.TargetPhpLanguage = new TargetPhpLanguageAttribute(languageVersion.ToString(2), shortOpenTag: false);
-
-                // Compile and load 
-                var script = _provider.CreateScript(new Context.ScriptOptions
-                {
-                    Context = ctx,
-                    IsSubmission = false,
-                    EmitDebugInformation = true,
-                    Location = new Location(path, 0, 0),
-                    AdditionalReferences = AdditionalReferences,
-                    LanguageVersion = languageVersion,
-                }, File.ReadAllText(path));
-
-                // run
-                try
-                {
-                    script.Evaluate(ctx, ctx.Globals, null);
-                }
-                catch (ScriptDiedException ex)
-                {
-                    ex.ProcessStatus(ctx);
-                }
-            }
-
-            //
+            ScriptRunner.CompileAndRun(path, languageVersion, outputStream);
             return outputStream.ToArray();
         }
     }

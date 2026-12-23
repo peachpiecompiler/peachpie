@@ -11,11 +11,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Peachpie.NET.Sdk\Peachpie.NET.Sdk.csproj" />
+    <ProjectReference Include="..\..\Peachpie.NET.Sdk\Peachpie.NET.Sdk.csproj" AdditionalProperties="PackageOnlyBuild=false;GeneratePackageOnBuild=false" />
+    <ProjectReference Include="CompilerStub\CompilerStub.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Service Include="{82a7f48d-3b50-4b1e-b82e-3ada8210c358}" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="CompilerStub/**/*.cs" />
+    <None Include="CompilerStub/CompilerTask.proj" Link="CompilerTask.proj" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
