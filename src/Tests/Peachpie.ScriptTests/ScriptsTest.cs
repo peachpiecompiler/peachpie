@@ -42,8 +42,10 @@ namespace ScriptsTest
         /// </summary>
         [SkippableTheory]
         [ScriptsListData]
-        public void ScriptRunTest(string fname, string subdir, string testsdir, string expect)
+        public void ScriptRunTest(string fname, string subdir, string expect)
         {
+            // the test case is identified by "subdir/fname" (subdir uses '/') and the expected file name; see tests/known-failures.txt
+            var testsdir = ScriptsListDataAttribute.TestsDirectory;
             var path = Path.Combine(testsdir, subdir, fname);
             var isSkipTest = new Regex(@"^skip(\([^)]*\))?_.*$"); // matches either skip_<smth>.php or skip(<reason>)_<smth>.php
             Skip.If(isSkipTest.IsMatch(fname));
@@ -73,17 +75,44 @@ namespace ScriptsTest
                 result = CrLfToLf(result);
             }
 
-            if (!expected.AsSpan().SequenceEqual(result))
+            if (expected.AsSpan().SequenceEqual(result))
             {
+                // passed: remove the output of an earlier failed run
+                var actualPath = ActualOutputPath(subdir, expect);
+                if (File.Exists(actualPath)) File.Delete(actualPath);
+            }
+            else
+            {
+                // keep PeachPie's output next to the test assembly, e.g. bin/Debug/net6.0/actual/operators/div_001.lang-7.4.actual
+                var actualPath = WriteActualOutput(subdir, expect, result);
+
                 // show the difference as text
                 var expectedText = Encoding.UTF8.GetString(expected);
                 var resultText = Encoding.UTF8.GetString(result);
-                Assert.Equal(expectedText, resultText);
+                if (expectedText != resultText)
+                {
+                    throw new Xunit.Sdk.XunitException($"Output differs from {subdir}/{expect}. PeachPie's output: {actualPath}\n{TextDiff.Unified(expectedText, resultText, expect, "actual")}");
+                }
 
                 // texts are equal, bytes are not (e.g. invalid UTF-8 sequences)
                 Assert.True(false, $"Output differs from {expect} in bytes that are not valid UTF-8.\nExpected: {System.Convert.ToHexString(expected)}\nActual:   {System.Convert.ToHexString(result)}");
             }
         }
+
+        /// <summary>
+        /// Writes the output of a failed test to <c>actual/subdir/name[.lang-X.Y].actual</c> in the test output folder (not in <c>tests/</c>).
+        /// </summary>
+        static string WriteActualOutput(string subdir, string expect, byte[] result)
+        {
+            var path = ActualOutputPath(subdir, expect);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, result);
+            return path;
+        }
+
+        static string ActualOutputPath(string subdir, string expect) => Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "actual", subdir,
+            expect.Substring(0, expect.Length - ExpectedOutput.Extension.Length) + ".actual"));
 
         static byte[] CrLfToLf(byte[] bytes)
         {

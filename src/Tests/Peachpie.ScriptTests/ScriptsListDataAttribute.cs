@@ -30,9 +30,14 @@ namespace ScriptsTest
             return d;
         }
 
+        /// <summary>
+        /// Full path of the <c>tests</c> directory.
+        /// </summary>
+        public static string TestsDirectory => Path.Combine(GetRootDirectory(), "tests");
+
         public override IEnumerable<object[]> GetData(MethodInfo testMethod)
         {
-            var testspath = Path.Combine(GetRootDirectory(), "tests");
+            var testspath = TestsDirectory;
             Assert.True(Directory.Exists(testspath), $"Tests directory '{testspath}' cannot be found.");
 
             var files = Directory.GetFiles(testspath, "*.php", SearchOption.AllDirectories);
@@ -42,7 +47,7 @@ namespace ScriptsTest
             {
                 var fname = Path.GetFileName(f);
                 var dir = Path.GetDirectoryName(f);
-                var subdir = dir.Substring(testspath.Length + 1);
+                var subdir = dir.Substring(testspath.Length + 1).Replace(Path.DirectorySeparatorChar, '/'); // the same name on every OS
                 var name = Path.GetFileNameWithoutExtension(f);
 
                 // name.expect, name.lang-X.Y.expect
@@ -55,13 +60,13 @@ namespace ScriptsTest
                 if (expects.Count == 0)
                 {
                     // separate file name and path so we see the file name in Test Explorer
-                    yield return new object[] { fname, subdir, testspath, null };
+                    yield return new object[] { fname, subdir, null };
                 }
                 else
                 {
                     foreach (var e in expects)
                     {
-                        yield return new object[] { fname, subdir, testspath, e };
+                        yield return new object[] { fname, subdir, e };
                     }
                 }
             }
