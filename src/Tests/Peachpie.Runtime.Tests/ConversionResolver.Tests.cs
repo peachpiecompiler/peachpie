@@ -250,7 +250,7 @@ namespace Peachpie.Runtime.Tests
 
             // a conversion that may fail becomes its Try* counterpart and the error, which the emitter throws with the routine, argument and type
             Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong(PhpValue, Context, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Coerce)));
-            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong_Php7(PhpValue, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Coerce, new Version(7, 4))));
+            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong_Php7(PhpValue, Context, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Coerce, new Version(7, 4))));
             Assert.AreEqual("UnionDispatch(Conversions.TryStrictToLong(PhpValue, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Strict)));
             Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong(String, Context, Int64&))", PlanText(Checked(typeof(string), typeof(long), ConversionMode.Coerce)));
             Assert.AreEqual("NullCheck(UnionDispatch(Conversions.TryCoerceToClass<S>(PhpValue, S&)))", PlanText(Checked(phpvalue, new TargetType<Type>(typeof(S), true), ConversionMode.Coerce)));
@@ -361,20 +361,21 @@ namespace Peachpie.Runtime.Tests
         [TestMethod]
         public void Php7NumericStringBodies()
         {
-            // PHP 7: leading-numeric strings are accepted by int and float parameters (with a notice, not implemented)
-            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42abc"));
-            Assert.AreEqual(1L, Conversions.CoerceToLong_Php7("1.5abc"));
-            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42 abc"));
-            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42 "));
-            Assert.AreEqual(1.5, Conversions.CoerceToDouble_Php7("1.5abc"));
-            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7((PhpValue)"42abc"));
-            Assert.AreEqual(0L, Conversions.CoerceInternalToLong_Php7(PhpValue.Null));
+            // PHP 7: leading-numeric strings are accepted by int and float parameters (with E_NOTICE, tested by the scripts in tests/conversions)
+            using var ctx = Context.CreateEmpty();
+            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42abc", ctx));
+            Assert.AreEqual(1L, Conversions.CoerceToLong_Php7("1.5abc", ctx));
+            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42 abc", ctx));
+            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7("42 ", ctx));
+            Assert.AreEqual(1.5, Conversions.CoerceToDouble_Php7("1.5abc", ctx));
+            Assert.AreEqual(42L, Conversions.CoerceToLong_Php7((PhpValue)"42abc", ctx));
+            Assert.AreEqual(0L, Conversions.CoerceInternalToLong_Php7(PhpValue.Null, ctx));
 
             // not numeric at all: TypeError in both
             foreach (var s in new[] { "abc", "", " " })
             {
-                Assert.AreEqual("TypeError", ThrownPhpClass(() => Conversions.CoerceToLong_Php7(s)), s);
-                Assert.AreEqual("TypeError", ThrownPhpClass(() => Conversions.CoerceToDouble_Php7(s)), s);
+                Assert.AreEqual("TypeError", ThrownPhpClass(() => Conversions.CoerceToLong_Php7(s, ctx)), s);
+                Assert.AreEqual("TypeError", ThrownPhpClass(() => Conversions.CoerceToDouble_Php7(s, ctx)), s);
             }
 
             // PHP 8: leading-numeric strings are a TypeError

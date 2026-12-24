@@ -1,0 +1,14 @@
+substr literal
+  [notice] A non well formed numeric value encountered
+string(2) "bc"
+substr local
+  [notice] A non well formed numeric value encountered
+string(2) "bc"
+substr whole
+string(2) "bc"
+substr null
+string(0) ""
+substr abc
+  [warning] substr() expects parameter 3 to be int, string given
+NULL
+Done.

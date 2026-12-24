@@ -1,0 +1,11 @@
+dynamic str_repeat
+  TypeError
+dynamic sqrt
+  TypeError
+call_user_func str_repeat
+  TypeError
+call_user_func_array sqrt
+  TypeError
+array_map str_repeat
+  TypeError
+Done.

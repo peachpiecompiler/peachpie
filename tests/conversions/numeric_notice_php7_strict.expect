@@ -1,0 +1,47 @@
+-- '42abc'
+int
+  TypeError
+float
+  TypeError
+return int
+  TypeError
+str_repeat
+  TypeError
+sqrt
+  TypeError
+-- '42 '
+int
+  TypeError
+float
+  TypeError
+return int
+  TypeError
+str_repeat
+  TypeError
+sqrt
+  TypeError
+-- '1.5abc'
+int
+  TypeError
+float
+  TypeError
+return int
+  TypeError
+str_repeat
+  TypeError
+sqrt
+  TypeError
+-- '42'
+int
+  TypeError
+float
+  TypeError
+return int
+  TypeError
+str_repeat
+  TypeError
+sqrt
+  TypeError
+literal
+  TypeError
+Done.

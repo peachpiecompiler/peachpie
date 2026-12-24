@@ -1,0 +1,548 @@
+-- values (PhpValue argument)
+str "42": int
+int(42)
+str "42": ?int
+int(42)
+str "42": int = null
+int(42)
+str "42": float
+float(42)
+str "42": ?float
+float(42)
+str "42": return int
+int(42)
+str "42": return ?int
+int(42)
+str "42": return float
+float(42)
+str " 42": int
+int(42)
+str " 42": ?int
+int(42)
+str " 42": int = null
+int(42)
+str " 42": float
+float(42)
+str " 42": ?float
+float(42)
+str " 42": return int
+int(42)
+str " 42": return ?int
+int(42)
+str " 42": return float
+float(42)
+str "42 ": int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 ": ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 ": int = null
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 ": float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42 ": ?float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42 ": return int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 ": return ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 ": return float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42\n": int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42\n": ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42\n": int = null
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42\n": float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42\n": ?float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42\n": return int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42\n": return ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42\n": return float
+  [notice] A non well formed numeric value encountered
+float(42)
+str " 42 ": int
+  [notice] A non well formed numeric value encountered
+int(42)
+str " 42 ": ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str " 42 ": int = null
+  [notice] A non well formed numeric value encountered
+int(42)
+str " 42 ": float
+  [notice] A non well formed numeric value encountered
+float(42)
+str " 42 ": ?float
+  [notice] A non well formed numeric value encountered
+float(42)
+str " 42 ": return int
+  [notice] A non well formed numeric value encountered
+int(42)
+str " 42 ": return ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str " 42 ": return float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42abc": int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42abc": ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42abc": int = null
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42abc": float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42abc": ?float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42abc": return int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42abc": return ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42abc": return float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42 abc": int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 abc": ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 abc": int = null
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 abc": float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42 abc": ?float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "42 abc": return int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 abc": return ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+str "42 abc": return float
+  [notice] A non well formed numeric value encountered
+float(42)
+str "1.5abc": int
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1.5abc": ?int
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1.5abc": int = null
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1.5abc": float
+  [notice] A non well formed numeric value encountered
+float(1.5)
+str "1.5abc": ?float
+  [notice] A non well formed numeric value encountered
+float(1.5)
+str "1.5abc": return int
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1.5abc": return ?int
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1.5abc": return float
+  [notice] A non well formed numeric value encountered
+float(1.5)
+str "1e2x": int
+  [notice] A non well formed numeric value encountered
+int(100)
+str "1e2x": ?int
+  [notice] A non well formed numeric value encountered
+int(100)
+str "1e2x": int = null
+  [notice] A non well formed numeric value encountered
+int(100)
+str "1e2x": float
+  [notice] A non well formed numeric value encountered
+float(100)
+str "1e2x": ?float
+  [notice] A non well formed numeric value encountered
+float(100)
+str "1e2x": return int
+  [notice] A non well formed numeric value encountered
+int(100)
+str "1e2x": return ?int
+  [notice] A non well formed numeric value encountered
+int(100)
+str "1e2x": return float
+  [notice] A non well formed numeric value encountered
+float(100)
+str ".5x": int
+  [notice] A non well formed numeric value encountered
+int(0)
+str ".5x": ?int
+  [notice] A non well formed numeric value encountered
+int(0)
+str ".5x": int = null
+  [notice] A non well formed numeric value encountered
+int(0)
+str ".5x": float
+  [notice] A non well formed numeric value encountered
+float(0.5)
+str ".5x": ?float
+  [notice] A non well formed numeric value encountered
+float(0.5)
+str ".5x": return int
+  [notice] A non well formed numeric value encountered
+int(0)
+str ".5x": return ?int
+  [notice] A non well formed numeric value encountered
+int(0)
+str ".5x": return float
+  [notice] A non well formed numeric value encountered
+float(0.5)
+str "0x1A": int
+  [notice] A non well formed numeric value encountered
+int(0)
+str "0x1A": ?int
+  [notice] A non well formed numeric value encountered
+int(0)
+str "0x1A": int = null
+  [notice] A non well formed numeric value encountered
+int(0)
+str "0x1A": float
+  [notice] A non well formed numeric value encountered
+float(0)
+str "0x1A": ?float
+  [notice] A non well formed numeric value encountered
+float(0)
+str "0x1A": return int
+  [notice] A non well formed numeric value encountered
+int(0)
+str "0x1A": return ?int
+  [notice] A non well formed numeric value encountered
+int(0)
+str "0x1A": return float
+  [notice] A non well formed numeric value encountered
+float(0)
+str "1e": int
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1e": ?int
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1e": int = null
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1e": float
+  [notice] A non well formed numeric value encountered
+float(1)
+str "1e": ?float
+  [notice] A non well formed numeric value encountered
+float(1)
+str "1e": return int
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1e": return ?int
+  [notice] A non well formed numeric value encountered
+int(1)
+str "1e": return float
+  [notice] A non well formed numeric value encountered
+float(1)
+str "-3abc": int
+  [notice] A non well formed numeric value encountered
+int(-3)
+str "-3abc": ?int
+  [notice] A non well formed numeric value encountered
+int(-3)
+str "-3abc": int = null
+  [notice] A non well formed numeric value encountered
+int(-3)
+str "-3abc": float
+  [notice] A non well formed numeric value encountered
+float(-3)
+str "-3abc": ?float
+  [notice] A non well formed numeric value encountered
+float(-3)
+str "-3abc": return int
+  [notice] A non well formed numeric value encountered
+int(-3)
+str "-3abc": return ?int
+  [notice] A non well formed numeric value encountered
+int(-3)
+str "-3abc": return float
+  [notice] A non well formed numeric value encountered
+float(-3)
+str "": int
+  TypeError
+str "": ?int
+  TypeError
+str "": int = null
+  TypeError
+str "": float
+  TypeError
+str "": ?float
+  TypeError
+str "": return int
+  TypeError
+str "": return ?int
+  TypeError
+str "": return float
+  TypeError
+str " ": int
+  TypeError
+str " ": ?int
+  TypeError
+str " ": int = null
+  TypeError
+str " ": float
+  TypeError
+str " ": ?float
+  TypeError
+str " ": return int
+  TypeError
+str " ": return ?int
+  TypeError
+str " ": return float
+  TypeError
+str "abc": int
+  TypeError
+str "abc": ?int
+  TypeError
+str "abc": int = null
+  TypeError
+str "abc": float
+  TypeError
+str "abc": ?float
+  TypeError
+str "abc": return int
+  TypeError
+str "abc": return ?int
+  TypeError
+str "abc": return float
+  TypeError
+str "- 1": int
+  TypeError
+str "- 1": ?int
+  TypeError
+str "- 1": int = null
+  TypeError
+str "- 1": float
+  TypeError
+str "- 1": ?float
+  TypeError
+str "- 1": return int
+  TypeError
+str "- 1": return ?int
+  TypeError
+str "- 1": return float
+  TypeError
+str "9999999999999999999999x": int
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "9999999999999999999999x": ?int
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "9999999999999999999999x": int = null
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "9999999999999999999999x": float
+  [notice] A non well formed numeric value encountered
+float(1.0E+22)
+str "9999999999999999999999x": ?float
+  [notice] A non well formed numeric value encountered
+float(1.0E+22)
+str "9999999999999999999999x": return int
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "9999999999999999999999x": return ?int
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "9999999999999999999999x": return float
+  [notice] A non well formed numeric value encountered
+float(1.0E+22)
+str "1e30x": int
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "1e30x": ?int
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "1e30x": int = null
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "1e30x": float
+  [notice] A non well formed numeric value encountered
+float(1.0E+30)
+str "1e30x": ?float
+  [notice] A non well formed numeric value encountered
+float(1.0E+30)
+str "1e30x": return int
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "1e30x": return ?int
+  [notice] A non well formed numeric value encountered
+  TypeError
+str "1e30x": return float
+  [notice] A non well formed numeric value encountered
+float(1.0E+30)
+-- typed arguments
+string literal int
+  [notice] A non well formed numeric value encountered
+int(5)
+string literal float
+  [notice] A non well formed numeric value encountered
+float(5.5)
+string local
+  [notice] A non well formed numeric value encountered
+int(6)
+string concatenation
+  [notice] A non well formed numeric value encountered
+int(7)
+string expression
+  [notice] A non well formed numeric value encountered
+int(8)
+two arguments, left to right
+  [notice] A non well formed numeric value encountered
+  [notice] A non well formed numeric value encountered
+array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  float(2.5)
+}
+whole and leading
+  [notice] A non well formed numeric value encountered
+array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  float(2.5)
+}
+-- other targets: no notice
+string
+string(4) "3abc"
+bool
+bool(true)
+-- call paths
+callee converts ?int
+  [notice] A non well formed numeric value encountered
+int(42)
+dynamic call
+  [notice] A non well formed numeric value encountered
+int(3)
+dynamic call PhpValue
+  [notice] A non well formed numeric value encountered
+float(1.5)
+call_user_func
+  [notice] A non well formed numeric value encountered
+int(3)
+call_user_func_array
+  [notice] A non well formed numeric value encountered
+float(2.5)
+array_map
+  [notice] A non well formed numeric value encountered
+  [notice] A non well formed numeric value encountered
+array(4) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(2)
+  [2]=>
+  int(3)
+  [3]=>
+  int(4)
+}
+array_filter callback
+  [notice] A non well formed numeric value encountered
+  [notice] A non well formed numeric value encountered
+array(2) {
+  [0]=>
+  string(4) "1abc"
+  [1]=>
+  string(1) "2"
+}
+method
+  [notice] A non well formed numeric value encountered
+int(3)
+static method
+  [notice] A non well formed numeric value encountered
+float(1.5)
+constructor
+  [notice] A non well formed numeric value encountered
+int(3)
+closure
+  [notice] A non well formed numeric value encountered
+int(3)
+arrow fn
+  [notice] A non well formed numeric value encountered
+float(2.5)
+return literal
+  [notice] A non well formed numeric value encountered
+int(9)
+-- library int and float parameters
+str_repeat
+  [notice] A non well formed numeric value encountered
+string(4) "abab"
+str_repeat trailing space
+  [notice] A non well formed numeric value encountered
+string(4) "abab"
+str_repeat PhpValue
+  [notice] A non well formed numeric value encountered
+int(42)
+intdiv
+  [notice] A non well formed numeric value encountered
+  [notice] A non well formed numeric value encountered
+int(3)
+sqrt
+  [notice] A non well formed numeric value encountered
+float(2)
+sqrt PhpValue
+  [notice] A non well formed numeric value encountered
+float(10)
+str_pad
+  [notice] A non well formed numeric value encountered
+string(3) "a--"
+substr
+  [notice] A non well formed numeric value encountered
+string(5) "bcdef"
+-- casts: no notice
+(int)
+int(3)
+(float)
+float(1.5)
+intval
+int(3)
+floatval
+float(1.5)
+settype
+int(3)
+-- handler throws: the call does not happen
+  Exception: A non well formed numeric value encountered
+  body runs
+int(3)
+  Exception: A non well formed numeric value encountered
+  Exception: A non well formed numeric value encountered
+  Exception: A non well formed numeric value encountered
+Done.

@@ -2,7 +2,6 @@
 // #1217: a coercive caller passes the PhpValue argument of a ?int / int $x = null parameter unchanged;
 // the routine converts it on entry. Every message is raised exactly once, by the callee.
 // E_DEPRECATED is not reported: PeachPie does not raise the PHP 8.1+ float-to-int deprecation yet (#1214).
-// At 7.x PeachPie does not raise the "non well formed numeric value" notice for "3abc" yet (#1234), so the lang-7.4 expect fails on it.
 error_reporting(E_ALL & ~E_DEPRECATED);
 
 $messages = 0;
