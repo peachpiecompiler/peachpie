@@ -701,6 +701,14 @@ namespace Pchp.Core
         [PhpLanguageVersion(null, "7.4")]
         public static double CoerceToDouble_Php7(string value, Context ctx) => TryCoerceToDouble(value, php7: true, ctx, out var result) ? result : throw TypeError(PhpVariable.TypeNameFloat, PhpVariable.TypeNameString);
 
+        /// <summary>Coercive string to <c>int</c> by the PHP 7 numeric-string rules (<see cref="CoerceToLong_Php7(string, Context)"/>); <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceToLong_Php7(string value, Context ctx, out long result) => TryCoerceToLong(value, php7: true, ctx, out result);
+
+        /// <summary>Coercive string to <c>float</c> by the PHP 7 numeric-string rules (<see cref="CoerceToDouble_Php7(string, Context)"/>); <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceToDouble_Php7(string value, Context ctx, out double result) => TryCoerceToDouble(value, php7: true, ctx, out result);
+
         /// <summary>
         /// Coercive conversion to <c>int|float</c> (<see cref="TryCoerceToPhpNumber(PhpValue, out PhpNumber)"/>).
         /// </summary>
@@ -922,6 +930,101 @@ namespace Pchp.Core
         /// <summary>Coercive conversion to a PHP string for a library routine: <c>null</c> is <c>""</c>.</summary>
         public static PhpString CoerceInternalToPhpString(PhpValue value, Context ctx) => value.IsNull ? new PhpString(string.Empty) : CoerceToPhpString(value, ctx);
 
+        // PHP 7: a library routine whose argument does not convert raises E_WARNING "f() expects parameter 1 to be int, string given" and returns NULL
+        // instead of being called; the caller tries the conversion with these (PHP 8 throws TypeError, so they are limited to PHP 7).
+
+        /// <summary><see cref="CoerceInternalToLong_Php7(PhpValue, Context)"/>; <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToLong_Php7(PhpValue value, Context ctx, out long result)
+        {
+            if (value.IsNull)
+            {
+                result = 0L;
+                return true;
+            }
+
+            return TryCoerceToLong_Php7(value, ctx, out result);
+        }
+
+        /// <summary><see cref="CoerceInternalToDouble_Php7(PhpValue, Context)"/>; <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToDouble_Php7(PhpValue value, Context ctx, out double result)
+        {
+            if (value.IsNull)
+            {
+                result = 0.0;
+                return true;
+            }
+
+            return TryCoerceToDouble_Php7(value, ctx, out result);
+        }
+
+        /// <summary><see cref="CoerceInternalToBoolean(PhpValue)"/>; <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToBoolean(PhpValue value, out bool result)
+        {
+            if (value.IsNull)
+            {
+                result = false;
+                return true;
+            }
+
+            return TryCoerceToBoolean(value, out result);
+        }
+
+        /// <summary><see cref="CoerceInternalToString(PhpValue, Context)"/>; <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToString(PhpValue value, Context ctx, out string result)
+        {
+            if (value.IsNull)
+            {
+                result = string.Empty;
+                return true;
+            }
+
+            return TryCoerceToString(value, ctx, out result);
+        }
+
+        /// <summary><see cref="CoerceInternalToPhpString(PhpValue, Context)"/>; <c>false</c> instead of <c>TypeError</c>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToPhpString(PhpValue value, Context ctx, out PhpString result)
+        {
+            if (value.IsNull)
+            {
+                result = new PhpString(string.Empty);
+                return true;
+            }
+
+            return TryCoerceToPhpString(value, ctx, out result);
+        }
+
+        /// <summary>
+        /// PHP 7 <c>E_WARNING</c> of a library routine's argument that does not convert (<c>zend_wrong_parameter_type_error</c>):
+        /// <paramref name="message"/> is the whole message with <c>{1}</c> for the value's type (<c>"str_repeat() expects parameter 2 to be int, {1} given"</c>).
+        /// The caller does not call the routine and gives <c>NULL</c>.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void ArgumentWarning_Php7(Context ctx, PhpValue value, string message) =>
+            PhpException.TriggerError(ctx, PhpError.E_WARNING, FormatTypeError(value, message));
+
+        /// <summary>
+        /// The runtime binder's form of <see cref="ArgumentWarning_Php7(Context, PhpValue, string)"/>: a failed argument conversion throws this,
+        /// the bound call catches it, raises the warning and gives <c>NULL</c> (<see cref="Dynamic.OverloadBinder"/>).
+        /// </summary>
+        internal static Exception ArgumentWarningError_Php7(PhpValue value, string message) => new ArgumentWarningException(FormatTypeError(value, message));
+
+        /// <summary>Raises the warning of <see cref="ArgumentWarningError_Php7(PhpValue, string)"/>.</summary>
+        internal static void RaiseArgumentWarning(Context ctx, ArgumentWarningException e) => PhpException.TriggerError(ctx, PhpError.E_WARNING, e.Message);
+
+        /// <summary>A library routine's argument did not convert at PHP 7 (<see cref="ArgumentWarningError_Php7(PhpValue, string)"/>); never leaves the bound call.</summary>
+        internal sealed class ArgumentWarningException : Exception
+        {
+            public ArgumentWarningException(string message) : base(message) { }
+        }
+
+        /// <summary>Whether the language level of <paramref name="ctx"/> is PHP 7 (for calls whose calling module is not known); not without a Context (a CLR method bound without one).</summary>
+        internal static bool IsPhp7(Context ctx) => ctx?.TargetPhpLanguage?.LanguageVersion is Version v && v.Major < 8;
+
         #endregion
 
         #region Strict mode
@@ -1097,12 +1200,44 @@ namespace Pchp.Core
         /// (<c>"f(): Argument #1 ($x) must be of type ?int, {0} given"</c>); the compiler and the runtime binder build it with the shared resolver.
         /// The caller throws the result, so the routine, argument and type names cost nothing until the conversion fails.
         /// </summary>
-        public static Exception DeclaredTypeError(PhpValue value, string message)
+        public static Exception DeclaredTypeError(PhpValue value, string message) => PhpException.TypeErrorException(FormatTypeError(value, message));
+
+        /// <summary>
+        /// The message with the value's name in place of the last <c>{0}</c> (PHP 8, <see cref="ValueName(PhpValue)"/>),
+        /// or its type in place of the last <c>{1}</c> (PHP 7 messages, <see cref="TypeName_Php7(PhpValue)"/>).
+        /// The routine name may contain braces, as <c>{closure}</c> does.
+        /// </summary>
+        static string FormatTypeError(PhpValue value, string message)
         {
-            // the value's name replaces the last "{0}" (the routine name may contain braces, as "{closure}" does)
             var at = message.LastIndexOf("{0}", StringComparison.Ordinal);
-            return PhpException.TypeErrorException(at < 0 ? message : message.Substring(0, at) + ValueName(value) + message.Substring(at + 3));
+            if (at >= 0)
+            {
+                return message.Substring(0, at) + ValueName(value) + message.Substring(at + 3);
+            }
+
+            at = message.LastIndexOf("{1}", StringComparison.Ordinal);
+            if (at >= 0)
+            {
+                return message.Substring(0, at) + TypeName_Php7(value) + message.Substring(at + 3);
+            }
+
+            return message;
         }
+
+        /// <summary>The value's type as PHP 7 names it in argument errors (<c>zend_zval_type_name</c>): <c>null</c>, <c>bool</c>, <c>int</c>, <c>float</c>, <c>string</c>, <c>array</c>, <c>object</c>, <c>resource</c>.</summary>
+        internal static string TypeName_Php7(PhpValue value) => value.TypeCode switch
+        {
+            PhpTypeCode.Null => "null",
+            PhpTypeCode.Boolean => PhpVariable.TypeNameBool,
+            PhpTypeCode.Long => PhpVariable.TypeNameInt,
+            PhpTypeCode.Double => PhpVariable.TypeNameFloat,
+            PhpTypeCode.String or PhpTypeCode.MutableString => PhpVariable.TypeNameString,
+            PhpTypeCode.PhpArray => PhpArray.PhpTypeName,
+            PhpTypeCode.Object when value.Object is PhpResource => PhpResource.PhpTypeName,
+            PhpTypeCode.Object => PhpVariable.TypeNameObject,
+            PhpTypeCode.Alias => TypeName_Php7(value.Alias.Value),
+            _ => PhpVariable.GetTypeName(value),
+        };
 
         #endregion
     }

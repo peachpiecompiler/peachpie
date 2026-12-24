@@ -1,0 +1,12 @@
+all unpacked: TypeError
+all unpacked ok: string(3) "aaa"
+last unpacked: TypeError
+unpacked array value: TypeError
+order: se(a) se(x) se(-) TypeError
+unpacked after a failing argument: se(-) TypeError
+unpacked generator: TypeError
+method: TypeError
+variadic library routine: array(0) {
+}
+notice then warning: TypeError
+Done.

@@ -1705,7 +1705,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Emits known method call if arguments have to be unpacked before the call.
         /// </summary>
-        internal TypeSymbol EmitCall_UnpackingArgs(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> packedarguments, BoundTypeRef staticType = null)
+        /// <param name="failure">PHP 7: a failed conversion of a library parameter's argument jumps there (<see cref="EmitCallArgumentWarnings_Php7"/>).</param>
+        internal TypeSymbol EmitCall_UnpackingArgs(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> packedarguments, BoundTypeRef staticType = null, ArgumentFailure failure = null)
         {
             Contract.ThrowIfNull(method);
             Debug.Assert(packedarguments.Any(a => a.IsUnpacking));
@@ -1778,11 +1779,13 @@ namespace Pchp.CodeAnalysis.CodeGen
                     var lbldefault = new object();
                     var lblend = new object();
 
+                    if (failure != null) failure.Loaded = (thisType != null ? 1 : 0) + param_index;
+
                     _il.EmitIntConstant(arg_index);                 // LOAD index
                     _il.EmitLocalLoad(tmpargs); EmitArrayLength();  // LOAD <tmpargs>.Length
                     _il.EmitBranch(ILOpCode.Bge, lbldefault);       // .bge (lbldefault)
                     EmitLoadArgument(p, tmpargs_place, arg_index,
-                        writebacks);                                // LOAD tmpargs[index]
+                        writebacks, failure);                       // LOAD tmpargs[index]
                     _il.EmitBranch(ILOpCode.Br, lblend);            // goto lblend;
                     _il.MarkLabel(lbldefault);                      // lbldefault:
                     EmitParameterDefaultValue(p);                   // default(p)
@@ -1807,7 +1810,8 @@ namespace Pchp.CodeAnalysis.CodeGen
             return result;
         }
 
-        internal TypeSymbol EmitCall(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> arguments, BoundTypeRef staticType = null)
+        /// <param name="failure">PHP 7: a failed conversion of a library parameter's argument jumps there (<see cref="EmitCallArgumentWarnings_Php7"/>).</param>
+        internal TypeSymbol EmitCall(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> arguments, BoundTypeRef staticType = null, ArgumentFailure failure = null)
         {
             Contract.ThrowIfNull(method);
 
@@ -2042,7 +2046,8 @@ namespace Pchp.CodeAnalysis.CodeGen
 
                 if (arg_index < arguments.Length)
                 {
-                    EmitLoadArgument(p, arguments[arg_index++].Value, writebacks);
+                    if (failure != null) failure.Loaded = (thisType != null ? 1 : 0) + param_index;
+                    EmitLoadArgument(p, arguments[arg_index++].Value, writebacks, failure);
                 }
                 else
                 {
@@ -2756,7 +2761,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Loads argument from bound expression.
         /// </summary>
-        void EmitLoadArgument(ParameterSymbol targetp, BoundExpression expr, List<WriteBackInfo> writebacks)
+        void EmitLoadArgument(ParameterSymbol targetp, BoundExpression expr, List<WriteBackInfo> writebacks, ArgumentFailure failure = null)
         {
             if (targetp.RefKind == RefKind.None)
             {
@@ -2770,7 +2775,15 @@ namespace Pchp.CodeAnalysis.CodeGen
                 else
                 {
                     var mode = GetArgumentConversionMode(targetp);
-                    EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: GetArgumentTypeErrorSite(targetp));
+                    var site = GetArgumentTypeErrorSite(targetp);
+                    if (failure != null && mode == ConversionMode.CoerceInternal && site.HasValue && site.Value.IsLibraryArgument_Php7)
+                    {
+                        EmitConvertArgument(failure, () => EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: site));
+                    }
+                    else
+                    {
+                        EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: site);
+                    }
                 }
             }
             else
@@ -2800,7 +2813,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Loads argument from arguments array.
         /// </summary>
-        void EmitLoadArgument(ParameterSymbol targetp, IPlace arrplace, int argindex, List<WriteBackInfo> writebacks)
+        void EmitLoadArgument(ParameterSymbol targetp, IPlace arrplace, int argindex, List<WriteBackInfo> writebacks, ArgumentFailure failure = null)
         {
             // assert arrplace is of type PhpValue[]
             Debug.Assert(arrplace != null);
@@ -2818,7 +2831,15 @@ namespace Pchp.CodeAnalysis.CodeGen
                 _il.EmitOpCode(ILOpCode.Ldelem);
                 EmitSymbolToken(arr_element, null);
                 var mode = GetArgumentConversionMode(targetp);
-                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, GetArgumentTypeErrorSite(targetp));
+                var site = GetArgumentTypeErrorSite(targetp);
+                if (failure != null && mode == ConversionMode.CoerceInternal && site.HasValue && site.Value.IsLibraryArgument_Php7)
+                {
+                    EmitConvertArgument(failure, () => EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, site));
+                }
+                else
+                {
+                    EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, site);
+                }
             }
             else
             {

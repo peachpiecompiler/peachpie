@@ -1,0 +1,7 @@
+third evaluated: se(a) se(x) se(array) TypeError
+all evaluated: se(array) se(5) se(-) se(0) TypeError
+instance first: obj se(array) TypeError
+nested call evaluated: se(a) se(x) TypeError
+assignment in an argument: TypeError
+increment in arguments: TypeError
+Done.

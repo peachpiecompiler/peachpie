@@ -1,0 +1,32 @@
+$f(): [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+$f() ok: string(2) "aa"
+$f() typed result: [2] strlen() expects parameter 1 to be string, array given
+NULL
+call_user_func: [2] str_repeat() expects parameter 2 to be int, array given
+NULL
+call_user_func_array: [2] strlen() expects parameter 1 to be string, object given
+NULL
+array_map: [2] strlen() expects parameter 1 to be string, array given
+array(3) {
+  [0]=>
+  int(2)
+  [1]=>
+  NULL
+  [2]=>
+  int(1)
+}
+usort callback: array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+method by name: [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+static method by name: string(4) "true"
+Closure::fromCallable: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+first argument: [2] str_pad() expects parameter 1 to be string, array given
+NULL
+Done.

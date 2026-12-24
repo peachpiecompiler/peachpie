@@ -240,15 +240,25 @@ namespace Pchp.CodeAnalysis.Semantics
         /// <summary>The declared type as PHP prints it, if the conversion target does not tell it (a copy of a parameter); otherwise <c>null</c>.</summary>
         public string? TypeName { get; }
 
-        TypeErrorSite(string routine, int argument, string? parameter, string? typeName)
+        /// <summary>
+        /// An argument of a library routine at PHP 7: the message is PHP 7's (<c>f() expects parameter 1 to be int, string given</c>),
+        /// with <see cref="TypeName"/>, and a failed coercive conversion raises <c>E_WARNING</c> instead of the routine call (except constructors).
+        /// </summary>
+        public bool IsLibraryArgument_Php7 { get; }
+
+        TypeErrorSite(string routine, int argument, string? parameter, string? typeName, bool php7 = false)
         {
             Routine = routine;
             Argument = argument;
             Parameter = parameter;
             TypeName = typeName;
+            IsLibraryArgument_Php7 = php7;
         }
 
         public static TypeErrorSite ForArgument(string routine, int number, string? parameter, string? typeName = null) => new TypeErrorSite(routine, number, parameter, typeName);
+
+        /// <summary>An argument of a library routine at PHP 7 (<see cref="IsLibraryArgument_Php7"/>); <paramref name="typeName"/> is the parameter's type as PHP 7 names it.</summary>
+        public static TypeErrorSite ForLibraryArgument_Php7(string routine, int number, string typeName) => new TypeErrorSite(routine, number, null, typeName, php7: true);
 
         public static TypeErrorSite ForReturn(string routine) => new TypeErrorSite(routine, 0, null, null);
 
@@ -266,9 +276,15 @@ namespace Pchp.CodeAnalysis.Semantics
         public static string Plain(string typeName) => "must be of type " + typeName + ", {0} given";
 
         /// <summary><c>f(): Argument #1 ($x) must be of type int, {0} given</c>, or <c>f(): Return value must be of type int, {0} returned</c>.</summary>
-        public static string For(TypeErrorSite site, string typeName) => site.TypeName != null && site.TypeName != typeName ? For(site, site.TypeName) : site.IsReturn
+        public static string For(TypeErrorSite site, string typeName) =>
+            site.IsLibraryArgument_Php7 ? Php7(site) :
+            site.TypeName != null && site.TypeName != typeName ? For(site, site.TypeName) : site.IsReturn
             ? site.Routine + "(): Return value must be of type " + typeName + ", {0} returned"
             : site.Routine + "(): Argument #" + site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture) + (site.Parameter != null ? " ($" + site.Parameter + ")" : "") + " must be of type " + typeName + ", {0} given";
+
+        /// <summary>PHP 7 <c>f() expects parameter 1 to be int, {1} given</c> (<c>zend_wrong_parameter_type_error</c>), <c>{1}</c> for the value's PHP 7 type name.</summary>
+        static string Php7(TypeErrorSite site) =>
+            site.Routine + "() expects parameter " + site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture) + " to be " + site.TypeName + ", {1} given";
     }
 
     /// <summary>

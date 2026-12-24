@@ -1,0 +1,36 @@
+int <- string: TypeError
+int <- float out of range: TypeError
+int <- NAN: TypeError
+int <- array: TypeError
+int <- object: TypeError
+int <- resource: TypeError
+int <- false: string(0) ""
+int <- "2": string(2) "aa"
+float <- string: TypeError
+float <- array: TypeError
+string <- array: TypeError
+string <- object: TypeError
+string <- resource: TypeError
+array <- string: TypeError
+array <- int: TypeError
+bool <- array: TypeError
+local: TypeError
+typed result in an expression: TypeError
+typed result ok: array(2) {
+  [0]=>
+  int(3)
+  [1]=>
+  int(4)
+}
+in a condition: TypeError
+as an argument: TypeError
+first of two: TypeError
+notice then warning: TypeError
+second call runs: TypeError
+method: TypeError
+method ok: int(2)
+constructor: TypeError
+constructor 2: TypeError
+nested: TypeError
+handler throws: se(a) se(x) TypeError
+Done.

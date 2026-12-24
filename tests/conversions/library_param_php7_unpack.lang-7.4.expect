@@ -1,0 +1,21 @@
+all unpacked: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+all unpacked ok: string(3) "aaa"
+last unpacked: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+unpacked array value: [2] strlen() expects parameter 1 to be string, array given
+NULL
+order: se(a) se(x) se(-) [2] str_pad() expects parameter 2 to be int, string given
+NULL
+unpacked after a failing argument: se(-) [2] str_pad() expects parameter 2 to be int, string given
+NULL
+unpacked generator: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+method: [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+variadic library routine: array(0) {
+}
+notice then warning: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+Done.

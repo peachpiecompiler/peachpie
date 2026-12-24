@@ -1,0 +1,15 @@
+int <- string: TypeError
+int <- float: TypeError
+int <- bool: TypeError
+int <- array: TypeError
+float <- int: float(2)
+float <- string: TypeError
+string <- int: TypeError
+string <- object: TypeError
+bool <- int: TypeError
+array <- string: TypeError
+method: TypeError
+constructor: TypeError
+dynamic: TypeError
+unpacked: TypeError
+Done.

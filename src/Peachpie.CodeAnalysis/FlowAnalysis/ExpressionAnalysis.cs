@@ -1841,7 +1841,15 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
                         if (refvar.Name.IsDirect)
                         {
                             var local = State.GetLocalHandle(refvar.Name.NameValue);
-                            State.SetLocalType(local, expected.Type);
+                            if (_argumentWarningCall_Php7)
+                            {
+                                // PHP 7: the routine may not be called (an argument does not convert), the variable keeps its value or is a new NULL
+                                State.SetLocalType(local, State.GetLocalType(local) | expected.Type | TypeCtx.GetNullTypeMask());
+                            }
+                            else
+                            {
+                                State.SetLocalType(local, expected.Type);
+                            }
                             refvar.MaybeUninitialized = false;
                             if (expected.IsAlias)
                             {
@@ -1925,14 +1933,43 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
             }
 
             // process arguments
-            if (!BindParams(method.GetExpectedArguments(this.TypeCtx), args) && maybeoverload)
+            var warning = IsArgumentWarningCall_Php7(call, method, args);
+            _argumentWarningCall_Php7 = warning;
+            try
             {
-                call.TargetMethod = null; // nullify the target method -> call dynamically, arguments cannot be bound at compile time
+                if (!BindParams(method.GetExpectedArguments(this.TypeCtx), args) && maybeoverload)
+                {
+                    call.TargetMethod = null; // nullify the target method -> call dynamically, arguments cannot be bound at compile time
+                }
+            }
+            finally
+            {
+                _argumentWarningCall_Php7 = false;
             }
 
-            //
-            return method.GetResultType(TypeCtx);
+            var result = method.GetResultType(TypeCtx);
+            return warning ? result | TypeCtx.GetNullTypeMask() : result;
         }
+
+        /// <summary>
+        /// The call being bound is <see cref="IsArgumentWarningCall_Php7"/>: the routine may not be called,
+        /// so a variable passed by reference keeps its value or is a new <c>NULL</c>.
+        /// </summary>
+        bool _argumentWarningCall_Php7;
+
+        /// <summary>
+        /// PHP 7: an argument of a library routine that does not convert makes the call <c>NULL</c> (<c>CodeGenerator.EmitCallArgumentWarnings_Php7</c>,
+        /// and the runtime binder for calls bound at run time).
+        /// </summary>
+        bool IsArgumentWarningCall_Php7(BoundRoutineCall call, MethodSymbol method, ImmutableArray<BoundArgument> args) =>
+            Routine != null && call is not BoundNewEx &&
+            CodeGen.CodeGenerator.IsArgumentWarningCall_Php7(DeclaringCompilation, Routine.ContainingFile?.StrictTypes == true, method, args, call.Access, TypeCtx);
+
+        /// <summary>
+        /// PHP 7: <see cref="IsArgumentWarningCall_Php7"/> adds <c>NULL</c> to the call's type.
+        /// </summary>
+        TypeRefMask WithArgumentWarningNull_Php7(BoundRoutineCall call, MethodSymbol method, ImmutableArray<BoundArgument> args, TypeRefMask result) =>
+            IsArgumentWarningCall_Php7(call, method, args) ? result | TypeCtx.GetNullTypeMask() : result;
 
         /// <summary>
         /// Bind arguments to target method and resolve resulting <see cref="BoundExpression.TypeRefMask"/>.
@@ -1986,7 +2023,7 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
                             _flags |= AnalysisFlags.IsCanceled;
                         }
 
-                        r |= m.GetResultType(TypeCtx);
+                        r |= WithArgumentWarningNull_Php7(x, m, x.ArgumentsInSourceOrder, m.GetResultType(TypeCtx));
                     }
 
                     x.TypeRefMask = r;

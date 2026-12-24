@@ -2963,6 +2963,12 @@ namespace Pchp.CodeAnalysis.Semantics
             // TODO: in case of a global user routine -> emit check the function is declared
             // <ctx>.AssertFunctionDeclared
 
+            if (opcode != ILOpCode.Newobj && cg.IsArgumentWarningCall_Php7(method, _arguments, Access))
+            {
+                // PHP 7: an argument that does not convert raises a warning instead of the call, which gives NULL
+                return (this.ResultType = cg.EmitCallArgumentWarnings_Php7(opcode, method, this.Instance, _arguments, this.HasArgumentsUnpacking, staticType, Access));
+            }
+
             var stacktype = this.HasArgumentsUnpacking
                 ? cg.EmitCall_UnpackingArgs(opcode, method, this.Instance, _arguments, staticType)  // call method with respect to argument unpacking
                 : cg.EmitCall(opcode, method, this.Instance, _arguments, staticType);               // call method and pass provided arguments as they are

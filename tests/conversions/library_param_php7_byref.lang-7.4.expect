@@ -1,0 +1,45 @@
+similar_text new variable: [2] similar_text() expects parameter 1 to be string, array given
+array(2) {
+  [0]=>
+  NULL
+  [1]=>
+  NULL
+}
+similar_text existing: [2] similar_text() expects parameter 1 to be string, array given
+array(2) {
+  [0]=>
+  NULL
+  [1]=>
+  int(5)
+}
+similar_text ok: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  float(50)
+}
+array_splice first by reference: [2] array_splice() expects parameter 2 to be int, string given
+array(2) {
+  [0]=>
+  NULL
+  [1]=>
+  array(2) {
+    [0]=>
+    int(3)
+    [1]=>
+    int(1)
+  }
+}
+array_splice ok: array(2) {
+  [0]=>
+  array(1) {
+    [0]=>
+    int(1)
+  }
+  [1]=>
+  array(1) {
+    [0]=>
+    int(3)
+  }
+}
+Done.
