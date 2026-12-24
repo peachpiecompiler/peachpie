@@ -1,0 +1,5 @@
+deprecated_float_to_int_location.php:11: Implicit conversion from float 1.5 to int loses precision
+deprecated_float_to_int_location.php:11: Implicit conversion from float-string "2.5" to int loses precision
+deprecated_float_to_int_location.php:13: Implicit conversion from float 1.5 to int loses precision
+deprecated_float_to_int_location.php:22: Implicit conversion from float 1.5 to int loses precision
+Done.

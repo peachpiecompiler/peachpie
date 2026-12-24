@@ -1,0 +1,14 @@
+  [deprecated] Implicit conversion from float 2.5 to int loses precision
+  [deprecated] Implicit conversion from float-string "3.5" to int loses precision
+array(4) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(2)
+  [2]=>
+  int(3)
+  [3]=>
+  int(4)
+}
+TypeError
+Done.

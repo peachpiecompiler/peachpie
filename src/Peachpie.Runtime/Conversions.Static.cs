@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Pchp.Core.Reflection;
 
 namespace Pchp.Core
@@ -394,13 +395,13 @@ namespace Pchp.Core
         };
 
         /// <summary>
-        /// Coercive float to int: the value must be finite and in range; a fractional part is truncated (PHP 8.1+ deprecates it).
+        /// Coercive float to int without the PHP 8.1 deprecation: the value must be finite and in range; a fractional part is truncated.
+        /// For callers that only try the conversion, and for C# code (<see cref="StrictConvert"/>).
         /// </summary>
-        public static bool TryCoerceToLong(double value, out long result)
+        internal static bool TryCoerceToLong(double value, out long result)
         {
             if (value >= -TwoPow63 && value < TwoPow63)
             {
-                // CONSIDER: E_DEPRECATED "Implicit conversion from float to int loses precision" when value has a fractional part
                 result = (long)value;
                 return true;
             }
@@ -410,15 +411,71 @@ namespace Pchp.Core
         }
 
         /// <summary>
-        /// Coercive string to int: the whole string must be numeric (surrounding whitespace allowed).
+        /// Coercive float to int: the value must be finite and in range; a fractional part is truncated
+        /// and raises <c>E_DEPRECATED</c> at language level 8.1+ (<c>zend_parse_arg_long_weak</c>); without <paramref name="ctx"/> it is silent.
         /// </summary>
-        public static bool TryCoerceToLong(string value, out long result) => TryCoerceToLong(value, php7: false, out result);
+        public static bool TryCoerceToLong(double value, Context ctx, out long result)
+        {
+            if (value >= -TwoPow63 && value < TwoPow63)
+            {
+                var l = (long)value; // a local, not the out parameter: the comparison must not read it back from memory
+                result = l;
+                if (l == value || ctx == null)
+                {
+                    return true;
+                }
+
+                DeprecatedFloatToLong(ctx, value);
+                return true;
+            }
+
+            result = 0;
+            return false;
+        }
+
+        /// <summary>Whether the language level of <paramref name="ctx"/> raises the PHP 8.1 deprecation of an implicit fractional float to int conversion.</summary>
+        static bool RaisesFloatToLongDeprecation(Context ctx) =>
+            ctx.TargetPhpLanguage?.LanguageVersion is not Version v || v.Major > 8 || (v.Major == 8 && v.Minor >= 1); // null: the default level (8.4)
+
+        /// <summary><c>E_DEPRECATED</c> "Implicit conversion from float 1.5 to int loses precision" (<c>zend_incompatible_double_to_long_error</c>).</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void DeprecatedFloatToLong(Context ctx, double value)
+        {
+            if (RaisesFloatToLongDeprecation(ctx))
+            {
+                Deprecated(ctx, "Implicit conversion from float " + FormatDouble(value, -1) + " to int loses precision");
+            }
+        }
+
+        /// <summary><c>E_DEPRECATED</c> "Implicit conversion from float-string "1.5" to int loses precision" (<c>zend_incompatible_string_to_long_error</c>).</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void DeprecatedFloatStringToLong(Context ctx, string value)
+        {
+            if (RaisesFloatToLongDeprecation(ctx))
+            {
+                Deprecated(ctx, "Implicit conversion from float-string \"" + value + "\" to int loses precision");
+            }
+        }
+
+        static void Deprecated(Context ctx, string message) => PhpException.TriggerError(ctx, PhpError.E_DEPRECATED, message);
+
+        /// <summary>
+        /// Coercive string to int without the PHP 8.1 deprecation: the whole string must be numeric (surrounding whitespace allowed).
+        /// </summary>
+        internal static bool TryCoerceToLong(string value, out long result) => TryCoerceToLong(value, php7: false, null, out result);
+
+        /// <summary>
+        /// Coercive string to int: the whole string must be numeric (surrounding whitespace allowed);
+        /// a float-string with a fractional part raises <c>E_DEPRECATED</c> at language level 8.1+.
+        /// </summary>
+        public static bool TryCoerceToLong(string value, Context ctx, out long result) => TryCoerceToLong(value, php7: false, ctx, out result);
 
         /// <summary>
         /// Coercive string to int. PHP 8: the whole string must be numeric (surrounding whitespace allowed).
         /// PHP 7 (<paramref name="php7"/>): a leading-numeric string (<c>"42abc"</c>, <c>"42 "</c>) is accepted too (PHP 7 raises a notice, not implemented).
+        /// With <paramref name="ctx"/>, a float-string with a fractional part raises the PHP 8.1 deprecation; without it the conversion is silent.
         /// </summary>
-        static bool TryCoerceToLong(string value, bool php7, out long result)
+        static bool TryCoerceToLong(string value, bool php7, Context? ctx, out long result)
         {
             var kind = ParseNumericString(value.AsSpan(), out var isDouble, out var l, out var d);
             if (kind == NumericStringKind.Whole || (php7 && kind == NumericStringKind.Leading))
@@ -429,7 +486,16 @@ namespace Pchp.Core
                     return true;
                 }
 
-                return TryCoerceToLong(d, out result);
+                if (TryCoerceToLong(d, out result))
+                {
+                    if (ctx != null && result != d)
+                    {
+                        DeprecatedFloatStringToLong(ctx, value);
+                    }
+                    return true;
+                }
+
+                return false;
             }
 
             result = 0;
@@ -456,24 +522,30 @@ namespace Pchp.Core
             return false;
         }
 
-        /// <summary>Coercive conversion to <c>int</c>; <c>false</c> instead of <c>TypeError</c>.</summary>
+        /// <summary>Coercive conversion to <c>int</c> without the PHP 8.1 deprecation; <c>false</c> instead of <c>TypeError</c>.</summary>
+        internal static bool TryCoerceToLong(PhpValue value, out long result) => TryCoerceToLong(value, php7: false, null, out result);
+
+        /// <summary>
+        /// Coercive conversion to <c>int</c>; <c>false</c> instead of <c>TypeError</c>.
+        /// A fractional float or float-string raises <c>E_DEPRECATED</c> at language level 8.1+ (when the conversion succeeds).
+        /// </summary>
         [PhpLanguageVersion("8.0", null)]
-        public static bool TryCoerceToLong(PhpValue value, out long result) => TryCoerceToLong(value, php7: false, out result);
+        public static bool TryCoerceToLong(PhpValue value, Context ctx, out long result) => TryCoerceToLong(value, php7: false, ctx, out result);
 
         /// <summary>Coercive conversion to <c>int</c> by the PHP 7 numeric-string rules; <c>false</c> instead of <c>TypeError</c>.</summary>
         [PhpLanguageVersion(null, "7.4")]
-        public static bool TryCoerceToLong_Php7(PhpValue value, out long result) => TryCoerceToLong(value, php7: true, out result);
+        public static bool TryCoerceToLong_Php7(PhpValue value, out long result) => TryCoerceToLong(value, php7: true, null, out result);
 
-        static bool TryCoerceToLong(PhpValue value, bool php7, out long result)
+        static bool TryCoerceToLong(PhpValue value, bool php7, Context? ctx, out long result)
         {
             switch (value.TypeCode)
             {
                 case PhpTypeCode.Long: result = value.Long; return true;
                 case PhpTypeCode.Boolean: result = value.Boolean ? 1L : 0L; return true;
-                case PhpTypeCode.Double: return TryCoerceToLong(value.Double, out result);
-                case PhpTypeCode.String: return TryCoerceToLong(value.String, php7, out result);
-                case PhpTypeCode.MutableString: return TryCoerceToLong(value.MutableStringBlob.ToString(), php7, out result);
-                case PhpTypeCode.Alias: return TryCoerceToLong(value.Alias.Value, php7, out result);
+                case PhpTypeCode.Double: return TryCoerceToLong(value.Double, ctx, out result);
+                case PhpTypeCode.String: return TryCoerceToLong(value.String, php7, ctx, out result);
+                case PhpTypeCode.MutableString: return TryCoerceToLong(value.MutableStringBlob.ToString(), php7, ctx, out result);
+                case PhpTypeCode.Alias: return TryCoerceToLong(value.Alias.Value, php7, ctx, out result);
                 default: result = 0; return false;
             }
         }
@@ -566,21 +638,33 @@ namespace Pchp.Core
         }
 
         /// <summary>
-        /// Coercive float to int: the value must be finite and in range; a fractional part is truncated (PHP 8.1+ deprecates it).
+        /// Coercive float to int: the value must be finite and in range; a fractional part is truncated
+        /// and raises <c>E_DEPRECATED</c> at language level 8.1+.
         /// </summary>
-        public static long CoerceToLong(double value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameFloat);
+        public static long CoerceToLong(double value, Context ctx) => TryCoerceToLong(value, ctx, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameFloat);
 
         /// <summary>
-        /// Coercive string to int: the whole string must be numeric (surrounding whitespace allowed).
+        /// Coercive conversion of <c>int|float</c> to int, as <see cref="CoerceToLong(double, Context)"/> for a float.
+        /// </summary>
+        public static long CoerceToLong(PhpNumber value, Context ctx) => value.IsLong ? value.Long : CoerceToLong(value.Double, ctx);
+
+        /// <summary>
+        /// Coercive string to int without the PHP 8.1 deprecation (C# callers).
+        /// </summary>
+        internal static long CoerceToLong(string value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
+
+        /// <summary>
+        /// Coercive string to int: the whole string must be numeric (surrounding whitespace allowed);
+        /// a fractional float-string raises <c>E_DEPRECATED</c> at language level 8.1+.
         /// </summary>
         [PhpLanguageVersion("8.0", null)]
-        public static long CoerceToLong(string value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
+        public static long CoerceToLong(string value, Context ctx) => TryCoerceToLong(value, ctx, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
 
         /// <summary>
         /// Coercive string to int by the PHP 7 rules: a leading-numeric string is accepted too.
         /// </summary>
         [PhpLanguageVersion(null, "7.4")]
-        public static long CoerceToLong_Php7(string value) => TryCoerceToLong(value, php7: true, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
+        public static long CoerceToLong_Php7(string value) => TryCoerceToLong(value, php7: true, null, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, PhpVariable.TypeNameString);
 
         /// <summary>
         /// Coercive string to float: the whole string must be numeric (surrounding whitespace allowed).
@@ -637,10 +721,15 @@ namespace Pchp.Core
         public static string CoerceToString(bool value) => CastToString(value);
 
         /// <summary>
-        /// Coercive conversion to <c>int</c>.
+        /// Coercive conversion to <c>int</c> without the PHP 8.1 deprecation (C# callers).
+        /// </summary>
+        internal static long CoerceToLong(PhpValue value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, value);
+
+        /// <summary>
+        /// Coercive conversion to <c>int</c>; a fractional float or float-string raises <c>E_DEPRECATED</c> at language level 8.1+.
         /// </summary>
         [PhpLanguageVersion("8.0", null)]
-        public static long CoerceToLong(PhpValue value) => TryCoerceToLong(value, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, value);
+        public static long CoerceToLong(PhpValue value, Context ctx) => TryCoerceToLong(value, ctx, out var result) ? result : throw TypeError(PhpVariable.TypeNameInt, value);
 
         /// <summary>
         /// Coercive conversion to <c>int</c> by the PHP 7 numeric-string rules.
@@ -782,9 +871,9 @@ namespace Pchp.Core
 
         // null converts to a scalar parameter of a library routine silently (PHP 8.1+: E_DEPRECATED, not implemented); otherwise as coercive mode.
 
-        /// <summary>Coercive conversion to <c>int</c> for a library routine: <c>null</c> is <c>0</c>.</summary>
+        /// <summary>Coercive conversion to <c>int</c> for a library routine: <c>null</c> is <c>0</c>; a fractional float or float-string raises <c>E_DEPRECATED</c> at language level 8.1+.</summary>
         [PhpLanguageVersion("8.0", null)]
-        public static long CoerceInternalToLong(PhpValue value) => value.IsNull ? 0L : CoerceToLong(value);
+        public static long CoerceInternalToLong(PhpValue value, Context ctx) => value.IsNull ? 0L : CoerceToLong(value, ctx);
 
         /// <summary>Coercive conversion to <c>int</c> for a library routine by the PHP 7 numeric-string rules: <c>null</c> is <c>0</c>.</summary>
         [PhpLanguageVersion(null, "7.4")]

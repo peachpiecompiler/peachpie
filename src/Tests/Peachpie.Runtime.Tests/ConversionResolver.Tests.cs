@@ -186,7 +186,7 @@ namespace Peachpie.Runtime.Tests
 
             // ?int: an int or null passes by its type code; otherwise null stays null (an alias of null), else PhpValue -> long -> PhpValue
             Assert.AreEqual(
-                "TypeCheck[Long, Null](NullCheck(Sequence(Conversions.CoerceToLong(PhpValue), PhpValue.op_Implicit(Int64))))",
+                "TypeCheck[Long, Null](NullCheck(Sequence(Conversions.CoerceToLong(PhpValue, Context), PhpValue.op_Implicit(Int64))))",
                 PlanText(Resolve(phpvalue, new TargetType<Type>(phpvalue, true, new[] { typeof(long) }), ConversionMode.Coerce)));
 
             // ?string on a CLR string: null stays null
@@ -201,7 +201,7 @@ namespace Peachpie.Runtime.Tests
 
             // int|string: an int or a string passes by its type code; then exact member types, then coercion int, string
             Assert.AreEqual(
-                "TypeCheck[Long, String](UnionDispatch(Conversions.TryStrictToLong(PhpValue, Int64&), Conversions.TryStrictToString(PhpValue, Context, String&), Conversions.TryCoerceToLong(PhpValue, Int64&), Conversions.TryCoerceToString(PhpValue, Context, String&)))",
+                "TypeCheck[Long, String](UnionDispatch(Conversions.TryStrictToLong(PhpValue, Int64&), Conversions.TryStrictToString(PhpValue, Context, String&), Conversions.TryCoerceToLong(PhpValue, Context, Int64&), Conversions.TryCoerceToString(PhpValue, Context, String&)))",
                 PlanText(Resolve(phpvalue, new TargetType<Type>(phpvalue, false, new[] { typeof(long), typeof(string) }), ConversionMode.Coerce)));
 
             // int|float: numeric strings decide (TryCoerceToPhpNumber)
@@ -216,7 +216,7 @@ namespace Peachpie.Runtime.Tests
 
             // a union from a CLR long: box to PhpValue first
             Assert.AreEqual(
-                "Sequence(PhpValue.op_Implicit(Int64), TypeCheck[Long, String](UnionDispatch(Conversions.TryStrictToLong(PhpValue, Int64&), Conversions.TryStrictToString(PhpValue, Context, String&), Conversions.TryCoerceToLong(PhpValue, Int64&), Conversions.TryCoerceToString(PhpValue, Context, String&))))",
+                "Sequence(PhpValue.op_Implicit(Int64), TypeCheck[Long, String](UnionDispatch(Conversions.TryStrictToLong(PhpValue, Int64&), Conversions.TryStrictToString(PhpValue, Context, String&), Conversions.TryCoerceToLong(PhpValue, Context, Int64&), Conversions.TryCoerceToString(PhpValue, Context, String&))))",
                 PlanText(Resolve(typeof(long), new TargetType<Type>(phpvalue, false, new[] { typeof(long), typeof(string) }), ConversionMode.Coerce)));
 
             // class types: CoerceToClass<T>, StrictToClass<T>; ?S keeps null
@@ -249,14 +249,14 @@ namespace Peachpie.Runtime.Tests
                 ConversionResolver<Type, MethodInfo>.WithTypeError(Resolve(from, to, mode, language), language, facts);
 
             // a conversion that may fail becomes its Try* counterpart and the error, which the emitter throws with the routine, argument and type
-            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong(PhpValue, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Coerce)));
+            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong(PhpValue, Context, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Coerce)));
             Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong_Php7(PhpValue, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Coerce, new Version(7, 4))));
             Assert.AreEqual("UnionDispatch(Conversions.TryStrictToLong(PhpValue, Int64&))", PlanText(Checked(phpvalue, typeof(long), ConversionMode.Strict)));
-            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong(String, Int64&))", PlanText(Checked(typeof(string), typeof(long), ConversionMode.Coerce)));
+            Assert.AreEqual("UnionDispatch(Conversions.TryCoerceToLong(String, Context, Int64&))", PlanText(Checked(typeof(string), typeof(long), ConversionMode.Coerce)));
             Assert.AreEqual("NullCheck(UnionDispatch(Conversions.TryCoerceToClass<S>(PhpValue, S&)))", PlanText(Checked(phpvalue, new TargetType<Type>(typeof(S), true), ConversionMode.Coerce)));
             Assert.AreEqual("UnionDispatch(Conversions.TryStrictToClass<S>(PhpValue, S&))", PlanText(Checked(phpvalue, new TargetType<Type>(typeof(S), false), ConversionMode.Strict)));
             Assert.AreEqual(
-                "TypeCheck[Long, Null](NullCheck(Sequence(UnionDispatch(Conversions.TryCoerceToLong(PhpValue, Int64&)), PhpValue.op_Implicit(Int64))))",
+                "TypeCheck[Long, Null](NullCheck(Sequence(UnionDispatch(Conversions.TryCoerceToLong(PhpValue, Context, Int64&)), PhpValue.op_Implicit(Int64))))",
                 PlanText(Checked(phpvalue, new TargetType<Type>(phpvalue, true, new[] { typeof(long) }), ConversionMode.Coerce)));
 
             // a union already throws through the error; a cast and a widening do not fail

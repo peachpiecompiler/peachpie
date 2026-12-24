@@ -1,0 +1,401 @@
+-- values (PhpValue argument)
+float 1.5: int
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+float 1.5: ?int
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+float 1.5: int|string
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+float 1.5: int|float
+float(1.5)
+float 1.5: float
+float(1.5)
+float 1.5: return int
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+float 1.5: return ?int
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+float 1.5: return int|string
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+float 1.5: return int|float
+float(1.5)
+float -1.5: int
+  [deprecated] Implicit conversion from float -1.5 to int loses precision
+int(-1)
+float -1.5: ?int
+  [deprecated] Implicit conversion from float -1.5 to int loses precision
+int(-1)
+float -1.5: int|string
+  [deprecated] Implicit conversion from float -1.5 to int loses precision
+int(-1)
+float -1.5: int|float
+float(-1.5)
+float -1.5: float
+float(-1.5)
+float -1.5: return int
+  [deprecated] Implicit conversion from float -1.5 to int loses precision
+int(-1)
+float -1.5: return ?int
+  [deprecated] Implicit conversion from float -1.5 to int loses precision
+int(-1)
+float -1.5: return int|string
+  [deprecated] Implicit conversion from float -1.5 to int loses precision
+int(-1)
+float -1.5: return int|float
+float(-1.5)
+float 0.1 + 0.2: int
+  [deprecated] Implicit conversion from float 0.30000000000000004 to int loses precision
+int(0)
+float 0.1 + 0.2: ?int
+  [deprecated] Implicit conversion from float 0.30000000000000004 to int loses precision
+int(0)
+float 0.1 + 0.2: int|string
+  [deprecated] Implicit conversion from float 0.30000000000000004 to int loses precision
+int(0)
+float 0.1 + 0.2: int|float
+float(0.30000000000000004)
+float 0.1 + 0.2: float
+float(0.30000000000000004)
+float 0.1 + 0.2: return int
+  [deprecated] Implicit conversion from float 0.30000000000000004 to int loses precision
+int(0)
+float 0.1 + 0.2: return ?int
+  [deprecated] Implicit conversion from float 0.30000000000000004 to int loses precision
+int(0)
+float 0.1 + 0.2: return int|string
+  [deprecated] Implicit conversion from float 0.30000000000000004 to int loses precision
+int(0)
+float 0.1 + 0.2: return int|float
+float(0.30000000000000004)
+float 1234567890123.5: int
+  [deprecated] Implicit conversion from float 1234567890123.5 to int loses precision
+int(1234567890123)
+float 1234567890123.5: ?int
+  [deprecated] Implicit conversion from float 1234567890123.5 to int loses precision
+int(1234567890123)
+float 1234567890123.5: int|string
+  [deprecated] Implicit conversion from float 1234567890123.5 to int loses precision
+int(1234567890123)
+float 1234567890123.5: int|float
+float(1234567890123.5)
+float 1234567890123.5: float
+float(1234567890123.5)
+float 1234567890123.5: return int
+  [deprecated] Implicit conversion from float 1234567890123.5 to int loses precision
+int(1234567890123)
+float 1234567890123.5: return ?int
+  [deprecated] Implicit conversion from float 1234567890123.5 to int loses precision
+int(1234567890123)
+float 1234567890123.5: return int|string
+  [deprecated] Implicit conversion from float 1234567890123.5 to int loses precision
+int(1234567890123)
+float 1234567890123.5: return int|float
+float(1234567890123.5)
+float 1.0: int
+int(1)
+float 1.0: ?int
+int(1)
+float 1.0: int|string
+int(1)
+float 1.0: int|float
+float(1)
+float 1.0: float
+float(1)
+float 1.0: return int
+int(1)
+float 1.0: return ?int
+int(1)
+float 1.0: return int|string
+int(1)
+float 1.0: return int|float
+float(1)
+str "1.5": int
+  [deprecated] Implicit conversion from float-string "1.5" to int loses precision
+int(1)
+str "1.5": ?int
+  [deprecated] Implicit conversion from float-string "1.5" to int loses precision
+int(1)
+str "1.5": int|string
+string(3) "1.5"
+str "1.5": int|float
+float(1.5)
+str "1.5": float
+float(1.5)
+str "1.5": return int
+  [deprecated] Implicit conversion from float-string "1.5" to int loses precision
+int(1)
+str "1.5": return ?int
+  [deprecated] Implicit conversion from float-string "1.5" to int loses precision
+int(1)
+str "1.5": return int|string
+string(3) "1.5"
+str "1.5": return int|float
+float(1.5)
+str " 1.5": int
+  [deprecated] Implicit conversion from float-string " 1.5" to int loses precision
+int(1)
+str " 1.5": ?int
+  [deprecated] Implicit conversion from float-string " 1.5" to int loses precision
+int(1)
+str " 1.5": int|string
+string(4) " 1.5"
+str " 1.5": int|float
+float(1.5)
+str " 1.5": float
+float(1.5)
+str " 1.5": return int
+  [deprecated] Implicit conversion from float-string " 1.5" to int loses precision
+int(1)
+str " 1.5": return ?int
+  [deprecated] Implicit conversion from float-string " 1.5" to int loses precision
+int(1)
+str " 1.5": return int|string
+string(4) " 1.5"
+str " 1.5": return int|float
+float(1.5)
+str "1.5 ": int
+  [deprecated] Implicit conversion from float-string "1.5 " to int loses precision
+int(1)
+str "1.5 ": ?int
+  [deprecated] Implicit conversion from float-string "1.5 " to int loses precision
+int(1)
+str "1.5 ": int|string
+string(4) "1.5 "
+str "1.5 ": int|float
+float(1.5)
+str "1.5 ": float
+float(1.5)
+str "1.5 ": return int
+  [deprecated] Implicit conversion from float-string "1.5 " to int loses precision
+int(1)
+str "1.5 ": return ?int
+  [deprecated] Implicit conversion from float-string "1.5 " to int loses precision
+int(1)
+str "1.5 ": return int|string
+string(4) "1.5 "
+str "1.5 ": return int|float
+float(1.5)
+str "1e-1": int
+  [deprecated] Implicit conversion from float-string "1e-1" to int loses precision
+int(0)
+str "1e-1": ?int
+  [deprecated] Implicit conversion from float-string "1e-1" to int loses precision
+int(0)
+str "1e-1": int|string
+string(4) "1e-1"
+str "1e-1": int|float
+float(0.1)
+str "1e-1": float
+float(0.1)
+str "1e-1": return int
+  [deprecated] Implicit conversion from float-string "1e-1" to int loses precision
+int(0)
+str "1e-1": return ?int
+  [deprecated] Implicit conversion from float-string "1e-1" to int loses precision
+int(0)
+str "1e-1": return int|string
+string(4) "1e-1"
+str "1e-1": return int|float
+float(0.1)
+str "1.0": int
+int(1)
+str "1.0": ?int
+int(1)
+str "1.0": int|string
+string(3) "1.0"
+str "1.0": int|float
+float(1)
+str "1.0": float
+float(1)
+str "1.0": return int
+int(1)
+str "1.0": return ?int
+int(1)
+str "1.0": return int|string
+string(3) "1.0"
+str "1.0": return int|float
+float(1)
+str "1e3": int
+int(1000)
+str "1e3": ?int
+int(1000)
+str "1e3": int|string
+string(3) "1e3"
+str "1e3": int|float
+float(1000)
+str "1e3": float
+float(1000)
+str "1e3": return int
+int(1000)
+str "1e3": return ?int
+int(1000)
+str "1e3": return int|string
+string(3) "1e3"
+str "1e3": return int|float
+float(1000)
+float NAN: int
+  TypeError
+float NAN: ?int
+  TypeError
+float NAN: int|string
+string(3) "NAN"
+float NAN: int|float
+float(NAN)
+float NAN: float
+float(NAN)
+float NAN: return int
+  TypeError
+float NAN: return ?int
+  TypeError
+float NAN: return int|string
+string(3) "NAN"
+float NAN: return int|float
+float(NAN)
+float INF: int
+  TypeError
+float INF: ?int
+  TypeError
+float INF: int|string
+string(3) "INF"
+float INF: int|float
+float(INF)
+float INF: float
+float(INF)
+float INF: return int
+  TypeError
+float INF: return ?int
+  TypeError
+float INF: return int|string
+string(3) "INF"
+float INF: return int|float
+float(INF)
+float 1e20: int
+  TypeError
+float 1e20: ?int
+  TypeError
+float 1e20: int|string
+string(7) "1.0E+20"
+float 1e20: int|float
+float(1.0E+20)
+float 1e20: float
+float(1.0E+20)
+float 1e20: return int
+  TypeError
+float 1e20: return ?int
+  TypeError
+float 1e20: return int|string
+string(7) "1.0E+20"
+float 1e20: return int|float
+float(1.0E+20)
+-- typed arguments
+double literal
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+double local
+  [deprecated] Implicit conversion from float 2.5 to int loses precision
+int(2)
+double expression
+  [deprecated] Implicit conversion from float 0.25 to int loses precision
+int(0)
+string literal
+  [deprecated] Implicit conversion from float-string "3.5" to int loses precision
+int(3)
+string local
+  [deprecated] Implicit conversion from float-string "4.5" to int loses precision
+int(4)
+int|float local
+  [deprecated] Implicit conversion from float 5.5 to int loses precision
+int(5)
+int|float expression
+  [deprecated] Implicit conversion from float 6.5 to int loses precision
+int(6)
+default parameter
+  [deprecated] Implicit conversion from float 7.5 to int loses precision
+int(7)
+-- call paths
+callee converts ?int
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+dynamic call
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+dynamic call PhpValue
+  [deprecated] Implicit conversion from float-string "1.5" to int loses precision
+int(1)
+call_user_func
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+call_user_func_array
+  [deprecated] Implicit conversion from float-string "2.5" to int loses precision
+int(2)
+array_map
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+  [deprecated] Implicit conversion from float-string "3.5" to int loses precision
+array(3) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(2)
+  [2]=>
+  int(3)
+}
+method
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+static method
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+constructor
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+closure
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+int(1)
+arrow fn
+  [deprecated] Implicit conversion from float-string "2.5" to int loses precision
+int(2)
+two arguments
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+  [deprecated] Implicit conversion from float-string "2.5" to int loses precision
+array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(2)
+}
+-- library int parameters
+str_repeat
+  [deprecated] Implicit conversion from float 2.5 to int loses precision
+string(4) "abab"
+str_repeat string
+  [deprecated] Implicit conversion from float-string "2.5" to int loses precision
+string(4) "abab"
+str_repeat PhpValue
+  [deprecated] Implicit conversion from float 1.5 to int loses precision
+string(2) "ab"
+intdiv
+  [deprecated] Implicit conversion from float 2.5 to int loses precision
+int(3)
+chr
+  [deprecated] Implicit conversion from float 65.5 to int loses precision
+string(1) "A"
+-- casts: no notice
+(int)
+int(1)
+(int) string
+int(1)
+intval
+int(1)
+intval string
+int(1)
+-- handler throws: the call does not happen
+  Exception: Implicit conversion from float 1.5 to int loses precision
+  Exception: Implicit conversion from float-string "1.5" to int loses precision
+  body runs
+int(2)
+  Exception: Implicit conversion from float 1.5 to int loses precision
+Done.
