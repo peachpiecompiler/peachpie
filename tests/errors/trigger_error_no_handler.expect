@@ -1,0 +1,7 @@
+bool(true)
+after 512
+bool(true)
+after 1024
+bool(true)
+after 16384
+done

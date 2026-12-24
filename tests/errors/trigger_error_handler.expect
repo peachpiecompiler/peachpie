@@ -1,0 +1,12 @@
+handler: 512 level 512
+bool(true)
+after 512
+handler: 1024 level 1024
+bool(true)
+after 1024
+handler: 16384 level 16384
+bool(true)
+after 16384
+handler: 512 alias
+bool(true)
+done
