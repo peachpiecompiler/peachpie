@@ -1,0 +1,11 @@
+substr literal
+  TypeError
+substr local
+  TypeError
+substr whole
+string(2) "bc"
+substr null
+string(5) "bcdef"
+substr abc
+  TypeError
+Done.

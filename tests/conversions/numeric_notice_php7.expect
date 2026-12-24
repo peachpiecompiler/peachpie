@@ -1,0 +1,389 @@
+-- values (PhpValue argument)
+str "42": int
+int(42)
+str "42": ?int
+int(42)
+str "42": int = null
+int(42)
+str "42": float
+float(42)
+str "42": ?float
+float(42)
+str "42": return int
+int(42)
+str "42": return ?int
+int(42)
+str "42": return float
+float(42)
+str " 42": int
+int(42)
+str " 42": ?int
+int(42)
+str " 42": int = null
+int(42)
+str " 42": float
+float(42)
+str " 42": ?float
+float(42)
+str " 42": return int
+int(42)
+str " 42": return ?int
+int(42)
+str " 42": return float
+float(42)
+str "42 ": int
+int(42)
+str "42 ": ?int
+int(42)
+str "42 ": int = null
+int(42)
+str "42 ": float
+float(42)
+str "42 ": ?float
+float(42)
+str "42 ": return int
+int(42)
+str "42 ": return ?int
+int(42)
+str "42 ": return float
+float(42)
+str "42\n": int
+int(42)
+str "42\n": ?int
+int(42)
+str "42\n": int = null
+int(42)
+str "42\n": float
+float(42)
+str "42\n": ?float
+float(42)
+str "42\n": return int
+int(42)
+str "42\n": return ?int
+int(42)
+str "42\n": return float
+float(42)
+str " 42 ": int
+int(42)
+str " 42 ": ?int
+int(42)
+str " 42 ": int = null
+int(42)
+str " 42 ": float
+float(42)
+str " 42 ": ?float
+float(42)
+str " 42 ": return int
+int(42)
+str " 42 ": return ?int
+int(42)
+str " 42 ": return float
+float(42)
+str "42abc": int
+  TypeError
+str "42abc": ?int
+  TypeError
+str "42abc": int = null
+  TypeError
+str "42abc": float
+  TypeError
+str "42abc": ?float
+  TypeError
+str "42abc": return int
+  TypeError
+str "42abc": return ?int
+  TypeError
+str "42abc": return float
+  TypeError
+str "42 abc": int
+  TypeError
+str "42 abc": ?int
+  TypeError
+str "42 abc": int = null
+  TypeError
+str "42 abc": float
+  TypeError
+str "42 abc": ?float
+  TypeError
+str "42 abc": return int
+  TypeError
+str "42 abc": return ?int
+  TypeError
+str "42 abc": return float
+  TypeError
+str "1.5abc": int
+  TypeError
+str "1.5abc": ?int
+  TypeError
+str "1.5abc": int = null
+  TypeError
+str "1.5abc": float
+  TypeError
+str "1.5abc": ?float
+  TypeError
+str "1.5abc": return int
+  TypeError
+str "1.5abc": return ?int
+  TypeError
+str "1.5abc": return float
+  TypeError
+str "1e2x": int
+  TypeError
+str "1e2x": ?int
+  TypeError
+str "1e2x": int = null
+  TypeError
+str "1e2x": float
+  TypeError
+str "1e2x": ?float
+  TypeError
+str "1e2x": return int
+  TypeError
+str "1e2x": return ?int
+  TypeError
+str "1e2x": return float
+  TypeError
+str ".5x": int
+  TypeError
+str ".5x": ?int
+  TypeError
+str ".5x": int = null
+  TypeError
+str ".5x": float
+  TypeError
+str ".5x": ?float
+  TypeError
+str ".5x": return int
+  TypeError
+str ".5x": return ?int
+  TypeError
+str ".5x": return float
+  TypeError
+str "0x1A": int
+  TypeError
+str "0x1A": ?int
+  TypeError
+str "0x1A": int = null
+  TypeError
+str "0x1A": float
+  TypeError
+str "0x1A": ?float
+  TypeError
+str "0x1A": return int
+  TypeError
+str "0x1A": return ?int
+  TypeError
+str "0x1A": return float
+  TypeError
+str "1e": int
+  TypeError
+str "1e": ?int
+  TypeError
+str "1e": int = null
+  TypeError
+str "1e": float
+  TypeError
+str "1e": ?float
+  TypeError
+str "1e": return int
+  TypeError
+str "1e": return ?int
+  TypeError
+str "1e": return float
+  TypeError
+str "-3abc": int
+  TypeError
+str "-3abc": ?int
+  TypeError
+str "-3abc": int = null
+  TypeError
+str "-3abc": float
+  TypeError
+str "-3abc": ?float
+  TypeError
+str "-3abc": return int
+  TypeError
+str "-3abc": return ?int
+  TypeError
+str "-3abc": return float
+  TypeError
+str "": int
+  TypeError
+str "": ?int
+  TypeError
+str "": int = null
+  TypeError
+str "": float
+  TypeError
+str "": ?float
+  TypeError
+str "": return int
+  TypeError
+str "": return ?int
+  TypeError
+str "": return float
+  TypeError
+str " ": int
+  TypeError
+str " ": ?int
+  TypeError
+str " ": int = null
+  TypeError
+str " ": float
+  TypeError
+str " ": ?float
+  TypeError
+str " ": return int
+  TypeError
+str " ": return ?int
+  TypeError
+str " ": return float
+  TypeError
+str "abc": int
+  TypeError
+str "abc": ?int
+  TypeError
+str "abc": int = null
+  TypeError
+str "abc": float
+  TypeError
+str "abc": ?float
+  TypeError
+str "abc": return int
+  TypeError
+str "abc": return ?int
+  TypeError
+str "abc": return float
+  TypeError
+str "- 1": int
+  TypeError
+str "- 1": ?int
+  TypeError
+str "- 1": int = null
+  TypeError
+str "- 1": float
+  TypeError
+str "- 1": ?float
+  TypeError
+str "- 1": return int
+  TypeError
+str "- 1": return ?int
+  TypeError
+str "- 1": return float
+  TypeError
+str "9999999999999999999999x": int
+  TypeError
+str "9999999999999999999999x": ?int
+  TypeError
+str "9999999999999999999999x": int = null
+  TypeError
+str "9999999999999999999999x": float
+  TypeError
+str "9999999999999999999999x": ?float
+  TypeError
+str "9999999999999999999999x": return int
+  TypeError
+str "9999999999999999999999x": return ?int
+  TypeError
+str "9999999999999999999999x": return float
+  TypeError
+str "1e30x": int
+  TypeError
+str "1e30x": ?int
+  TypeError
+str "1e30x": int = null
+  TypeError
+str "1e30x": float
+  TypeError
+str "1e30x": ?float
+  TypeError
+str "1e30x": return int
+  TypeError
+str "1e30x": return ?int
+  TypeError
+str "1e30x": return float
+  TypeError
+-- typed arguments
+string literal int
+  TypeError
+string literal float
+  TypeError
+string local
+  TypeError
+string concatenation
+  TypeError
+string expression
+  TypeError
+two arguments, left to right
+  TypeError
+whole and leading
+  TypeError
+-- other targets: no notice
+string
+string(4) "3abc"
+bool
+bool(true)
+-- call paths
+callee converts ?int
+  TypeError
+dynamic call
+  TypeError
+dynamic call PhpValue
+  TypeError
+call_user_func
+  TypeError
+call_user_func_array
+  TypeError
+array_map
+  TypeError
+array_filter callback
+  TypeError
+method
+  TypeError
+static method
+  TypeError
+constructor
+  TypeError
+closure
+  TypeError
+arrow fn
+  TypeError
+return literal
+  TypeError
+-- library int and float parameters
+str_repeat
+  TypeError
+str_repeat trailing space
+string(4) "abab"
+str_repeat PhpValue
+  TypeError
+intdiv
+  TypeError
+sqrt
+  TypeError
+sqrt PhpValue
+  TypeError
+str_pad
+  TypeError
+substr
+  TypeError
+-- casts: no notice
+(int)
+int(3)
+(float)
+float(1.5)
+intval
+int(3)
+floatval
+float(1.5)
+settype
+int(3)
+-- handler throws: the call does not happen
+  TypeError
+  body runs
+int(3)
+  body runs
+int(3)
+  TypeError
+  TypeError
+Done.

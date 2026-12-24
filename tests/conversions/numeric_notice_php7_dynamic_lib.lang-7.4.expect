@@ -1,0 +1,21 @@
+dynamic str_repeat
+  [notice] A non well formed numeric value encountered
+string(4) "abab"
+dynamic sqrt
+  [notice] A non well formed numeric value encountered
+float(2)
+call_user_func str_repeat
+  [notice] A non well formed numeric value encountered
+string(4) "abab"
+call_user_func_array sqrt
+  [notice] A non well formed numeric value encountered
+float(2)
+array_map str_repeat
+  [notice] A non well formed numeric value encountered
+array(2) {
+  [0]=>
+  string(2) "aa"
+  [1]=>
+  string(1) "b"
+}
+Done.
