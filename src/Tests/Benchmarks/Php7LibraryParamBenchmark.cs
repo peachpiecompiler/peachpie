@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using BenchmarkDotNet.Attributes;
 using Pchp.Core;
 
@@ -66,11 +67,14 @@ function cuf($f, $v) { return call_user_func($f, $v); }
             return ctx;
         }
 
+        /// <summary>A delegate of the compiled function; its return type (long, PhpNumber, PhpString, PhpValue, ...) differs between builds, so the result is converted to PhpValue.</summary>
         static T Bind<T>(Context ctx, string name) where T : Delegate
         {
             var method = ctx.GetDeclaredFunction(name).Methods[0];
-            if (method.ReturnType != typeof(PhpValue)) throw new NotSupportedException(name + ": " + method.ReturnType);
-            return (T)Delegate.CreateDelegate(typeof(T), method);
+            var ps = method.GetParameters().Select(p => System.Linq.Expressions.Expression.Parameter(p.ParameterType, p.Name)).ToArray();
+            var call = System.Linq.Expressions.Expression.Call((System.Reflection.MethodInfo)method, ps);
+            var body = call.Type == typeof(PhpValue) ? (System.Linq.Expressions.Expression)call : System.Linq.Expressions.Expression.Convert(call, typeof(PhpValue));
+            return System.Linq.Expressions.Expression.Lambda<T>(body, ps).Compile();
         }
 
         [GlobalCleanup]
