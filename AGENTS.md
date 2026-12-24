@@ -15,6 +15,14 @@ dotnet build-server shutdown
 ```
 
 - The one test command: `build/test.sh` (Windows: `build/test.ps1`). It runs `Peachpie.Runtime.Tests`, `Peachpie.DiagnosticTests` and `Peachpie.ScriptTests` and compares the ScriptTests failures with `tests/known-failures.txt`. It succeeds only when the first two pass and the failing set equals the list: a new failure and a listed test that now passes both fail the run.
+- One script: compile and run a single `tests/**/*.php` the way ScriptTests does and print its output (the bytes compared with the expected file). Build once, then run with `--no-build --no-launch-profile`, so build messages and the launch profile line do not get mixed into the script's output:
+
+```shell
+dotnet build src/Tests/Peachpie.Test -m:1 -nodeReuse:false -p:UseSharedCompilation=false
+dotnet run --no-build --no-launch-profile --project src/Tests/Peachpie.Test -- tests/strings/concat_001.php --lang 7.4
+```
+
+  `--lang X.Y` compiles for that language version, as for a `name.lang-X.Y.expect` file (the example prints `concat_001.lang-7.4.expect` byte for byte); without it the default (PHP 8.4) is used, as for `name.expect`. Exit codes: 0 the script ran; 1 an exception left the script (compile error, uncaught PHP exception or .NET exception), printed on stderr with its type and message after the output so far; 2 file not found or bad arguments. Rebuild after changing the compiler, runtime or libraries.
 - CI (GitHub Actions) runs `Peachpie.Runtime.Tests` and `Peachpie.DiagnosticTests` only; ScriptTests are not run there.
 
 ## Rules for every change
