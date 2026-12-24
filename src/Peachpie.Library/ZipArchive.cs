@@ -287,8 +287,28 @@ namespace Pchp.Library
                     }
                 }
 
-                var fileStream = File.Open(fullPath, mode);
-                _archive = new System.IO.Compression.ZipArchive(fileStream, ZipArchiveMode.Update);
+                Stream fileStream;
+                try
+                {
+                    fileStream = File.Open(fullPath, mode, FileAccess.ReadWrite, FileShare.Read);
+                }
+                catch (System.Exception e) when (mode == FileMode.Open && (e is IOException || e is UnauthorizedAccessException))
+                {
+                    // Uploaded files may still have a writer which shares them for reading.
+                    fileStream = File.Open(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                }
+
+                try
+                {
+                    _archive = new System.IO.Compression.ZipArchive(fileStream, fileStream.CanWrite ? ZipArchiveMode.Update : ZipArchiveMode.Read);
+                }
+                catch
+                {
+                    fileStream.Dispose();
+                    throw;
+                }
+
+                _openedEntryLengths.Clear();
                 this.filename = fullPath;
 
                 return true;
@@ -690,8 +710,7 @@ namespace Pchp.Library
 
             try
             {
-                // TODO: Create a proper stream wrapper instead
-                return new NativeStream(ctx, OpenEntryStream(entry), null, StreamAccessOptions.Read, $"zip://{this.filename}#{name}", new StreamContext());
+                return new ZipEntryStream(ctx, OpenEntryStream(entry), null, $"zip://{this.filename}#{name}", new StreamContext());
             }
             catch (System.Exception e)
             {
@@ -1016,17 +1035,25 @@ namespace Pchp.Library
                 return default(PhpString);
             }
 
-            if (length == 0)
-            {
-                length = (int)GetEntryLengths(entry).Length;
-            }
-
             try
             {
+                long entryLength = GetEntryLengths(entry).Length;
+                length = checked((int)(length == 0 ? entryLength : Math.Min(length, entryLength)));
+
                 using (var stream = OpenEntryStream(entry))
                 {
                     var buffer = new byte[length];
-                    int read = stream.Read(buffer, 0, length);
+                    int read = 0;
+                    while (read < length)
+                    {
+                        int count = stream.Read(buffer, read, length - read);
+                        if (count == 0)
+                        {
+                            break;
+                        }
+
+                        read += count;
+                    }
 
                     if (read != length)
                     {
