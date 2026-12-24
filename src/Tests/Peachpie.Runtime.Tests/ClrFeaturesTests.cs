@@ -55,6 +55,16 @@ namespace Peachpie.Runtime.Tests
         }
 
         [TestMethod]
+        public void GlobalConstantAttributes()
+        {
+            Assert.AreEqual("1\n", CompileAndRun(@"<?php
+#[Deprecated]
+const FOO = 1;
+echo FOO, ""\n"";
+"));
+        }
+
+        [TestMethod]
         public void Dictionary()
         {
             Assert.AreEqual(
