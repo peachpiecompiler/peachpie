@@ -1133,8 +1133,17 @@ namespace Pchp.Library
         /// <param name="source">Source URL.</param>
         /// <param name="dest">Destination URL.</param>
         /// <returns><c>true</c> on success or <c>false</c> on failure.</returns>
-        public static bool copy(Context ctx, string source, string dest)
+        [PhpHidden]
+        public static bool copy(Context ctx, string source, string dest) => copy(ctx, source, dest, null);
+
+        /// <summary>
+        /// Copies a file using the given context for both stream wrappers.
+        /// </summary>
+        public static bool copy(Context ctx, string source, string dest, PhpResource context = null)
         {
+            var sc = StreamContext.GetValid(context, true);
+            if (sc == null) return false;
+
             if ((!PhpStream.ResolvePath(ctx, ref source, out var reader, CheckAccessMode.FileExists, CheckAccessOptions.Empty)) ||
                 (!PhpStream.ResolvePath(ctx, ref dest, out var writer, CheckAccessMode.FileExists, CheckAccessOptions.Empty)))
             {
@@ -1157,10 +1166,10 @@ namespace Pchp.Library
             else
             {
                 // Copy the two files using the appropriate stream wrappers.
-                using (PhpResource from = reader.Open(ctx, ref source, "rb", StreamOpenOptions.Empty, StreamContext.Default))
+                using (PhpResource from = reader.Open(ctx, ref source, "rb", StreamOpenOptions.Empty, sc))
                 {
                     if (from == null) return false;
-                    using (PhpResource to = writer.Open(ctx, ref dest, "wb", StreamOpenOptions.Empty, StreamContext.Default))
+                    using (PhpResource to = writer.Open(ctx, ref dest, "wb", StreamOpenOptions.Empty, sc))
                     {
                         if (to == null) return false;
 
