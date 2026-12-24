@@ -557,9 +557,15 @@ namespace Pchp.Core.Dynamic
                     Expression.Property(target, Cache.PhpAlias.Value),
                     ConvertExpression.BindToValue(expression));
             }
+            else if (target.Type == typeof(PhpValue))
+            {
+                // Keep an existing PHP reference, for example a local bound to
+                // a global variable, when writing a CLR ref/out result back.
+                return Expression.Call(Cache.Operators.SetValue_PhpValueRef_PhpValue,
+                    target, ConvertExpression.BindToValue(expression));
+            }
             else
             {
-                // PhpValue&
                 // anything else
                 return Expression.Assign(target, ConvertExpression.Bind(expression, target.Type, ctx));
             }
@@ -898,7 +904,18 @@ namespace Pchp.Core.Dynamic
                     return BindInvalidPropertyAccess(type.Name, field, classCtx, prop);
                 }
 
-                return BindAccess(prop.Bind(ctx, target), ctx, access, rvalue);
+                var fldexpr = prop.Bind(ctx, target);
+                if (access.EnsureAlias() && (prop is PhpPropertyInfo.ClrProperty ||
+                    fldexpr.Type != typeof(PhpValue) && fldexpr.Type != typeof(PhpAlias)))
+                {
+                    // CLR storage needs a reference to its setter. Defer the getter
+                    // so an out argument does not read the previous value.
+                    return Expression.Call(Expression.Constant(prop, typeof(PhpPropertyInfo)),
+                        typeof(PhpPropertyInfo).GetMethod(nameof(PhpPropertyInfo.EnsureAlias)), ctx,
+                        target == null ? Expression.Constant(null, typeof(object)) : Expression.Convert(target, typeof(object)));
+                }
+
+                return BindAccess(fldexpr, ctx, access, rvalue);
             }
 
             //

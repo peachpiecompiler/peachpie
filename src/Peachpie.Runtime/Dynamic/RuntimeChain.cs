@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Dynamic;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Pchp.CodeAnalysis.Semantics;
 using Pchp.Core.Reflection;
@@ -84,11 +85,11 @@ namespace Pchp.Core.Dynamic.RuntimeChain
                     break;
 
                 case RuntimeChainOperation.Property:
-                    value = PhpValue.FromClass(PhpValue.EnsureObject(ref value));
+                    PhpValue.EnsureObject(ref value);
                     break;
 
                 case RuntimeChainOperation.ArrayItem:
-                    value = PhpValue.Create(PhpValue.EnsureArray(ref value));
+                    PhpValue.EnsureArray(ref value);
                     break;
 
                 default:
@@ -131,6 +132,61 @@ namespace Pchp.Core.Dynamic.RuntimeChain
         //{
         //    throw new NotImplementedException();
         //}
+    }
+
+    /// <summary>A static storage location, resolved by the ordinary property binders.</summary>
+    [DebuggerNonUserCode]
+    public struct StaticProperty<TNext> : IRuntimeChain where TNext : IRuntimeChain
+    {
+        public TNext Next;
+        public string Name;
+
+        public RuntimeChainOperation Operation => RuntimeChainOperation.Value;
+
+        PhpValue _snapshot;
+        bool _hasSnapshot;
+
+        /// <summary>
+        /// Captures PHP fields by value before later arguments are evaluated,
+        /// while keeping the original storage available for reference arguments.
+        /// </summary>
+        public void CaptureValue(Context ctx, PhpTypeInfo type, RuntimeTypeHandle scope)
+        {
+            if (type.IsPhpType && BinderHelpers.TryResolveDeclaredProperty(type, Type.GetTypeFromHandle(scope), true, Name, out var property) &&
+                property is PhpPropertyInfo.ClrFieldProperty)
+            {
+                var value = property.GetValue(ctx, null).GetValue();
+                _snapshot = value.DeepCopy();
+                _hasSnapshot = true;
+            }
+        }
+
+        static readonly CallSite<Func<CallSite, TargetTypeParam, Context, CallerTypeParam, NameParam<string>, PhpValue>> s_value =
+            CallSite<Func<CallSite, TargetTypeParam, Context, CallerTypeParam, NameParam<string>, PhpValue>>.Create(
+                BinderFactory.GetField(null, default, typeof(PhpValue).TypeHandle, AccessMask.Read));
+
+        static readonly CallSite<Func<CallSite, TargetTypeParam, Context, CallerTypeParam, NameParam<string>, PhpAlias>> s_alias =
+            CallSite<Func<CallSite, TargetTypeParam, Context, CallerTypeParam, NameParam<string>, PhpAlias>>.Create(
+                BinderFactory.GetField(null, default, typeof(PhpAlias).TypeHandle, AccessMask.ReadRef));
+
+        public PhpValue GetValue(PhpValue value, Context ctx, Type classContext)
+        {
+            var result = _hasSnapshot ? _snapshot : s_value.Target(s_value, new TargetTypeParam((PhpTypeInfo)value.Object), ctx,
+                new CallerTypeParam(classContext?.TypeHandle ?? default), new NameParam<string>(Name));
+            return Next.GetValue(result, ctx, classContext);
+        }
+
+        public PhpAlias GetAlias(ref PhpValue value, Context ctx, Type classContext)
+        {
+            var alias = s_alias.Target(s_alias, new TargetTypeParam((PhpTypeInfo)value.Object), ctx,
+                new CallerTypeParam(classContext?.TypeHandle ?? default), new NameParam<string>(Name));
+            if (Next.Operation == RuntimeChainOperation.End)
+            {
+                return alias;
+            }
+            var result = PhpValue.Create(alias);
+            return Next.GetAlias(ref result, ctx, classContext);
+        }
     }
 
     [DebuggerDisplay("->{Name,nq}{Next}")]
@@ -426,8 +482,47 @@ namespace Pchp.Core.Dynamic.RuntimeChain
             throw new NotSupportedException();
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public PhpAlias GetAlias(ref PhpValue value, Context ctx, Type classContext)
         {
+            // Match EnsureArray's ordinary fast path without running CLR
+            // storage tests or growing the hot method enough to prevent inlining.
+            if (value.TypeCode == PhpTypeCode.PhpArray)
+            {
+                return AppendToPhpArray(value.Array, ctx, classContext);
+            }
+            if (value.TypeCode == PhpTypeCode.Alias && value.Alias is PhpValueAlias cell && cell.Value.TypeCode == PhpTypeCode.PhpArray)
+            {
+                return AppendToPhpArray(cell.Value.Array, ctx, classContext);
+            }
+            return GetAliasSlow(ref value, ctx, classContext);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        PhpAlias AppendToPhpArray(PhpArray array, Context ctx, Type classContext)
+        {
+            var item = PhpValue.Null;
+            var result = Next.GetAlias(ref item, ctx, classContext);
+            ((IPhpArray)array).AddValue(item);
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        PhpAlias GetAliasSlow(ref PhpValue value, Context ctx, Type classContext)
+        {
+            var list = value.AsObject() switch
+            {
+                System.Collections.IList direct => direct,
+                Operators.ListAsPhpArray adapter => adapter.List,
+                _ => null,
+            };
+            if (Next.Operation == RuntimeChainOperation.End && list != null)
+            {
+                var index = list.Count;
+                ClrItemWriteBack.AddDefault(list);
+                return new Operators.ClrItemAlias(Operators.EnsureArray(list), list, new IntStringKey(index), ctx);
+            }
+
             var result = PhpValue.Null;
             var alias = Next.GetAlias(ref result, ctx, classContext);
 
@@ -460,5 +555,76 @@ namespace Pchp.Core.Dynamic.RuntimeChain
         //DynamicMetaObject IRuntimeChain.BindRead(DynamicMetaObject receiver, Expression self, Type classContext, DynamicMetaObject context) => throw new InvalidOperationException();
 
         //DynamicMetaObject IRuntimeChain.BindReadRef(DynamicMetaObject receiver, Expression self, Type classContext, DynamicMetaObject context) => throw new InvalidOperationException();
+    }
+
+    /// <summary>Typed CLR indexer writes for ref/out write-back; PHP arrays keep their reference semantics.</summary>
+    static class ClrItemWriteBack
+    {
+        sealed class Accessors
+        {
+            internal readonly Action<Context, object, PhpValue, PhpValue> Set;
+            internal readonly Action<object> AddDefault;
+
+            internal Accessors(Type type)
+            {
+                var ctx = Expression.Parameter(typeof(Context), "ctx");
+                var receiver = Expression.Parameter(typeof(object), "receiver");
+                var key = Expression.Parameter(typeof(PhpValue), "key");
+                var value = Expression.Parameter(typeof(PhpValue), "value");
+                Expression slot = null;
+                Type element = null;
+                Type list = null;
+
+                if (type.IsArray && type.GetArrayRank() == 1)
+                {
+                    element = type.GetElementType();
+                    slot = Expression.ArrayAccess(Expression.Convert(receiver, type), ConvertExpression.Bind(key, typeof(int), ctx));
+                }
+                else
+                {
+                    foreach (var candidate in type.GetInterfaces())
+                    {
+                        if (candidate.IsGenericType && candidate.GetGenericTypeDefinition() == typeof(IList<>))
+                        {
+                            list = candidate;
+                            element = list.GenericTypeArguments[0];
+                            slot = Expression.Property(Expression.Convert(receiver, list), "Item", ConvertExpression.Bind(key, typeof(int), ctx));
+                            break;
+                        }
+                    }
+                }
+
+                if (slot != null)
+                {
+                    Set = Expression.Lambda<Action<Context, object, PhpValue, PhpValue>>(
+                        Expression.Block(Expression.Assign(slot, element == typeof(object) ? ConvertExpression.Bind_ToClr(value, ctx) : ConvertExpression.Bind(value, element, ctx)), Expression.Empty()),
+                        ctx, receiver, key, value).Compile();
+                }
+                else
+                {
+                    Set = (c, r, k, v) => Operators.EnsureArray(r).SetItemValue(k, v);
+                }
+
+                if (list != null)
+                {
+                    var collection = typeof(ICollection<>).MakeGenericType(element);
+                    AddDefault = Expression.Lambda<Action<object>>(
+                        Expression.Call(Expression.Convert(receiver, collection), collection.GetMethod("Add"),
+                            Expression.Default(element)), receiver).Compile();
+                }
+                else
+                {
+                    AddDefault = r => Operators.EnsureArray(r).AddValue(PhpValue.Null);
+                }
+            }
+        }
+
+        static readonly ConditionalWeakTable<Type, Accessors> s_accessors = new();
+
+        internal static void SetValue(Context ctx, object receiver, PhpValue key, PhpValue value)
+            => s_accessors.GetValue(receiver.GetType(), t => new Accessors(t)).Set(ctx, receiver, key, value);
+
+        internal static void AddDefault(object receiver)
+            => s_accessors.GetValue(receiver.GetType(), t => new Accessors(t)).AddDefault(receiver);
     }
 }

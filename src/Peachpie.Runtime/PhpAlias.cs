@@ -148,6 +148,45 @@ namespace Pchp.Core
         #endregion
     }
 
+    /// <summary>
+    /// A reference to external CLR storage. Accessors are lazy so binding an out
+    /// argument never reads its old value. PHP-owned cells retain their fast paths.
+    /// </summary>
+    internal abstract class ClrStorageAlias : PhpAlias
+    {
+        public override object EnsureObject()
+        {
+            var value = Value;
+            var result = PhpValue.EnsureObject(ref value);
+            Value = value;
+            return result;
+        }
+
+        public override IPhpArray EnsureArray()
+        {
+            var value = Value;
+            var result = PhpValue.EnsureArray(ref value);
+            Value = value;
+            return result;
+        }
+
+        public override PhpString.Blob EnsureWritableString()
+        {
+            var value = Value;
+            var result = Operators.EnsureWritableString(ref value);
+            Value = value;
+            return result;
+        }
+
+        public override PhpAlias EnsureItemAlias(PhpValue index, bool quiet = false)
+        {
+            var value = Value;
+            var result = Operators.EnsureItemAlias(ref value, index, quiet);
+            Value = value;
+            return result;
+        }
+    }
+
     sealed class PhpValueAlias : PhpAlias
     {
         PhpValue _value;

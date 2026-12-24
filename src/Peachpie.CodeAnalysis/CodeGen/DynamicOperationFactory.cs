@@ -185,12 +185,12 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 for (int i = 0; i < args.Length; i++)
                 {
-                    EmitArg(args[i]);
+                    EmitArg(args[i], captureStaticValue: i + 1 < args.Length);
                 }
             }
 
             /// <summary>Emits argument to be passed to callsite.</summary>
-            void EmitArg(BoundArgument a)
+            void EmitArg(BoundArgument a, bool captureStaticValue)
             {
                 var expr = a.Value;
 
@@ -226,7 +226,16 @@ namespace Pchp.CodeAnalysis.CodeGen
                     TypeSymbol t = null;
                     bool byref = false;
 
-                    if (!expr.IsConstant() && expr is BoundReferenceExpression varref)
+                    if (runtimeChain?.StaticType is IBoundTypeRef staticType)
+                    {
+                        var rootType = (TypeSymbol)staticType.EmitLoadTypeInfo(_cg, true);
+                        runtimeChain.StaticTypePlace = _cg.GetTemporaryLocal(rootType);
+                        _cg.Builder.EmitLocalStore(runtimeChain.StaticTypePlace);
+                        _cg.Builder.EmitLocalLoad(runtimeChain.StaticTypePlace);
+                        t = _cg.EmitConvertToPhpValue(rootType, 0);
+                    }
+
+                    if (t == null && !expr.IsConstant() && expr is BoundReferenceExpression varref)
                     {
                         // try to read the value by ref so it can be changed if necessary
                         var place = varref.Place();
@@ -265,7 +274,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                     // after the root of the chain, order matters!
                     if (runtimeChain != null)
                     {
-                        AddArg(runtimeChain.EmitRuntimeChain(_cg), byref: false);
+                        AddArg(runtimeChain.EmitRuntimeChain(_cg, captureStaticValue), byref: false);
                     }
                 }
             }
@@ -280,6 +289,10 @@ namespace Pchp.CodeAnalysis.CodeGen
 
                 /// <summary>Chain's member of.</summary>
                 public BoundExpression Parent { get; }
+
+                /// <summary>Type evaluated as the root of a static property chain.</summary>
+                public IBoundTypeRef StaticType { get; set; }
+                public LocalDefinition StaticTypePlace { get; set; }
 
                 /// <summary>Optional properties of the chain element.</summary>
                 public List<KeyValuePair<string, BoundOperation>> Fields;
@@ -299,7 +312,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 /// Emit runtime chain.
                 /// </summary>
                 /// <returns>Runtime chain value type pushed on top of the stack.</returns>
-                public TypeSymbol EmitRuntimeChain(CodeGenerator cg)
+                public TypeSymbol EmitRuntimeChain(CodeGenerator cg, bool captureStaticValue)
                 {
                     // create and initialize the chain struct
                     var chaintmp = cg.GetTemporaryLocal(this.Type, true);
@@ -332,6 +345,21 @@ namespace Pchp.CodeAnalysis.CodeGen
                                 else throw Peachpie.CodeAnalysis.Utilities.ExceptionUtilities.UnexpectedValue(pair.Value);
                                 valuefield.EmitStore(cg.Builder);
                             }
+                        }
+
+                        // Only later arguments can change a by-value snapshot.
+                        // Do not retain a COW array copy for the last argument.
+                        if (element.StaticTypePlace != null && captureStaticValue)
+                        {
+                            cg.Builder.EmitLocalAddress(chaintmp);
+                            for (var x = this; x != element; x = x.Next)
+                            {
+                                new FieldPlace_Raw((FieldSymbol)x.Type.GetMembers("Next").Single(), cg.Module).EmitLoadAddress(cg.Builder);
+                            }
+                            cg.EmitLoadContext();
+                            cg.Builder.EmitLocalLoad(element.StaticTypePlace);
+                            cg.EmitCallerTypeHandle();
+                            cg.EmitCall(ILOpCode.Call, (MethodSymbol)element.Type.GetMembers("CaptureValue").Single());
                         }
                     }
 
@@ -390,7 +418,19 @@ namespace Pchp.CodeAnalysis.CodeGen
                     }
                 }
 
-                // TODO: 3/ StaticProperty, ClassConstant
+                // Defer a CLR static getter until the binder knows whether the
+                // parameter is out, ref, or by value.
+                if (expr is BoundFieldRef staticField && staticField.IsStaticField)
+                {
+                    runtimeChainElement = new RuntimeChainElement(_cg.CoreTypes.RuntimeChain_StaticProperty_T)
+                    {
+                        StaticType = staticField.ContainingType,
+                        Fields = new List<KeyValuePair<string, BoundOperation>>(1)
+                        {
+                            new KeyValuePair<string, BoundOperation>("Name", staticField.FieldName),
+                        }
+                    };
+                }
 
                 //
                 return runtimeChainElement != null;

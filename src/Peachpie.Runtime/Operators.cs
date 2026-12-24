@@ -405,9 +405,33 @@ namespace Pchp.Core
             public void SetItemValue(PhpValue index, PhpValue value) => _array.offsetSet(index, value);
         }
 
-        sealed class ListAsPhpArray : IPhpArray
+        internal sealed class ClrItemAlias : ClrStorageAlias
+        {
+            readonly IPhpArray _array;
+            readonly object _receiver;
+            readonly Context _ctx;
+            readonly IntStringKey _key;
+
+            internal ClrItemAlias(IPhpArray array, object receiver, IntStringKey key, Context ctx = null)
+            {
+                _array = array;
+                _receiver = receiver;
+                _ctx = ctx;
+                _key = key;
+            }
+
+            public override PhpValue Value
+            {
+                get => _array.GetItemValue(_key);
+                set => Dynamic.RuntimeChain.ClrItemWriteBack.SetValue(_ctx, _receiver, (PhpValue)_key, value);
+            }
+        }
+
+        internal sealed class ListAsPhpArray : IPhpArray
         {
             readonly IList _array;
+
+            internal IList List => _array;
 
             public ListAsPhpArray(IList array)
             {
@@ -425,10 +449,7 @@ namespace Pchp.Core
             }
 
             public PhpAlias EnsureItemAlias(IntStringKey key)
-            {
-                var item = GetItemValue(key);
-                return PhpValue.EnsureAlias(ref item);
-            }
+                => new ClrItemAlias(this, _array, key);
 
             public IPhpArray EnsureItemArray(IntStringKey key)
             {
@@ -516,10 +537,7 @@ namespace Pchp.Core
             public void AddValue(PhpValue value) => throw new NotSupportedException();
 
             public PhpAlias EnsureItemAlias(IntStringKey key)
-            {
-                var item = GetItemValue(key);
-                return PhpValue.EnsureAlias(ref item);
-            }
+                => new ClrItemAlias(this, _instance, key);
 
             public IPhpArray EnsureItemArray(IntStringKey key)
             {

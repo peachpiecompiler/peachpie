@@ -688,7 +688,8 @@ namespace Pchp.Core.Dynamic
                             //
                             if (targetType != null)
                             {
-                                expr = (targetType == typeof(object) && isClrSemantic)
+                                expr = (isClrSemantic && (targetType == typeof(object) ||
+                                    targetType.IsByRef && targetType.GetElementType() == typeof(object)))
                                     ? ConvertExpression.Bind_ToClr(arg, _ctx) // (object)expression
                                     : ConvertExpression.Bind(arg, targetType, _ctx);
                             }
@@ -757,7 +758,10 @@ namespace Pchp.Core.Dynamic
                             }
 
                             //
-                            return ConvertExpression.BindDefault(targetparam.ParameterType);
+                            var parameterType = targetparam.ParameterType;
+                            return ConvertExpression.BindDefault(parameterType.IsByRef
+                                ? parameterType.GetElementType()
+                                : parameterType);
                         }
 
                         return Expression.Constant(null, typeof(object));
