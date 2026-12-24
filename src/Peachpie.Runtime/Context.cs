@@ -32,6 +32,11 @@ namespace Pchp.Core
         protected Context(IServiceProvider services)
         {
             _services = services;
+            _previousErrorContext = CurrentErrorContext;
+            if (_previousErrorContext != null)
+            {
+                s_errorContext.Value = this;
+            }
 
             // tables
             _functions = new RoutinesTable();
@@ -883,6 +888,10 @@ namespace Pchp.Core
 
                     //
                     IsDisposed = true;
+                    if (s_errorContext.Value == this)
+                    {
+                        s_errorContext.Value = CurrentErrorContext;
+                    }
                 }
             }
         }

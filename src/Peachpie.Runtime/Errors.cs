@@ -49,8 +49,8 @@ namespace Pchp.Core
         /// <summary>Deprecated error.</summary>
         E_USER_DEPRECATED = 16384,
 
-        /// <summary>All errors but strict.</summary>
-        E_ALL = PhpErrorSets.AllButStrict,
+        /// <summary>All errors.</summary>
+        E_ALL = PhpErrorSets.All,
 
         Warning = E_WARNING,
         Error = E_ERROR,
@@ -106,7 +106,9 @@ namespace Pchp.Core
         public delegate void ThrowHandler(PhpError error, string message);
 
         /// <summary>
-        /// An event raised when a PHP error occurs.
+        /// An event raised for an unhandled PHP error enabled by the current
+        /// context's error reporting mask, including @ suppression.
+        /// Diagnostics outside a PHP context are always delivered.
         /// </summary>
         public static event ThrowHandler OnError;
 
@@ -190,23 +192,44 @@ namespace Pchp.Core
 
             // try the user handler
             var config = ctx.Configuration.Core;
-            if (config.UserErrorHandler != null && (config.UserErrorTypes & error) != 0)
+            if (!ctx.IsHandlingError && config.UserErrorHandler != null && (config.UserErrorTypes & error) != 0)
             {
-                var trace = new PhpStackTrace();
-
-                if (!config.UserErrorHandler.Invoke(ctx, (int)error, message, trace.GetFilename(), trace.GetLine(), PhpValue.Null).IsFalse)
+                ctx.IsHandlingError = true;
+                try
                 {
-                    return;
+                    var trace = new PhpStackTrace();
+                    if (!config.UserErrorHandler.Invoke(ctx, (int)error, message, trace.GetFilename(), trace.GetLine(), PhpValue.Null).IsFalse)
+                    {
+                        return;
+                    }
+                }
+                finally
+                {
+                    ctx.IsHandlingError = false;
                 }
             }
 
             // fallback to internal handler
-            Throw(error, message);
+            Throw(ctx, error, message);
         }
 
         public static void Throw(PhpError error, string message)
         {
-            NotifiyOnError(error, message);
+            var ctx = Context.CurrentErrorContext;
+            if (ctx != null && !ctx.IsHandlingError && (error & (PhpError)PhpErrorSets.Handleable) != 0 &&
+                ctx.Configuration.Core.UserErrorHandler != null)
+            {
+                TriggerError(ctx, error, message);
+            }
+            else
+            {
+                Throw(ctx, error, message);
+            }
+        }
+
+        static void Throw(Context ctx, PhpError error, string message)
+        {
+            NotifyOnError(ctx, error, message);
 
             // throw PhpFatalErrorException
             // and terminate the script on fatal error
@@ -217,10 +240,29 @@ namespace Pchp.Core
         }
 
         /// <summary>
-        /// Invokes configured error event handlers on <see cref="OnError"/>.
+        /// Invokes configured error event handlers on <see cref="OnError"/>
+        /// when the current context enables this severity.
         /// </summary>
         public static void NotifiyOnError(PhpError error, string message)
+            => NotifyOnError(Context.CurrentErrorContext, error, message);
+
+        static void NotifyOnError(Context ctx, PhpError error, string message)
         {
+            if (ctx != null)
+            {
+                var reported = ctx.ReportErrors;
+                if (ctx.ErrorReportingDisabled)
+                {
+                    // PHP 8 keeps critical diagnostics enabled under @.
+                    reported &= (PhpError)PhpErrorSets.Fatal | PhpError.E_PARSE | PhpError.E_RECOVERABLE_ERROR;
+                }
+
+                if ((reported & error) == 0)
+                {
+                    return;
+                }
+            }
+
             OnError?.Invoke(error, message);
         }
 
