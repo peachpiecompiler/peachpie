@@ -1,0 +1,200 @@
+substr('abcdef', 1, 2) $f(): string(2) "bc"
+substr('abcdef', 1, 2) call_user_func: string(2) "bc"
+substr('abcdef', 1, 2) call_user_func_array: string(2) "bc"
+substr('abcdef', 1, 2) array_map: array(1) {
+  [0]=>
+  string(2) "bc"
+}
+substr('abcdef', 1) $f(): string(5) "bcdef"
+substr('abcdef', 1) call_user_func: string(5) "bcdef"
+substr('abcdef', 1) call_user_func_array: string(5) "bcdef"
+substr('abcdef', 1) array_map: array(1) {
+  [0]=>
+  string(5) "bcdef"
+}
+substr('abc', []) $f(): TypeError
+substr('abc', []) call_user_func: TypeError
+substr('abc', []) call_user_func_array: TypeError
+substr('abc', []) array_map: TypeError
+mb_substr('abcdef', 1, 2) $f(): string(2) "bc"
+mb_substr('abcdef', 1, 2) call_user_func: string(2) "bc"
+mb_substr('abcdef', 1, 2) call_user_func_array: string(2) "bc"
+mb_substr('abcdef', 1, 2) array_map: array(1) {
+  [0]=>
+  string(2) "bc"
+}
+mb_substr('abc', []) $f(): TypeError
+mb_substr('abc', []) call_user_func: TypeError
+mb_substr('abc', []) call_user_func_array: TypeError
+mb_substr('abc', []) array_map: TypeError
+strrchr('a/b', '/') $f(): string(2) "/b"
+strrchr('a/b', '/') call_user_func: string(2) "/b"
+strrchr('a/b', '/') call_user_func_array: string(2) "/b"
+strrchr('a/b', '/') array_map: array(1) {
+  [0]=>
+  string(2) "/b"
+}
+strrchr('ab', '/') $f(): bool(false)
+strrchr('ab', '/') call_user_func: bool(false)
+strrchr('ab', '/') call_user_func_array: bool(false)
+strrchr('ab', '/') array_map: array(1) {
+  [0]=>
+  bool(false)
+}
+strrchr([], '/') $f(): TypeError
+strrchr([], '/') call_user_func: TypeError
+strrchr([], '/') call_user_func_array: TypeError
+strrchr([], '/') array_map: TypeError
+strpos('abc', 'c') $f(): int(2)
+strpos('abc', 'c') call_user_func: int(2)
+strpos('abc', 'c') call_user_func_array: int(2)
+strpos('abc', 'c') array_map: array(1) {
+  [0]=>
+  int(2)
+}
+strpos('abc', 'x') $f(): bool(false)
+strpos('abc', 'x') call_user_func: bool(false)
+strpos('abc', 'x') call_user_func_array: bool(false)
+strpos('abc', 'x') array_map: array(1) {
+  [0]=>
+  bool(false)
+}
+strpos('abc', 'a', []) $f(): TypeError
+strpos('abc', 'a', []) call_user_func: TypeError
+strpos('abc', 'a', []) call_user_func_array: TypeError
+strpos('abc', 'a', []) array_map: TypeError
+explode(',', 'a,b') $f(): array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+explode(',', 'a,b') call_user_func: array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+explode(',', 'a,b') call_user_func_array: array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+explode(',', 'a,b') array_map: array(1) {
+  [0]=>
+  array(2) {
+    [0]=>
+    string(1) "a"
+    [1]=>
+    string(1) "b"
+  }
+}
+explode(',', []) $f(): TypeError
+explode(',', []) call_user_func: TypeError
+explode(',', []) call_user_func_array: TypeError
+explode(',', []) array_map: TypeError
+str_repeat('ab', 2) $f(): string(4) "abab"
+str_repeat('ab', 2) call_user_func: string(4) "abab"
+str_repeat('ab', 2) call_user_func_array: string(4) "abab"
+str_repeat('ab', 2) array_map: array(1) {
+  [0]=>
+  string(4) "abab"
+}
+str_repeat('ab', []) $f(): TypeError
+str_repeat('ab', []) call_user_func: TypeError
+str_repeat('ab', []) call_user_func_array: TypeError
+str_repeat('ab', []) array_map: TypeError
+strtoupper('ab') $f(): string(2) "AB"
+strtoupper('ab') call_user_func: string(2) "AB"
+strtoupper('ab') call_user_func_array: string(2) "AB"
+strtoupper('ab') array_map: array(1) {
+  [0]=>
+  string(2) "AB"
+}
+strtoupper([]) $f(): TypeError
+strtoupper([]) call_user_func: TypeError
+strtoupper([]) call_user_func_array: TypeError
+strtoupper([]) array_map: TypeError
+strlen('ab') $f(): int(2)
+strlen('ab') call_user_func: int(2)
+strlen('ab') call_user_func_array: int(2)
+strlen('ab') array_map: array(1) {
+  [0]=>
+  int(2)
+}
+strlen([]) $f(): TypeError
+strlen([]) call_user_func: TypeError
+strlen([]) call_user_func_array: TypeError
+strlen([]) array_map: TypeError
+intdiv(7, 2) $f(): int(3)
+intdiv(7, 2) call_user_func: int(3)
+intdiv(7, 2) call_user_func_array: int(3)
+intdiv(7, 2) array_map: array(1) {
+  [0]=>
+  int(3)
+}
+intdiv(7, []) $f(): TypeError
+intdiv(7, []) call_user_func: TypeError
+intdiv(7, []) call_user_func_array: TypeError
+intdiv(7, []) array_map: TypeError
+sqrt(4) $f(): float(2)
+sqrt(4) call_user_func: float(2)
+sqrt(4) call_user_func_array: float(2)
+sqrt(4) array_map: array(1) {
+  [0]=>
+  float(2)
+}
+sqrt([]) $f(): TypeError
+sqrt([]) call_user_func: TypeError
+sqrt([]) call_user_func_array: TypeError
+sqrt([]) array_map: TypeError
+is_nan(1.5) $f(): bool(false)
+is_nan(1.5) call_user_func: bool(false)
+is_nan(1.5) call_user_func_array: bool(false)
+is_nan(1.5) array_map: array(1) {
+  [0]=>
+  bool(false)
+}
+is_nan([]) $f(): TypeError
+is_nan([]) call_user_func: TypeError
+is_nan([]) call_user_func_array: TypeError
+is_nan([]) array_map: TypeError
+array_flip([]) $f(): array(1) {
+  ["a"]=>
+  int(0)
+}
+array_flip([]) call_user_func: array(1) {
+  ["a"]=>
+  int(0)
+}
+array_flip([]) call_user_func_array: array(1) {
+  ["a"]=>
+  int(0)
+}
+array_flip([]) array_map: array(1) {
+  [0]=>
+  array(1) {
+    ["a"]=>
+    int(0)
+  }
+}
+array_flip('x') $f(): TypeError
+array_flip('x') call_user_func: TypeError
+array_flip('x') call_user_func_array: TypeError
+array_flip('x') array_map: TypeError
+max(1, 3) $f(): int(3)
+max(1, 3) call_user_func: int(3)
+max(1, 3) call_user_func_array: int(3)
+max(1, 3) array_map: array(1) {
+  [0]=>
+  int(3)
+}
+sprintf('%d-%s', 1, 'a') $f(): string(3) "1-a"
+sprintf('%d-%s', 1, 'a') call_user_func: string(3) "1-a"
+sprintf('%d-%s', 1, 'a') call_user_func_array: string(3) "1-a"
+sprintf('%d-%s', 1, 'a') array_map: array(1) {
+  [0]=>
+  string(3) "1-a"
+}
+Done.

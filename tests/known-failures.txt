@@ -18,6 +18,8 @@ conversions/coercive_lib_func.php coercive_lib_func.expect #1238
 conversions/coercive_property.php coercive_property.expect #1239
 conversions/deprecated_float_to_int_location.php deprecated_float_to_int_location.expect #1276
 conversions/deprecated_float_to_int_variadic.php deprecated_float_to_int_variadic.expect #1275
+conversions/dynamic_substr_false.php dynamic_substr_false.expect #1295
+conversions/dynamic_substr_false.php dynamic_substr_false.lang-7.4.expect #1295
 conversions/library_param_php7_byref_place.php library_param_php7_byref_place.lang-7.4.expect #1285
 conversions/library_param_php7_order.php library_param_php7_order.expect #1284
 conversions/numeric_notice_php7_nullable_lib.php numeric_notice_php7_nullable_lib.expect #1281
