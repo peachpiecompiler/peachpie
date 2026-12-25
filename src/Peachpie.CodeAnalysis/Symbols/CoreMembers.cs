@@ -491,6 +491,15 @@ namespace Pchp.CodeAnalysis.Symbols
                 UnaryOperandPhp7_PhpValue = ct.Operators.Method("UnaryOperandPhp7", ct.PhpValue);
                 IncrementPhp7_PhpValue = ct.Operators.Method("IncrementPhp7", ct.PhpValue);
                 DecrementPhp7_PhpValue = ct.Operators.Method("DecrementPhp7", ct.PhpValue);
+                AddPhp7_PhpValue_long = ct.Operators.Method("AddPhp7", ct.PhpValue, ct.Long);
+                AddPhp7_long_PhpValue = ct.Operators.Method("AddPhp7", ct.Long, ct.PhpValue);
+                SubPhp7_PhpValue_long = ct.Operators.Method("SubPhp7", ct.PhpValue, ct.Long);
+                SubPhp7_long_PhpValue = ct.Operators.Method("SubPhp7", ct.Long, ct.PhpValue);
+                MulPhp7_PhpValue_long = ct.Operators.Method("MulPhp7", ct.PhpValue, ct.Long);
+                MulPhp7_long_PhpValue = ct.Operators.Method("MulPhp7", ct.Long, ct.PhpValue);
+                ModPhp7_PhpValue_long = ct.Operators.Method("ModPhp7", ct.PhpValue, ct.Long);
+                ModPhp7_long_PhpValue = ct.Operators.Method("ModPhp7", ct.Long, ct.PhpValue);
+                ToLongPhp7_PhpValue = ct.Operators.Method("ToLongPhp7", ct.PhpValue);
                 ToReadOnlySpanChar_String = ct.String.CastImplicit(ct.ReadOnlySpan_T);
             }
 
@@ -566,6 +575,7 @@ namespace Pchp.CodeAnalysis.Symbols
                 UnaryMinus_PhpValue, UnaryPlus_PhpValue,
                 AddPhp7_PhpValue_PhpValue, SubPhp7_PhpValue_PhpValue, MulPhp7_PhpValue_PhpValue, DivPhp7_PhpValue_PhpValue, ModPhp7_PhpValue_PhpValue, PowPhp7_PhpValue_PhpValue,
                 BitAndPhp7_PhpValue_PhpValue, BitOrPhp7_PhpValue_PhpValue, BitXorPhp7_PhpValue_PhpValue, UnaryOperandPhp7_PhpValue, IncrementPhp7_PhpValue, DecrementPhp7_PhpValue,
+                AddPhp7_PhpValue_long, AddPhp7_long_PhpValue, SubPhp7_PhpValue_long, SubPhp7_long_PhpValue, MulPhp7_PhpValue_long, MulPhp7_long_PhpValue, ModPhp7_PhpValue_long, ModPhp7_long_PhpValue, ToLongPhp7_PhpValue,
                 ToReadOnlySpanChar_String
                 ;
 
