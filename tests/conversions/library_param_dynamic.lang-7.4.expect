@@ -1,0 +1,524 @@
+== int <- string
+  direct: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  $f(): [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  call_user_func: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  call_user_func_array: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  array_map: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  Closure::fromCallable: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+== int <- leading numeric
+  direct: [8] A non well formed numeric value encountered
+'aa'
+  $f(): [8] A non well formed numeric value encountered
+'aa'
+  call_user_func: [8] A non well formed numeric value encountered
+'aa'
+  call_user_func_array: [8] A non well formed numeric value encountered
+'aa'
+  array_map: [8] A non well formed numeric value encountered
+'aa'
+  Closure::fromCallable: [8] A non well formed numeric value encountered
+'aa'
+== int <- float out of range
+  direct: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  $f(): [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  call_user_func: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  call_user_func_array: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  array_map: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  Closure::fromCallable: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+== int <- NAN
+  direct: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  $f(): [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  call_user_func: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  call_user_func_array: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  array_map: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+  Closure::fromCallable: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+== int <- array
+  direct: [2] str_repeat() expects parameter 2 to be int, array given
+NULL
+  $f(): [2] str_repeat() expects parameter 2 to be int, array given
+NULL
+  call_user_func: [2] str_repeat() expects parameter 2 to be int, array given
+NULL
+  call_user_func_array: [2] str_repeat() expects parameter 2 to be int, array given
+NULL
+  array_map: [2] str_repeat() expects parameter 2 to be int, array given
+NULL
+  Closure::fromCallable: [2] str_repeat() expects parameter 2 to be int, array given
+NULL
+== int <- object
+  direct: [2] str_repeat() expects parameter 2 to be int, object given
+NULL
+  $f(): [2] str_repeat() expects parameter 2 to be int, object given
+NULL
+  call_user_func: [2] str_repeat() expects parameter 2 to be int, object given
+NULL
+  call_user_func_array: [2] str_repeat() expects parameter 2 to be int, object given
+NULL
+  array_map: [2] str_repeat() expects parameter 2 to be int, object given
+NULL
+  Closure::fromCallable: [2] str_repeat() expects parameter 2 to be int, object given
+NULL
+== int <- resource
+  direct: [2] str_repeat() expects parameter 2 to be int, resource given
+NULL
+  $f(): [2] str_repeat() expects parameter 2 to be int, resource given
+NULL
+  call_user_func: [2] str_repeat() expects parameter 2 to be int, resource given
+NULL
+  call_user_func_array: [2] str_repeat() expects parameter 2 to be int, resource given
+NULL
+  array_map: [2] str_repeat() expects parameter 2 to be int, resource given
+NULL
+  Closure::fromCallable: [2] str_repeat() expects parameter 2 to be int, resource given
+NULL
+== int <- false
+  direct: ''
+  $f(): ''
+  call_user_func: ''
+  call_user_func_array: ''
+  array_map: ''
+  Closure::fromCallable: ''
+== int <- "2"
+  direct: 'aa'
+  $f(): 'aa'
+  call_user_func: 'aa'
+  call_user_func_array: 'aa'
+  array_map: 'aa'
+  Closure::fromCallable: 'aa'
+== float <- array
+  direct: [2] sqrt() expects parameter 1 to be float, array given
+NULL
+  $f(): [2] sqrt() expects parameter 1 to be float, array given
+NULL
+  call_user_func: [2] sqrt() expects parameter 1 to be float, array given
+NULL
+  call_user_func_array: [2] sqrt() expects parameter 1 to be float, array given
+NULL
+  array_map: [2] sqrt() expects parameter 1 to be float, array given
+NULL
+  Closure::fromCallable: [2] sqrt() expects parameter 1 to be float, array given
+NULL
+== float <- object
+  direct: [2] sqrt() expects parameter 1 to be float, object given
+NULL
+  $f(): [2] sqrt() expects parameter 1 to be float, object given
+NULL
+  call_user_func: [2] sqrt() expects parameter 1 to be float, object given
+NULL
+  call_user_func_array: [2] sqrt() expects parameter 1 to be float, object given
+NULL
+  array_map: [2] sqrt() expects parameter 1 to be float, object given
+NULL
+  Closure::fromCallable: [2] sqrt() expects parameter 1 to be float, object given
+NULL
+== float <- "2.25"
+  direct: 1.5
+  $f(): 1.5
+  call_user_func: 1.5
+  call_user_func_array: 1.5
+  array_map: 1.5
+  Closure::fromCallable: 1.5
+== string <- array
+  direct: [2] strlen() expects parameter 1 to be string, array given
+NULL
+  $f(): [2] strlen() expects parameter 1 to be string, array given
+NULL
+  call_user_func: [2] strlen() expects parameter 1 to be string, array given
+NULL
+  call_user_func_array: [2] strlen() expects parameter 1 to be string, array given
+NULL
+  array_map: [2] strlen() expects parameter 1 to be string, array given
+NULL
+  Closure::fromCallable: [2] strlen() expects parameter 1 to be string, array given
+NULL
+== string <- object
+  direct: [2] strtoupper() expects parameter 1 to be string, object given
+NULL
+  $f(): [2] strtoupper() expects parameter 1 to be string, object given
+NULL
+  call_user_func: [2] strtoupper() expects parameter 1 to be string, object given
+NULL
+  call_user_func_array: [2] strtoupper() expects parameter 1 to be string, object given
+NULL
+  array_map: [2] strtoupper() expects parameter 1 to be string, object given
+NULL
+  Closure::fromCallable: [2] strtoupper() expects parameter 1 to be string, object given
+NULL
+== string <- Stringable
+  direct: 'S'
+  $f(): 'S'
+  call_user_func: 'S'
+  call_user_func_array: 'S'
+  array_map: 'S'
+  Closure::fromCallable: 'S'
+== string <- resource
+  direct: [2] strlen() expects parameter 1 to be string, resource given
+NULL
+  $f(): [2] strlen() expects parameter 1 to be string, resource given
+NULL
+  call_user_func: [2] strlen() expects parameter 1 to be string, resource given
+NULL
+  call_user_func_array: [2] strlen() expects parameter 1 to be string, resource given
+NULL
+  array_map: [2] strlen() expects parameter 1 to be string, resource given
+NULL
+  Closure::fromCallable: [2] strlen() expects parameter 1 to be string, resource given
+NULL
+== string <- int
+  direct: 3
+  $f(): 3
+  call_user_func: 3
+  call_user_func_array: 3
+  array_map: 3
+  Closure::fromCallable: 3
+== array <- string
+  direct: [2] array_sum() expects parameter 1 to be array, string given
+NULL
+  $f(): [2] array_sum() expects parameter 1 to be array, string given
+NULL
+  call_user_func: [2] array_sum() expects parameter 1 to be array, string given
+NULL
+  call_user_func_array: [2] array_sum() expects parameter 1 to be array, string given
+NULL
+  array_map: [2] array_sum() expects parameter 1 to be array, string given
+NULL
+  Closure::fromCallable: [2] array_sum() expects parameter 1 to be array, string given
+NULL
+== array <- int
+  direct: [2] array_keys() expects parameter 1 to be array, int given
+NULL
+  $f(): [2] array_keys() expects parameter 1 to be array, int given
+NULL
+  call_user_func: [2] array_keys() expects parameter 1 to be array, int given
+NULL
+  call_user_func_array: [2] array_keys() expects parameter 1 to be array, int given
+NULL
+  array_map: [2] array_keys() expects parameter 1 to be array, int given
+NULL
+  Closure::fromCallable: [2] array_keys() expects parameter 1 to be array, int given
+NULL
+== array <- object
+  direct: [2] array_sum() expects parameter 1 to be array, object given
+NULL
+  $f(): [2] array_sum() expects parameter 1 to be array, object given
+NULL
+  call_user_func: [2] array_sum() expects parameter 1 to be array, object given
+NULL
+  call_user_func_array: [2] array_sum() expects parameter 1 to be array, object given
+NULL
+  array_map: [2] array_sum() expects parameter 1 to be array, object given
+NULL
+  Closure::fromCallable: [2] array_sum() expects parameter 1 to be array, object given
+NULL
+== bool <- array
+  direct: [2] in_array() expects parameter 3 to be bool, array given
+NULL
+  $f(): [2] in_array() expects parameter 3 to be bool, array given
+NULL
+  call_user_func: [2] in_array() expects parameter 3 to be bool, array given
+NULL
+  call_user_func_array: [2] in_array() expects parameter 3 to be bool, array given
+NULL
+  array_map: [2] in_array() expects parameter 3 to be bool, array given
+NULL
+  Closure::fromCallable: [2] in_array() expects parameter 3 to be bool, array given
+NULL
+== bool <- string
+  direct: false
+  $f(): false
+  call_user_func: false
+  call_user_func_array: false
+  array_map: false
+  Closure::fromCallable: false
+== first of two
+  direct: [2] str_pad() expects parameter 2 to be int, array given
+NULL
+  $f(): [2] str_pad() expects parameter 2 to be int, array given
+NULL
+  call_user_func: [2] str_pad() expects parameter 2 to be int, array given
+NULL
+  call_user_func_array: [2] str_pad() expects parameter 2 to be int, array given
+NULL
+  array_map: [2] str_pad() expects parameter 2 to be int, array given
+NULL
+  Closure::fromCallable: [2] str_pad() expects parameter 2 to be int, array given
+NULL
+== notice then warning
+  direct: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+  $f(): [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+  call_user_func: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+  call_user_func_array: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+  array_map: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+  Closure::fromCallable: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+== optional omitted
+  direct: 'a '
+  $f(): 'a '
+  call_user_func: 'a '
+  call_user_func_array: 'a '
+  array_map: 'a '
+  Closure::fromCallable: 'a '
+== optional given
+  direct: 'a--'
+  $f(): 'a--'
+  call_user_func: 'a--'
+  call_user_func_array: 'a--'
+  array_map: 'a--'
+  Closure::fromCallable: 'a--'
+== nullable optional omitted
+  direct: 'bcdef'
+  $f(): 'bcdef'
+  call_user_func: 'bcdef'
+  call_user_func_array: 'bcdef'
+  array_map: 'bcdef'
+  Closure::fromCallable: 'bcdef'
+== user function, [DefaultValue] parameter: first of two
+  direct: TypeError: must be of type int, string given
+  $f(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: TypeError: must be of type int, string given
+  Closure::fromCallable: TypeError: must be of type int, string given
+== user function, [DefaultValue] parameter fails
+  direct: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+  array_map: TypeError: must be of type array, string given
+  Closure::fromCallable: TypeError: must be of type array, string given
+== user function, [DefaultValue] parameter omitted
+  direct: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  $f(): array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  call_user_func: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  call_user_func_array: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  array_map: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  Closure::fromCallable: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+== overloads: strip_tags, allowed tags as an array
+  direct: '<b>x</b>y'
+  $f(): '<b>x</b>y'
+  call_user_func: '<b>x</b>y'
+  call_user_func_array: '<b>x</b>y'
+  array_map: '<b>x</b>y'
+  Closure::fromCallable: '<b>x</b>y'
+== overloads: substr_replace, an array length
+  direct: array ( 0 => 'aXdef',)
+  $f(): array ( 0 => 'aXdef',)
+  call_user_func: array ( 0 => 'aXdef',)
+  call_user_func_array: array ( 0 => 'aXdef',)
+  array_map: array ( 0 => 'aXdef',)
+  Closure::fromCallable: array ( 0 => 'aXdef',)
+== handler throws
+  direct: se(a) se(x) Exception: [2] str_repeat() expects parameter 2 to be int, string given
+  $f(): se(a) se(x) Exception: [2] str_repeat() expects parameter 2 to be int, string given
+  call_user_func: se(a) se(x) Exception: [2] str_repeat() expects parameter 2 to be int, string given
+== method ArrayObject::setFlags([])
+  direct: [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+  $o->$m(): [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+  call_user_func: [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+  call_user_func_array: [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+  array_map: [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+== method ArrayObject::setFlags("2")
+  direct: array ( 0 => NULL, 1 => 2,)
+  $o->$m(): array ( 0 => NULL, 1 => 2,)
+  call_user_func: array ( 0 => NULL, 1 => 2,)
+  call_user_func_array: array ( 0 => NULL, 1 => 2,)
+  array_map: array ( 0 => NULL, 1 => 2,)
+== method ArrayObject::setFlags("2x")
+  direct: [8] A non well formed numeric value encountered
+array ( 0 => NULL, 1 => 2,)
+  $o->$m(): [8] A non well formed numeric value encountered
+array ( 0 => NULL, 1 => 2,)
+  call_user_func: [8] A non well formed numeric value encountered
+array ( 0 => NULL, 1 => 2,)
+  call_user_func_array: [8] A non well formed numeric value encountered
+array ( 0 => NULL, 1 => 2,)
+  array_map: [8] A non well formed numeric value encountered
+array ( 0 => NULL, 1 => 2,)
+== method SplFileObject::fwrite, first of two
+  direct: [2] SplFileObject::fwrite() expects parameter 1 to be string, array given
+NULL
+  $o->$m(): [2] SplFileObject::fwrite() expects parameter 1 to be string, array given
+NULL
+  call_user_func: [2] SplFileObject::fwrite() expects parameter 1 to be string, array given
+NULL
+  call_user_func_array: [2] SplFileObject::fwrite() expects parameter 1 to be string, array given
+NULL
+  array_map: [2] SplFileObject::fwrite() expects parameter 1 to be string, array given
+NULL
+== method SplFileObject::fwrite, optional "2x"
+  direct: [8] A non well formed numeric value encountered
+2
+  $o->$m(): [8] A non well formed numeric value encountered
+2
+  call_user_func: [8] A non well formed numeric value encountered
+2
+  call_user_func_array: [8] A non well formed numeric value encountered
+2
+  array_map: [8] A non well formed numeric value encountered
+2
+== method SplFileObject::fwrite, optional omitted
+  direct: 3
+  $o->$m(): 3
+  call_user_func: 3
+  call_user_func_array: 3
+  array_map: 3
+== static SplFixedArray::fromArray, first of two
+  direct: [2] SplFixedArray::fromArray() expects parameter 1 to be array, string given
+NULL
+  $c::$m(): [2] SplFixedArray::fromArray() expects parameter 1 to be array, string given
+NULL
+  call_user_func: [2] SplFixedArray::fromArray() expects parameter 1 to be array, string given
+NULL
+  call_user_func "C::m": [2] SplFixedArray::fromArray() expects parameter 1 to be array, string given
+NULL
+  call_user_func_array: [2] SplFixedArray::fromArray() expects parameter 1 to be array, string given
+NULL
+== static SplFixedArray::fromArray ok
+  direct: object(SplFixedArray)
+  $c::$m(): object(SplFixedArray)
+  call_user_func: object(SplFixedArray)
+  call_user_func "C::m": object(SplFixedArray)
+  call_user_func_array: object(SplFixedArray)
+== constructor SplFixedArray("x")
+  direct: TypeError: SplFixedArray::__construct() expects parameter 1 to be int, string given
+  new $c: TypeError: SplFixedArray::__construct() expects parameter 1 to be int, string given
+  ReflectionClass::newInstance: TypeError: SplFixedArray::__construct() expects parameter 1 to be int, string given
+  ReflectionClass::newInstanceArgs: TypeError: SplFixedArray::__construct() expects parameter 1 to be int, string given
+== constructor SplFixedArray("2x")
+  direct: [8] A non well formed numeric value encountered
+2
+  new $c: [8] A non well formed numeric value encountered
+2
+  ReflectionClass::newInstance: [8] A non well formed numeric value encountered
+2
+  ReflectionClass::newInstanceArgs: [8] A non well formed numeric value encountered
+2
+== constructor SplFixedArray("2")
+  direct: 2
+  new $c: 2
+  ReflectionClass::newInstance: 2
+  ReflectionClass::newInstanceArgs: 2
+== constructor DateTime([])
+  direct: TypeError: DateTime::__construct() expects parameter 1 to be string, array given
+  new $c: TypeError: DateTime::__construct() expects parameter 1 to be string, array given
+  ReflectionClass::newInstance: TypeError: DateTime::__construct() expects parameter 1 to be string, array given
+  ReflectionClass::newInstanceArgs: TypeError: DateTime::__construct() expects parameter 1 to be string, array given
+== unpacked: all
+  direct: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  $f(...): [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  call_user_func(...): [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  call_user_func_array: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+== unpacked: all ok
+  direct: 'aaa'
+  $f(...): 'aaa'
+  call_user_func(...): 'aaa'
+  call_user_func_array: 'aaa'
+== unpacked: last
+  direct: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  $f(...): [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  call_user_func(...): [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+  call_user_func_array: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+== unpacked: array value
+  direct: [2] strlen() expects parameter 1 to be string, array given
+NULL
+  $f(...): [2] strlen() expects parameter 1 to be string, array given
+NULL
+  call_user_func(...): [2] strlen() expects parameter 1 to be string, array given
+NULL
+  call_user_func_array: [2] strlen() expects parameter 1 to be string, array given
+NULL
+== unpacked: notice then warning
+  direct: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+  $f(...): [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+  call_user_func(...): [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+  call_user_func_array: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+== unpacked: first of two
+  direct: [2] str_pad() expects parameter 2 to be int, array given
+NULL
+  $f(...): [2] str_pad() expects parameter 2 to be int, array given
+NULL
+  call_user_func(...): [2] str_pad() expects parameter 2 to be int, array given
+NULL
+  call_user_func_array: [2] str_pad() expects parameter 2 to be int, array given
+NULL
+== unpacked: variadic library routine
+  direct: array ()
+  $f(...): array ()
+  call_user_func(...): array ()
+  call_user_func_array: array ()
+== by reference: similar_text new variable
+  direct: [2] similar_text() expects parameter 1 to be string, array given
+array ( 0 => NULL, 1 => NULL,)
+  $f(): [2] similar_text() expects parameter 1 to be string, array given
+array ( 0 => NULL, 1 => NULL,)
+  call_user_func_array: [2] similar_text() expects parameter 1 to be string, array given
+array ( 0 => NULL, 1 => NULL,)
+== by reference: similar_text existing
+  direct: [2] similar_text() expects parameter 1 to be string, array given
+array ( 0 => NULL, 1 => 5,)
+  $f(): [2] similar_text() expects parameter 1 to be string, array given
+array ( 0 => NULL, 1 => 5,)
+  call_user_func_array: [2] similar_text() expects parameter 1 to be string, array given
+array ( 0 => NULL, 1 => 5,)
+== by reference: array_splice first
+  direct: [2] array_splice() expects parameter 2 to be int, string given
+array ( 0 => NULL, 1 =>  array (  0 => 3,  1 => 1, ),)
+  $f(): [2] array_splice() expects parameter 2 to be int, string given
+array ( 0 => NULL, 1 =>  array (  0 => 3,  1 => 1, ),)
+  call_user_func_array: [2] array_splice() expects parameter 2 to be int, string given
+array ( 0 => NULL, 1 =>  array (  0 => 3,  1 => 1, ),)
+== by reference: array_splice ok
+  direct: array ( 0 =>  array (  0 => 1, ), 1 =>  array (  0 => 3, ),)
+  $f(): array ( 0 =>  array (  0 => 1, ), 1 =>  array (  0 => 3, ),)
+  call_user_func_array: array ( 0 =>  array (  0 => 1, ), 1 =>  array (  0 => 3, ),)
+Done.

@@ -1,0 +1,89 @@
+== int <- string
+  direct: TypeError: must be of type int, string given
+  $f(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: 'aa'
+  Closure::fromCallable: TypeError: must be of type int, string given
+== int <- float
+  direct: TypeError: must be of type int, float given
+  $f(): TypeError: must be of type int, float given
+  call_user_func: TypeError: must be of type int, float given
+  call_user_func_array: TypeError: must be of type int, float given
+  array_map: 'aa'
+  Closure::fromCallable: TypeError: must be of type int, float given
+== int <- bool
+  direct: TypeError: must be of type int, true given
+  $f(): TypeError: must be of type int, true given
+  call_user_func: TypeError: must be of type int, true given
+  call_user_func_array: TypeError: must be of type int, true given
+  array_map: 'a'
+  Closure::fromCallable: TypeError: must be of type int, true given
+== int <- array
+  direct: TypeError: must be of type int, array given
+  $f(): TypeError: must be of type int, array given
+  call_user_func: TypeError: must be of type int, array given
+  call_user_func_array: TypeError: must be of type int, array given
+  array_map: TypeError: must be of type int, array given
+  Closure::fromCallable: TypeError: must be of type int, array given
+== float <- int
+  direct: 2.0
+  $f(): 2.0
+  call_user_func: 2.0
+  call_user_func_array: 2.0
+  array_map: 2.0
+  Closure::fromCallable: 2.0
+== float <- string
+  direct: TypeError: must be of type float, string given
+  $f(): TypeError: must be of type float, string given
+  call_user_func: TypeError: must be of type float, string given
+  call_user_func_array: TypeError: must be of type float, string given
+  array_map: 2.0
+  Closure::fromCallable: TypeError: must be of type float, string given
+== string <- int
+  direct: TypeError: must be of type string, int given
+  $f(): TypeError: must be of type string, int given
+  call_user_func: TypeError: must be of type string, int given
+  call_user_func_array: TypeError: must be of type string, int given
+  array_map: 1
+  Closure::fromCallable: TypeError: must be of type string, int given
+== string <- object
+  direct: TypeError: must be of type string, stdClass given
+  $f(): TypeError: must be of type string, stdClass given
+  call_user_func: TypeError: must be of type string, stdClass given
+  call_user_func_array: TypeError: must be of type string, stdClass given
+  array_map: TypeError: must be of type string, stdClass given
+  Closure::fromCallable: TypeError: must be of type string, stdClass given
+== array <- string
+  direct: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+  array_map: TypeError: must be of type array, string given
+  Closure::fromCallable: TypeError: must be of type array, string given
+== first of two
+  direct: TypeError: must be of type int, string given
+  $f(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: 'a5555'
+  Closure::fromCallable: TypeError: must be of type int, string given
+== optional omitted
+  direct: 'a '
+  $f(): 'a '
+  call_user_func: 'a '
+  call_user_func_array: 'a '
+  array_map: 'a '
+  Closure::fromCallable: 'a '
+== method ArrayObject::setFlags("2")
+  direct: TypeError: must be of type int, string given
+  $o->$m(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: array ( 0 => NULL, 1 => 2,)
+== constructor SplFixedArray("2")
+  direct: TypeError: must be of type int, string given
+  new $c: TypeError: must be of type int, string given
+  ReflectionClass::newInstance: 2
+  ReflectionClass::newInstanceArgs: 2
+Done.

@@ -511,35 +511,23 @@ namespace Pchp.Core.Dynamic
                         {
                             Debug.Assert(!targetparam.ParameterType.IsByRef);   // parameter with a default value cannot be byref (at least we don't expect it)
 
-                            // just for debugging purposes:
-                            var defaultValueStr = defaultValueAttr != null
-                                ? defaultValueAttr.FieldName
-                                : targetparam.DefaultValue?.ToString() ?? "NULL";
-
                             // the default value expression
                             var defaultValueExpr = defaultValueAttr != null
                                 ? BindDefaultValue(targetparam.Member.DeclaringType, defaultValueAttr)
                                 : Expression.Constant(targetparam.DefaultValue);
 
-                            //
-                            var key2 = new TmpVarKey() { Priority = 1 /*after key*/, ArgIndex = srcarg, Prefix = "default(" + defaultValueStr + ")" };
-                            if (!_tmpvars.TryGetValue(key2, out var value2))
-                            {
-                                value2 = new TmpVarValue();
+                            var expression = (targetparam.ParameterType == typeof(object) && BinderHelpers.DetermineClrSemantic(targetparam))
+                                ? ConvertExpression.Bind_ToClr(value.Expression, _ctx) // (object)expression
+                                : ConvertExpression.BindArgument(value.Expression, targetparam, targetparam.ParameterType, CallSite, _ctx);
 
-                                var expression = (targetparam.ParameterType == typeof(object) && BinderHelpers.DetermineClrSemantic(targetparam))
-                                    ? ConvertExpression.Bind_ToClr(value.Expression, _ctx) // (object)expression
-                                    : ConvertExpression.BindArgument(value.Expression, targetparam, targetparam.ParameterType, CallSite, _ctx);
-
-                                value2.TrueInitializer = expression;   // reuse the value already obtained from argv
-                                value2.FalseInitializer = ConvertExpression.BindArgument(defaultValueExpr, targetparam, value2.TrueInitializer.Type, CallSite, _ctx); // ~ default(targetparam)
-                                value2.Expression = Expression.Variable(value2.TrueInitializer.Type, "default_" + srcarg + "_" + defaultValueStr);
-
-                                //
-                                _tmpvars[key2] = value2;
-                            }
-
-                            return value2.Expression;   // already converted to targetparam.ParameterType
+                            // converted in the call's argument list, in the order of the parameters as PHP does, and only for the overload that is called (#1292);
+                            // the default value is evaluated only when the argument is not passed
+                            // Template: argc > srcarg ? CONVERT(arg_srcarg) : DEFAULT
+                            return Expression.Condition(
+                                Expression.GreaterThan(BindArgsCount(), Expression.Constant(srcarg)),
+                                expression,
+                                ConvertExpression.BindArgument(defaultValueExpr, targetparam, expression.Type, CallSite, _ctx), // ~ default(targetparam)
+                                expression.Type);
                         }
                     }
 
@@ -961,12 +949,12 @@ namespace Pchp.Core.Dynamic
 
             var call = Bind(callsite);
 
-            if (callsite == 0 && methods.Length != 0 && methods.All(m => !m.IsUserRoutine() && !(m is ConstructorInfo)))
+            if (callsite == 0 && methods.Length != 0 && methods.All(m => !m.IsUserRoutine()))
             {
-                // a library routine called by the runtime (a callback, call_user_func, $f() in a coercive file): the calling module is not known,
-                // the language level of the Context decides (Jakub: modules are usually compiled at the same level)
+                // a library routine or constructor called by the runtime (a callback, call_user_func, $f() or new $c() in a coercive file, reflection):
+                // the calling module is not known, the language level of the Context decides (Jakub: modules are usually compiled at the same level)
                 var php7 = Bind(ConversionCallSite.Pack(ConversionMode.Coerce, s_php7));
-                if (ConvertExpression.HasPhp7Conversion(php7))
+                if (ConvertExpression.HasPhp7Conversion(php7) || methods.Any(HasPhp7ConstructorArgument))
                 {
                     // Template: Conversions.IsPhp7(ctx) ? CALL_7 : CALL
                     call = Expression.Condition(Expression.Call(s_isPhp7, ctx), php7, call, call.Type);
@@ -989,6 +977,10 @@ namespace Pchp.Core.Dynamic
         }
 
         static readonly Version s_php7 = new Version(7, 4);
+
+        /// <summary>A library constructor with a parameter PHP 7 checks: its <c>TypeError</c> has the PHP 7 text (constructors throw, no warning).</summary>
+        static bool HasPhp7ConstructorArgument(MethodBase m) =>
+            m is ConstructorInfo && m.GetParameters().Any(p => ConvertExpression.ArgumentTypeErrorSite(m, p, p.ParameterType, s_php7)?.IsLibraryArgument_Php7 == true);
 
         static readonly MethodInfo s_isPhp7 = typeof(Conversions).GetMethod(nameof(Conversions.IsPhp7), BindingFlags.NonPublic | BindingFlags.Static);
 
