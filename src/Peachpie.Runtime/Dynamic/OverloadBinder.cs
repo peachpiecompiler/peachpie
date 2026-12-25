@@ -1255,30 +1255,30 @@ namespace Pchp.Core.Dynamic
                 if (expr.Type == typeof(int) || expr.Type == typeof(long))
                 {
                     // Template: test = x >= 0
-                    test = Expression.GreaterThanOrEqual(assign, Cache.Expressions.Create(0));
+                    test = Expression.GreaterThanOrEqual(x, Cache.Expressions.Create(0));
                 }
                 else if (expr.Type == typeof(double))
                 {
                     // Template: test = x >= 0.0
-                    test = Expression.GreaterThanOrEqual(assign, Expression.Constant(0.0));
+                    test = Expression.GreaterThanOrEqual(x, Expression.Constant(0.0));
                 }
                 else if (expr.Type == typeof(PhpString))
                 {
                     // Template: test = !x.IsDefault
-                    test = Expression.Not(Expression.Property(assign, Cache.PhpString.IsDefault));
+                    test = Expression.Not(Expression.Property(x, Cache.PhpString.IsDefault));
                 }
                 else if (expr.Type.IsValueType == false)  // reference type
                 {
                     // Template: test = x != null
-                    test = Expression.ReferenceNotEqual(assign, Expression.Constant(null, assign.Type));
+                    test = Expression.ReferenceNotEqual(x, Expression.Constant(null, x.Type));
                 }
                 else if (expr.Type.IsNullable_T(out _))
                 {
                     // Template:
-                    // test = (x = expr).HasValue
+                    // test = x.HasValue
                     // value = x.GetValueOrDefault
 
-                    test = Expression.Property(assign, "HasValue"); // nameof(Nullable<>.HasValue)
+                    test = Expression.Property(x, "HasValue"); // nameof(Nullable<>.HasValue)
                     value = Expression.Call(x, x.Type.GetMethod("GetValueOrDefault", Array.Empty<Type>()));
                 }
                 else
@@ -1287,7 +1287,9 @@ namespace Pchp.Core.Dynamic
                     return expr;
                 }
 
-                // Template: test ? (PhpValue)value : PhpValue.False
+                // Template: x = <expr>; test ? (PhpValue)value : PhpValue.False
+                // the call is a statement of its own: a member access on a value type (x.IsDefault) cannot contain the call,
+                // the argument conversions may throw inside a try block (OverloadBinder.WithArgumentWarnings) and the tree could not be compiled
                 expr = Expression.Condition(
                     test,
                     ConvertExpression.BindToValue(value),
@@ -1297,7 +1299,7 @@ namespace Pchp.Core.Dynamic
                 return Expression.Block(
                     expr.Type,
                     new[] { x },
-                    new[] { expr });
+                    new[] { assign, expr });
             }
             //else if (expr.Type.IsNullable_T(out var t)) // Nullable -> Value | False
             //{

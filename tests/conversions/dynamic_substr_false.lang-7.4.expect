@@ -1,0 +1,17 @@
+substr direct: bool(false)
+substr $f(): bool(false)
+substr call_user_func: bool(false)
+substr call_user_func_array: bool(false)
+substr array_map: array(1) {
+  [0]=>
+  bool(false)
+}
+mb_substr direct: string(0) ""
+mb_substr $f(): string(0) ""
+mb_substr call_user_func: string(0) ""
+mb_substr call_user_func_array: string(0) ""
+mb_substr array_map: array(1) {
+  [0]=>
+  string(0) ""
+}
+Done.
