@@ -1,0 +1,51 @@
+array_map, closure with $f(): [2] strlen() expects parameter 1 to be string, array given
+[2] strlen() expects parameter 1 to be string, object given
+array(4) {
+  [0]=>
+  NULL
+  [1]=>
+  int(2)
+  [2]=>
+  NULL
+  [3]=>
+  int(1)
+}
+$g = array_filter, closure with $f(): [2] strlen() expects parameter 1 to be string, array given
+[2] strlen() expects parameter 1 to be string, object given
+array(1) {
+  [1]=>
+  string(2) "ab"
+}
+call_user_func, closure with $f(): [2] strlen() expects parameter 1 to be string, array given
+NULL
+call_user_func, closure with call_user_func: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+usort, comparator with $f(): [2] strcmp() expects parameter 1 to be string, array given
+[2] strcmp() expects parameter 1 to be string, array given
+[2] strcmp() expects parameter 1 to be string, array given
+array(2) {
+  [0]=>
+  bool(true)
+  [1]=>
+  array(3) {
+    [0]=>
+    string(1) "a"
+    [1]=>
+    string(1) "b"
+    [2]=>
+    string(1) "c"
+  }
+}
+array_map, closure with direct call: [2] strlen() expects parameter 1 to be string, array given
+array(2) {
+  [0]=>
+  NULL
+  [1]=>
+  int(2)
+}
+outer fails: [2] array_filter() expects parameter 1 to be array, string given
+NULL
+inner fails, outer ok after: [2] strlen() expects parameter 1 to be string, array given
+string(2) "ab"
+handler throws: ErrorException: strlen() expects parameter 1 to be string, array given
+Done.

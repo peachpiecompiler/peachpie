@@ -18,7 +18,8 @@ conversions/coercive_lib_func.php coercive_lib_func.expect #1238
 conversions/coercive_property.php coercive_property.expect #1239
 conversions/deprecated_float_to_int_location.php deprecated_float_to_int_location.expect #1276
 conversions/deprecated_float_to_int_variadic.php deprecated_float_to_int_variadic.expect #1275
-conversions/numeric_notice_php7_dynamic_lib.php numeric_notice_php7_dynamic_lib.lang-7.4.expect #1280
+conversions/library_param_php7_byref_place.php library_param_php7_byref_place.lang-7.4.expect #1285
+conversions/library_param_php7_order.php library_param_php7_order.expect #1284
 conversions/numeric_notice_php7_nullable_lib.php numeric_notice_php7_nullable_lib.expect #1281
 conversions/numeric_notice_php7_nullable_lib.php numeric_notice_php7_nullable_lib.lang-7.4.expect #1281
 conversions/strict_call_user_func.php strict_call_user_func.expect #1215
@@ -28,8 +29,10 @@ conversions/strict_property.php strict_property.expect #1239
 datetime/strtotime_of.php strtotime_of.expect #1211
 functions/__call_001.php __call_001.expect #1211
 functions/callback_005.php callback_005.expect #1211
+functions/dynamic_params_library.php dynamic_params_library.expect #1288
 functions/instance_call_001.php instance_call_001.expect #1211
 functions/runtimechain_001.php runtimechain_001.expect #1211
+functions/usort_callback_throws.php usort_callback_throws.expect #1289
 gd/gd_imageaffinematrixget001.php gd_imageaffinematrixget001.expect #1211
 hash/crypt_001.php crypt_001.expect #1211
 hash/password_get_info_002.php password_get_info_002.expect #1211
@@ -51,8 +54,6 @@ pdo/sqlite_udf_with_parameters.php sqlite_udf_with_parameters.expect #1211
 reflection/class_parent_001.php class_parent_001.expect #1211
 scripting/create_function_001.php create_function_001.expect #1211
 strict_types/int_param_coercive.php int_param_coercive.expect #1215
-strict_types/int_param_coercive.php int_param_coercive.lang-7.4.expect #1230
-strict_types/int_param_strict.php int_param_strict.lang-7.4.expect #1230
 strings/concat_001.php concat_001.expect #1211
 strings/json_006.php json_006.expect #1211
 strings/number_format.php number_format.expect #1211

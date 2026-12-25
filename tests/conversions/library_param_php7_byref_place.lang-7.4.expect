@@ -1,0 +1,30 @@
+array element: [2] similar_text() expects parameter 1 to be string, array given
+array(2) {
+  [0]=>
+  NULL
+  [1]=>
+  array(1) {
+    ["k"]=>
+    NULL
+  }
+}
+property: [2] similar_text() expects parameter 1 to be string, array given
+array(3) {
+  [0]=>
+  NULL
+  [1]=>
+  bool(true)
+  [2]=>
+  string(5) "unset"
+}
+existing element: [2] similar_text() expects parameter 1 to be string, array given
+array(2) {
+  [0]=>
+  NULL
+  [1]=>
+  array(1) {
+    ["k"]=>
+    int(5)
+  }
+}
+Done.

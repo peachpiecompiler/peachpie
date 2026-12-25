@@ -8,6 +8,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Diagnostics;
 using Pchp.Core.Reflection;
+using Pchp.CodeAnalysis.Semantics;
 
 namespace Pchp.Core.Dynamic
 {
@@ -945,14 +946,34 @@ namespace Pchp.Core.Dynamic
 
         public static Expression BindOverloadCall(Type treturn, Expression target, MethodBase[] methods, Expression ctx, Expression argsarray, bool isStaticCallSyntax, object lateStaticType = null, int callsite = 0)
         {
-            for (; ; )
+            Expression Bind(int site)
             {
-                var result = BindOverloadCall(treturn, target, ref methods, ctx, new ArgumentsBinder.ArgsSpanBinder(ctx, argsarray) { CallSite = callsite }, isStaticCallSyntax, lateStaticType);
-                if (result != null)
+                var candidates = methods;
+                for (; ; )
                 {
-                    return result;
+                    var result = BindOverloadCall(treturn, target, ref candidates, ctx, new ArgumentsBinder.ArgsSpanBinder(ctx, argsarray) { CallSite = site }, isStaticCallSyntax, lateStaticType);
+                    if (result != null)
+                    {
+                        return WithArgumentWarnings(result, treturn, ctx);
+                    }
                 }
             }
+
+            var call = Bind(callsite);
+
+            if (callsite == 0 && methods.Length != 0 && methods.All(m => !m.IsUserRoutine() && !(m is ConstructorInfo)))
+            {
+                // a library routine called by the runtime (a callback, call_user_func, $f() in a coercive file): the calling module is not known,
+                // the language level of the Context decides (Jakub: modules are usually compiled at the same level)
+                var php7 = Bind(ConversionCallSite.Pack(ConversionMode.Coerce, s_php7));
+                if (ConvertExpression.HasPhp7Conversion(php7))
+                {
+                    // Template: Conversions.IsPhp7(ctx) ? CALL_7 : CALL
+                    call = Expression.Condition(Expression.Call(s_isPhp7, ctx), php7, call, call.Type);
+                }
+            }
+
+            return call;
         }
 
         public static Expression BindOverloadCall(Type treturn, Expression target, MethodBase[] methods, Expression ctx, Expression[] args, bool isStaticCallSyntax, object lateStaticType = null, Type classContext = null, int callsite = 0)
@@ -962,9 +983,39 @@ namespace Pchp.Core.Dynamic
                 var result = BindOverloadCall(treturn, target, ref methods, ctx, new ArgumentsBinder.ArgsBinder(ctx, args, classContext) { CallSite = callsite }, isStaticCallSyntax, lateStaticType);
                 if (result != null)
                 {
-                    return result;
+                    return WithArgumentWarnings(result, treturn, ctx);
                 }
             }
+        }
+
+        static readonly Version s_php7 = new Version(7, 4);
+
+        static readonly MethodInfo s_isPhp7 = typeof(Conversions).GetMethod(nameof(Conversions.IsPhp7), BindingFlags.NonPublic | BindingFlags.Static);
+
+        static readonly MethodInfo s_raiseArgumentWarning = typeof(Conversions).GetMethod(nameof(Conversions.RaiseArgumentWarning), BindingFlags.NonPublic | BindingFlags.Static);
+
+        /// <summary>
+        /// PHP 7: a library routine whose argument does not convert is not called, raises the warning and gives <c>NULL</c>.
+        /// Template: try { CALL } catch (ArgumentWarningException e) { Conversions.RaiseArgumentWarning(ctx, e); NULL }
+        /// The exception comes only from the conversions of this call's arguments (<see cref="ConvertExpression.BindArgument"/>);
+        /// a routine called inside catches its own.
+        /// </summary>
+        static Expression WithArgumentWarnings(Expression call, Type treturn, Expression ctx)
+        {
+            if (!ConvertExpression.HasArgumentWarning(call))
+            {
+                return call;
+            }
+
+            var e = Expression.Parameter(typeof(Conversions.ArgumentWarningException), "e");
+            var raise = Expression.Call(s_raiseArgumentWarning, ctx, e);
+            var type = call.Type;
+
+            Expression result = type == typeof(void)
+                ? (Expression)Expression.Block(typeof(void), raise)
+                : Expression.Block(type, raise, ConvertExpression.Bind(Expression.Constant(PhpValue.Null), type, ctx));
+
+            return Expression.TryCatch(call, Expression.Catch(e, result));
         }
 
         #region MethodCostInfo

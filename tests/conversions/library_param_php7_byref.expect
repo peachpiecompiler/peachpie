@@ -1,0 +1,22 @@
+similar_text new variable: TypeError
+similar_text existing: TypeError
+similar_text ok: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  float(50)
+}
+array_splice first by reference: TypeError
+array_splice ok: array(2) {
+  [0]=>
+  array(1) {
+    [0]=>
+    int(1)
+  }
+  [1]=>
+  array(1) {
+    [0]=>
+    int(3)
+  }
+}
+Done.

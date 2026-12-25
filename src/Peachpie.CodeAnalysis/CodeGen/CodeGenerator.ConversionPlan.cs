@@ -153,6 +153,23 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return TypeErrorSite.ForArgument(routine, number, srcp.Name, typename);
             }
 
+            if (IsCheckedLibraryParameter_Php7(compilation, targetp) && targetp.ContainingSymbol is MethodSymbol method)
+            {
+                // PHP 7: "f() expects parameter 1 to be int, string given", the number among the parameters PHP sees
+                var number = 1;
+                foreach (var p in method.Parameters)
+                {
+                    if (p.Ordinal >= targetp.Ordinal) break;
+                    if (!p.IsImplicitlyDeclared || p.IsParams) number++;
+                }
+
+                var type = method.ContainingType;
+                var name = method.MethodKind == MethodKind.Constructor ? "__construct" : method.RoutineName;
+                var routine = type.IsPhpType() ? type.PhpQualifiedName().ToString() + "::" + name : name;
+
+                return TypeErrorSite.ForLibraryArgument_Php7(routine, number, compilation.Conversions.TypeFacts.PhpTypeName(targetp.Type));
+            }
+
             return null;
         }
 
@@ -553,6 +570,13 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>throw DeclaredTypeError((PhpValue)v, message);</summary>
         void EmitThrowTypeError(ConversionPlan<TypeSymbol, MethodSymbol> plan, Microsoft.CodeAnalysis.CodeGen.LocalDefinition v, string typeErrorMessage)
         {
+            if (_activeArgumentFailure != null && typeErrorMessage != null)
+            {
+                // PHP 7, a library routine: the warning instead of the call
+                EmitArgumentWarning(plan, v, typeErrorMessage);
+                return;
+            }
+
             _il.EmitLocalLoad(v);
             if (plan.From != CoreTypes.PhpValue)
             {

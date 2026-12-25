@@ -1,0 +1,15 @@
+int <- string: TypeError: str_repeat() expects parameter 2 to be int, string given
+int <- float: TypeError: str_repeat() expects parameter 2 to be int, float given
+int <- bool: TypeError: str_repeat() expects parameter 2 to be int, bool given
+int <- array: TypeError: str_repeat() expects parameter 2 to be int, array given
+float <- int: float(2)
+float <- string: TypeError: sqrt() expects parameter 1 to be float, string given
+string <- int: TypeError: strlen() expects parameter 1 to be string, int given
+string <- object: TypeError: strlen() expects parameter 1 to be string, object given
+bool <- int: TypeError: in_array() expects parameter 3 to be bool, int given
+array <- string: TypeError: array_sum() expects parameter 1 to be array, string given
+method: TypeError: ArrayObject::setFlags() expects parameter 1 to be int, string given
+constructor: TypeError: SplFixedArray::__construct() expects parameter 1 to be int, string given
+dynamic: TypeError: str_repeat() expects parameter 2 to be int, string given
+unpacked: TypeError: str_repeat() expects parameter 2 to be int, string given
+Done.

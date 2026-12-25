@@ -1,0 +1,82 @@
+int <- string: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+int <- float out of range: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+int <- NAN: [2] str_repeat() expects parameter 2 to be int, float given
+NULL
+int <- array: [2] str_repeat() expects parameter 2 to be int, array given
+NULL
+int <- object: [2] str_repeat() expects parameter 2 to be int, object given
+NULL
+int <- resource: [2] str_repeat() expects parameter 2 to be int, resource given
+NULL
+int <- false: string(0) ""
+int <- "2": string(2) "aa"
+float <- string: [2] number_format() expects parameter 1 to be float, string given
+NULL
+float <- array: [2] sqrt() expects parameter 1 to be float, array given
+NULL
+string <- array: [2] strlen() expects parameter 1 to be string, array given
+NULL
+string <- object: [2] strtoupper() expects parameter 1 to be string, object given
+NULL
+string <- resource: [2] strlen() expects parameter 1 to be string, resource given
+NULL
+array <- string: [2] array_sum() expects parameter 1 to be array, string given
+NULL
+array <- int: [2] array_keys() expects parameter 1 to be array, int given
+NULL
+bool <- array: [2] in_array() expects parameter 3 to be bool, array given
+NULL
+local: [2] str_repeat() expects parameter 2 to be int, string given
+NULL
+typed result in an expression: [2] strlen() expects parameter 1 to be string, array given
+array(3) {
+  [0]=>
+  NULL
+  [1]=>
+  bool(true)
+  [2]=>
+  int(1)
+}
+typed result ok: array(2) {
+  [0]=>
+  int(3)
+  [1]=>
+  int(4)
+}
+in a condition: [2] strlen() expects parameter 1 to be string, array given
+string(2) "no"
+as an argument: [2] strlen() expects parameter 1 to be string, array given
+string(2) "--"
+first of two: [2] str_pad() expects parameter 2 to be int, array given
+NULL
+notice then warning: [8] A non well formed numeric value encountered
+[2] str_pad() expects parameter 3 to be string, array given
+NULL
+second call runs: [8] A non well formed numeric value encountered
+[2] str_repeat() expects parameter 2 to be int, string given
+array(3) {
+  [0]=>
+  string(2) "aa"
+  [1]=>
+  NULL
+  [2]=>
+  string(2) "cc"
+}
+method: [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+method ok: int(2)
+constructor: TypeError: SplFixedArray::__construct() expects parameter 1 to be int, string given
+constructor 2: TypeError: DateTime::__construct() expects parameter 1 to be string, array given
+nested: [2] str_repeat() expects parameter 2 to be int, string given
+array(3) {
+  [0]=>
+  string(2) "aa"
+  [1]=>
+  NULL
+  [2]=>
+  string(1) "a"
+}
+handler throws: se(a) se(x) Exception: [2] str_repeat() expects parameter 2 to be int, string given
+Done.

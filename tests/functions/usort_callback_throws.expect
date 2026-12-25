@@ -1,0 +1,4 @@
+usort: RuntimeException: from callback
+uasort: RuntimeException: from callback
+uksort: RuntimeException: from callback
+Done.

@@ -1,0 +1,17 @@
+$f(): TypeError
+$f() ok: string(2) "aa"
+$f() typed result: TypeError
+call_user_func: TypeError
+call_user_func_array: TypeError
+array_map: TypeError
+usort callback: array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+method by name: TypeError
+static method by name: string(4) "true"
+Closure::fromCallable: TypeError
+first argument: TypeError
+Done.

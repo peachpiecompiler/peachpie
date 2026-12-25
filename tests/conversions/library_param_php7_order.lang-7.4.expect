@@ -1,0 +1,25 @@
+third evaluated: se(a) se(x) se(array) [2] str_pad() expects parameter 2 to be int, string given
+NULL
+all evaluated: se(array) se(5) se(-) se(0) [2] str_pad() expects parameter 1 to be string, array given
+NULL
+instance first: obj se(array) [2] ArrayObject::setFlags() expects parameter 1 to be int, array given
+NULL
+nested call evaluated: se(a) se(x) [2] str_repeat() expects parameter 2 to be int, string given
+se(b) se(abc) string(3) "bbb"
+assignment in an argument: [2] str_pad() expects parameter 2 to be int, string given
+array(3) {
+  [0]=>
+  NULL
+  [1]=>
+  string(1) "x"
+  [2]=>
+  string(1) "-"
+}
+increment in arguments: [2] str_pad() expects parameter 2 to be int, string given
+array(2) {
+  [0]=>
+  NULL
+  [1]=>
+  int(2)
+}
+Done.
