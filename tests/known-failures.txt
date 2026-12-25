@@ -29,10 +29,10 @@ conversions/strict_property.php strict_property.expect #1239
 datetime/strtotime_of.php strtotime_of.expect #1211
 functions/__call_001.php __call_001.expect #1211
 functions/callback_005.php callback_005.expect #1211
-functions/dynamic_params_library.php dynamic_params_library.expect #?
+functions/dynamic_params_library.php dynamic_params_library.expect #1288
 functions/instance_call_001.php instance_call_001.expect #1211
 functions/runtimechain_001.php runtimechain_001.expect #1211
-functions/usort_callback_throws.php usort_callback_throws.expect #?
+functions/usort_callback_throws.php usort_callback_throws.expect #1289
 gd/gd_imageaffinematrixget001.php gd_imageaffinematrixget001.expect #1211
 hash/crypt_001.php crypt_001.expect #1211
 hash/password_get_info_002.php password_get_info_002.expect #1211
