@@ -1,0 +1,22 @@
+array_map, closure with $f(): TypeError
+$g = array_filter, closure with $f(): TypeError
+call_user_func, closure with $f(): TypeError
+call_user_func, closure with call_user_func: TypeError
+usort, comparator with $f(): TypeError TypeError TypeError array(2) {
+  [0]=>
+  bool(true)
+  [1]=>
+  array(3) {
+    [0]=>
+    string(1) "a"
+    [1]=>
+    string(1) "b"
+    [2]=>
+    string(1) "c"
+  }
+}
+array_map, closure with direct call: TypeError
+outer fails: TypeError
+inner fails, outer ok after: TypeError
+handler throws: TypeError
+Done.

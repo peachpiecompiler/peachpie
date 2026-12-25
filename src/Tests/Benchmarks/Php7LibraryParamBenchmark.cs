@@ -90,6 +90,11 @@ function cuf($f, $v) { return call_user_func($f, $v); }
             catch (Exception) { return PhpValue.Null; }
         }
         [Benchmark] public PhpValue Php74_Dynamic() => _dyn74(_ctx74, _strlen, _string);
+        [Benchmark] public PhpValue Php74_Dynamic_Array() // $f = 'strlen'; $f([]): the bound call throws and catches ArgumentWarningException, then the warning (no handler); TypeError before #1230
+        {
+            try { return _dyn74(_ctx74, _strlen, _array); }
+            catch (Exception) { return PhpValue.Null; }
+        }
 
         // PHP 8.4 module and Context: the same direct calls (IL unchanged) and dynamic calls (the bound call checks the Context's level)
         [Benchmark] public PhpValue Php84_Strlen_Value() => _lenValue84(_ctx84, _string);
