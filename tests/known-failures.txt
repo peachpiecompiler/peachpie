@@ -40,12 +40,11 @@ functions/usort_callback_throws.php usort_callback_throws.expect #1289
 gd/gd_imageaffinematrixget001.php gd_imageaffinematrixget001.expect #1211
 hash/crypt_001.php crypt_001.expect #1211
 hash/password_get_info_002.php password_get_info_002.expect #1211
-operators/array_operand_001.php array_operand_001.lang-7.4.expect #1264
 operators/array_operand_003.php array_operand_003.expect #1261
-operators/array_operand_003.php array_operand_003.lang-7.4.expect #1264
-operators/array_operand_004.php array_operand_004.lang-7.4.expect #1264
+operators/array_operand_006.php array_operand_006.expect #1296
+operators/array_operand_006.php array_operand_006.lang-7.4.expect #1296 #1297
+operators/array_operand_007.php array_operand_007.expect #1298
 operators/comparison_004.php comparison_004.expect #1211
-operators/div_001.php div_001.lang-7.4.expect #1264
 operators/div_003.php div_003.expect #1261
 operators/objop.php objop.expect #1211
 overloads/lib_overloads.php lib_overloads.expect #1262

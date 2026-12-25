@@ -370,6 +370,221 @@ namespace Pchp.Core
 
         #endregion
 
+        #region PHP 7.x operators with an array operand (compiled code)
+
+        // Emitted by the compiler instead of the operators above, only in modules compiled for PHP 7.x and only when an operand may be an array.
+        // PHP 7.4: + - * / and unary - + ~ throw Error "Unsupported operand types" (array + array stays the union);
+        // % << >> & | ^ convert an array as (int) does (count ? 1 : 0); ** gives 0 for an array base, else 1 for an array exponent;
+        // ++ and -- leave an array unchanged.
+        // Each method checks for an array operand and otherwise calls the operator used for the same operand types at 8.x.
+
+        /// <summary>PHP 7 <c>Error</c> "Unsupported operand types", without the operand types.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static Exception UnsupportedOperandTypesPhp7() => PhpException.ErrorException(ErrResources.unsupported_operand_types);
+
+        /// <summary>The operand as <c>(int)</c> converts it: an array gives count ? 1 : 0, any other value its number <paramref name="n"/> (already converted, so no second notice).</summary>
+        static long LongIfArrayPhp7(in PhpValue x, in PhpNumber n) =>
+            IsArrayOperand(x) ? x.ToLong() : n.ToLong();
+
+        /// <summary>
+        /// The value is not an array and not a reference, the common case of the <c>*Php7</c> operators below:
+        /// they then call the 8.x operator for the same operand types directly; the other values take a separate, not inlined path.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        static bool IsPlainOperandPhp7(in PhpValue x) => x.TypeCode != PhpTypeCode.PhpArray && x.TypeCode != PhpTypeCode.Alias;
+
+        /// <summary>
+        /// The operand flags for which the <c>+ - *</c> operators below leave their fast path, which is the body of the 8.x operator for the same operand types:
+        /// an array (PHP 7 <c>Error</c>, or the union) and an unconvertible value (the 8.x operator's own error).
+        /// </summary>
+        const Convert.NumberInfo NotNumberPhp7 = Convert.NumberInfo.Unconvertible | Convert.NumberInfo.IsPhpArray;
+
+        /// <summary>Implements <c>+</c> at PHP 7.x: array + array is the union; one array operand throws <c>Error</c>.</summary>
+        public static PhpValue AddPhp7(PhpValue x, PhpValue y) => ((x.ToNumber(out var nx) | y.ToNumber(out var ny)) & NotNumberPhp7) == 0 ? (nx + ny).ToPhpValue() : AddPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpValue AddPhp7Slow(PhpValue x, PhpValue y) => IsArrayOperand(x) != IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Add(x, y);
+
+        /// <summary>Implements <c>+</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        public static PhpNumber AddPhp7(PhpValue x, long y) => (x.ToNumber(out var nx) & NotNumberPhp7) == 0 ? nx + y : AddPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber AddPhp7Slow(PhpValue x, long y) => IsArrayOperand(x) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Add(x, y);
+
+        /// <summary>Implements <c>+</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        public static PhpNumber AddPhp7(long x, PhpValue y) => (y.ToNumber(out var ny) & NotNumberPhp7) == 0 ? x + ny : AddPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber AddPhp7Slow(long x, PhpValue y) => IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Add(x, y);
+
+        /// <summary>Implements <c>-</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        public static PhpNumber SubPhp7(PhpValue x, PhpValue y) => ((x.ToNumber(out var nx) | y.ToNumber(out var ny)) & NotNumberPhp7) == 0 ? nx - ny : SubPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber SubPhp7Slow(PhpValue x, PhpValue y) => IsArrayOperand(x) || IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Sub(x, y);
+
+        /// <summary>Implements <c>-</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        public static PhpNumber SubPhp7(PhpValue x, long y) => (x.ToNumber(out var nx) & NotNumberPhp7) == 0 ? nx - y : SubPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber SubPhp7Slow(PhpValue x, long y) => IsArrayOperand(x) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Sub(x, y);
+
+        /// <summary>Implements <c>-</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        public static PhpNumber SubPhp7(long x, PhpValue y) => (y.ToNumber(out var ny) & NotNumberPhp7) == 0 ? x - ny : SubPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber SubPhp7Slow(long x, PhpValue y) => IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Sub(x, y);
+
+        /// <summary>Implements <c>*</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static PhpNumber MulPhp7(PhpValue x, PhpValue y) => ((x.ToNumber(out var nx) | y.ToNumber(out var ny)) & NotNumberPhp7) == 0 ? nx * ny : MulPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber MulPhp7Slow(PhpValue x, PhpValue y) => IsArrayOperand(x) || IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Multiply(x, y);
+
+        /// <summary>Implements <c>*</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static PhpNumber MulPhp7(PhpValue x, long y) => (x.ToNumber(out var nx) & NotNumberPhp7) == 0 ? nx * y : MulPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber MulPhp7Slow(PhpValue x, long y) => IsArrayOperand(x) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Multiply(x, y);
+
+        /// <summary>Implements <c>*</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static PhpNumber MulPhp7(long x, PhpValue y) => (y.ToNumber(out var ny) & NotNumberPhp7) == 0 ? x * ny : MulPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber MulPhp7Slow(long x, PhpValue y) => IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Multiply(x, y);
+
+        /// <summary>Implements <c>/</c> at PHP 7.x; an array operand throws <c>Error</c> (before the division by zero check).</summary>
+        public static PhpNumber DivPhp7(PhpValue x, PhpValue y) => ((x.ToNumber(out var nx) | y.ToNumber(out var ny)) & Convert.NumberInfo.IsPhpArray) == 0 ? nx / ny : DivPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber DivPhp7Slow(PhpValue x, PhpValue y) => IsArrayOperand(x) || IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : Div(in x, in y);
+
+        // % (a'): the body of PhpNumber.Mod for the same operand types (ToNumber, array flag test, Mod(long, long));
+        // only an array operand leaves to the not inlined slow path, which converts it as by (int) and keeps the other operand's number.
+        // * and % are NoInlining: the 8.x PhpNumber.Multiply / Mod are not inlined (they throw), and inlining the 7.x copy into the
+        // compiled PHP function made its frame larger, +3..5 ns per call at 7.4 (Php7ArrayOperandBenchmark Mul2_*, Mod3_Int).
+
+        /// <summary>Implements <c>%</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>. <see cref="PhpNumber.Mod(PhpValue, PhpValue)"/> with only the array branch changed.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static long ModPhp7(PhpValue x, PhpValue y) => ((x.ToNumber(out var nx) | y.ToNumber(out var ny)) & Convert.NumberInfo.IsPhpArray) == 0 ? PhpNumber.Mod(nx.ToLong(), ny.ToLong()) : ModPhp7Slow(x, nx, y, ny);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static long ModPhp7Slow(PhpValue x, PhpNumber nx, PhpValue y, PhpNumber ny) => PhpNumber.Mod(LongIfArrayPhp7(x, nx), LongIfArrayPhp7(y, ny));
+
+        /// <summary>Implements <c>%</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>. <see cref="PhpNumber.Mod(PhpValue, long)"/> with only the array branch changed.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static long ModPhp7(PhpValue x, long y) => (x.ToNumber(out var nx) & Convert.NumberInfo.IsPhpArray) == 0 ? PhpNumber.Mod(nx.ToLong(), y) : ModPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static long ModPhp7Slow(PhpValue x, long y) => PhpNumber.Mod(x.ToLong(), y);
+
+        /// <summary>Implements <c>%</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>. <see cref="PhpNumber.Mod(long, PhpValue)"/> with only the array branch changed.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static long ModPhp7(long x, PhpValue y) => (y.ToNumber(out var ny) & Convert.NumberInfo.IsPhpArray) == 0 ? PhpNumber.Mod(x, ny.ToLong()) : ModPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static long ModPhp7Slow(long x, PhpValue y) => PhpNumber.Mod(x, y.ToLong());
+
+        /// <summary>Implements <c>**</c> at PHP 7.x: an array base gives <c>0</c>, otherwise an array exponent gives <c>1</c>.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static PhpNumber PowPhp7(PhpValue x, PhpValue y) => IsPlainOperandPhp7(x) && IsPlainOperandPhp7(y) ? PhpNumber.Pow(x, y) : PowPhp7Slow(x, y);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpNumber PowPhp7Slow(PhpValue x, PhpValue y) =>
+            IsArrayOperand(x) ? PhpNumber.Create(0L) : IsArrayOperand(y) ? PhpNumber.Create(1L) : PhpNumber.Pow(x, y);
+
+        // & | ^ ~ and unary - + below: the body of the 8.x operator (BitAnd, BitOr, BitXor, BitNot, UnaryMinus, UnaryPlus) with only its array branch changed,
+        // so the common case costs the same as at 8.x. array_operand_005 runs each of them at both levels (7.4 and 8.4 expected files).
+
+        /// <summary>Implements <c>&amp;</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise. <see cref="BitAnd(in PhpValue, in PhpValue)"/> without the array check.</summary>
+        public static PhpValue BitAndPhp7(PhpValue x, PhpValue y)
+        {
+            var bx = x.ToBytesOrNull();
+            if (bx != null)
+            {
+                var by = y.ToBytesOrNull();
+                if (by != null)
+                {
+                    return PhpValue.Create(BitAnd(bx, by));
+                }
+            }
+
+            return PhpValue.Create(x.ToLong() & y.ToLong());
+        }
+
+        /// <summary>Implements <c>|</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise. <see cref="BitOr(in PhpValue, in PhpValue)"/> without the array check.</summary>
+        public static PhpValue BitOrPhp7(PhpValue x, PhpValue y)
+        {
+            var bx = x.ToBytesOrNull();
+            if (bx != null)
+            {
+                var by = y.ToBytesOrNull();
+                if (by != null)
+                {
+                    return PhpValue.Create(BitOr(bx, by));
+                }
+            }
+
+            return PhpValue.Create(x.ToLong() | y.ToLong());
+        }
+
+        /// <summary>Implements <c>^</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise. <see cref="BitXor(in PhpValue, in PhpValue)"/> without the array check.</summary>
+        public static PhpValue BitXorPhp7(PhpValue x, PhpValue y)
+        {
+            var bx = x.ToBytesOrNull();
+            if (bx != null)
+            {
+                var by = y.ToBytesOrNull();
+                if (by != null)
+                {
+                    return PhpValue.Create(BitXor(bx, by));
+                }
+            }
+
+            return PhpValue.Create(x.ToLong() ^ y.ToLong());
+        }
+
+        /// <summary>
+        /// Operand of <c>&lt;&lt;</c> <c>&gt;&gt;</c> <c>&amp;</c> <c>|</c> <c>^</c> at PHP 7.x converted to <see cref="long"/>, as <see cref="PhpValue.ToLong"/> does
+        /// (an array is count ? 1 : 0), with the integer case inlined.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static long ToLongPhp7(PhpValue x) => x.TypeCode == PhpTypeCode.Long ? x.Long : x.ToLong();
+
+        /// <summary>Implements unary <c>-</c> at PHP 7.x; an array throws <c>Error</c>. <see cref="UnaryMinus(PhpValue)"/> with the PHP 7 error.</summary>
+        public static PhpNumber UnaryMinusPhp7(PhpValue x) => (x.ToNumber(out var number) & Convert.NumberInfo.IsPhpArray) == 0 ? -number : throw UnsupportedOperandTypesPhp7();
+
+        /// <summary>Implements unary <c>+</c> at PHP 7.x; an array throws <c>Error</c>. <see cref="UnaryPlus(PhpValue)"/> with the PHP 7 error.</summary>
+        public static PhpNumber UnaryPlusPhp7(PhpValue x) => (x.ToNumber(out var number) & Convert.NumberInfo.IsPhpArray) == 0 ? number : throw UnsupportedOperandTypesPhp7();
+
+        /// <summary>Implements <c>~</c> at PHP 7.x; an array throws <c>Error</c>. <see cref="BitNot(in PhpValue)"/> with the PHP 7 error; the other cases are the 8.x ones.</summary>
+        public static PhpValue BitNotPhp7(PhpValue x) => x.TypeCode switch
+        {
+            PhpTypeCode.Long => PhpValue.Create(~x.Long),
+            PhpTypeCode.Alias => BitNotPhp7(x.Alias.Value),
+            PhpTypeCode.PhpArray => throw UnsupportedOperandTypesPhp7(),
+            _ => BitNot(in x),
+        };
+
+        /// <summary>Implements <c>++</c> at PHP 7.x; an array stays unchanged.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static PhpValue IncrementPhp7(PhpValue x) => IsPlainOperandPhp7(x) ? PhpNumber.Add(x, 1L).ToPhpValue() : IncrementPhp7Slow(x);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpValue IncrementPhp7Slow(PhpValue x) => IsArrayOperand(x) ? x.GetValue() : PhpNumber.Add(x, 1L).ToPhpValue();
+
+        /// <summary>Implements <c>--</c> at PHP 7.x; an array stays unchanged.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static PhpValue DecrementPhp7(PhpValue x) => IsPlainOperandPhp7(x) ? PhpNumber.Sub(x, 1L).ToPhpValue() : DecrementPhp7Slow(x);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static PhpValue DecrementPhp7Slow(PhpValue x) => IsArrayOperand(x) ? x.GetValue() : PhpNumber.Sub(x, 1L).ToPhpValue();
+
+        #endregion
+
         /// <summary>
         /// Performs division according to PHP semantics.
         /// </summary>

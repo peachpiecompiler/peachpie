@@ -1,0 +1,1800 @@
+== array OP other, other OP array
+[5] + int 3: TypeError: Unsupported operand types: array + int
+[5] += int 3: TypeError: Unsupported operand types: array + int
+int 3 + [5]: TypeError: Unsupported operand types: int + array
+int 3 += [5]: TypeError: Unsupported operand types: int + array
+[5] + float 2.5: TypeError: Unsupported operand types: array + float
+[5] += float 2.5: TypeError: Unsupported operand types: array + float
+float 2.5 + [5]: TypeError: Unsupported operand types: float + array
+float 2.5 += [5]: TypeError: Unsupported operand types: float + array
+[5] + string "3": TypeError: Unsupported operand types: array + string
+[5] += string "3": TypeError: Unsupported operand types: array + string
+string "3" + [5]: TypeError: Unsupported operand types: string + array
+string "3" += [5]: TypeError: Unsupported operand types: string + array
+[5] + null: TypeError: Unsupported operand types: array + null
+[5] += null: TypeError: Unsupported operand types: array + null
+null + [5]: TypeError: Unsupported operand types: null + array
+null += [5]: TypeError: Unsupported operand types: null + array
+[5] + true: TypeError: Unsupported operand types: array + bool
+[5] += true: TypeError: Unsupported operand types: array + bool
+true + [5]: TypeError: Unsupported operand types: bool + array
+true += [5]: TypeError: Unsupported operand types: bool + array
+[5] + false: TypeError: Unsupported operand types: array + bool
+[5] += false: TypeError: Unsupported operand types: array + bool
+false + [5]: TypeError: Unsupported operand types: bool + array
+false += [5]: TypeError: Unsupported operand types: bool + array
+[] + int 3: TypeError: Unsupported operand types: array + int
+[] += int 3: TypeError: Unsupported operand types: array + int
+int 3 + []: TypeError: Unsupported operand types: int + array
+int 3 += []: TypeError: Unsupported operand types: int + array
+[] + float 2.5: TypeError: Unsupported operand types: array + float
+[] += float 2.5: TypeError: Unsupported operand types: array + float
+float 2.5 + []: TypeError: Unsupported operand types: float + array
+float 2.5 += []: TypeError: Unsupported operand types: float + array
+[] + string "3": TypeError: Unsupported operand types: array + string
+[] += string "3": TypeError: Unsupported operand types: array + string
+string "3" + []: TypeError: Unsupported operand types: string + array
+string "3" += []: TypeError: Unsupported operand types: string + array
+[] + null: TypeError: Unsupported operand types: array + null
+[] += null: TypeError: Unsupported operand types: array + null
+null + []: TypeError: Unsupported operand types: null + array
+null += []: TypeError: Unsupported operand types: null + array
+[] + true: TypeError: Unsupported operand types: array + bool
+[] += true: TypeError: Unsupported operand types: array + bool
+true + []: TypeError: Unsupported operand types: bool + array
+true += []: TypeError: Unsupported operand types: bool + array
+[] + false: TypeError: Unsupported operand types: array + bool
+[] += false: TypeError: Unsupported operand types: array + bool
+false + []: TypeError: Unsupported operand types: bool + array
+false += []: TypeError: Unsupported operand types: bool + array
+[0] + int 3: TypeError: Unsupported operand types: array + int
+[0] += int 3: TypeError: Unsupported operand types: array + int
+int 3 + [0]: TypeError: Unsupported operand types: int + array
+int 3 += [0]: TypeError: Unsupported operand types: int + array
+[0] + float 2.5: TypeError: Unsupported operand types: array + float
+[0] += float 2.5: TypeError: Unsupported operand types: array + float
+float 2.5 + [0]: TypeError: Unsupported operand types: float + array
+float 2.5 += [0]: TypeError: Unsupported operand types: float + array
+[0] + string "3": TypeError: Unsupported operand types: array + string
+[0] += string "3": TypeError: Unsupported operand types: array + string
+string "3" + [0]: TypeError: Unsupported operand types: string + array
+string "3" += [0]: TypeError: Unsupported operand types: string + array
+[0] + null: TypeError: Unsupported operand types: array + null
+[0] += null: TypeError: Unsupported operand types: array + null
+null + [0]: TypeError: Unsupported operand types: null + array
+null += [0]: TypeError: Unsupported operand types: null + array
+[0] + true: TypeError: Unsupported operand types: array + bool
+[0] += true: TypeError: Unsupported operand types: array + bool
+true + [0]: TypeError: Unsupported operand types: bool + array
+true += [0]: TypeError: Unsupported operand types: bool + array
+[0] + false: TypeError: Unsupported operand types: array + bool
+[0] += false: TypeError: Unsupported operand types: array + bool
+false + [0]: TypeError: Unsupported operand types: bool + array
+false += [0]: TypeError: Unsupported operand types: bool + array
+[1,2] + int 3: TypeError: Unsupported operand types: array + int
+[1,2] += int 3: TypeError: Unsupported operand types: array + int
+int 3 + [1,2]: TypeError: Unsupported operand types: int + array
+int 3 += [1,2]: TypeError: Unsupported operand types: int + array
+[1,2] + float 2.5: TypeError: Unsupported operand types: array + float
+[1,2] += float 2.5: TypeError: Unsupported operand types: array + float
+float 2.5 + [1,2]: TypeError: Unsupported operand types: float + array
+float 2.5 += [1,2]: TypeError: Unsupported operand types: float + array
+[1,2] + string "3": TypeError: Unsupported operand types: array + string
+[1,2] += string "3": TypeError: Unsupported operand types: array + string
+string "3" + [1,2]: TypeError: Unsupported operand types: string + array
+string "3" += [1,2]: TypeError: Unsupported operand types: string + array
+[1,2] + null: TypeError: Unsupported operand types: array + null
+[1,2] += null: TypeError: Unsupported operand types: array + null
+null + [1,2]: TypeError: Unsupported operand types: null + array
+null += [1,2]: TypeError: Unsupported operand types: null + array
+[1,2] + true: TypeError: Unsupported operand types: array + bool
+[1,2] += true: TypeError: Unsupported operand types: array + bool
+true + [1,2]: TypeError: Unsupported operand types: bool + array
+true += [1,2]: TypeError: Unsupported operand types: bool + array
+[1,2] + false: TypeError: Unsupported operand types: array + bool
+[1,2] += false: TypeError: Unsupported operand types: array + bool
+false + [1,2]: TypeError: Unsupported operand types: bool + array
+false += [1,2]: TypeError: Unsupported operand types: bool + array
+[5] - int 3: TypeError: Unsupported operand types: array - int
+[5] -= int 3: TypeError: Unsupported operand types: array - int
+int 3 - [5]: TypeError: Unsupported operand types: int - array
+int 3 -= [5]: TypeError: Unsupported operand types: int - array
+[5] - float 2.5: TypeError: Unsupported operand types: array - float
+[5] -= float 2.5: TypeError: Unsupported operand types: array - float
+float 2.5 - [5]: TypeError: Unsupported operand types: float - array
+float 2.5 -= [5]: TypeError: Unsupported operand types: float - array
+[5] - string "3": TypeError: Unsupported operand types: array - string
+[5] -= string "3": TypeError: Unsupported operand types: array - string
+string "3" - [5]: TypeError: Unsupported operand types: string - array
+string "3" -= [5]: TypeError: Unsupported operand types: string - array
+[5] - null: TypeError: Unsupported operand types: array - null
+[5] -= null: TypeError: Unsupported operand types: array - null
+null - [5]: TypeError: Unsupported operand types: null - array
+null -= [5]: TypeError: Unsupported operand types: null - array
+[5] - true: TypeError: Unsupported operand types: array - bool
+[5] -= true: TypeError: Unsupported operand types: array - bool
+true - [5]: TypeError: Unsupported operand types: bool - array
+true -= [5]: TypeError: Unsupported operand types: bool - array
+[5] - false: TypeError: Unsupported operand types: array - bool
+[5] -= false: TypeError: Unsupported operand types: array - bool
+false - [5]: TypeError: Unsupported operand types: bool - array
+false -= [5]: TypeError: Unsupported operand types: bool - array
+[] - int 3: TypeError: Unsupported operand types: array - int
+[] -= int 3: TypeError: Unsupported operand types: array - int
+int 3 - []: TypeError: Unsupported operand types: int - array
+int 3 -= []: TypeError: Unsupported operand types: int - array
+[] - float 2.5: TypeError: Unsupported operand types: array - float
+[] -= float 2.5: TypeError: Unsupported operand types: array - float
+float 2.5 - []: TypeError: Unsupported operand types: float - array
+float 2.5 -= []: TypeError: Unsupported operand types: float - array
+[] - string "3": TypeError: Unsupported operand types: array - string
+[] -= string "3": TypeError: Unsupported operand types: array - string
+string "3" - []: TypeError: Unsupported operand types: string - array
+string "3" -= []: TypeError: Unsupported operand types: string - array
+[] - null: TypeError: Unsupported operand types: array - null
+[] -= null: TypeError: Unsupported operand types: array - null
+null - []: TypeError: Unsupported operand types: null - array
+null -= []: TypeError: Unsupported operand types: null - array
+[] - true: TypeError: Unsupported operand types: array - bool
+[] -= true: TypeError: Unsupported operand types: array - bool
+true - []: TypeError: Unsupported operand types: bool - array
+true -= []: TypeError: Unsupported operand types: bool - array
+[] - false: TypeError: Unsupported operand types: array - bool
+[] -= false: TypeError: Unsupported operand types: array - bool
+false - []: TypeError: Unsupported operand types: bool - array
+false -= []: TypeError: Unsupported operand types: bool - array
+[0] - int 3: TypeError: Unsupported operand types: array - int
+[0] -= int 3: TypeError: Unsupported operand types: array - int
+int 3 - [0]: TypeError: Unsupported operand types: int - array
+int 3 -= [0]: TypeError: Unsupported operand types: int - array
+[0] - float 2.5: TypeError: Unsupported operand types: array - float
+[0] -= float 2.5: TypeError: Unsupported operand types: array - float
+float 2.5 - [0]: TypeError: Unsupported operand types: float - array
+float 2.5 -= [0]: TypeError: Unsupported operand types: float - array
+[0] - string "3": TypeError: Unsupported operand types: array - string
+[0] -= string "3": TypeError: Unsupported operand types: array - string
+string "3" - [0]: TypeError: Unsupported operand types: string - array
+string "3" -= [0]: TypeError: Unsupported operand types: string - array
+[0] - null: TypeError: Unsupported operand types: array - null
+[0] -= null: TypeError: Unsupported operand types: array - null
+null - [0]: TypeError: Unsupported operand types: null - array
+null -= [0]: TypeError: Unsupported operand types: null - array
+[0] - true: TypeError: Unsupported operand types: array - bool
+[0] -= true: TypeError: Unsupported operand types: array - bool
+true - [0]: TypeError: Unsupported operand types: bool - array
+true -= [0]: TypeError: Unsupported operand types: bool - array
+[0] - false: TypeError: Unsupported operand types: array - bool
+[0] -= false: TypeError: Unsupported operand types: array - bool
+false - [0]: TypeError: Unsupported operand types: bool - array
+false -= [0]: TypeError: Unsupported operand types: bool - array
+[1,2] - int 3: TypeError: Unsupported operand types: array - int
+[1,2] -= int 3: TypeError: Unsupported operand types: array - int
+int 3 - [1,2]: TypeError: Unsupported operand types: int - array
+int 3 -= [1,2]: TypeError: Unsupported operand types: int - array
+[1,2] - float 2.5: TypeError: Unsupported operand types: array - float
+[1,2] -= float 2.5: TypeError: Unsupported operand types: array - float
+float 2.5 - [1,2]: TypeError: Unsupported operand types: float - array
+float 2.5 -= [1,2]: TypeError: Unsupported operand types: float - array
+[1,2] - string "3": TypeError: Unsupported operand types: array - string
+[1,2] -= string "3": TypeError: Unsupported operand types: array - string
+string "3" - [1,2]: TypeError: Unsupported operand types: string - array
+string "3" -= [1,2]: TypeError: Unsupported operand types: string - array
+[1,2] - null: TypeError: Unsupported operand types: array - null
+[1,2] -= null: TypeError: Unsupported operand types: array - null
+null - [1,2]: TypeError: Unsupported operand types: null - array
+null -= [1,2]: TypeError: Unsupported operand types: null - array
+[1,2] - true: TypeError: Unsupported operand types: array - bool
+[1,2] -= true: TypeError: Unsupported operand types: array - bool
+true - [1,2]: TypeError: Unsupported operand types: bool - array
+true -= [1,2]: TypeError: Unsupported operand types: bool - array
+[1,2] - false: TypeError: Unsupported operand types: array - bool
+[1,2] -= false: TypeError: Unsupported operand types: array - bool
+false - [1,2]: TypeError: Unsupported operand types: bool - array
+false -= [1,2]: TypeError: Unsupported operand types: bool - array
+[5] * int 3: TypeError: Unsupported operand types: array * int
+[5] *= int 3: TypeError: Unsupported operand types: array * int
+int 3 * [5]: TypeError: Unsupported operand types: int * array
+int 3 *= [5]: TypeError: Unsupported operand types: int * array
+[5] * float 2.5: TypeError: Unsupported operand types: array * float
+[5] *= float 2.5: TypeError: Unsupported operand types: array * float
+float 2.5 * [5]: TypeError: Unsupported operand types: float * array
+float 2.5 *= [5]: TypeError: Unsupported operand types: float * array
+[5] * string "3": TypeError: Unsupported operand types: array * string
+[5] *= string "3": TypeError: Unsupported operand types: array * string
+string "3" * [5]: TypeError: Unsupported operand types: string * array
+string "3" *= [5]: TypeError: Unsupported operand types: string * array
+[5] * null: TypeError: Unsupported operand types: array * null
+[5] *= null: TypeError: Unsupported operand types: array * null
+null * [5]: TypeError: Unsupported operand types: null * array
+null *= [5]: TypeError: Unsupported operand types: null * array
+[5] * true: TypeError: Unsupported operand types: array * bool
+[5] *= true: TypeError: Unsupported operand types: array * bool
+true * [5]: TypeError: Unsupported operand types: bool * array
+true *= [5]: TypeError: Unsupported operand types: bool * array
+[5] * false: TypeError: Unsupported operand types: array * bool
+[5] *= false: TypeError: Unsupported operand types: array * bool
+false * [5]: TypeError: Unsupported operand types: bool * array
+false *= [5]: TypeError: Unsupported operand types: bool * array
+[] * int 3: TypeError: Unsupported operand types: array * int
+[] *= int 3: TypeError: Unsupported operand types: array * int
+int 3 * []: TypeError: Unsupported operand types: int * array
+int 3 *= []: TypeError: Unsupported operand types: int * array
+[] * float 2.5: TypeError: Unsupported operand types: array * float
+[] *= float 2.5: TypeError: Unsupported operand types: array * float
+float 2.5 * []: TypeError: Unsupported operand types: float * array
+float 2.5 *= []: TypeError: Unsupported operand types: float * array
+[] * string "3": TypeError: Unsupported operand types: array * string
+[] *= string "3": TypeError: Unsupported operand types: array * string
+string "3" * []: TypeError: Unsupported operand types: string * array
+string "3" *= []: TypeError: Unsupported operand types: string * array
+[] * null: TypeError: Unsupported operand types: array * null
+[] *= null: TypeError: Unsupported operand types: array * null
+null * []: TypeError: Unsupported operand types: null * array
+null *= []: TypeError: Unsupported operand types: null * array
+[] * true: TypeError: Unsupported operand types: array * bool
+[] *= true: TypeError: Unsupported operand types: array * bool
+true * []: TypeError: Unsupported operand types: bool * array
+true *= []: TypeError: Unsupported operand types: bool * array
+[] * false: TypeError: Unsupported operand types: array * bool
+[] *= false: TypeError: Unsupported operand types: array * bool
+false * []: TypeError: Unsupported operand types: bool * array
+false *= []: TypeError: Unsupported operand types: bool * array
+[0] * int 3: TypeError: Unsupported operand types: array * int
+[0] *= int 3: TypeError: Unsupported operand types: array * int
+int 3 * [0]: TypeError: Unsupported operand types: int * array
+int 3 *= [0]: TypeError: Unsupported operand types: int * array
+[0] * float 2.5: TypeError: Unsupported operand types: array * float
+[0] *= float 2.5: TypeError: Unsupported operand types: array * float
+float 2.5 * [0]: TypeError: Unsupported operand types: float * array
+float 2.5 *= [0]: TypeError: Unsupported operand types: float * array
+[0] * string "3": TypeError: Unsupported operand types: array * string
+[0] *= string "3": TypeError: Unsupported operand types: array * string
+string "3" * [0]: TypeError: Unsupported operand types: string * array
+string "3" *= [0]: TypeError: Unsupported operand types: string * array
+[0] * null: TypeError: Unsupported operand types: array * null
+[0] *= null: TypeError: Unsupported operand types: array * null
+null * [0]: TypeError: Unsupported operand types: null * array
+null *= [0]: TypeError: Unsupported operand types: null * array
+[0] * true: TypeError: Unsupported operand types: array * bool
+[0] *= true: TypeError: Unsupported operand types: array * bool
+true * [0]: TypeError: Unsupported operand types: bool * array
+true *= [0]: TypeError: Unsupported operand types: bool * array
+[0] * false: TypeError: Unsupported operand types: array * bool
+[0] *= false: TypeError: Unsupported operand types: array * bool
+false * [0]: TypeError: Unsupported operand types: bool * array
+false *= [0]: TypeError: Unsupported operand types: bool * array
+[1,2] * int 3: TypeError: Unsupported operand types: array * int
+[1,2] *= int 3: TypeError: Unsupported operand types: array * int
+int 3 * [1,2]: TypeError: Unsupported operand types: int * array
+int 3 *= [1,2]: TypeError: Unsupported operand types: int * array
+[1,2] * float 2.5: TypeError: Unsupported operand types: array * float
+[1,2] *= float 2.5: TypeError: Unsupported operand types: array * float
+float 2.5 * [1,2]: TypeError: Unsupported operand types: float * array
+float 2.5 *= [1,2]: TypeError: Unsupported operand types: float * array
+[1,2] * string "3": TypeError: Unsupported operand types: array * string
+[1,2] *= string "3": TypeError: Unsupported operand types: array * string
+string "3" * [1,2]: TypeError: Unsupported operand types: string * array
+string "3" *= [1,2]: TypeError: Unsupported operand types: string * array
+[1,2] * null: TypeError: Unsupported operand types: array * null
+[1,2] *= null: TypeError: Unsupported operand types: array * null
+null * [1,2]: TypeError: Unsupported operand types: null * array
+null *= [1,2]: TypeError: Unsupported operand types: null * array
+[1,2] * true: TypeError: Unsupported operand types: array * bool
+[1,2] *= true: TypeError: Unsupported operand types: array * bool
+true * [1,2]: TypeError: Unsupported operand types: bool * array
+true *= [1,2]: TypeError: Unsupported operand types: bool * array
+[1,2] * false: TypeError: Unsupported operand types: array * bool
+[1,2] *= false: TypeError: Unsupported operand types: array * bool
+false * [1,2]: TypeError: Unsupported operand types: bool * array
+false *= [1,2]: TypeError: Unsupported operand types: bool * array
+[5] / int 3: TypeError: Unsupported operand types: array / int
+[5] /= int 3: TypeError: Unsupported operand types: array / int
+int 3 / [5]: TypeError: Unsupported operand types: int / array
+int 3 /= [5]: TypeError: Unsupported operand types: int / array
+[5] / float 2.5: TypeError: Unsupported operand types: array / float
+[5] /= float 2.5: TypeError: Unsupported operand types: array / float
+float 2.5 / [5]: TypeError: Unsupported operand types: float / array
+float 2.5 /= [5]: TypeError: Unsupported operand types: float / array
+[5] / string "3": TypeError: Unsupported operand types: array / string
+[5] /= string "3": TypeError: Unsupported operand types: array / string
+string "3" / [5]: TypeError: Unsupported operand types: string / array
+string "3" /= [5]: TypeError: Unsupported operand types: string / array
+[5] / null: TypeError: Unsupported operand types: array / null
+[5] /= null: TypeError: Unsupported operand types: array / null
+null / [5]: TypeError: Unsupported operand types: null / array
+null /= [5]: TypeError: Unsupported operand types: null / array
+[5] / true: TypeError: Unsupported operand types: array / bool
+[5] /= true: TypeError: Unsupported operand types: array / bool
+true / [5]: TypeError: Unsupported operand types: bool / array
+true /= [5]: TypeError: Unsupported operand types: bool / array
+[5] / false: TypeError: Unsupported operand types: array / bool
+[5] /= false: TypeError: Unsupported operand types: array / bool
+false / [5]: TypeError: Unsupported operand types: bool / array
+false /= [5]: TypeError: Unsupported operand types: bool / array
+[] / int 3: TypeError: Unsupported operand types: array / int
+[] /= int 3: TypeError: Unsupported operand types: array / int
+int 3 / []: TypeError: Unsupported operand types: int / array
+int 3 /= []: TypeError: Unsupported operand types: int / array
+[] / float 2.5: TypeError: Unsupported operand types: array / float
+[] /= float 2.5: TypeError: Unsupported operand types: array / float
+float 2.5 / []: TypeError: Unsupported operand types: float / array
+float 2.5 /= []: TypeError: Unsupported operand types: float / array
+[] / string "3": TypeError: Unsupported operand types: array / string
+[] /= string "3": TypeError: Unsupported operand types: array / string
+string "3" / []: TypeError: Unsupported operand types: string / array
+string "3" /= []: TypeError: Unsupported operand types: string / array
+[] / null: TypeError: Unsupported operand types: array / null
+[] /= null: TypeError: Unsupported operand types: array / null
+null / []: TypeError: Unsupported operand types: null / array
+null /= []: TypeError: Unsupported operand types: null / array
+[] / true: TypeError: Unsupported operand types: array / bool
+[] /= true: TypeError: Unsupported operand types: array / bool
+true / []: TypeError: Unsupported operand types: bool / array
+true /= []: TypeError: Unsupported operand types: bool / array
+[] / false: TypeError: Unsupported operand types: array / bool
+[] /= false: TypeError: Unsupported operand types: array / bool
+false / []: TypeError: Unsupported operand types: bool / array
+false /= []: TypeError: Unsupported operand types: bool / array
+[0] / int 3: TypeError: Unsupported operand types: array / int
+[0] /= int 3: TypeError: Unsupported operand types: array / int
+int 3 / [0]: TypeError: Unsupported operand types: int / array
+int 3 /= [0]: TypeError: Unsupported operand types: int / array
+[0] / float 2.5: TypeError: Unsupported operand types: array / float
+[0] /= float 2.5: TypeError: Unsupported operand types: array / float
+float 2.5 / [0]: TypeError: Unsupported operand types: float / array
+float 2.5 /= [0]: TypeError: Unsupported operand types: float / array
+[0] / string "3": TypeError: Unsupported operand types: array / string
+[0] /= string "3": TypeError: Unsupported operand types: array / string
+string "3" / [0]: TypeError: Unsupported operand types: string / array
+string "3" /= [0]: TypeError: Unsupported operand types: string / array
+[0] / null: TypeError: Unsupported operand types: array / null
+[0] /= null: TypeError: Unsupported operand types: array / null
+null / [0]: TypeError: Unsupported operand types: null / array
+null /= [0]: TypeError: Unsupported operand types: null / array
+[0] / true: TypeError: Unsupported operand types: array / bool
+[0] /= true: TypeError: Unsupported operand types: array / bool
+true / [0]: TypeError: Unsupported operand types: bool / array
+true /= [0]: TypeError: Unsupported operand types: bool / array
+[0] / false: TypeError: Unsupported operand types: array / bool
+[0] /= false: TypeError: Unsupported operand types: array / bool
+false / [0]: TypeError: Unsupported operand types: bool / array
+false /= [0]: TypeError: Unsupported operand types: bool / array
+[1,2] / int 3: TypeError: Unsupported operand types: array / int
+[1,2] /= int 3: TypeError: Unsupported operand types: array / int
+int 3 / [1,2]: TypeError: Unsupported operand types: int / array
+int 3 /= [1,2]: TypeError: Unsupported operand types: int / array
+[1,2] / float 2.5: TypeError: Unsupported operand types: array / float
+[1,2] /= float 2.5: TypeError: Unsupported operand types: array / float
+float 2.5 / [1,2]: TypeError: Unsupported operand types: float / array
+float 2.5 /= [1,2]: TypeError: Unsupported operand types: float / array
+[1,2] / string "3": TypeError: Unsupported operand types: array / string
+[1,2] /= string "3": TypeError: Unsupported operand types: array / string
+string "3" / [1,2]: TypeError: Unsupported operand types: string / array
+string "3" /= [1,2]: TypeError: Unsupported operand types: string / array
+[1,2] / null: TypeError: Unsupported operand types: array / null
+[1,2] /= null: TypeError: Unsupported operand types: array / null
+null / [1,2]: TypeError: Unsupported operand types: null / array
+null /= [1,2]: TypeError: Unsupported operand types: null / array
+[1,2] / true: TypeError: Unsupported operand types: array / bool
+[1,2] /= true: TypeError: Unsupported operand types: array / bool
+true / [1,2]: TypeError: Unsupported operand types: bool / array
+true /= [1,2]: TypeError: Unsupported operand types: bool / array
+[1,2] / false: TypeError: Unsupported operand types: array / bool
+[1,2] /= false: TypeError: Unsupported operand types: array / bool
+false / [1,2]: TypeError: Unsupported operand types: bool / array
+false /= [1,2]: TypeError: Unsupported operand types: bool / array
+[5] % int 3: TypeError: Unsupported operand types: array % int
+[5] %= int 3: TypeError: Unsupported operand types: array % int
+int 3 % [5]: TypeError: Unsupported operand types: int % array
+int 3 %= [5]: TypeError: Unsupported operand types: int % array
+[5] % float 2.5: TypeError: Unsupported operand types: array % float
+[5] %= float 2.5: TypeError: Unsupported operand types: array % float
+float 2.5 % [5]: TypeError: Unsupported operand types: float % array
+float 2.5 %= [5]: TypeError: Unsupported operand types: float % array
+[5] % string "3": TypeError: Unsupported operand types: array % string
+[5] %= string "3": TypeError: Unsupported operand types: array % string
+string "3" % [5]: TypeError: Unsupported operand types: string % array
+string "3" %= [5]: TypeError: Unsupported operand types: string % array
+null % [5]: TypeError: Unsupported operand types: null % array
+null %= [5]: TypeError: Unsupported operand types: null % array
+[5] % true: TypeError: Unsupported operand types: array % bool
+[5] %= true: TypeError: Unsupported operand types: array % bool
+true % [5]: TypeError: Unsupported operand types: bool % array
+true %= [5]: TypeError: Unsupported operand types: bool % array
+false % [5]: TypeError: Unsupported operand types: bool % array
+false %= [5]: TypeError: Unsupported operand types: bool % array
+[] % int 3: TypeError: Unsupported operand types: array % int
+[] %= int 3: TypeError: Unsupported operand types: array % int
+[] % float 2.5: TypeError: Unsupported operand types: array % float
+[] %= float 2.5: TypeError: Unsupported operand types: array % float
+[] % string "3": TypeError: Unsupported operand types: array % string
+[] %= string "3": TypeError: Unsupported operand types: array % string
+[] % true: TypeError: Unsupported operand types: array % bool
+[] %= true: TypeError: Unsupported operand types: array % bool
+[0] % int 3: TypeError: Unsupported operand types: array % int
+[0] %= int 3: TypeError: Unsupported operand types: array % int
+int 3 % [0]: TypeError: Unsupported operand types: int % array
+int 3 %= [0]: TypeError: Unsupported operand types: int % array
+[0] % float 2.5: TypeError: Unsupported operand types: array % float
+[0] %= float 2.5: TypeError: Unsupported operand types: array % float
+float 2.5 % [0]: TypeError: Unsupported operand types: float % array
+float 2.5 %= [0]: TypeError: Unsupported operand types: float % array
+[0] % string "3": TypeError: Unsupported operand types: array % string
+[0] %= string "3": TypeError: Unsupported operand types: array % string
+string "3" % [0]: TypeError: Unsupported operand types: string % array
+string "3" %= [0]: TypeError: Unsupported operand types: string % array
+null % [0]: TypeError: Unsupported operand types: null % array
+null %= [0]: TypeError: Unsupported operand types: null % array
+[0] % true: TypeError: Unsupported operand types: array % bool
+[0] %= true: TypeError: Unsupported operand types: array % bool
+true % [0]: TypeError: Unsupported operand types: bool % array
+true %= [0]: TypeError: Unsupported operand types: bool % array
+false % [0]: TypeError: Unsupported operand types: bool % array
+false %= [0]: TypeError: Unsupported operand types: bool % array
+[1,2] % int 3: TypeError: Unsupported operand types: array % int
+[1,2] %= int 3: TypeError: Unsupported operand types: array % int
+int 3 % [1,2]: TypeError: Unsupported operand types: int % array
+int 3 %= [1,2]: TypeError: Unsupported operand types: int % array
+[1,2] % float 2.5: TypeError: Unsupported operand types: array % float
+[1,2] %= float 2.5: TypeError: Unsupported operand types: array % float
+float 2.5 % [1,2]: TypeError: Unsupported operand types: float % array
+float 2.5 %= [1,2]: TypeError: Unsupported operand types: float % array
+[1,2] % string "3": TypeError: Unsupported operand types: array % string
+[1,2] %= string "3": TypeError: Unsupported operand types: array % string
+string "3" % [1,2]: TypeError: Unsupported operand types: string % array
+string "3" %= [1,2]: TypeError: Unsupported operand types: string % array
+null % [1,2]: TypeError: Unsupported operand types: null % array
+null %= [1,2]: TypeError: Unsupported operand types: null % array
+[1,2] % true: TypeError: Unsupported operand types: array % bool
+[1,2] %= true: TypeError: Unsupported operand types: array % bool
+true % [1,2]: TypeError: Unsupported operand types: bool % array
+true %= [1,2]: TypeError: Unsupported operand types: bool % array
+false % [1,2]: TypeError: Unsupported operand types: bool % array
+false %= [1,2]: TypeError: Unsupported operand types: bool % array
+[5] ** int 3: TypeError: Unsupported operand types: array ** int
+[5] **= int 3: TypeError: Unsupported operand types: array ** int
+int 3 ** [5]: TypeError: Unsupported operand types: int ** array
+int 3 **= [5]: TypeError: Unsupported operand types: int ** array
+[5] ** float 2.5: TypeError: Unsupported operand types: array ** float
+[5] **= float 2.5: TypeError: Unsupported operand types: array ** float
+float 2.5 ** [5]: TypeError: Unsupported operand types: float ** array
+float 2.5 **= [5]: TypeError: Unsupported operand types: float ** array
+[5] ** string "3": TypeError: Unsupported operand types: array ** string
+[5] **= string "3": TypeError: Unsupported operand types: array ** string
+string "3" ** [5]: TypeError: Unsupported operand types: string ** array
+string "3" **= [5]: TypeError: Unsupported operand types: string ** array
+[5] ** null: TypeError: Unsupported operand types: array ** null
+[5] **= null: TypeError: Unsupported operand types: array ** null
+null ** [5]: TypeError: Unsupported operand types: null ** array
+null **= [5]: TypeError: Unsupported operand types: null ** array
+[5] ** true: TypeError: Unsupported operand types: array ** bool
+[5] **= true: TypeError: Unsupported operand types: array ** bool
+true ** [5]: TypeError: Unsupported operand types: bool ** array
+true **= [5]: TypeError: Unsupported operand types: bool ** array
+[5] ** false: TypeError: Unsupported operand types: array ** bool
+[5] **= false: TypeError: Unsupported operand types: array ** bool
+false ** [5]: TypeError: Unsupported operand types: bool ** array
+false **= [5]: TypeError: Unsupported operand types: bool ** array
+[] ** int 3: TypeError: Unsupported operand types: array ** int
+[] **= int 3: TypeError: Unsupported operand types: array ** int
+int 3 ** []: TypeError: Unsupported operand types: int ** array
+int 3 **= []: TypeError: Unsupported operand types: int ** array
+[] ** float 2.5: TypeError: Unsupported operand types: array ** float
+[] **= float 2.5: TypeError: Unsupported operand types: array ** float
+float 2.5 ** []: TypeError: Unsupported operand types: float ** array
+float 2.5 **= []: TypeError: Unsupported operand types: float ** array
+[] ** string "3": TypeError: Unsupported operand types: array ** string
+[] **= string "3": TypeError: Unsupported operand types: array ** string
+string "3" ** []: TypeError: Unsupported operand types: string ** array
+string "3" **= []: TypeError: Unsupported operand types: string ** array
+[] ** null: TypeError: Unsupported operand types: array ** null
+[] **= null: TypeError: Unsupported operand types: array ** null
+null ** []: TypeError: Unsupported operand types: null ** array
+null **= []: TypeError: Unsupported operand types: null ** array
+[] ** true: TypeError: Unsupported operand types: array ** bool
+[] **= true: TypeError: Unsupported operand types: array ** bool
+true ** []: TypeError: Unsupported operand types: bool ** array
+true **= []: TypeError: Unsupported operand types: bool ** array
+[] ** false: TypeError: Unsupported operand types: array ** bool
+[] **= false: TypeError: Unsupported operand types: array ** bool
+false ** []: TypeError: Unsupported operand types: bool ** array
+false **= []: TypeError: Unsupported operand types: bool ** array
+[0] ** int 3: TypeError: Unsupported operand types: array ** int
+[0] **= int 3: TypeError: Unsupported operand types: array ** int
+int 3 ** [0]: TypeError: Unsupported operand types: int ** array
+int 3 **= [0]: TypeError: Unsupported operand types: int ** array
+[0] ** float 2.5: TypeError: Unsupported operand types: array ** float
+[0] **= float 2.5: TypeError: Unsupported operand types: array ** float
+float 2.5 ** [0]: TypeError: Unsupported operand types: float ** array
+float 2.5 **= [0]: TypeError: Unsupported operand types: float ** array
+[0] ** string "3": TypeError: Unsupported operand types: array ** string
+[0] **= string "3": TypeError: Unsupported operand types: array ** string
+string "3" ** [0]: TypeError: Unsupported operand types: string ** array
+string "3" **= [0]: TypeError: Unsupported operand types: string ** array
+[0] ** null: TypeError: Unsupported operand types: array ** null
+[0] **= null: TypeError: Unsupported operand types: array ** null
+null ** [0]: TypeError: Unsupported operand types: null ** array
+null **= [0]: TypeError: Unsupported operand types: null ** array
+[0] ** true: TypeError: Unsupported operand types: array ** bool
+[0] **= true: TypeError: Unsupported operand types: array ** bool
+true ** [0]: TypeError: Unsupported operand types: bool ** array
+true **= [0]: TypeError: Unsupported operand types: bool ** array
+[0] ** false: TypeError: Unsupported operand types: array ** bool
+[0] **= false: TypeError: Unsupported operand types: array ** bool
+false ** [0]: TypeError: Unsupported operand types: bool ** array
+false **= [0]: TypeError: Unsupported operand types: bool ** array
+[1,2] ** int 3: TypeError: Unsupported operand types: array ** int
+[1,2] **= int 3: TypeError: Unsupported operand types: array ** int
+int 3 ** [1,2]: TypeError: Unsupported operand types: int ** array
+int 3 **= [1,2]: TypeError: Unsupported operand types: int ** array
+[1,2] ** float 2.5: TypeError: Unsupported operand types: array ** float
+[1,2] **= float 2.5: TypeError: Unsupported operand types: array ** float
+float 2.5 ** [1,2]: TypeError: Unsupported operand types: float ** array
+float 2.5 **= [1,2]: TypeError: Unsupported operand types: float ** array
+[1,2] ** string "3": TypeError: Unsupported operand types: array ** string
+[1,2] **= string "3": TypeError: Unsupported operand types: array ** string
+string "3" ** [1,2]: TypeError: Unsupported operand types: string ** array
+string "3" **= [1,2]: TypeError: Unsupported operand types: string ** array
+[1,2] ** null: TypeError: Unsupported operand types: array ** null
+[1,2] **= null: TypeError: Unsupported operand types: array ** null
+null ** [1,2]: TypeError: Unsupported operand types: null ** array
+null **= [1,2]: TypeError: Unsupported operand types: null ** array
+[1,2] ** true: TypeError: Unsupported operand types: array ** bool
+[1,2] **= true: TypeError: Unsupported operand types: array ** bool
+true ** [1,2]: TypeError: Unsupported operand types: bool ** array
+true **= [1,2]: TypeError: Unsupported operand types: bool ** array
+[1,2] ** false: TypeError: Unsupported operand types: array ** bool
+[1,2] **= false: TypeError: Unsupported operand types: array ** bool
+false ** [1,2]: TypeError: Unsupported operand types: bool ** array
+false **= [1,2]: TypeError: Unsupported operand types: bool ** array
+[5] << int 3: TypeError: Unsupported operand types: array << int
+[5] <<= int 3: TypeError: Unsupported operand types: array << int
+int 3 << [5]: TypeError: Unsupported operand types: int << array
+int 3 <<= [5]: TypeError: Unsupported operand types: int << array
+[5] << float 2.5: TypeError: Unsupported operand types: array << float
+[5] <<= float 2.5: TypeError: Unsupported operand types: array << float
+float 2.5 << [5]: TypeError: Unsupported operand types: float << array
+float 2.5 <<= [5]: TypeError: Unsupported operand types: float << array
+[5] << string "3": TypeError: Unsupported operand types: array << string
+[5] <<= string "3": TypeError: Unsupported operand types: array << string
+string "3" << [5]: TypeError: Unsupported operand types: string << array
+string "3" <<= [5]: TypeError: Unsupported operand types: string << array
+[5] << null: TypeError: Unsupported operand types: array << null
+[5] <<= null: TypeError: Unsupported operand types: array << null
+null << [5]: TypeError: Unsupported operand types: null << array
+null <<= [5]: TypeError: Unsupported operand types: null << array
+[5] << true: TypeError: Unsupported operand types: array << bool
+[5] <<= true: TypeError: Unsupported operand types: array << bool
+true << [5]: TypeError: Unsupported operand types: bool << array
+true <<= [5]: TypeError: Unsupported operand types: bool << array
+[5] << false: TypeError: Unsupported operand types: array << bool
+[5] <<= false: TypeError: Unsupported operand types: array << bool
+false << [5]: TypeError: Unsupported operand types: bool << array
+false <<= [5]: TypeError: Unsupported operand types: bool << array
+[] << int 3: TypeError: Unsupported operand types: array << int
+[] <<= int 3: TypeError: Unsupported operand types: array << int
+int 3 << []: TypeError: Unsupported operand types: int << array
+int 3 <<= []: TypeError: Unsupported operand types: int << array
+[] << float 2.5: TypeError: Unsupported operand types: array << float
+[] <<= float 2.5: TypeError: Unsupported operand types: array << float
+float 2.5 << []: TypeError: Unsupported operand types: float << array
+float 2.5 <<= []: TypeError: Unsupported operand types: float << array
+[] << string "3": TypeError: Unsupported operand types: array << string
+[] <<= string "3": TypeError: Unsupported operand types: array << string
+string "3" << []: TypeError: Unsupported operand types: string << array
+string "3" <<= []: TypeError: Unsupported operand types: string << array
+[] << null: TypeError: Unsupported operand types: array << null
+[] <<= null: TypeError: Unsupported operand types: array << null
+null << []: TypeError: Unsupported operand types: null << array
+null <<= []: TypeError: Unsupported operand types: null << array
+[] << true: TypeError: Unsupported operand types: array << bool
+[] <<= true: TypeError: Unsupported operand types: array << bool
+true << []: TypeError: Unsupported operand types: bool << array
+true <<= []: TypeError: Unsupported operand types: bool << array
+[] << false: TypeError: Unsupported operand types: array << bool
+[] <<= false: TypeError: Unsupported operand types: array << bool
+false << []: TypeError: Unsupported operand types: bool << array
+false <<= []: TypeError: Unsupported operand types: bool << array
+[0] << int 3: TypeError: Unsupported operand types: array << int
+[0] <<= int 3: TypeError: Unsupported operand types: array << int
+int 3 << [0]: TypeError: Unsupported operand types: int << array
+int 3 <<= [0]: TypeError: Unsupported operand types: int << array
+[0] << float 2.5: TypeError: Unsupported operand types: array << float
+[0] <<= float 2.5: TypeError: Unsupported operand types: array << float
+float 2.5 << [0]: TypeError: Unsupported operand types: float << array
+float 2.5 <<= [0]: TypeError: Unsupported operand types: float << array
+[0] << string "3": TypeError: Unsupported operand types: array << string
+[0] <<= string "3": TypeError: Unsupported operand types: array << string
+string "3" << [0]: TypeError: Unsupported operand types: string << array
+string "3" <<= [0]: TypeError: Unsupported operand types: string << array
+[0] << null: TypeError: Unsupported operand types: array << null
+[0] <<= null: TypeError: Unsupported operand types: array << null
+null << [0]: TypeError: Unsupported operand types: null << array
+null <<= [0]: TypeError: Unsupported operand types: null << array
+[0] << true: TypeError: Unsupported operand types: array << bool
+[0] <<= true: TypeError: Unsupported operand types: array << bool
+true << [0]: TypeError: Unsupported operand types: bool << array
+true <<= [0]: TypeError: Unsupported operand types: bool << array
+[0] << false: TypeError: Unsupported operand types: array << bool
+[0] <<= false: TypeError: Unsupported operand types: array << bool
+false << [0]: TypeError: Unsupported operand types: bool << array
+false <<= [0]: TypeError: Unsupported operand types: bool << array
+[1,2] << int 3: TypeError: Unsupported operand types: array << int
+[1,2] <<= int 3: TypeError: Unsupported operand types: array << int
+int 3 << [1,2]: TypeError: Unsupported operand types: int << array
+int 3 <<= [1,2]: TypeError: Unsupported operand types: int << array
+[1,2] << float 2.5: TypeError: Unsupported operand types: array << float
+[1,2] <<= float 2.5: TypeError: Unsupported operand types: array << float
+float 2.5 << [1,2]: TypeError: Unsupported operand types: float << array
+float 2.5 <<= [1,2]: TypeError: Unsupported operand types: float << array
+[1,2] << string "3": TypeError: Unsupported operand types: array << string
+[1,2] <<= string "3": TypeError: Unsupported operand types: array << string
+string "3" << [1,2]: TypeError: Unsupported operand types: string << array
+string "3" <<= [1,2]: TypeError: Unsupported operand types: string << array
+[1,2] << null: TypeError: Unsupported operand types: array << null
+[1,2] <<= null: TypeError: Unsupported operand types: array << null
+null << [1,2]: TypeError: Unsupported operand types: null << array
+null <<= [1,2]: TypeError: Unsupported operand types: null << array
+[1,2] << true: TypeError: Unsupported operand types: array << bool
+[1,2] <<= true: TypeError: Unsupported operand types: array << bool
+true << [1,2]: TypeError: Unsupported operand types: bool << array
+true <<= [1,2]: TypeError: Unsupported operand types: bool << array
+[1,2] << false: TypeError: Unsupported operand types: array << bool
+[1,2] <<= false: TypeError: Unsupported operand types: array << bool
+false << [1,2]: TypeError: Unsupported operand types: bool << array
+false <<= [1,2]: TypeError: Unsupported operand types: bool << array
+[5] >> int 3: TypeError: Unsupported operand types: array >> int
+[5] >>= int 3: TypeError: Unsupported operand types: array >> int
+int 3 >> [5]: TypeError: Unsupported operand types: int >> array
+int 3 >>= [5]: TypeError: Unsupported operand types: int >> array
+[5] >> float 2.5: TypeError: Unsupported operand types: array >> float
+[5] >>= float 2.5: TypeError: Unsupported operand types: array >> float
+float 2.5 >> [5]: TypeError: Unsupported operand types: float >> array
+float 2.5 >>= [5]: TypeError: Unsupported operand types: float >> array
+[5] >> string "3": TypeError: Unsupported operand types: array >> string
+[5] >>= string "3": TypeError: Unsupported operand types: array >> string
+string "3" >> [5]: TypeError: Unsupported operand types: string >> array
+string "3" >>= [5]: TypeError: Unsupported operand types: string >> array
+[5] >> null: TypeError: Unsupported operand types: array >> null
+[5] >>= null: TypeError: Unsupported operand types: array >> null
+null >> [5]: TypeError: Unsupported operand types: null >> array
+null >>= [5]: TypeError: Unsupported operand types: null >> array
+[5] >> true: TypeError: Unsupported operand types: array >> bool
+[5] >>= true: TypeError: Unsupported operand types: array >> bool
+true >> [5]: TypeError: Unsupported operand types: bool >> array
+true >>= [5]: TypeError: Unsupported operand types: bool >> array
+[5] >> false: TypeError: Unsupported operand types: array >> bool
+[5] >>= false: TypeError: Unsupported operand types: array >> bool
+false >> [5]: TypeError: Unsupported operand types: bool >> array
+false >>= [5]: TypeError: Unsupported operand types: bool >> array
+[] >> int 3: TypeError: Unsupported operand types: array >> int
+[] >>= int 3: TypeError: Unsupported operand types: array >> int
+int 3 >> []: TypeError: Unsupported operand types: int >> array
+int 3 >>= []: TypeError: Unsupported operand types: int >> array
+[] >> float 2.5: TypeError: Unsupported operand types: array >> float
+[] >>= float 2.5: TypeError: Unsupported operand types: array >> float
+float 2.5 >> []: TypeError: Unsupported operand types: float >> array
+float 2.5 >>= []: TypeError: Unsupported operand types: float >> array
+[] >> string "3": TypeError: Unsupported operand types: array >> string
+[] >>= string "3": TypeError: Unsupported operand types: array >> string
+string "3" >> []: TypeError: Unsupported operand types: string >> array
+string "3" >>= []: TypeError: Unsupported operand types: string >> array
+[] >> null: TypeError: Unsupported operand types: array >> null
+[] >>= null: TypeError: Unsupported operand types: array >> null
+null >> []: TypeError: Unsupported operand types: null >> array
+null >>= []: TypeError: Unsupported operand types: null >> array
+[] >> true: TypeError: Unsupported operand types: array >> bool
+[] >>= true: TypeError: Unsupported operand types: array >> bool
+true >> []: TypeError: Unsupported operand types: bool >> array
+true >>= []: TypeError: Unsupported operand types: bool >> array
+[] >> false: TypeError: Unsupported operand types: array >> bool
+[] >>= false: TypeError: Unsupported operand types: array >> bool
+false >> []: TypeError: Unsupported operand types: bool >> array
+false >>= []: TypeError: Unsupported operand types: bool >> array
+[0] >> int 3: TypeError: Unsupported operand types: array >> int
+[0] >>= int 3: TypeError: Unsupported operand types: array >> int
+int 3 >> [0]: TypeError: Unsupported operand types: int >> array
+int 3 >>= [0]: TypeError: Unsupported operand types: int >> array
+[0] >> float 2.5: TypeError: Unsupported operand types: array >> float
+[0] >>= float 2.5: TypeError: Unsupported operand types: array >> float
+float 2.5 >> [0]: TypeError: Unsupported operand types: float >> array
+float 2.5 >>= [0]: TypeError: Unsupported operand types: float >> array
+[0] >> string "3": TypeError: Unsupported operand types: array >> string
+[0] >>= string "3": TypeError: Unsupported operand types: array >> string
+string "3" >> [0]: TypeError: Unsupported operand types: string >> array
+string "3" >>= [0]: TypeError: Unsupported operand types: string >> array
+[0] >> null: TypeError: Unsupported operand types: array >> null
+[0] >>= null: TypeError: Unsupported operand types: array >> null
+null >> [0]: TypeError: Unsupported operand types: null >> array
+null >>= [0]: TypeError: Unsupported operand types: null >> array
+[0] >> true: TypeError: Unsupported operand types: array >> bool
+[0] >>= true: TypeError: Unsupported operand types: array >> bool
+true >> [0]: TypeError: Unsupported operand types: bool >> array
+true >>= [0]: TypeError: Unsupported operand types: bool >> array
+[0] >> false: TypeError: Unsupported operand types: array >> bool
+[0] >>= false: TypeError: Unsupported operand types: array >> bool
+false >> [0]: TypeError: Unsupported operand types: bool >> array
+false >>= [0]: TypeError: Unsupported operand types: bool >> array
+[1,2] >> int 3: TypeError: Unsupported operand types: array >> int
+[1,2] >>= int 3: TypeError: Unsupported operand types: array >> int
+int 3 >> [1,2]: TypeError: Unsupported operand types: int >> array
+int 3 >>= [1,2]: TypeError: Unsupported operand types: int >> array
+[1,2] >> float 2.5: TypeError: Unsupported operand types: array >> float
+[1,2] >>= float 2.5: TypeError: Unsupported operand types: array >> float
+float 2.5 >> [1,2]: TypeError: Unsupported operand types: float >> array
+float 2.5 >>= [1,2]: TypeError: Unsupported operand types: float >> array
+[1,2] >> string "3": TypeError: Unsupported operand types: array >> string
+[1,2] >>= string "3": TypeError: Unsupported operand types: array >> string
+string "3" >> [1,2]: TypeError: Unsupported operand types: string >> array
+string "3" >>= [1,2]: TypeError: Unsupported operand types: string >> array
+[1,2] >> null: TypeError: Unsupported operand types: array >> null
+[1,2] >>= null: TypeError: Unsupported operand types: array >> null
+null >> [1,2]: TypeError: Unsupported operand types: null >> array
+null >>= [1,2]: TypeError: Unsupported operand types: null >> array
+[1,2] >> true: TypeError: Unsupported operand types: array >> bool
+[1,2] >>= true: TypeError: Unsupported operand types: array >> bool
+true >> [1,2]: TypeError: Unsupported operand types: bool >> array
+true >>= [1,2]: TypeError: Unsupported operand types: bool >> array
+[1,2] >> false: TypeError: Unsupported operand types: array >> bool
+[1,2] >>= false: TypeError: Unsupported operand types: array >> bool
+false >> [1,2]: TypeError: Unsupported operand types: bool >> array
+false >>= [1,2]: TypeError: Unsupported operand types: bool >> array
+[5] & int 3: TypeError: Unsupported operand types: array & int
+[5] &= int 3: TypeError: Unsupported operand types: array & int
+int 3 & [5]: TypeError: Unsupported operand types: int & array
+int 3 &= [5]: TypeError: Unsupported operand types: int & array
+[5] & float 2.5: TypeError: Unsupported operand types: array & float
+[5] &= float 2.5: TypeError: Unsupported operand types: array & float
+float 2.5 & [5]: TypeError: Unsupported operand types: float & array
+float 2.5 &= [5]: TypeError: Unsupported operand types: float & array
+[5] & string "3": TypeError: Unsupported operand types: array & string
+[5] &= string "3": TypeError: Unsupported operand types: array & string
+string "3" & [5]: TypeError: Unsupported operand types: string & array
+string "3" &= [5]: TypeError: Unsupported operand types: string & array
+[5] & null: TypeError: Unsupported operand types: array & null
+[5] &= null: TypeError: Unsupported operand types: array & null
+null & [5]: TypeError: Unsupported operand types: null & array
+null &= [5]: TypeError: Unsupported operand types: null & array
+[5] & true: TypeError: Unsupported operand types: array & bool
+[5] &= true: TypeError: Unsupported operand types: array & bool
+true & [5]: TypeError: Unsupported operand types: bool & array
+true &= [5]: TypeError: Unsupported operand types: bool & array
+[5] & false: TypeError: Unsupported operand types: array & bool
+[5] &= false: TypeError: Unsupported operand types: array & bool
+false & [5]: TypeError: Unsupported operand types: bool & array
+false &= [5]: TypeError: Unsupported operand types: bool & array
+[] & int 3: TypeError: Unsupported operand types: array & int
+[] &= int 3: TypeError: Unsupported operand types: array & int
+int 3 & []: TypeError: Unsupported operand types: int & array
+int 3 &= []: TypeError: Unsupported operand types: int & array
+[] & float 2.5: TypeError: Unsupported operand types: array & float
+[] &= float 2.5: TypeError: Unsupported operand types: array & float
+float 2.5 & []: TypeError: Unsupported operand types: float & array
+float 2.5 &= []: TypeError: Unsupported operand types: float & array
+[] & string "3": TypeError: Unsupported operand types: array & string
+[] &= string "3": TypeError: Unsupported operand types: array & string
+string "3" & []: TypeError: Unsupported operand types: string & array
+string "3" &= []: TypeError: Unsupported operand types: string & array
+[] & null: TypeError: Unsupported operand types: array & null
+[] &= null: TypeError: Unsupported operand types: array & null
+null & []: TypeError: Unsupported operand types: null & array
+null &= []: TypeError: Unsupported operand types: null & array
+[] & true: TypeError: Unsupported operand types: array & bool
+[] &= true: TypeError: Unsupported operand types: array & bool
+true & []: TypeError: Unsupported operand types: bool & array
+true &= []: TypeError: Unsupported operand types: bool & array
+[] & false: TypeError: Unsupported operand types: array & bool
+[] &= false: TypeError: Unsupported operand types: array & bool
+false & []: TypeError: Unsupported operand types: bool & array
+false &= []: TypeError: Unsupported operand types: bool & array
+[0] & int 3: TypeError: Unsupported operand types: array & int
+[0] &= int 3: TypeError: Unsupported operand types: array & int
+int 3 & [0]: TypeError: Unsupported operand types: int & array
+int 3 &= [0]: TypeError: Unsupported operand types: int & array
+[0] & float 2.5: TypeError: Unsupported operand types: array & float
+[0] &= float 2.5: TypeError: Unsupported operand types: array & float
+float 2.5 & [0]: TypeError: Unsupported operand types: float & array
+float 2.5 &= [0]: TypeError: Unsupported operand types: float & array
+[0] & string "3": TypeError: Unsupported operand types: array & string
+[0] &= string "3": TypeError: Unsupported operand types: array & string
+string "3" & [0]: TypeError: Unsupported operand types: string & array
+string "3" &= [0]: TypeError: Unsupported operand types: string & array
+[0] & null: TypeError: Unsupported operand types: array & null
+[0] &= null: TypeError: Unsupported operand types: array & null
+null & [0]: TypeError: Unsupported operand types: null & array
+null &= [0]: TypeError: Unsupported operand types: null & array
+[0] & true: TypeError: Unsupported operand types: array & bool
+[0] &= true: TypeError: Unsupported operand types: array & bool
+true & [0]: TypeError: Unsupported operand types: bool & array
+true &= [0]: TypeError: Unsupported operand types: bool & array
+[0] & false: TypeError: Unsupported operand types: array & bool
+[0] &= false: TypeError: Unsupported operand types: array & bool
+false & [0]: TypeError: Unsupported operand types: bool & array
+false &= [0]: TypeError: Unsupported operand types: bool & array
+[1,2] & int 3: TypeError: Unsupported operand types: array & int
+[1,2] &= int 3: TypeError: Unsupported operand types: array & int
+int 3 & [1,2]: TypeError: Unsupported operand types: int & array
+int 3 &= [1,2]: TypeError: Unsupported operand types: int & array
+[1,2] & float 2.5: TypeError: Unsupported operand types: array & float
+[1,2] &= float 2.5: TypeError: Unsupported operand types: array & float
+float 2.5 & [1,2]: TypeError: Unsupported operand types: float & array
+float 2.5 &= [1,2]: TypeError: Unsupported operand types: float & array
+[1,2] & string "3": TypeError: Unsupported operand types: array & string
+[1,2] &= string "3": TypeError: Unsupported operand types: array & string
+string "3" & [1,2]: TypeError: Unsupported operand types: string & array
+string "3" &= [1,2]: TypeError: Unsupported operand types: string & array
+[1,2] & null: TypeError: Unsupported operand types: array & null
+[1,2] &= null: TypeError: Unsupported operand types: array & null
+null & [1,2]: TypeError: Unsupported operand types: null & array
+null &= [1,2]: TypeError: Unsupported operand types: null & array
+[1,2] & true: TypeError: Unsupported operand types: array & bool
+[1,2] &= true: TypeError: Unsupported operand types: array & bool
+true & [1,2]: TypeError: Unsupported operand types: bool & array
+true &= [1,2]: TypeError: Unsupported operand types: bool & array
+[1,2] & false: TypeError: Unsupported operand types: array & bool
+[1,2] &= false: TypeError: Unsupported operand types: array & bool
+false & [1,2]: TypeError: Unsupported operand types: bool & array
+false &= [1,2]: TypeError: Unsupported operand types: bool & array
+[5] | int 3: TypeError: Unsupported operand types: array | int
+[5] |= int 3: TypeError: Unsupported operand types: array | int
+int 3 | [5]: TypeError: Unsupported operand types: int | array
+int 3 |= [5]: TypeError: Unsupported operand types: int | array
+[5] | float 2.5: TypeError: Unsupported operand types: array | float
+[5] |= float 2.5: TypeError: Unsupported operand types: array | float
+float 2.5 | [5]: TypeError: Unsupported operand types: float | array
+float 2.5 |= [5]: TypeError: Unsupported operand types: float | array
+[5] | string "3": TypeError: Unsupported operand types: array | string
+[5] |= string "3": TypeError: Unsupported operand types: array | string
+string "3" | [5]: TypeError: Unsupported operand types: string | array
+string "3" |= [5]: TypeError: Unsupported operand types: string | array
+[5] | null: TypeError: Unsupported operand types: array | null
+[5] |= null: TypeError: Unsupported operand types: array | null
+null | [5]: TypeError: Unsupported operand types: null | array
+null |= [5]: TypeError: Unsupported operand types: null | array
+[5] | true: TypeError: Unsupported operand types: array | bool
+[5] |= true: TypeError: Unsupported operand types: array | bool
+true | [5]: TypeError: Unsupported operand types: bool | array
+true |= [5]: TypeError: Unsupported operand types: bool | array
+[5] | false: TypeError: Unsupported operand types: array | bool
+[5] |= false: TypeError: Unsupported operand types: array | bool
+false | [5]: TypeError: Unsupported operand types: bool | array
+false |= [5]: TypeError: Unsupported operand types: bool | array
+[] | int 3: TypeError: Unsupported operand types: array | int
+[] |= int 3: TypeError: Unsupported operand types: array | int
+int 3 | []: TypeError: Unsupported operand types: int | array
+int 3 |= []: TypeError: Unsupported operand types: int | array
+[] | float 2.5: TypeError: Unsupported operand types: array | float
+[] |= float 2.5: TypeError: Unsupported operand types: array | float
+float 2.5 | []: TypeError: Unsupported operand types: float | array
+float 2.5 |= []: TypeError: Unsupported operand types: float | array
+[] | string "3": TypeError: Unsupported operand types: array | string
+[] |= string "3": TypeError: Unsupported operand types: array | string
+string "3" | []: TypeError: Unsupported operand types: string | array
+string "3" |= []: TypeError: Unsupported operand types: string | array
+[] | null: TypeError: Unsupported operand types: array | null
+[] |= null: TypeError: Unsupported operand types: array | null
+null | []: TypeError: Unsupported operand types: null | array
+null |= []: TypeError: Unsupported operand types: null | array
+[] | true: TypeError: Unsupported operand types: array | bool
+[] |= true: TypeError: Unsupported operand types: array | bool
+true | []: TypeError: Unsupported operand types: bool | array
+true |= []: TypeError: Unsupported operand types: bool | array
+[] | false: TypeError: Unsupported operand types: array | bool
+[] |= false: TypeError: Unsupported operand types: array | bool
+false | []: TypeError: Unsupported operand types: bool | array
+false |= []: TypeError: Unsupported operand types: bool | array
+[0] | int 3: TypeError: Unsupported operand types: array | int
+[0] |= int 3: TypeError: Unsupported operand types: array | int
+int 3 | [0]: TypeError: Unsupported operand types: int | array
+int 3 |= [0]: TypeError: Unsupported operand types: int | array
+[0] | float 2.5: TypeError: Unsupported operand types: array | float
+[0] |= float 2.5: TypeError: Unsupported operand types: array | float
+float 2.5 | [0]: TypeError: Unsupported operand types: float | array
+float 2.5 |= [0]: TypeError: Unsupported operand types: float | array
+[0] | string "3": TypeError: Unsupported operand types: array | string
+[0] |= string "3": TypeError: Unsupported operand types: array | string
+string "3" | [0]: TypeError: Unsupported operand types: string | array
+string "3" |= [0]: TypeError: Unsupported operand types: string | array
+[0] | null: TypeError: Unsupported operand types: array | null
+[0] |= null: TypeError: Unsupported operand types: array | null
+null | [0]: TypeError: Unsupported operand types: null | array
+null |= [0]: TypeError: Unsupported operand types: null | array
+[0] | true: TypeError: Unsupported operand types: array | bool
+[0] |= true: TypeError: Unsupported operand types: array | bool
+true | [0]: TypeError: Unsupported operand types: bool | array
+true |= [0]: TypeError: Unsupported operand types: bool | array
+[0] | false: TypeError: Unsupported operand types: array | bool
+[0] |= false: TypeError: Unsupported operand types: array | bool
+false | [0]: TypeError: Unsupported operand types: bool | array
+false |= [0]: TypeError: Unsupported operand types: bool | array
+[1,2] | int 3: TypeError: Unsupported operand types: array | int
+[1,2] |= int 3: TypeError: Unsupported operand types: array | int
+int 3 | [1,2]: TypeError: Unsupported operand types: int | array
+int 3 |= [1,2]: TypeError: Unsupported operand types: int | array
+[1,2] | float 2.5: TypeError: Unsupported operand types: array | float
+[1,2] |= float 2.5: TypeError: Unsupported operand types: array | float
+float 2.5 | [1,2]: TypeError: Unsupported operand types: float | array
+float 2.5 |= [1,2]: TypeError: Unsupported operand types: float | array
+[1,2] | string "3": TypeError: Unsupported operand types: array | string
+[1,2] |= string "3": TypeError: Unsupported operand types: array | string
+string "3" | [1,2]: TypeError: Unsupported operand types: string | array
+string "3" |= [1,2]: TypeError: Unsupported operand types: string | array
+[1,2] | null: TypeError: Unsupported operand types: array | null
+[1,2] |= null: TypeError: Unsupported operand types: array | null
+null | [1,2]: TypeError: Unsupported operand types: null | array
+null |= [1,2]: TypeError: Unsupported operand types: null | array
+[1,2] | true: TypeError: Unsupported operand types: array | bool
+[1,2] |= true: TypeError: Unsupported operand types: array | bool
+true | [1,2]: TypeError: Unsupported operand types: bool | array
+true |= [1,2]: TypeError: Unsupported operand types: bool | array
+[1,2] | false: TypeError: Unsupported operand types: array | bool
+[1,2] |= false: TypeError: Unsupported operand types: array | bool
+false | [1,2]: TypeError: Unsupported operand types: bool | array
+false |= [1,2]: TypeError: Unsupported operand types: bool | array
+[5] ^ int 3: TypeError: Unsupported operand types: array ^ int
+[5] ^= int 3: TypeError: Unsupported operand types: array ^ int
+int 3 ^ [5]: TypeError: Unsupported operand types: int ^ array
+int 3 ^= [5]: TypeError: Unsupported operand types: int ^ array
+[5] ^ float 2.5: TypeError: Unsupported operand types: array ^ float
+[5] ^= float 2.5: TypeError: Unsupported operand types: array ^ float
+float 2.5 ^ [5]: TypeError: Unsupported operand types: float ^ array
+float 2.5 ^= [5]: TypeError: Unsupported operand types: float ^ array
+[5] ^ string "3": TypeError: Unsupported operand types: array ^ string
+[5] ^= string "3": TypeError: Unsupported operand types: array ^ string
+string "3" ^ [5]: TypeError: Unsupported operand types: string ^ array
+string "3" ^= [5]: TypeError: Unsupported operand types: string ^ array
+[5] ^ null: TypeError: Unsupported operand types: array ^ null
+[5] ^= null: TypeError: Unsupported operand types: array ^ null
+null ^ [5]: TypeError: Unsupported operand types: null ^ array
+null ^= [5]: TypeError: Unsupported operand types: null ^ array
+[5] ^ true: TypeError: Unsupported operand types: array ^ bool
+[5] ^= true: TypeError: Unsupported operand types: array ^ bool
+true ^ [5]: TypeError: Unsupported operand types: bool ^ array
+true ^= [5]: TypeError: Unsupported operand types: bool ^ array
+[5] ^ false: TypeError: Unsupported operand types: array ^ bool
+[5] ^= false: TypeError: Unsupported operand types: array ^ bool
+false ^ [5]: TypeError: Unsupported operand types: bool ^ array
+false ^= [5]: TypeError: Unsupported operand types: bool ^ array
+[] ^ int 3: TypeError: Unsupported operand types: array ^ int
+[] ^= int 3: TypeError: Unsupported operand types: array ^ int
+int 3 ^ []: TypeError: Unsupported operand types: int ^ array
+int 3 ^= []: TypeError: Unsupported operand types: int ^ array
+[] ^ float 2.5: TypeError: Unsupported operand types: array ^ float
+[] ^= float 2.5: TypeError: Unsupported operand types: array ^ float
+float 2.5 ^ []: TypeError: Unsupported operand types: float ^ array
+float 2.5 ^= []: TypeError: Unsupported operand types: float ^ array
+[] ^ string "3": TypeError: Unsupported operand types: array ^ string
+[] ^= string "3": TypeError: Unsupported operand types: array ^ string
+string "3" ^ []: TypeError: Unsupported operand types: string ^ array
+string "3" ^= []: TypeError: Unsupported operand types: string ^ array
+[] ^ null: TypeError: Unsupported operand types: array ^ null
+[] ^= null: TypeError: Unsupported operand types: array ^ null
+null ^ []: TypeError: Unsupported operand types: null ^ array
+null ^= []: TypeError: Unsupported operand types: null ^ array
+[] ^ true: TypeError: Unsupported operand types: array ^ bool
+[] ^= true: TypeError: Unsupported operand types: array ^ bool
+true ^ []: TypeError: Unsupported operand types: bool ^ array
+true ^= []: TypeError: Unsupported operand types: bool ^ array
+[] ^ false: TypeError: Unsupported operand types: array ^ bool
+[] ^= false: TypeError: Unsupported operand types: array ^ bool
+false ^ []: TypeError: Unsupported operand types: bool ^ array
+false ^= []: TypeError: Unsupported operand types: bool ^ array
+[0] ^ int 3: TypeError: Unsupported operand types: array ^ int
+[0] ^= int 3: TypeError: Unsupported operand types: array ^ int
+int 3 ^ [0]: TypeError: Unsupported operand types: int ^ array
+int 3 ^= [0]: TypeError: Unsupported operand types: int ^ array
+[0] ^ float 2.5: TypeError: Unsupported operand types: array ^ float
+[0] ^= float 2.5: TypeError: Unsupported operand types: array ^ float
+float 2.5 ^ [0]: TypeError: Unsupported operand types: float ^ array
+float 2.5 ^= [0]: TypeError: Unsupported operand types: float ^ array
+[0] ^ string "3": TypeError: Unsupported operand types: array ^ string
+[0] ^= string "3": TypeError: Unsupported operand types: array ^ string
+string "3" ^ [0]: TypeError: Unsupported operand types: string ^ array
+string "3" ^= [0]: TypeError: Unsupported operand types: string ^ array
+[0] ^ null: TypeError: Unsupported operand types: array ^ null
+[0] ^= null: TypeError: Unsupported operand types: array ^ null
+null ^ [0]: TypeError: Unsupported operand types: null ^ array
+null ^= [0]: TypeError: Unsupported operand types: null ^ array
+[0] ^ true: TypeError: Unsupported operand types: array ^ bool
+[0] ^= true: TypeError: Unsupported operand types: array ^ bool
+true ^ [0]: TypeError: Unsupported operand types: bool ^ array
+true ^= [0]: TypeError: Unsupported operand types: bool ^ array
+[0] ^ false: TypeError: Unsupported operand types: array ^ bool
+[0] ^= false: TypeError: Unsupported operand types: array ^ bool
+false ^ [0]: TypeError: Unsupported operand types: bool ^ array
+false ^= [0]: TypeError: Unsupported operand types: bool ^ array
+[1,2] ^ int 3: TypeError: Unsupported operand types: array ^ int
+[1,2] ^= int 3: TypeError: Unsupported operand types: array ^ int
+int 3 ^ [1,2]: TypeError: Unsupported operand types: int ^ array
+int 3 ^= [1,2]: TypeError: Unsupported operand types: int ^ array
+[1,2] ^ float 2.5: TypeError: Unsupported operand types: array ^ float
+[1,2] ^= float 2.5: TypeError: Unsupported operand types: array ^ float
+float 2.5 ^ [1,2]: TypeError: Unsupported operand types: float ^ array
+float 2.5 ^= [1,2]: TypeError: Unsupported operand types: float ^ array
+[1,2] ^ string "3": TypeError: Unsupported operand types: array ^ string
+[1,2] ^= string "3": TypeError: Unsupported operand types: array ^ string
+string "3" ^ [1,2]: TypeError: Unsupported operand types: string ^ array
+string "3" ^= [1,2]: TypeError: Unsupported operand types: string ^ array
+[1,2] ^ null: TypeError: Unsupported operand types: array ^ null
+[1,2] ^= null: TypeError: Unsupported operand types: array ^ null
+null ^ [1,2]: TypeError: Unsupported operand types: null ^ array
+null ^= [1,2]: TypeError: Unsupported operand types: null ^ array
+[1,2] ^ true: TypeError: Unsupported operand types: array ^ bool
+[1,2] ^= true: TypeError: Unsupported operand types: array ^ bool
+true ^ [1,2]: TypeError: Unsupported operand types: bool ^ array
+true ^= [1,2]: TypeError: Unsupported operand types: bool ^ array
+[1,2] ^ false: TypeError: Unsupported operand types: array ^ bool
+[1,2] ^= false: TypeError: Unsupported operand types: array ^ bool
+false ^ [1,2]: TypeError: Unsupported operand types: bool ^ array
+false ^= [1,2]: TypeError: Unsupported operand types: bool ^ array
+== array OP array
+[5] + [5]: array array (   0 => 5, )
+[5] += [5]: array array (   0 => 5, )
+[5] + []: array array (   0 => 5, )
+[5] += []: array array (   0 => 5, )
+[5] + [0]: array array (   0 => 5, )
+[5] += [0]: array array (   0 => 5, )
+[5] + [1,2]: array array (   0 => 5,   1 => 2, )
+[5] += [1,2]: array array (   0 => 5,   1 => 2, )
+[] + [5]: array array (   0 => 5, )
+[] += [5]: array array (   0 => 5, )
+[] + []: array array ( )
+[] += []: array array ( )
+[] + [0]: array array (   0 => 0, )
+[] += [0]: array array (   0 => 0, )
+[] + [1,2]: array array (   0 => 1,   1 => 2, )
+[] += [1,2]: array array (   0 => 1,   1 => 2, )
+[0] + [5]: array array (   0 => 0, )
+[0] += [5]: array array (   0 => 0, )
+[0] + []: array array (   0 => 0, )
+[0] += []: array array (   0 => 0, )
+[0] + [0]: array array (   0 => 0, )
+[0] += [0]: array array (   0 => 0, )
+[0] + [1,2]: array array (   0 => 0,   1 => 2, )
+[0] += [1,2]: array array (   0 => 0,   1 => 2, )
+[1,2] + [5]: array array (   0 => 1,   1 => 2, )
+[1,2] += [5]: array array (   0 => 1,   1 => 2, )
+[1,2] + []: array array (   0 => 1,   1 => 2, )
+[1,2] += []: array array (   0 => 1,   1 => 2, )
+[1,2] + [0]: array array (   0 => 1,   1 => 2, )
+[1,2] += [0]: array array (   0 => 1,   1 => 2, )
+[1,2] + [1,2]: array array (   0 => 1,   1 => 2, )
+[1,2] += [1,2]: array array (   0 => 1,   1 => 2, )
+[5] - [5]: TypeError: Unsupported operand types: array - array
+[5] -= [5]: TypeError: Unsupported operand types: array - array
+[5] - []: TypeError: Unsupported operand types: array - array
+[5] -= []: TypeError: Unsupported operand types: array - array
+[5] - [0]: TypeError: Unsupported operand types: array - array
+[5] -= [0]: TypeError: Unsupported operand types: array - array
+[5] - [1,2]: TypeError: Unsupported operand types: array - array
+[5] -= [1,2]: TypeError: Unsupported operand types: array - array
+[] - [5]: TypeError: Unsupported operand types: array - array
+[] -= [5]: TypeError: Unsupported operand types: array - array
+[] - []: TypeError: Unsupported operand types: array - array
+[] -= []: TypeError: Unsupported operand types: array - array
+[] - [0]: TypeError: Unsupported operand types: array - array
+[] -= [0]: TypeError: Unsupported operand types: array - array
+[] - [1,2]: TypeError: Unsupported operand types: array - array
+[] -= [1,2]: TypeError: Unsupported operand types: array - array
+[0] - [5]: TypeError: Unsupported operand types: array - array
+[0] -= [5]: TypeError: Unsupported operand types: array - array
+[0] - []: TypeError: Unsupported operand types: array - array
+[0] -= []: TypeError: Unsupported operand types: array - array
+[0] - [0]: TypeError: Unsupported operand types: array - array
+[0] -= [0]: TypeError: Unsupported operand types: array - array
+[0] - [1,2]: TypeError: Unsupported operand types: array - array
+[0] -= [1,2]: TypeError: Unsupported operand types: array - array
+[1,2] - [5]: TypeError: Unsupported operand types: array - array
+[1,2] -= [5]: TypeError: Unsupported operand types: array - array
+[1,2] - []: TypeError: Unsupported operand types: array - array
+[1,2] -= []: TypeError: Unsupported operand types: array - array
+[1,2] - [0]: TypeError: Unsupported operand types: array - array
+[1,2] -= [0]: TypeError: Unsupported operand types: array - array
+[1,2] - [1,2]: TypeError: Unsupported operand types: array - array
+[1,2] -= [1,2]: TypeError: Unsupported operand types: array - array
+[5] * [5]: TypeError: Unsupported operand types: array * array
+[5] *= [5]: TypeError: Unsupported operand types: array * array
+[5] * []: TypeError: Unsupported operand types: array * array
+[5] *= []: TypeError: Unsupported operand types: array * array
+[5] * [0]: TypeError: Unsupported operand types: array * array
+[5] *= [0]: TypeError: Unsupported operand types: array * array
+[5] * [1,2]: TypeError: Unsupported operand types: array * array
+[5] *= [1,2]: TypeError: Unsupported operand types: array * array
+[] * [5]: TypeError: Unsupported operand types: array * array
+[] *= [5]: TypeError: Unsupported operand types: array * array
+[] * []: TypeError: Unsupported operand types: array * array
+[] *= []: TypeError: Unsupported operand types: array * array
+[] * [0]: TypeError: Unsupported operand types: array * array
+[] *= [0]: TypeError: Unsupported operand types: array * array
+[] * [1,2]: TypeError: Unsupported operand types: array * array
+[] *= [1,2]: TypeError: Unsupported operand types: array * array
+[0] * [5]: TypeError: Unsupported operand types: array * array
+[0] *= [5]: TypeError: Unsupported operand types: array * array
+[0] * []: TypeError: Unsupported operand types: array * array
+[0] *= []: TypeError: Unsupported operand types: array * array
+[0] * [0]: TypeError: Unsupported operand types: array * array
+[0] *= [0]: TypeError: Unsupported operand types: array * array
+[0] * [1,2]: TypeError: Unsupported operand types: array * array
+[0] *= [1,2]: TypeError: Unsupported operand types: array * array
+[1,2] * [5]: TypeError: Unsupported operand types: array * array
+[1,2] *= [5]: TypeError: Unsupported operand types: array * array
+[1,2] * []: TypeError: Unsupported operand types: array * array
+[1,2] *= []: TypeError: Unsupported operand types: array * array
+[1,2] * [0]: TypeError: Unsupported operand types: array * array
+[1,2] *= [0]: TypeError: Unsupported operand types: array * array
+[1,2] * [1,2]: TypeError: Unsupported operand types: array * array
+[1,2] *= [1,2]: TypeError: Unsupported operand types: array * array
+[5] / [5]: TypeError: Unsupported operand types: array / array
+[5] /= [5]: TypeError: Unsupported operand types: array / array
+[5] / []: TypeError: Unsupported operand types: array / array
+[5] /= []: TypeError: Unsupported operand types: array / array
+[5] / [0]: TypeError: Unsupported operand types: array / array
+[5] /= [0]: TypeError: Unsupported operand types: array / array
+[5] / [1,2]: TypeError: Unsupported operand types: array / array
+[5] /= [1,2]: TypeError: Unsupported operand types: array / array
+[] / [5]: TypeError: Unsupported operand types: array / array
+[] /= [5]: TypeError: Unsupported operand types: array / array
+[] / []: TypeError: Unsupported operand types: array / array
+[] /= []: TypeError: Unsupported operand types: array / array
+[] / [0]: TypeError: Unsupported operand types: array / array
+[] /= [0]: TypeError: Unsupported operand types: array / array
+[] / [1,2]: TypeError: Unsupported operand types: array / array
+[] /= [1,2]: TypeError: Unsupported operand types: array / array
+[0] / [5]: TypeError: Unsupported operand types: array / array
+[0] /= [5]: TypeError: Unsupported operand types: array / array
+[0] / []: TypeError: Unsupported operand types: array / array
+[0] /= []: TypeError: Unsupported operand types: array / array
+[0] / [0]: TypeError: Unsupported operand types: array / array
+[0] /= [0]: TypeError: Unsupported operand types: array / array
+[0] / [1,2]: TypeError: Unsupported operand types: array / array
+[0] /= [1,2]: TypeError: Unsupported operand types: array / array
+[1,2] / [5]: TypeError: Unsupported operand types: array / array
+[1,2] /= [5]: TypeError: Unsupported operand types: array / array
+[1,2] / []: TypeError: Unsupported operand types: array / array
+[1,2] /= []: TypeError: Unsupported operand types: array / array
+[1,2] / [0]: TypeError: Unsupported operand types: array / array
+[1,2] /= [0]: TypeError: Unsupported operand types: array / array
+[1,2] / [1,2]: TypeError: Unsupported operand types: array / array
+[1,2] /= [1,2]: TypeError: Unsupported operand types: array / array
+[5] % [5]: TypeError: Unsupported operand types: array % array
+[5] %= [5]: TypeError: Unsupported operand types: array % array
+[5] % [0]: TypeError: Unsupported operand types: array % array
+[5] %= [0]: TypeError: Unsupported operand types: array % array
+[5] % [1,2]: TypeError: Unsupported operand types: array % array
+[5] %= [1,2]: TypeError: Unsupported operand types: array % array
+[] % [5]: TypeError: Unsupported operand types: array % array
+[] %= [5]: TypeError: Unsupported operand types: array % array
+[] % [0]: TypeError: Unsupported operand types: array % array
+[] %= [0]: TypeError: Unsupported operand types: array % array
+[] % [1,2]: TypeError: Unsupported operand types: array % array
+[] %= [1,2]: TypeError: Unsupported operand types: array % array
+[0] % [5]: TypeError: Unsupported operand types: array % array
+[0] %= [5]: TypeError: Unsupported operand types: array % array
+[0] % [0]: TypeError: Unsupported operand types: array % array
+[0] %= [0]: TypeError: Unsupported operand types: array % array
+[0] % [1,2]: TypeError: Unsupported operand types: array % array
+[0] %= [1,2]: TypeError: Unsupported operand types: array % array
+[1,2] % [5]: TypeError: Unsupported operand types: array % array
+[1,2] %= [5]: TypeError: Unsupported operand types: array % array
+[1,2] % [0]: TypeError: Unsupported operand types: array % array
+[1,2] %= [0]: TypeError: Unsupported operand types: array % array
+[1,2] % [1,2]: TypeError: Unsupported operand types: array % array
+[1,2] %= [1,2]: TypeError: Unsupported operand types: array % array
+[5] ** [5]: TypeError: Unsupported operand types: array ** array
+[5] **= [5]: TypeError: Unsupported operand types: array ** array
+[5] ** []: TypeError: Unsupported operand types: array ** array
+[5] **= []: TypeError: Unsupported operand types: array ** array
+[5] ** [0]: TypeError: Unsupported operand types: array ** array
+[5] **= [0]: TypeError: Unsupported operand types: array ** array
+[5] ** [1,2]: TypeError: Unsupported operand types: array ** array
+[5] **= [1,2]: TypeError: Unsupported operand types: array ** array
+[] ** [5]: TypeError: Unsupported operand types: array ** array
+[] **= [5]: TypeError: Unsupported operand types: array ** array
+[] ** []: TypeError: Unsupported operand types: array ** array
+[] **= []: TypeError: Unsupported operand types: array ** array
+[] ** [0]: TypeError: Unsupported operand types: array ** array
+[] **= [0]: TypeError: Unsupported operand types: array ** array
+[] ** [1,2]: TypeError: Unsupported operand types: array ** array
+[] **= [1,2]: TypeError: Unsupported operand types: array ** array
+[0] ** [5]: TypeError: Unsupported operand types: array ** array
+[0] **= [5]: TypeError: Unsupported operand types: array ** array
+[0] ** []: TypeError: Unsupported operand types: array ** array
+[0] **= []: TypeError: Unsupported operand types: array ** array
+[0] ** [0]: TypeError: Unsupported operand types: array ** array
+[0] **= [0]: TypeError: Unsupported operand types: array ** array
+[0] ** [1,2]: TypeError: Unsupported operand types: array ** array
+[0] **= [1,2]: TypeError: Unsupported operand types: array ** array
+[1,2] ** [5]: TypeError: Unsupported operand types: array ** array
+[1,2] **= [5]: TypeError: Unsupported operand types: array ** array
+[1,2] ** []: TypeError: Unsupported operand types: array ** array
+[1,2] **= []: TypeError: Unsupported operand types: array ** array
+[1,2] ** [0]: TypeError: Unsupported operand types: array ** array
+[1,2] **= [0]: TypeError: Unsupported operand types: array ** array
+[1,2] ** [1,2]: TypeError: Unsupported operand types: array ** array
+[1,2] **= [1,2]: TypeError: Unsupported operand types: array ** array
+[5] << [5]: TypeError: Unsupported operand types: array << array
+[5] <<= [5]: TypeError: Unsupported operand types: array << array
+[5] << []: TypeError: Unsupported operand types: array << array
+[5] <<= []: TypeError: Unsupported operand types: array << array
+[5] << [0]: TypeError: Unsupported operand types: array << array
+[5] <<= [0]: TypeError: Unsupported operand types: array << array
+[5] << [1,2]: TypeError: Unsupported operand types: array << array
+[5] <<= [1,2]: TypeError: Unsupported operand types: array << array
+[] << [5]: TypeError: Unsupported operand types: array << array
+[] <<= [5]: TypeError: Unsupported operand types: array << array
+[] << []: TypeError: Unsupported operand types: array << array
+[] <<= []: TypeError: Unsupported operand types: array << array
+[] << [0]: TypeError: Unsupported operand types: array << array
+[] <<= [0]: TypeError: Unsupported operand types: array << array
+[] << [1,2]: TypeError: Unsupported operand types: array << array
+[] <<= [1,2]: TypeError: Unsupported operand types: array << array
+[0] << [5]: TypeError: Unsupported operand types: array << array
+[0] <<= [5]: TypeError: Unsupported operand types: array << array
+[0] << []: TypeError: Unsupported operand types: array << array
+[0] <<= []: TypeError: Unsupported operand types: array << array
+[0] << [0]: TypeError: Unsupported operand types: array << array
+[0] <<= [0]: TypeError: Unsupported operand types: array << array
+[0] << [1,2]: TypeError: Unsupported operand types: array << array
+[0] <<= [1,2]: TypeError: Unsupported operand types: array << array
+[1,2] << [5]: TypeError: Unsupported operand types: array << array
+[1,2] <<= [5]: TypeError: Unsupported operand types: array << array
+[1,2] << []: TypeError: Unsupported operand types: array << array
+[1,2] <<= []: TypeError: Unsupported operand types: array << array
+[1,2] << [0]: TypeError: Unsupported operand types: array << array
+[1,2] <<= [0]: TypeError: Unsupported operand types: array << array
+[1,2] << [1,2]: TypeError: Unsupported operand types: array << array
+[1,2] <<= [1,2]: TypeError: Unsupported operand types: array << array
+[5] >> [5]: TypeError: Unsupported operand types: array >> array
+[5] >>= [5]: TypeError: Unsupported operand types: array >> array
+[5] >> []: TypeError: Unsupported operand types: array >> array
+[5] >>= []: TypeError: Unsupported operand types: array >> array
+[5] >> [0]: TypeError: Unsupported operand types: array >> array
+[5] >>= [0]: TypeError: Unsupported operand types: array >> array
+[5] >> [1,2]: TypeError: Unsupported operand types: array >> array
+[5] >>= [1,2]: TypeError: Unsupported operand types: array >> array
+[] >> [5]: TypeError: Unsupported operand types: array >> array
+[] >>= [5]: TypeError: Unsupported operand types: array >> array
+[] >> []: TypeError: Unsupported operand types: array >> array
+[] >>= []: TypeError: Unsupported operand types: array >> array
+[] >> [0]: TypeError: Unsupported operand types: array >> array
+[] >>= [0]: TypeError: Unsupported operand types: array >> array
+[] >> [1,2]: TypeError: Unsupported operand types: array >> array
+[] >>= [1,2]: TypeError: Unsupported operand types: array >> array
+[0] >> [5]: TypeError: Unsupported operand types: array >> array
+[0] >>= [5]: TypeError: Unsupported operand types: array >> array
+[0] >> []: TypeError: Unsupported operand types: array >> array
+[0] >>= []: TypeError: Unsupported operand types: array >> array
+[0] >> [0]: TypeError: Unsupported operand types: array >> array
+[0] >>= [0]: TypeError: Unsupported operand types: array >> array
+[0] >> [1,2]: TypeError: Unsupported operand types: array >> array
+[0] >>= [1,2]: TypeError: Unsupported operand types: array >> array
+[1,2] >> [5]: TypeError: Unsupported operand types: array >> array
+[1,2] >>= [5]: TypeError: Unsupported operand types: array >> array
+[1,2] >> []: TypeError: Unsupported operand types: array >> array
+[1,2] >>= []: TypeError: Unsupported operand types: array >> array
+[1,2] >> [0]: TypeError: Unsupported operand types: array >> array
+[1,2] >>= [0]: TypeError: Unsupported operand types: array >> array
+[1,2] >> [1,2]: TypeError: Unsupported operand types: array >> array
+[1,2] >>= [1,2]: TypeError: Unsupported operand types: array >> array
+[5] & [5]: TypeError: Unsupported operand types: array & array
+[5] &= [5]: TypeError: Unsupported operand types: array & array
+[5] & []: TypeError: Unsupported operand types: array & array
+[5] &= []: TypeError: Unsupported operand types: array & array
+[5] & [0]: TypeError: Unsupported operand types: array & array
+[5] &= [0]: TypeError: Unsupported operand types: array & array
+[5] & [1,2]: TypeError: Unsupported operand types: array & array
+[5] &= [1,2]: TypeError: Unsupported operand types: array & array
+[] & [5]: TypeError: Unsupported operand types: array & array
+[] &= [5]: TypeError: Unsupported operand types: array & array
+[] & []: TypeError: Unsupported operand types: array & array
+[] &= []: TypeError: Unsupported operand types: array & array
+[] & [0]: TypeError: Unsupported operand types: array & array
+[] &= [0]: TypeError: Unsupported operand types: array & array
+[] & [1,2]: TypeError: Unsupported operand types: array & array
+[] &= [1,2]: TypeError: Unsupported operand types: array & array
+[0] & [5]: TypeError: Unsupported operand types: array & array
+[0] &= [5]: TypeError: Unsupported operand types: array & array
+[0] & []: TypeError: Unsupported operand types: array & array
+[0] &= []: TypeError: Unsupported operand types: array & array
+[0] & [0]: TypeError: Unsupported operand types: array & array
+[0] &= [0]: TypeError: Unsupported operand types: array & array
+[0] & [1,2]: TypeError: Unsupported operand types: array & array
+[0] &= [1,2]: TypeError: Unsupported operand types: array & array
+[1,2] & [5]: TypeError: Unsupported operand types: array & array
+[1,2] &= [5]: TypeError: Unsupported operand types: array & array
+[1,2] & []: TypeError: Unsupported operand types: array & array
+[1,2] &= []: TypeError: Unsupported operand types: array & array
+[1,2] & [0]: TypeError: Unsupported operand types: array & array
+[1,2] &= [0]: TypeError: Unsupported operand types: array & array
+[1,2] & [1,2]: TypeError: Unsupported operand types: array & array
+[1,2] &= [1,2]: TypeError: Unsupported operand types: array & array
+[5] | [5]: TypeError: Unsupported operand types: array | array
+[5] |= [5]: TypeError: Unsupported operand types: array | array
+[5] | []: TypeError: Unsupported operand types: array | array
+[5] |= []: TypeError: Unsupported operand types: array | array
+[5] | [0]: TypeError: Unsupported operand types: array | array
+[5] |= [0]: TypeError: Unsupported operand types: array | array
+[5] | [1,2]: TypeError: Unsupported operand types: array | array
+[5] |= [1,2]: TypeError: Unsupported operand types: array | array
+[] | [5]: TypeError: Unsupported operand types: array | array
+[] |= [5]: TypeError: Unsupported operand types: array | array
+[] | []: TypeError: Unsupported operand types: array | array
+[] |= []: TypeError: Unsupported operand types: array | array
+[] | [0]: TypeError: Unsupported operand types: array | array
+[] |= [0]: TypeError: Unsupported operand types: array | array
+[] | [1,2]: TypeError: Unsupported operand types: array | array
+[] |= [1,2]: TypeError: Unsupported operand types: array | array
+[0] | [5]: TypeError: Unsupported operand types: array | array
+[0] |= [5]: TypeError: Unsupported operand types: array | array
+[0] | []: TypeError: Unsupported operand types: array | array
+[0] |= []: TypeError: Unsupported operand types: array | array
+[0] | [0]: TypeError: Unsupported operand types: array | array
+[0] |= [0]: TypeError: Unsupported operand types: array | array
+[0] | [1,2]: TypeError: Unsupported operand types: array | array
+[0] |= [1,2]: TypeError: Unsupported operand types: array | array
+[1,2] | [5]: TypeError: Unsupported operand types: array | array
+[1,2] |= [5]: TypeError: Unsupported operand types: array | array
+[1,2] | []: TypeError: Unsupported operand types: array | array
+[1,2] |= []: TypeError: Unsupported operand types: array | array
+[1,2] | [0]: TypeError: Unsupported operand types: array | array
+[1,2] |= [0]: TypeError: Unsupported operand types: array | array
+[1,2] | [1,2]: TypeError: Unsupported operand types: array | array
+[1,2] |= [1,2]: TypeError: Unsupported operand types: array | array
+[5] ^ [5]: TypeError: Unsupported operand types: array ^ array
+[5] ^= [5]: TypeError: Unsupported operand types: array ^ array
+[5] ^ []: TypeError: Unsupported operand types: array ^ array
+[5] ^= []: TypeError: Unsupported operand types: array ^ array
+[5] ^ [0]: TypeError: Unsupported operand types: array ^ array
+[5] ^= [0]: TypeError: Unsupported operand types: array ^ array
+[5] ^ [1,2]: TypeError: Unsupported operand types: array ^ array
+[5] ^= [1,2]: TypeError: Unsupported operand types: array ^ array
+[] ^ [5]: TypeError: Unsupported operand types: array ^ array
+[] ^= [5]: TypeError: Unsupported operand types: array ^ array
+[] ^ []: TypeError: Unsupported operand types: array ^ array
+[] ^= []: TypeError: Unsupported operand types: array ^ array
+[] ^ [0]: TypeError: Unsupported operand types: array ^ array
+[] ^= [0]: TypeError: Unsupported operand types: array ^ array
+[] ^ [1,2]: TypeError: Unsupported operand types: array ^ array
+[] ^= [1,2]: TypeError: Unsupported operand types: array ^ array
+[0] ^ [5]: TypeError: Unsupported operand types: array ^ array
+[0] ^= [5]: TypeError: Unsupported operand types: array ^ array
+[0] ^ []: TypeError: Unsupported operand types: array ^ array
+[0] ^= []: TypeError: Unsupported operand types: array ^ array
+[0] ^ [0]: TypeError: Unsupported operand types: array ^ array
+[0] ^= [0]: TypeError: Unsupported operand types: array ^ array
+[0] ^ [1,2]: TypeError: Unsupported operand types: array ^ array
+[0] ^= [1,2]: TypeError: Unsupported operand types: array ^ array
+[1,2] ^ [5]: TypeError: Unsupported operand types: array ^ array
+[1,2] ^= [5]: TypeError: Unsupported operand types: array ^ array
+[1,2] ^ []: TypeError: Unsupported operand types: array ^ array
+[1,2] ^= []: TypeError: Unsupported operand types: array ^ array
+[1,2] ^ [0]: TypeError: Unsupported operand types: array ^ array
+[1,2] ^= [0]: TypeError: Unsupported operand types: array ^ array
+[1,2] ^ [1,2]: TypeError: Unsupported operand types: array ^ array
+[1,2] ^= [1,2]: TypeError: Unsupported operand types: array ^ array
+== unary
+-[5]: TypeError: Unsupported operand types: array * int
+-[]: TypeError: Unsupported operand types: array * int
+-[0]: TypeError: Unsupported operand types: array * int
+-[1,2]: TypeError: Unsupported operand types: array * int
++[5]: TypeError: Unsupported operand types: array * int
++[]: TypeError: Unsupported operand types: array * int
++[0]: TypeError: Unsupported operand types: array * int
++[1,2]: TypeError: Unsupported operand types: array * int
+~[5]: TypeError: Cannot perform bitwise not on array
+~[]: TypeError: Cannot perform bitwise not on array
+~[0]: TypeError: Cannot perform bitwise not on array
+~[1,2]: TypeError: Cannot perform bitwise not on array
+== + - * / %, non-array operands
+int 3 + int 3: integer 6
+int 3 + float 2.5: double 5.5
+int 3 + string "3": integer 6
+int 3 + null: integer 3
+int 3 + true: integer 4
+int 3 + false: integer 3
+int 3 + 2: integer 5
+2 + int 3: integer 5
+float 2.5 + int 3: double 5.5
+float 2.5 + float 2.5: double 5.0
+float 2.5 + string "3": double 5.5
+float 2.5 + null: double 2.5
+float 2.5 + true: double 3.5
+float 2.5 + false: double 2.5
+float 2.5 + 2: double 4.5
+2 + float 2.5: double 4.5
+string "3" + int 3: integer 6
+string "3" + float 2.5: double 5.5
+string "3" + string "3": integer 6
+string "3" + null: integer 3
+string "3" + true: integer 4
+string "3" + false: integer 3
+string "3" + 2: integer 5
+2 + string "3": integer 5
+null + int 3: integer 3
+null + float 2.5: double 2.5
+null + string "3": integer 3
+null + null: integer 0
+null + true: integer 1
+null + false: integer 0
+null + 2: integer 2
+2 + null: integer 2
+true + int 3: integer 4
+true + float 2.5: double 3.5
+true + string "3": integer 4
+true + null: integer 1
+true + true: integer 2
+true + false: integer 1
+true + 2: integer 3
+2 + true: integer 3
+false + int 3: integer 3
+false + float 2.5: double 2.5
+false + string "3": integer 3
+false + null: integer 0
+false + true: integer 1
+false + false: integer 0
+false + 2: integer 2
+2 + false: integer 2
+int 3 - int 3: integer 0
+int 3 - float 2.5: double 0.5
+int 3 - string "3": integer 0
+int 3 - null: integer 3
+int 3 - true: integer 2
+int 3 - false: integer 3
+int 3 - 2: integer 1
+2 - int 3: integer -1
+float 2.5 - int 3: double -0.5
+float 2.5 - float 2.5: double 0.0
+float 2.5 - string "3": double -0.5
+float 2.5 - null: double 2.5
+float 2.5 - true: double 1.5
+float 2.5 - false: double 2.5
+float 2.5 - 2: double 0.5
+2 - float 2.5: double -0.5
+string "3" - int 3: integer 0
+string "3" - float 2.5: double 0.5
+string "3" - string "3": integer 0
+string "3" - null: integer 3
+string "3" - true: integer 2
+string "3" - false: integer 3
+string "3" - 2: integer 1
+2 - string "3": integer -1
+null - int 3: integer -3
+null - float 2.5: double -2.5
+null - string "3": integer -3
+null - null: integer 0
+null - true: integer -1
+null - false: integer 0
+null - 2: integer -2
+2 - null: integer 2
+true - int 3: integer -2
+true - float 2.5: double -1.5
+true - string "3": integer -2
+true - null: integer 1
+true - true: integer 0
+true - false: integer 1
+true - 2: integer -1
+2 - true: integer 1
+false - int 3: integer -3
+false - float 2.5: double -2.5
+false - string "3": integer -3
+false - null: integer 0
+false - true: integer -1
+false - false: integer 0
+false - 2: integer -2
+2 - false: integer 2
+int 3 * int 3: integer 9
+int 3 * float 2.5: double 7.5
+int 3 * string "3": integer 9
+int 3 * null: integer 0
+int 3 * true: integer 3
+int 3 * false: integer 0
+int 3 * 2: integer 6
+2 * int 3: integer 6
+float 2.5 * int 3: double 7.5
+float 2.5 * float 2.5: double 6.25
+float 2.5 * string "3": double 7.5
+float 2.5 * null: double 0.0
+float 2.5 * true: double 2.5
+float 2.5 * false: double 0.0
+float 2.5 * 2: double 5.0
+2 * float 2.5: double 5.0
+string "3" * int 3: integer 9
+string "3" * float 2.5: double 7.5
+string "3" * string "3": integer 9
+string "3" * null: integer 0
+string "3" * true: integer 3
+string "3" * false: integer 0
+string "3" * 2: integer 6
+2 * string "3": integer 6
+null * int 3: integer 0
+null * float 2.5: double 0.0
+null * string "3": integer 0
+null * null: integer 0
+null * true: integer 0
+null * false: integer 0
+null * 2: integer 0
+2 * null: integer 0
+true * int 3: integer 3
+true * float 2.5: double 2.5
+true * string "3": integer 3
+true * null: integer 0
+true * true: integer 1
+true * false: integer 0
+true * 2: integer 2
+2 * true: integer 2
+false * int 3: integer 0
+false * float 2.5: double 0.0
+false * string "3": integer 0
+false * null: integer 0
+false * true: integer 0
+false * false: integer 0
+false * 2: integer 0
+2 * false: integer 0
+int 3 / int 3: integer 1
+int 3 / float 2.5: double 1.2
+int 3 / string "3": integer 1
+int 3 / true: integer 3
+int 3 / 2: double 1.5
+2 / int 3: double 0.6666666666666666
+float 2.5 / int 3: double 0.8333333333333334
+float 2.5 / float 2.5: double 1.0
+float 2.5 / string "3": double 0.8333333333333334
+float 2.5 / true: double 2.5
+float 2.5 / 2: double 1.25
+2 / float 2.5: double 0.8
+string "3" / int 3: integer 1
+string "3" / float 2.5: double 1.2
+string "3" / string "3": integer 1
+string "3" / true: integer 3
+string "3" / 2: double 1.5
+2 / string "3": double 0.6666666666666666
+null / int 3: integer 0
+null / float 2.5: double 0.0
+null / string "3": integer 0
+null / true: integer 0
+null / 2: integer 0
+true / int 3: double 0.3333333333333333
+true / float 2.5: double 0.4
+true / string "3": double 0.3333333333333333
+true / true: integer 1
+true / 2: double 0.5
+2 / true: integer 2
+false / int 3: integer 0
+false / float 2.5: double 0.0
+false / string "3": integer 0
+false / true: integer 0
+false / 2: integer 0
+int 3 % int 3: integer 0
+int 3 % float 2.5: integer 1
+int 3 % string "3": integer 0
+int 3 % true: integer 0
+int 3 % 2: integer 1
+2 % int 3: integer 2
+float 2.5 % int 3: integer 2
+float 2.5 % float 2.5: integer 0
+float 2.5 % string "3": integer 2
+float 2.5 % true: integer 0
+float 2.5 % 2: integer 0
+2 % float 2.5: integer 0
+string "3" % int 3: integer 0
+string "3" % float 2.5: integer 1
+string "3" % string "3": integer 0
+string "3" % true: integer 0
+string "3" % 2: integer 1
+2 % string "3": integer 2
+null % int 3: integer 0
+null % float 2.5: integer 0
+null % string "3": integer 0
+null % true: integer 0
+null % 2: integer 0
+true % int 3: integer 1
+true % float 2.5: integer 1
+true % string "3": integer 1
+true % true: integer 0
+true % 2: integer 1
+2 % true: integer 0
+false % int 3: integer 0
+false % float 2.5: integer 0
+false % string "3": integer 0
+false % true: integer 0
+false % 2: integer 0
+== unary, non-array operands
+-int 3: integer -3
+-float 2.5: double -2.5
+-string "3": integer -3
+-null: integer 0
+-true: integer -1
+-false: integer 0
++int 3: integer 3
++float 2.5: double 2.5
++string "3": integer 3
++null: integer 0
++true: integer 1
++false: integer 0
+~int 3: integer -4
+~int -1: integer 0
+== & | ^, non-array operands
+int 6 & int 6: integer 6
+int 6 & float 2.5: integer 2
+int 6 & string "3": integer 2
+int 6 & null: integer 0
+int 6 & true: integer 0
+float 2.5 & int 6: integer 2
+float 2.5 & float 2.5: integer 2
+float 2.5 & string "3": integer 2
+float 2.5 & null: integer 0
+float 2.5 & true: integer 0
+string "3" & int 6: integer 2
+string "3" & float 2.5: integer 2
+string "3" & string "3": string '3'
+string "3" & string "ab": string '!'
+string "3" & string "  x": string ' '
+string "3" & null: integer 0
+string "3" & true: integer 1
+string "ab" & string "3": string '!'
+string "ab" & string "ab": string 'ab'
+string "ab" & string "  x": string '  '
+string "  x" & string "3": string ' '
+string "  x" & string "ab": string '  '
+string "  x" & string "  x": string '  x'
+null & int 6: integer 0
+null & float 2.5: integer 0
+null & string "3": integer 0
+null & null: integer 0
+null & true: integer 0
+true & int 6: integer 0
+true & float 2.5: integer 0
+true & string "3": integer 1
+true & null: integer 0
+true & true: integer 1
+int 6 | int 6: integer 6
+int 6 | float 2.5: integer 6
+int 6 | string "3": integer 7
+int 6 | null: integer 6
+int 6 | true: integer 7
+float 2.5 | int 6: integer 6
+float 2.5 | float 2.5: integer 2
+float 2.5 | string "3": integer 3
+float 2.5 | null: integer 2
+float 2.5 | true: integer 3
+string "3" | int 6: integer 7
+string "3" | float 2.5: integer 3
+string "3" | string "3": string '3'
+string "3" | string "ab": string 'sb'
+string "3" | string "  x": string '3 x'
+string "3" | null: integer 3
+string "3" | true: integer 3
+string "ab" | string "3": string 'sb'
+string "ab" | string "ab": string 'ab'
+string "ab" | string "  x": string 'abx'
+string "  x" | string "3": string '3 x'
+string "  x" | string "ab": string 'abx'
+string "  x" | string "  x": string '  x'
+null | int 6: integer 6
+null | float 2.5: integer 2
+null | string "3": integer 3
+null | null: integer 0
+null | true: integer 1
+true | int 6: integer 7
+true | float 2.5: integer 3
+true | string "3": integer 3
+true | null: integer 1
+true | true: integer 1
+int 6 ^ int 6: integer 0
+int 6 ^ float 2.5: integer 4
+int 6 ^ string "3": integer 5
+int 6 ^ null: integer 6
+int 6 ^ true: integer 7
+float 2.5 ^ int 6: integer 4
+float 2.5 ^ float 2.5: integer 0
+float 2.5 ^ string "3": integer 1
+float 2.5 ^ null: integer 2
+float 2.5 ^ true: integer 3
+string "3" ^ int 6: integer 5
+string "3" ^ float 2.5: integer 1
+string "3" ^ string "ab": string 'R'
+string "3" ^ string "  x": string ''
+string "3" ^ null: integer 3
+string "3" ^ true: integer 2
+string "ab" ^ string "3": string 'R'
+string "ab" ^ string "  x": string 'AB'
+string "  x" ^ string "3": string ''
+string "  x" ^ string "ab": string 'AB'
+null ^ int 6: integer 6
+null ^ float 2.5: integer 2
+null ^ string "3": integer 3
+null ^ null: integer 0
+null ^ true: integer 1
+true ^ int 6: integer 7
+true ^ float 2.5: integer 3
+true ^ string "3": integer 2
+true ^ null: integer 1
+true ^ true: integer 0
+== compound assignment on places
+reference -= 2: TypeError: Unsupported operand types: array - int
+property -= 2: TypeError: Unsupported operand types: array - int
+element -= 2: TypeError: Unsupported operand types: array - int
+static -= 2: TypeError: Unsupported operand types: array - int
+int -= array element: TypeError: Unsupported operand types: int - array
+reference += 2: TypeError: Unsupported operand types: array + int
+property += 2: TypeError: Unsupported operand types: array + int
+element += 2: TypeError: Unsupported operand types: array + int
+static += 2: TypeError: Unsupported operand types: array + int
+int += array element: TypeError: Unsupported operand types: int + array
+reference %= 2: TypeError: Unsupported operand types: array % int
+property %= 2: TypeError: Unsupported operand types: array % int
+element %= 2: TypeError: Unsupported operand types: array % int
+static %= 2: TypeError: Unsupported operand types: array % int
+int %= array element: TypeError: Unsupported operand types: int % array
+reference **= 2: TypeError: Unsupported operand types: array ** int
+property **= 2: TypeError: Unsupported operand types: array ** int
+element **= 2: TypeError: Unsupported operand types: array ** int
+static **= 2: TypeError: Unsupported operand types: array ** int
+int **= array element: TypeError: Unsupported operand types: int ** array
+reference <<= 2: TypeError: Unsupported operand types: array << int
+property <<= 2: TypeError: Unsupported operand types: array << int
+element <<= 2: TypeError: Unsupported operand types: array << int
+static <<= 2: TypeError: Unsupported operand types: array << int
+int <<= array element: TypeError: Unsupported operand types: int << array
+reference &= 2: TypeError: Unsupported operand types: array & int
+property &= 2: TypeError: Unsupported operand types: array & int
+element &= 2: TypeError: Unsupported operand types: array & int
+static &= 2: TypeError: Unsupported operand types: array & int
+int &= array element: TypeError: Unsupported operand types: int & array
+== typed int operand
+int_add(3, [5]): TypeError: Unsupported operand types: int + array
+call_user_func int_add(3, [5]): TypeError: Unsupported operand types: int + array
+int_add(3, []): TypeError: Unsupported operand types: int + array
+call_user_func int_add(3, []): TypeError: Unsupported operand types: int + array
+int_add(3, [0]): TypeError: Unsupported operand types: int + array
+call_user_func int_add(3, [0]): TypeError: Unsupported operand types: int + array
+int_add(3, [1,2]): TypeError: Unsupported operand types: int + array
+call_user_func int_add(3, [1,2]): TypeError: Unsupported operand types: int + array
+int_div(3, [5]): TypeError: Unsupported operand types: array / int
+call_user_func int_div(3, [5]): TypeError: Unsupported operand types: array / int
+int_div(3, []): TypeError: Unsupported operand types: array / int
+call_user_func int_div(3, []): TypeError: Unsupported operand types: array / int
+int_div(3, [0]): TypeError: Unsupported operand types: array / int
+call_user_func int_div(3, [0]): TypeError: Unsupported operand types: array / int
+int_div(3, [1,2]): TypeError: Unsupported operand types: array / int
+call_user_func int_div(3, [1,2]): TypeError: Unsupported operand types: array / int
+int_mod(3, [5]): TypeError: Unsupported operand types: int % array
+call_user_func int_mod(3, [5]): TypeError: Unsupported operand types: int % array
+int_mod(3, [0]): TypeError: Unsupported operand types: int % array
+call_user_func int_mod(3, [0]): TypeError: Unsupported operand types: int % array
+int_mod(3, [1,2]): TypeError: Unsupported operand types: int % array
+call_user_func int_mod(3, [1,2]): TypeError: Unsupported operand types: int % array
+int_pow(3, [5]): TypeError: Unsupported operand types: array ** int
+call_user_func int_pow(3, [5]): TypeError: Unsupported operand types: array ** int
+int_pow(3, []): TypeError: Unsupported operand types: array ** int
+call_user_func int_pow(3, []): TypeError: Unsupported operand types: array ** int
+int_pow(3, [0]): TypeError: Unsupported operand types: array ** int
+call_user_func int_pow(3, [0]): TypeError: Unsupported operand types: array ** int
+int_pow(3, [1,2]): TypeError: Unsupported operand types: array ** int
+call_user_func int_pow(3, [1,2]): TypeError: Unsupported operand types: array ** int
+int_shl(3, [5]): TypeError: Unsupported operand types: int << array
+call_user_func int_shl(3, [5]): TypeError: Unsupported operand types: int << array
+int_shl(3, []): TypeError: Unsupported operand types: int << array
+call_user_func int_shl(3, []): TypeError: Unsupported operand types: int << array
+int_shl(3, [0]): TypeError: Unsupported operand types: int << array
+call_user_func int_shl(3, [0]): TypeError: Unsupported operand types: int << array
+int_shl(3, [1,2]): TypeError: Unsupported operand types: int << array
+call_user_func int_shl(3, [1,2]): TypeError: Unsupported operand types: int << array
+int_xor(3, [5]): TypeError: Unsupported operand types: array ^ int
+call_user_func int_xor(3, [5]): TypeError: Unsupported operand types: array ^ int
+int_xor(3, []): TypeError: Unsupported operand types: array ^ int
+call_user_func int_xor(3, []): TypeError: Unsupported operand types: array ^ int
+int_xor(3, [0]): TypeError: Unsupported operand types: array ^ int
+call_user_func int_xor(3, [0]): TypeError: Unsupported operand types: array ^ int
+int_xor(3, [1,2]): TypeError: Unsupported operand types: array ^ int
+call_user_func int_xor(3, [1,2]): TypeError: Unsupported operand types: array ^ int
+== side-effect order
+f([5]) + f(1): f([5]) f(1) TypeError: Unsupported operand types: array + int
+f(1) / f([]): f(1) f([]) TypeError: Unsupported operand types: int / array
+f([5]) * f([2]): f([5]) f([2]) TypeError: Unsupported operand types: array * array
+f([1,2]) ** f(3): f([1,2]) f(3) TypeError: Unsupported operand types: array ** int
+f(2.5) ** f([5]): f(2.5) f([5]) TypeError: Unsupported operand types: float ** array
+f([]) | f(4): f([]) f(4) TypeError: Unsupported operand types: array | int
+f(9) % f([1,2]): f(9) f([1,2]) TypeError: Unsupported operand types: int % array
+-f([5]): f([5]) TypeError: Unsupported operand types: array * int
+f([1]) + f([2, 3]): f([1]) f([2,3]) array array (   0 => 1,   1 => 3, )

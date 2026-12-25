@@ -1,0 +1,1800 @@
+== array OP other, other OP array
+[5] + int 3: Error: Unsupported operand types
+[5] += int 3: Error: Unsupported operand types
+int 3 + [5]: Error: Unsupported operand types
+int 3 += [5]: Error: Unsupported operand types
+[5] + float 2.5: Error: Unsupported operand types
+[5] += float 2.5: Error: Unsupported operand types
+float 2.5 + [5]: Error: Unsupported operand types
+float 2.5 += [5]: Error: Unsupported operand types
+[5] + string "3": Error: Unsupported operand types
+[5] += string "3": Error: Unsupported operand types
+string "3" + [5]: Error: Unsupported operand types
+string "3" += [5]: Error: Unsupported operand types
+[5] + null: Error: Unsupported operand types
+[5] += null: Error: Unsupported operand types
+null + [5]: Error: Unsupported operand types
+null += [5]: Error: Unsupported operand types
+[5] + true: Error: Unsupported operand types
+[5] += true: Error: Unsupported operand types
+true + [5]: Error: Unsupported operand types
+true += [5]: Error: Unsupported operand types
+[5] + false: Error: Unsupported operand types
+[5] += false: Error: Unsupported operand types
+false + [5]: Error: Unsupported operand types
+false += [5]: Error: Unsupported operand types
+[] + int 3: Error: Unsupported operand types
+[] += int 3: Error: Unsupported operand types
+int 3 + []: Error: Unsupported operand types
+int 3 += []: Error: Unsupported operand types
+[] + float 2.5: Error: Unsupported operand types
+[] += float 2.5: Error: Unsupported operand types
+float 2.5 + []: Error: Unsupported operand types
+float 2.5 += []: Error: Unsupported operand types
+[] + string "3": Error: Unsupported operand types
+[] += string "3": Error: Unsupported operand types
+string "3" + []: Error: Unsupported operand types
+string "3" += []: Error: Unsupported operand types
+[] + null: Error: Unsupported operand types
+[] += null: Error: Unsupported operand types
+null + []: Error: Unsupported operand types
+null += []: Error: Unsupported operand types
+[] + true: Error: Unsupported operand types
+[] += true: Error: Unsupported operand types
+true + []: Error: Unsupported operand types
+true += []: Error: Unsupported operand types
+[] + false: Error: Unsupported operand types
+[] += false: Error: Unsupported operand types
+false + []: Error: Unsupported operand types
+false += []: Error: Unsupported operand types
+[0] + int 3: Error: Unsupported operand types
+[0] += int 3: Error: Unsupported operand types
+int 3 + [0]: Error: Unsupported operand types
+int 3 += [0]: Error: Unsupported operand types
+[0] + float 2.5: Error: Unsupported operand types
+[0] += float 2.5: Error: Unsupported operand types
+float 2.5 + [0]: Error: Unsupported operand types
+float 2.5 += [0]: Error: Unsupported operand types
+[0] + string "3": Error: Unsupported operand types
+[0] += string "3": Error: Unsupported operand types
+string "3" + [0]: Error: Unsupported operand types
+string "3" += [0]: Error: Unsupported operand types
+[0] + null: Error: Unsupported operand types
+[0] += null: Error: Unsupported operand types
+null + [0]: Error: Unsupported operand types
+null += [0]: Error: Unsupported operand types
+[0] + true: Error: Unsupported operand types
+[0] += true: Error: Unsupported operand types
+true + [0]: Error: Unsupported operand types
+true += [0]: Error: Unsupported operand types
+[0] + false: Error: Unsupported operand types
+[0] += false: Error: Unsupported operand types
+false + [0]: Error: Unsupported operand types
+false += [0]: Error: Unsupported operand types
+[1,2] + int 3: Error: Unsupported operand types
+[1,2] += int 3: Error: Unsupported operand types
+int 3 + [1,2]: Error: Unsupported operand types
+int 3 += [1,2]: Error: Unsupported operand types
+[1,2] + float 2.5: Error: Unsupported operand types
+[1,2] += float 2.5: Error: Unsupported operand types
+float 2.5 + [1,2]: Error: Unsupported operand types
+float 2.5 += [1,2]: Error: Unsupported operand types
+[1,2] + string "3": Error: Unsupported operand types
+[1,2] += string "3": Error: Unsupported operand types
+string "3" + [1,2]: Error: Unsupported operand types
+string "3" += [1,2]: Error: Unsupported operand types
+[1,2] + null: Error: Unsupported operand types
+[1,2] += null: Error: Unsupported operand types
+null + [1,2]: Error: Unsupported operand types
+null += [1,2]: Error: Unsupported operand types
+[1,2] + true: Error: Unsupported operand types
+[1,2] += true: Error: Unsupported operand types
+true + [1,2]: Error: Unsupported operand types
+true += [1,2]: Error: Unsupported operand types
+[1,2] + false: Error: Unsupported operand types
+[1,2] += false: Error: Unsupported operand types
+false + [1,2]: Error: Unsupported operand types
+false += [1,2]: Error: Unsupported operand types
+[5] - int 3: Error: Unsupported operand types
+[5] -= int 3: Error: Unsupported operand types
+int 3 - [5]: Error: Unsupported operand types
+int 3 -= [5]: Error: Unsupported operand types
+[5] - float 2.5: Error: Unsupported operand types
+[5] -= float 2.5: Error: Unsupported operand types
+float 2.5 - [5]: Error: Unsupported operand types
+float 2.5 -= [5]: Error: Unsupported operand types
+[5] - string "3": Error: Unsupported operand types
+[5] -= string "3": Error: Unsupported operand types
+string "3" - [5]: Error: Unsupported operand types
+string "3" -= [5]: Error: Unsupported operand types
+[5] - null: Error: Unsupported operand types
+[5] -= null: Error: Unsupported operand types
+null - [5]: Error: Unsupported operand types
+null -= [5]: Error: Unsupported operand types
+[5] - true: Error: Unsupported operand types
+[5] -= true: Error: Unsupported operand types
+true - [5]: Error: Unsupported operand types
+true -= [5]: Error: Unsupported operand types
+[5] - false: Error: Unsupported operand types
+[5] -= false: Error: Unsupported operand types
+false - [5]: Error: Unsupported operand types
+false -= [5]: Error: Unsupported operand types
+[] - int 3: Error: Unsupported operand types
+[] -= int 3: Error: Unsupported operand types
+int 3 - []: Error: Unsupported operand types
+int 3 -= []: Error: Unsupported operand types
+[] - float 2.5: Error: Unsupported operand types
+[] -= float 2.5: Error: Unsupported operand types
+float 2.5 - []: Error: Unsupported operand types
+float 2.5 -= []: Error: Unsupported operand types
+[] - string "3": Error: Unsupported operand types
+[] -= string "3": Error: Unsupported operand types
+string "3" - []: Error: Unsupported operand types
+string "3" -= []: Error: Unsupported operand types
+[] - null: Error: Unsupported operand types
+[] -= null: Error: Unsupported operand types
+null - []: Error: Unsupported operand types
+null -= []: Error: Unsupported operand types
+[] - true: Error: Unsupported operand types
+[] -= true: Error: Unsupported operand types
+true - []: Error: Unsupported operand types
+true -= []: Error: Unsupported operand types
+[] - false: Error: Unsupported operand types
+[] -= false: Error: Unsupported operand types
+false - []: Error: Unsupported operand types
+false -= []: Error: Unsupported operand types
+[0] - int 3: Error: Unsupported operand types
+[0] -= int 3: Error: Unsupported operand types
+int 3 - [0]: Error: Unsupported operand types
+int 3 -= [0]: Error: Unsupported operand types
+[0] - float 2.5: Error: Unsupported operand types
+[0] -= float 2.5: Error: Unsupported operand types
+float 2.5 - [0]: Error: Unsupported operand types
+float 2.5 -= [0]: Error: Unsupported operand types
+[0] - string "3": Error: Unsupported operand types
+[0] -= string "3": Error: Unsupported operand types
+string "3" - [0]: Error: Unsupported operand types
+string "3" -= [0]: Error: Unsupported operand types
+[0] - null: Error: Unsupported operand types
+[0] -= null: Error: Unsupported operand types
+null - [0]: Error: Unsupported operand types
+null -= [0]: Error: Unsupported operand types
+[0] - true: Error: Unsupported operand types
+[0] -= true: Error: Unsupported operand types
+true - [0]: Error: Unsupported operand types
+true -= [0]: Error: Unsupported operand types
+[0] - false: Error: Unsupported operand types
+[0] -= false: Error: Unsupported operand types
+false - [0]: Error: Unsupported operand types
+false -= [0]: Error: Unsupported operand types
+[1,2] - int 3: Error: Unsupported operand types
+[1,2] -= int 3: Error: Unsupported operand types
+int 3 - [1,2]: Error: Unsupported operand types
+int 3 -= [1,2]: Error: Unsupported operand types
+[1,2] - float 2.5: Error: Unsupported operand types
+[1,2] -= float 2.5: Error: Unsupported operand types
+float 2.5 - [1,2]: Error: Unsupported operand types
+float 2.5 -= [1,2]: Error: Unsupported operand types
+[1,2] - string "3": Error: Unsupported operand types
+[1,2] -= string "3": Error: Unsupported operand types
+string "3" - [1,2]: Error: Unsupported operand types
+string "3" -= [1,2]: Error: Unsupported operand types
+[1,2] - null: Error: Unsupported operand types
+[1,2] -= null: Error: Unsupported operand types
+null - [1,2]: Error: Unsupported operand types
+null -= [1,2]: Error: Unsupported operand types
+[1,2] - true: Error: Unsupported operand types
+[1,2] -= true: Error: Unsupported operand types
+true - [1,2]: Error: Unsupported operand types
+true -= [1,2]: Error: Unsupported operand types
+[1,2] - false: Error: Unsupported operand types
+[1,2] -= false: Error: Unsupported operand types
+false - [1,2]: Error: Unsupported operand types
+false -= [1,2]: Error: Unsupported operand types
+[5] * int 3: Error: Unsupported operand types
+[5] *= int 3: Error: Unsupported operand types
+int 3 * [5]: Error: Unsupported operand types
+int 3 *= [5]: Error: Unsupported operand types
+[5] * float 2.5: Error: Unsupported operand types
+[5] *= float 2.5: Error: Unsupported operand types
+float 2.5 * [5]: Error: Unsupported operand types
+float 2.5 *= [5]: Error: Unsupported operand types
+[5] * string "3": Error: Unsupported operand types
+[5] *= string "3": Error: Unsupported operand types
+string "3" * [5]: Error: Unsupported operand types
+string "3" *= [5]: Error: Unsupported operand types
+[5] * null: Error: Unsupported operand types
+[5] *= null: Error: Unsupported operand types
+null * [5]: Error: Unsupported operand types
+null *= [5]: Error: Unsupported operand types
+[5] * true: Error: Unsupported operand types
+[5] *= true: Error: Unsupported operand types
+true * [5]: Error: Unsupported operand types
+true *= [5]: Error: Unsupported operand types
+[5] * false: Error: Unsupported operand types
+[5] *= false: Error: Unsupported operand types
+false * [5]: Error: Unsupported operand types
+false *= [5]: Error: Unsupported operand types
+[] * int 3: Error: Unsupported operand types
+[] *= int 3: Error: Unsupported operand types
+int 3 * []: Error: Unsupported operand types
+int 3 *= []: Error: Unsupported operand types
+[] * float 2.5: Error: Unsupported operand types
+[] *= float 2.5: Error: Unsupported operand types
+float 2.5 * []: Error: Unsupported operand types
+float 2.5 *= []: Error: Unsupported operand types
+[] * string "3": Error: Unsupported operand types
+[] *= string "3": Error: Unsupported operand types
+string "3" * []: Error: Unsupported operand types
+string "3" *= []: Error: Unsupported operand types
+[] * null: Error: Unsupported operand types
+[] *= null: Error: Unsupported operand types
+null * []: Error: Unsupported operand types
+null *= []: Error: Unsupported operand types
+[] * true: Error: Unsupported operand types
+[] *= true: Error: Unsupported operand types
+true * []: Error: Unsupported operand types
+true *= []: Error: Unsupported operand types
+[] * false: Error: Unsupported operand types
+[] *= false: Error: Unsupported operand types
+false * []: Error: Unsupported operand types
+false *= []: Error: Unsupported operand types
+[0] * int 3: Error: Unsupported operand types
+[0] *= int 3: Error: Unsupported operand types
+int 3 * [0]: Error: Unsupported operand types
+int 3 *= [0]: Error: Unsupported operand types
+[0] * float 2.5: Error: Unsupported operand types
+[0] *= float 2.5: Error: Unsupported operand types
+float 2.5 * [0]: Error: Unsupported operand types
+float 2.5 *= [0]: Error: Unsupported operand types
+[0] * string "3": Error: Unsupported operand types
+[0] *= string "3": Error: Unsupported operand types
+string "3" * [0]: Error: Unsupported operand types
+string "3" *= [0]: Error: Unsupported operand types
+[0] * null: Error: Unsupported operand types
+[0] *= null: Error: Unsupported operand types
+null * [0]: Error: Unsupported operand types
+null *= [0]: Error: Unsupported operand types
+[0] * true: Error: Unsupported operand types
+[0] *= true: Error: Unsupported operand types
+true * [0]: Error: Unsupported operand types
+true *= [0]: Error: Unsupported operand types
+[0] * false: Error: Unsupported operand types
+[0] *= false: Error: Unsupported operand types
+false * [0]: Error: Unsupported operand types
+false *= [0]: Error: Unsupported operand types
+[1,2] * int 3: Error: Unsupported operand types
+[1,2] *= int 3: Error: Unsupported operand types
+int 3 * [1,2]: Error: Unsupported operand types
+int 3 *= [1,2]: Error: Unsupported operand types
+[1,2] * float 2.5: Error: Unsupported operand types
+[1,2] *= float 2.5: Error: Unsupported operand types
+float 2.5 * [1,2]: Error: Unsupported operand types
+float 2.5 *= [1,2]: Error: Unsupported operand types
+[1,2] * string "3": Error: Unsupported operand types
+[1,2] *= string "3": Error: Unsupported operand types
+string "3" * [1,2]: Error: Unsupported operand types
+string "3" *= [1,2]: Error: Unsupported operand types
+[1,2] * null: Error: Unsupported operand types
+[1,2] *= null: Error: Unsupported operand types
+null * [1,2]: Error: Unsupported operand types
+null *= [1,2]: Error: Unsupported operand types
+[1,2] * true: Error: Unsupported operand types
+[1,2] *= true: Error: Unsupported operand types
+true * [1,2]: Error: Unsupported operand types
+true *= [1,2]: Error: Unsupported operand types
+[1,2] * false: Error: Unsupported operand types
+[1,2] *= false: Error: Unsupported operand types
+false * [1,2]: Error: Unsupported operand types
+false *= [1,2]: Error: Unsupported operand types
+[5] / int 3: Error: Unsupported operand types
+[5] /= int 3: Error: Unsupported operand types
+int 3 / [5]: Error: Unsupported operand types
+int 3 /= [5]: Error: Unsupported operand types
+[5] / float 2.5: Error: Unsupported operand types
+[5] /= float 2.5: Error: Unsupported operand types
+float 2.5 / [5]: Error: Unsupported operand types
+float 2.5 /= [5]: Error: Unsupported operand types
+[5] / string "3": Error: Unsupported operand types
+[5] /= string "3": Error: Unsupported operand types
+string "3" / [5]: Error: Unsupported operand types
+string "3" /= [5]: Error: Unsupported operand types
+[5] / null: Error: Unsupported operand types
+[5] /= null: Error: Unsupported operand types
+null / [5]: Error: Unsupported operand types
+null /= [5]: Error: Unsupported operand types
+[5] / true: Error: Unsupported operand types
+[5] /= true: Error: Unsupported operand types
+true / [5]: Error: Unsupported operand types
+true /= [5]: Error: Unsupported operand types
+[5] / false: Error: Unsupported operand types
+[5] /= false: Error: Unsupported operand types
+false / [5]: Error: Unsupported operand types
+false /= [5]: Error: Unsupported operand types
+[] / int 3: Error: Unsupported operand types
+[] /= int 3: Error: Unsupported operand types
+int 3 / []: Error: Unsupported operand types
+int 3 /= []: Error: Unsupported operand types
+[] / float 2.5: Error: Unsupported operand types
+[] /= float 2.5: Error: Unsupported operand types
+float 2.5 / []: Error: Unsupported operand types
+float 2.5 /= []: Error: Unsupported operand types
+[] / string "3": Error: Unsupported operand types
+[] /= string "3": Error: Unsupported operand types
+string "3" / []: Error: Unsupported operand types
+string "3" /= []: Error: Unsupported operand types
+[] / null: Error: Unsupported operand types
+[] /= null: Error: Unsupported operand types
+null / []: Error: Unsupported operand types
+null /= []: Error: Unsupported operand types
+[] / true: Error: Unsupported operand types
+[] /= true: Error: Unsupported operand types
+true / []: Error: Unsupported operand types
+true /= []: Error: Unsupported operand types
+[] / false: Error: Unsupported operand types
+[] /= false: Error: Unsupported operand types
+false / []: Error: Unsupported operand types
+false /= []: Error: Unsupported operand types
+[0] / int 3: Error: Unsupported operand types
+[0] /= int 3: Error: Unsupported operand types
+int 3 / [0]: Error: Unsupported operand types
+int 3 /= [0]: Error: Unsupported operand types
+[0] / float 2.5: Error: Unsupported operand types
+[0] /= float 2.5: Error: Unsupported operand types
+float 2.5 / [0]: Error: Unsupported operand types
+float 2.5 /= [0]: Error: Unsupported operand types
+[0] / string "3": Error: Unsupported operand types
+[0] /= string "3": Error: Unsupported operand types
+string "3" / [0]: Error: Unsupported operand types
+string "3" /= [0]: Error: Unsupported operand types
+[0] / null: Error: Unsupported operand types
+[0] /= null: Error: Unsupported operand types
+null / [0]: Error: Unsupported operand types
+null /= [0]: Error: Unsupported operand types
+[0] / true: Error: Unsupported operand types
+[0] /= true: Error: Unsupported operand types
+true / [0]: Error: Unsupported operand types
+true /= [0]: Error: Unsupported operand types
+[0] / false: Error: Unsupported operand types
+[0] /= false: Error: Unsupported operand types
+false / [0]: Error: Unsupported operand types
+false /= [0]: Error: Unsupported operand types
+[1,2] / int 3: Error: Unsupported operand types
+[1,2] /= int 3: Error: Unsupported operand types
+int 3 / [1,2]: Error: Unsupported operand types
+int 3 /= [1,2]: Error: Unsupported operand types
+[1,2] / float 2.5: Error: Unsupported operand types
+[1,2] /= float 2.5: Error: Unsupported operand types
+float 2.5 / [1,2]: Error: Unsupported operand types
+float 2.5 /= [1,2]: Error: Unsupported operand types
+[1,2] / string "3": Error: Unsupported operand types
+[1,2] /= string "3": Error: Unsupported operand types
+string "3" / [1,2]: Error: Unsupported operand types
+string "3" /= [1,2]: Error: Unsupported operand types
+[1,2] / null: Error: Unsupported operand types
+[1,2] /= null: Error: Unsupported operand types
+null / [1,2]: Error: Unsupported operand types
+null /= [1,2]: Error: Unsupported operand types
+[1,2] / true: Error: Unsupported operand types
+[1,2] /= true: Error: Unsupported operand types
+true / [1,2]: Error: Unsupported operand types
+true /= [1,2]: Error: Unsupported operand types
+[1,2] / false: Error: Unsupported operand types
+[1,2] /= false: Error: Unsupported operand types
+false / [1,2]: Error: Unsupported operand types
+false /= [1,2]: Error: Unsupported operand types
+[5] % int 3: integer 1
+[5] %= int 3: integer 1
+int 3 % [5]: integer 0
+int 3 %= [5]: integer 0
+[5] % float 2.5: integer 1
+[5] %= float 2.5: integer 1
+float 2.5 % [5]: integer 0
+float 2.5 %= [5]: integer 0
+[5] % string "3": integer 1
+[5] %= string "3": integer 1
+string "3" % [5]: integer 0
+string "3" %= [5]: integer 0
+null % [5]: integer 0
+null %= [5]: integer 0
+[5] % true: integer 0
+[5] %= true: integer 0
+true % [5]: integer 0
+true %= [5]: integer 0
+false % [5]: integer 0
+false %= [5]: integer 0
+[] % int 3: integer 0
+[] %= int 3: integer 0
+[] % float 2.5: integer 0
+[] %= float 2.5: integer 0
+[] % string "3": integer 0
+[] %= string "3": integer 0
+[] % true: integer 0
+[] %= true: integer 0
+[0] % int 3: integer 1
+[0] %= int 3: integer 1
+int 3 % [0]: integer 0
+int 3 %= [0]: integer 0
+[0] % float 2.5: integer 1
+[0] %= float 2.5: integer 1
+float 2.5 % [0]: integer 0
+float 2.5 %= [0]: integer 0
+[0] % string "3": integer 1
+[0] %= string "3": integer 1
+string "3" % [0]: integer 0
+string "3" %= [0]: integer 0
+null % [0]: integer 0
+null %= [0]: integer 0
+[0] % true: integer 0
+[0] %= true: integer 0
+true % [0]: integer 0
+true %= [0]: integer 0
+false % [0]: integer 0
+false %= [0]: integer 0
+[1,2] % int 3: integer 1
+[1,2] %= int 3: integer 1
+int 3 % [1,2]: integer 0
+int 3 %= [1,2]: integer 0
+[1,2] % float 2.5: integer 1
+[1,2] %= float 2.5: integer 1
+float 2.5 % [1,2]: integer 0
+float 2.5 %= [1,2]: integer 0
+[1,2] % string "3": integer 1
+[1,2] %= string "3": integer 1
+string "3" % [1,2]: integer 0
+string "3" %= [1,2]: integer 0
+null % [1,2]: integer 0
+null %= [1,2]: integer 0
+[1,2] % true: integer 0
+[1,2] %= true: integer 0
+true % [1,2]: integer 0
+true %= [1,2]: integer 0
+false % [1,2]: integer 0
+false %= [1,2]: integer 0
+[5] ** int 3: integer 0
+[5] **= int 3: integer 0
+int 3 ** [5]: integer 1
+int 3 **= [5]: integer 1
+[5] ** float 2.5: integer 0
+[5] **= float 2.5: integer 0
+float 2.5 ** [5]: integer 1
+float 2.5 **= [5]: integer 1
+[5] ** string "3": integer 0
+[5] **= string "3": integer 0
+string "3" ** [5]: integer 1
+string "3" **= [5]: integer 1
+[5] ** null: integer 0
+[5] **= null: integer 0
+null ** [5]: integer 1
+null **= [5]: integer 1
+[5] ** true: integer 0
+[5] **= true: integer 0
+true ** [5]: integer 1
+true **= [5]: integer 1
+[5] ** false: integer 0
+[5] **= false: integer 0
+false ** [5]: integer 1
+false **= [5]: integer 1
+[] ** int 3: integer 0
+[] **= int 3: integer 0
+int 3 ** []: integer 1
+int 3 **= []: integer 1
+[] ** float 2.5: integer 0
+[] **= float 2.5: integer 0
+float 2.5 ** []: integer 1
+float 2.5 **= []: integer 1
+[] ** string "3": integer 0
+[] **= string "3": integer 0
+string "3" ** []: integer 1
+string "3" **= []: integer 1
+[] ** null: integer 0
+[] **= null: integer 0
+null ** []: integer 1
+null **= []: integer 1
+[] ** true: integer 0
+[] **= true: integer 0
+true ** []: integer 1
+true **= []: integer 1
+[] ** false: integer 0
+[] **= false: integer 0
+false ** []: integer 1
+false **= []: integer 1
+[0] ** int 3: integer 0
+[0] **= int 3: integer 0
+int 3 ** [0]: integer 1
+int 3 **= [0]: integer 1
+[0] ** float 2.5: integer 0
+[0] **= float 2.5: integer 0
+float 2.5 ** [0]: integer 1
+float 2.5 **= [0]: integer 1
+[0] ** string "3": integer 0
+[0] **= string "3": integer 0
+string "3" ** [0]: integer 1
+string "3" **= [0]: integer 1
+[0] ** null: integer 0
+[0] **= null: integer 0
+null ** [0]: integer 1
+null **= [0]: integer 1
+[0] ** true: integer 0
+[0] **= true: integer 0
+true ** [0]: integer 1
+true **= [0]: integer 1
+[0] ** false: integer 0
+[0] **= false: integer 0
+false ** [0]: integer 1
+false **= [0]: integer 1
+[1,2] ** int 3: integer 0
+[1,2] **= int 3: integer 0
+int 3 ** [1,2]: integer 1
+int 3 **= [1,2]: integer 1
+[1,2] ** float 2.5: integer 0
+[1,2] **= float 2.5: integer 0
+float 2.5 ** [1,2]: integer 1
+float 2.5 **= [1,2]: integer 1
+[1,2] ** string "3": integer 0
+[1,2] **= string "3": integer 0
+string "3" ** [1,2]: integer 1
+string "3" **= [1,2]: integer 1
+[1,2] ** null: integer 0
+[1,2] **= null: integer 0
+null ** [1,2]: integer 1
+null **= [1,2]: integer 1
+[1,2] ** true: integer 0
+[1,2] **= true: integer 0
+true ** [1,2]: integer 1
+true **= [1,2]: integer 1
+[1,2] ** false: integer 0
+[1,2] **= false: integer 0
+false ** [1,2]: integer 1
+false **= [1,2]: integer 1
+[5] << int 3: integer 8
+[5] <<= int 3: integer 8
+int 3 << [5]: integer 6
+int 3 <<= [5]: integer 6
+[5] << float 2.5: integer 4
+[5] <<= float 2.5: integer 4
+float 2.5 << [5]: integer 4
+float 2.5 <<= [5]: integer 4
+[5] << string "3": integer 8
+[5] <<= string "3": integer 8
+string "3" << [5]: integer 6
+string "3" <<= [5]: integer 6
+[5] << null: integer 1
+[5] <<= null: integer 1
+null << [5]: integer 0
+null <<= [5]: integer 0
+[5] << true: integer 2
+[5] <<= true: integer 2
+true << [5]: integer 2
+true <<= [5]: integer 2
+[5] << false: integer 1
+[5] <<= false: integer 1
+false << [5]: integer 0
+false <<= [5]: integer 0
+[] << int 3: integer 0
+[] <<= int 3: integer 0
+int 3 << []: integer 3
+int 3 <<= []: integer 3
+[] << float 2.5: integer 0
+[] <<= float 2.5: integer 0
+float 2.5 << []: integer 2
+float 2.5 <<= []: integer 2
+[] << string "3": integer 0
+[] <<= string "3": integer 0
+string "3" << []: integer 3
+string "3" <<= []: integer 3
+[] << null: integer 0
+[] <<= null: integer 0
+null << []: integer 0
+null <<= []: integer 0
+[] << true: integer 0
+[] <<= true: integer 0
+true << []: integer 1
+true <<= []: integer 1
+[] << false: integer 0
+[] <<= false: integer 0
+false << []: integer 0
+false <<= []: integer 0
+[0] << int 3: integer 8
+[0] <<= int 3: integer 8
+int 3 << [0]: integer 6
+int 3 <<= [0]: integer 6
+[0] << float 2.5: integer 4
+[0] <<= float 2.5: integer 4
+float 2.5 << [0]: integer 4
+float 2.5 <<= [0]: integer 4
+[0] << string "3": integer 8
+[0] <<= string "3": integer 8
+string "3" << [0]: integer 6
+string "3" <<= [0]: integer 6
+[0] << null: integer 1
+[0] <<= null: integer 1
+null << [0]: integer 0
+null <<= [0]: integer 0
+[0] << true: integer 2
+[0] <<= true: integer 2
+true << [0]: integer 2
+true <<= [0]: integer 2
+[0] << false: integer 1
+[0] <<= false: integer 1
+false << [0]: integer 0
+false <<= [0]: integer 0
+[1,2] << int 3: integer 8
+[1,2] <<= int 3: integer 8
+int 3 << [1,2]: integer 6
+int 3 <<= [1,2]: integer 6
+[1,2] << float 2.5: integer 4
+[1,2] <<= float 2.5: integer 4
+float 2.5 << [1,2]: integer 4
+float 2.5 <<= [1,2]: integer 4
+[1,2] << string "3": integer 8
+[1,2] <<= string "3": integer 8
+string "3" << [1,2]: integer 6
+string "3" <<= [1,2]: integer 6
+[1,2] << null: integer 1
+[1,2] <<= null: integer 1
+null << [1,2]: integer 0
+null <<= [1,2]: integer 0
+[1,2] << true: integer 2
+[1,2] <<= true: integer 2
+true << [1,2]: integer 2
+true <<= [1,2]: integer 2
+[1,2] << false: integer 1
+[1,2] <<= false: integer 1
+false << [1,2]: integer 0
+false <<= [1,2]: integer 0
+[5] >> int 3: integer 0
+[5] >>= int 3: integer 0
+int 3 >> [5]: integer 1
+int 3 >>= [5]: integer 1
+[5] >> float 2.5: integer 0
+[5] >>= float 2.5: integer 0
+float 2.5 >> [5]: integer 1
+float 2.5 >>= [5]: integer 1
+[5] >> string "3": integer 0
+[5] >>= string "3": integer 0
+string "3" >> [5]: integer 1
+string "3" >>= [5]: integer 1
+[5] >> null: integer 1
+[5] >>= null: integer 1
+null >> [5]: integer 0
+null >>= [5]: integer 0
+[5] >> true: integer 0
+[5] >>= true: integer 0
+true >> [5]: integer 0
+true >>= [5]: integer 0
+[5] >> false: integer 1
+[5] >>= false: integer 1
+false >> [5]: integer 0
+false >>= [5]: integer 0
+[] >> int 3: integer 0
+[] >>= int 3: integer 0
+int 3 >> []: integer 3
+int 3 >>= []: integer 3
+[] >> float 2.5: integer 0
+[] >>= float 2.5: integer 0
+float 2.5 >> []: integer 2
+float 2.5 >>= []: integer 2
+[] >> string "3": integer 0
+[] >>= string "3": integer 0
+string "3" >> []: integer 3
+string "3" >>= []: integer 3
+[] >> null: integer 0
+[] >>= null: integer 0
+null >> []: integer 0
+null >>= []: integer 0
+[] >> true: integer 0
+[] >>= true: integer 0
+true >> []: integer 1
+true >>= []: integer 1
+[] >> false: integer 0
+[] >>= false: integer 0
+false >> []: integer 0
+false >>= []: integer 0
+[0] >> int 3: integer 0
+[0] >>= int 3: integer 0
+int 3 >> [0]: integer 1
+int 3 >>= [0]: integer 1
+[0] >> float 2.5: integer 0
+[0] >>= float 2.5: integer 0
+float 2.5 >> [0]: integer 1
+float 2.5 >>= [0]: integer 1
+[0] >> string "3": integer 0
+[0] >>= string "3": integer 0
+string "3" >> [0]: integer 1
+string "3" >>= [0]: integer 1
+[0] >> null: integer 1
+[0] >>= null: integer 1
+null >> [0]: integer 0
+null >>= [0]: integer 0
+[0] >> true: integer 0
+[0] >>= true: integer 0
+true >> [0]: integer 0
+true >>= [0]: integer 0
+[0] >> false: integer 1
+[0] >>= false: integer 1
+false >> [0]: integer 0
+false >>= [0]: integer 0
+[1,2] >> int 3: integer 0
+[1,2] >>= int 3: integer 0
+int 3 >> [1,2]: integer 1
+int 3 >>= [1,2]: integer 1
+[1,2] >> float 2.5: integer 0
+[1,2] >>= float 2.5: integer 0
+float 2.5 >> [1,2]: integer 1
+float 2.5 >>= [1,2]: integer 1
+[1,2] >> string "3": integer 0
+[1,2] >>= string "3": integer 0
+string "3" >> [1,2]: integer 1
+string "3" >>= [1,2]: integer 1
+[1,2] >> null: integer 1
+[1,2] >>= null: integer 1
+null >> [1,2]: integer 0
+null >>= [1,2]: integer 0
+[1,2] >> true: integer 0
+[1,2] >>= true: integer 0
+true >> [1,2]: integer 0
+true >>= [1,2]: integer 0
+[1,2] >> false: integer 1
+[1,2] >>= false: integer 1
+false >> [1,2]: integer 0
+false >>= [1,2]: integer 0
+[5] & int 3: integer 1
+[5] &= int 3: integer 1
+int 3 & [5]: integer 1
+int 3 &= [5]: integer 1
+[5] & float 2.5: integer 0
+[5] &= float 2.5: integer 0
+float 2.5 & [5]: integer 0
+float 2.5 &= [5]: integer 0
+[5] & string "3": integer 1
+[5] &= string "3": integer 1
+string "3" & [5]: integer 1
+string "3" &= [5]: integer 1
+[5] & null: integer 0
+[5] &= null: integer 0
+null & [5]: integer 0
+null &= [5]: integer 0
+[5] & true: integer 1
+[5] &= true: integer 1
+true & [5]: integer 1
+true &= [5]: integer 1
+[5] & false: integer 0
+[5] &= false: integer 0
+false & [5]: integer 0
+false &= [5]: integer 0
+[] & int 3: integer 0
+[] &= int 3: integer 0
+int 3 & []: integer 0
+int 3 &= []: integer 0
+[] & float 2.5: integer 0
+[] &= float 2.5: integer 0
+float 2.5 & []: integer 0
+float 2.5 &= []: integer 0
+[] & string "3": integer 0
+[] &= string "3": integer 0
+string "3" & []: integer 0
+string "3" &= []: integer 0
+[] & null: integer 0
+[] &= null: integer 0
+null & []: integer 0
+null &= []: integer 0
+[] & true: integer 0
+[] &= true: integer 0
+true & []: integer 0
+true &= []: integer 0
+[] & false: integer 0
+[] &= false: integer 0
+false & []: integer 0
+false &= []: integer 0
+[0] & int 3: integer 1
+[0] &= int 3: integer 1
+int 3 & [0]: integer 1
+int 3 &= [0]: integer 1
+[0] & float 2.5: integer 0
+[0] &= float 2.5: integer 0
+float 2.5 & [0]: integer 0
+float 2.5 &= [0]: integer 0
+[0] & string "3": integer 1
+[0] &= string "3": integer 1
+string "3" & [0]: integer 1
+string "3" &= [0]: integer 1
+[0] & null: integer 0
+[0] &= null: integer 0
+null & [0]: integer 0
+null &= [0]: integer 0
+[0] & true: integer 1
+[0] &= true: integer 1
+true & [0]: integer 1
+true &= [0]: integer 1
+[0] & false: integer 0
+[0] &= false: integer 0
+false & [0]: integer 0
+false &= [0]: integer 0
+[1,2] & int 3: integer 1
+[1,2] &= int 3: integer 1
+int 3 & [1,2]: integer 1
+int 3 &= [1,2]: integer 1
+[1,2] & float 2.5: integer 0
+[1,2] &= float 2.5: integer 0
+float 2.5 & [1,2]: integer 0
+float 2.5 &= [1,2]: integer 0
+[1,2] & string "3": integer 1
+[1,2] &= string "3": integer 1
+string "3" & [1,2]: integer 1
+string "3" &= [1,2]: integer 1
+[1,2] & null: integer 0
+[1,2] &= null: integer 0
+null & [1,2]: integer 0
+null &= [1,2]: integer 0
+[1,2] & true: integer 1
+[1,2] &= true: integer 1
+true & [1,2]: integer 1
+true &= [1,2]: integer 1
+[1,2] & false: integer 0
+[1,2] &= false: integer 0
+false & [1,2]: integer 0
+false &= [1,2]: integer 0
+[5] | int 3: integer 3
+[5] |= int 3: integer 3
+int 3 | [5]: integer 3
+int 3 |= [5]: integer 3
+[5] | float 2.5: integer 3
+[5] |= float 2.5: integer 3
+float 2.5 | [5]: integer 3
+float 2.5 |= [5]: integer 3
+[5] | string "3": integer 3
+[5] |= string "3": integer 3
+string "3" | [5]: integer 3
+string "3" |= [5]: integer 3
+[5] | null: integer 1
+[5] |= null: integer 1
+null | [5]: integer 1
+null |= [5]: integer 1
+[5] | true: integer 1
+[5] |= true: integer 1
+true | [5]: integer 1
+true |= [5]: integer 1
+[5] | false: integer 1
+[5] |= false: integer 1
+false | [5]: integer 1
+false |= [5]: integer 1
+[] | int 3: integer 3
+[] |= int 3: integer 3
+int 3 | []: integer 3
+int 3 |= []: integer 3
+[] | float 2.5: integer 2
+[] |= float 2.5: integer 2
+float 2.5 | []: integer 2
+float 2.5 |= []: integer 2
+[] | string "3": integer 3
+[] |= string "3": integer 3
+string "3" | []: integer 3
+string "3" |= []: integer 3
+[] | null: integer 0
+[] |= null: integer 0
+null | []: integer 0
+null |= []: integer 0
+[] | true: integer 1
+[] |= true: integer 1
+true | []: integer 1
+true |= []: integer 1
+[] | false: integer 0
+[] |= false: integer 0
+false | []: integer 0
+false |= []: integer 0
+[0] | int 3: integer 3
+[0] |= int 3: integer 3
+int 3 | [0]: integer 3
+int 3 |= [0]: integer 3
+[0] | float 2.5: integer 3
+[0] |= float 2.5: integer 3
+float 2.5 | [0]: integer 3
+float 2.5 |= [0]: integer 3
+[0] | string "3": integer 3
+[0] |= string "3": integer 3
+string "3" | [0]: integer 3
+string "3" |= [0]: integer 3
+[0] | null: integer 1
+[0] |= null: integer 1
+null | [0]: integer 1
+null |= [0]: integer 1
+[0] | true: integer 1
+[0] |= true: integer 1
+true | [0]: integer 1
+true |= [0]: integer 1
+[0] | false: integer 1
+[0] |= false: integer 1
+false | [0]: integer 1
+false |= [0]: integer 1
+[1,2] | int 3: integer 3
+[1,2] |= int 3: integer 3
+int 3 | [1,2]: integer 3
+int 3 |= [1,2]: integer 3
+[1,2] | float 2.5: integer 3
+[1,2] |= float 2.5: integer 3
+float 2.5 | [1,2]: integer 3
+float 2.5 |= [1,2]: integer 3
+[1,2] | string "3": integer 3
+[1,2] |= string "3": integer 3
+string "3" | [1,2]: integer 3
+string "3" |= [1,2]: integer 3
+[1,2] | null: integer 1
+[1,2] |= null: integer 1
+null | [1,2]: integer 1
+null |= [1,2]: integer 1
+[1,2] | true: integer 1
+[1,2] |= true: integer 1
+true | [1,2]: integer 1
+true |= [1,2]: integer 1
+[1,2] | false: integer 1
+[1,2] |= false: integer 1
+false | [1,2]: integer 1
+false |= [1,2]: integer 1
+[5] ^ int 3: integer 2
+[5] ^= int 3: integer 2
+int 3 ^ [5]: integer 2
+int 3 ^= [5]: integer 2
+[5] ^ float 2.5: integer 3
+[5] ^= float 2.5: integer 3
+float 2.5 ^ [5]: integer 3
+float 2.5 ^= [5]: integer 3
+[5] ^ string "3": integer 2
+[5] ^= string "3": integer 2
+string "3" ^ [5]: integer 2
+string "3" ^= [5]: integer 2
+[5] ^ null: integer 1
+[5] ^= null: integer 1
+null ^ [5]: integer 1
+null ^= [5]: integer 1
+[5] ^ true: integer 0
+[5] ^= true: integer 0
+true ^ [5]: integer 0
+true ^= [5]: integer 0
+[5] ^ false: integer 1
+[5] ^= false: integer 1
+false ^ [5]: integer 1
+false ^= [5]: integer 1
+[] ^ int 3: integer 3
+[] ^= int 3: integer 3
+int 3 ^ []: integer 3
+int 3 ^= []: integer 3
+[] ^ float 2.5: integer 2
+[] ^= float 2.5: integer 2
+float 2.5 ^ []: integer 2
+float 2.5 ^= []: integer 2
+[] ^ string "3": integer 3
+[] ^= string "3": integer 3
+string "3" ^ []: integer 3
+string "3" ^= []: integer 3
+[] ^ null: integer 0
+[] ^= null: integer 0
+null ^ []: integer 0
+null ^= []: integer 0
+[] ^ true: integer 1
+[] ^= true: integer 1
+true ^ []: integer 1
+true ^= []: integer 1
+[] ^ false: integer 0
+[] ^= false: integer 0
+false ^ []: integer 0
+false ^= []: integer 0
+[0] ^ int 3: integer 2
+[0] ^= int 3: integer 2
+int 3 ^ [0]: integer 2
+int 3 ^= [0]: integer 2
+[0] ^ float 2.5: integer 3
+[0] ^= float 2.5: integer 3
+float 2.5 ^ [0]: integer 3
+float 2.5 ^= [0]: integer 3
+[0] ^ string "3": integer 2
+[0] ^= string "3": integer 2
+string "3" ^ [0]: integer 2
+string "3" ^= [0]: integer 2
+[0] ^ null: integer 1
+[0] ^= null: integer 1
+null ^ [0]: integer 1
+null ^= [0]: integer 1
+[0] ^ true: integer 0
+[0] ^= true: integer 0
+true ^ [0]: integer 0
+true ^= [0]: integer 0
+[0] ^ false: integer 1
+[0] ^= false: integer 1
+false ^ [0]: integer 1
+false ^= [0]: integer 1
+[1,2] ^ int 3: integer 2
+[1,2] ^= int 3: integer 2
+int 3 ^ [1,2]: integer 2
+int 3 ^= [1,2]: integer 2
+[1,2] ^ float 2.5: integer 3
+[1,2] ^= float 2.5: integer 3
+float 2.5 ^ [1,2]: integer 3
+float 2.5 ^= [1,2]: integer 3
+[1,2] ^ string "3": integer 2
+[1,2] ^= string "3": integer 2
+string "3" ^ [1,2]: integer 2
+string "3" ^= [1,2]: integer 2
+[1,2] ^ null: integer 1
+[1,2] ^= null: integer 1
+null ^ [1,2]: integer 1
+null ^= [1,2]: integer 1
+[1,2] ^ true: integer 0
+[1,2] ^= true: integer 0
+true ^ [1,2]: integer 0
+true ^= [1,2]: integer 0
+[1,2] ^ false: integer 1
+[1,2] ^= false: integer 1
+false ^ [1,2]: integer 1
+false ^= [1,2]: integer 1
+== array OP array
+[5] + [5]: array array (   0 => 5, )
+[5] += [5]: array array (   0 => 5, )
+[5] + []: array array (   0 => 5, )
+[5] += []: array array (   0 => 5, )
+[5] + [0]: array array (   0 => 5, )
+[5] += [0]: array array (   0 => 5, )
+[5] + [1,2]: array array (   0 => 5,   1 => 2, )
+[5] += [1,2]: array array (   0 => 5,   1 => 2, )
+[] + [5]: array array (   0 => 5, )
+[] += [5]: array array (   0 => 5, )
+[] + []: array array ( )
+[] += []: array array ( )
+[] + [0]: array array (   0 => 0, )
+[] += [0]: array array (   0 => 0, )
+[] + [1,2]: array array (   0 => 1,   1 => 2, )
+[] += [1,2]: array array (   0 => 1,   1 => 2, )
+[0] + [5]: array array (   0 => 0, )
+[0] += [5]: array array (   0 => 0, )
+[0] + []: array array (   0 => 0, )
+[0] += []: array array (   0 => 0, )
+[0] + [0]: array array (   0 => 0, )
+[0] += [0]: array array (   0 => 0, )
+[0] + [1,2]: array array (   0 => 0,   1 => 2, )
+[0] += [1,2]: array array (   0 => 0,   1 => 2, )
+[1,2] + [5]: array array (   0 => 1,   1 => 2, )
+[1,2] += [5]: array array (   0 => 1,   1 => 2, )
+[1,2] + []: array array (   0 => 1,   1 => 2, )
+[1,2] += []: array array (   0 => 1,   1 => 2, )
+[1,2] + [0]: array array (   0 => 1,   1 => 2, )
+[1,2] += [0]: array array (   0 => 1,   1 => 2, )
+[1,2] + [1,2]: array array (   0 => 1,   1 => 2, )
+[1,2] += [1,2]: array array (   0 => 1,   1 => 2, )
+[5] - [5]: Error: Unsupported operand types
+[5] -= [5]: Error: Unsupported operand types
+[5] - []: Error: Unsupported operand types
+[5] -= []: Error: Unsupported operand types
+[5] - [0]: Error: Unsupported operand types
+[5] -= [0]: Error: Unsupported operand types
+[5] - [1,2]: Error: Unsupported operand types
+[5] -= [1,2]: Error: Unsupported operand types
+[] - [5]: Error: Unsupported operand types
+[] -= [5]: Error: Unsupported operand types
+[] - []: Error: Unsupported operand types
+[] -= []: Error: Unsupported operand types
+[] - [0]: Error: Unsupported operand types
+[] -= [0]: Error: Unsupported operand types
+[] - [1,2]: Error: Unsupported operand types
+[] -= [1,2]: Error: Unsupported operand types
+[0] - [5]: Error: Unsupported operand types
+[0] -= [5]: Error: Unsupported operand types
+[0] - []: Error: Unsupported operand types
+[0] -= []: Error: Unsupported operand types
+[0] - [0]: Error: Unsupported operand types
+[0] -= [0]: Error: Unsupported operand types
+[0] - [1,2]: Error: Unsupported operand types
+[0] -= [1,2]: Error: Unsupported operand types
+[1,2] - [5]: Error: Unsupported operand types
+[1,2] -= [5]: Error: Unsupported operand types
+[1,2] - []: Error: Unsupported operand types
+[1,2] -= []: Error: Unsupported operand types
+[1,2] - [0]: Error: Unsupported operand types
+[1,2] -= [0]: Error: Unsupported operand types
+[1,2] - [1,2]: Error: Unsupported operand types
+[1,2] -= [1,2]: Error: Unsupported operand types
+[5] * [5]: Error: Unsupported operand types
+[5] *= [5]: Error: Unsupported operand types
+[5] * []: Error: Unsupported operand types
+[5] *= []: Error: Unsupported operand types
+[5] * [0]: Error: Unsupported operand types
+[5] *= [0]: Error: Unsupported operand types
+[5] * [1,2]: Error: Unsupported operand types
+[5] *= [1,2]: Error: Unsupported operand types
+[] * [5]: Error: Unsupported operand types
+[] *= [5]: Error: Unsupported operand types
+[] * []: Error: Unsupported operand types
+[] *= []: Error: Unsupported operand types
+[] * [0]: Error: Unsupported operand types
+[] *= [0]: Error: Unsupported operand types
+[] * [1,2]: Error: Unsupported operand types
+[] *= [1,2]: Error: Unsupported operand types
+[0] * [5]: Error: Unsupported operand types
+[0] *= [5]: Error: Unsupported operand types
+[0] * []: Error: Unsupported operand types
+[0] *= []: Error: Unsupported operand types
+[0] * [0]: Error: Unsupported operand types
+[0] *= [0]: Error: Unsupported operand types
+[0] * [1,2]: Error: Unsupported operand types
+[0] *= [1,2]: Error: Unsupported operand types
+[1,2] * [5]: Error: Unsupported operand types
+[1,2] *= [5]: Error: Unsupported operand types
+[1,2] * []: Error: Unsupported operand types
+[1,2] *= []: Error: Unsupported operand types
+[1,2] * [0]: Error: Unsupported operand types
+[1,2] *= [0]: Error: Unsupported operand types
+[1,2] * [1,2]: Error: Unsupported operand types
+[1,2] *= [1,2]: Error: Unsupported operand types
+[5] / [5]: Error: Unsupported operand types
+[5] /= [5]: Error: Unsupported operand types
+[5] / []: Error: Unsupported operand types
+[5] /= []: Error: Unsupported operand types
+[5] / [0]: Error: Unsupported operand types
+[5] /= [0]: Error: Unsupported operand types
+[5] / [1,2]: Error: Unsupported operand types
+[5] /= [1,2]: Error: Unsupported operand types
+[] / [5]: Error: Unsupported operand types
+[] /= [5]: Error: Unsupported operand types
+[] / []: Error: Unsupported operand types
+[] /= []: Error: Unsupported operand types
+[] / [0]: Error: Unsupported operand types
+[] /= [0]: Error: Unsupported operand types
+[] / [1,2]: Error: Unsupported operand types
+[] /= [1,2]: Error: Unsupported operand types
+[0] / [5]: Error: Unsupported operand types
+[0] /= [5]: Error: Unsupported operand types
+[0] / []: Error: Unsupported operand types
+[0] /= []: Error: Unsupported operand types
+[0] / [0]: Error: Unsupported operand types
+[0] /= [0]: Error: Unsupported operand types
+[0] / [1,2]: Error: Unsupported operand types
+[0] /= [1,2]: Error: Unsupported operand types
+[1,2] / [5]: Error: Unsupported operand types
+[1,2] /= [5]: Error: Unsupported operand types
+[1,2] / []: Error: Unsupported operand types
+[1,2] /= []: Error: Unsupported operand types
+[1,2] / [0]: Error: Unsupported operand types
+[1,2] /= [0]: Error: Unsupported operand types
+[1,2] / [1,2]: Error: Unsupported operand types
+[1,2] /= [1,2]: Error: Unsupported operand types
+[5] % [5]: integer 0
+[5] %= [5]: integer 0
+[5] % [0]: integer 0
+[5] %= [0]: integer 0
+[5] % [1,2]: integer 0
+[5] %= [1,2]: integer 0
+[] % [5]: integer 0
+[] %= [5]: integer 0
+[] % [0]: integer 0
+[] %= [0]: integer 0
+[] % [1,2]: integer 0
+[] %= [1,2]: integer 0
+[0] % [5]: integer 0
+[0] %= [5]: integer 0
+[0] % [0]: integer 0
+[0] %= [0]: integer 0
+[0] % [1,2]: integer 0
+[0] %= [1,2]: integer 0
+[1,2] % [5]: integer 0
+[1,2] %= [5]: integer 0
+[1,2] % [0]: integer 0
+[1,2] %= [0]: integer 0
+[1,2] % [1,2]: integer 0
+[1,2] %= [1,2]: integer 0
+[5] ** [5]: integer 0
+[5] **= [5]: integer 0
+[5] ** []: integer 0
+[5] **= []: integer 0
+[5] ** [0]: integer 0
+[5] **= [0]: integer 0
+[5] ** [1,2]: integer 0
+[5] **= [1,2]: integer 0
+[] ** [5]: integer 0
+[] **= [5]: integer 0
+[] ** []: integer 0
+[] **= []: integer 0
+[] ** [0]: integer 0
+[] **= [0]: integer 0
+[] ** [1,2]: integer 0
+[] **= [1,2]: integer 0
+[0] ** [5]: integer 0
+[0] **= [5]: integer 0
+[0] ** []: integer 0
+[0] **= []: integer 0
+[0] ** [0]: integer 0
+[0] **= [0]: integer 0
+[0] ** [1,2]: integer 0
+[0] **= [1,2]: integer 0
+[1,2] ** [5]: integer 0
+[1,2] **= [5]: integer 0
+[1,2] ** []: integer 0
+[1,2] **= []: integer 0
+[1,2] ** [0]: integer 0
+[1,2] **= [0]: integer 0
+[1,2] ** [1,2]: integer 0
+[1,2] **= [1,2]: integer 0
+[5] << [5]: integer 2
+[5] <<= [5]: integer 2
+[5] << []: integer 1
+[5] <<= []: integer 1
+[5] << [0]: integer 2
+[5] <<= [0]: integer 2
+[5] << [1,2]: integer 2
+[5] <<= [1,2]: integer 2
+[] << [5]: integer 0
+[] <<= [5]: integer 0
+[] << []: integer 0
+[] <<= []: integer 0
+[] << [0]: integer 0
+[] <<= [0]: integer 0
+[] << [1,2]: integer 0
+[] <<= [1,2]: integer 0
+[0] << [5]: integer 2
+[0] <<= [5]: integer 2
+[0] << []: integer 1
+[0] <<= []: integer 1
+[0] << [0]: integer 2
+[0] <<= [0]: integer 2
+[0] << [1,2]: integer 2
+[0] <<= [1,2]: integer 2
+[1,2] << [5]: integer 2
+[1,2] <<= [5]: integer 2
+[1,2] << []: integer 1
+[1,2] <<= []: integer 1
+[1,2] << [0]: integer 2
+[1,2] <<= [0]: integer 2
+[1,2] << [1,2]: integer 2
+[1,2] <<= [1,2]: integer 2
+[5] >> [5]: integer 0
+[5] >>= [5]: integer 0
+[5] >> []: integer 1
+[5] >>= []: integer 1
+[5] >> [0]: integer 0
+[5] >>= [0]: integer 0
+[5] >> [1,2]: integer 0
+[5] >>= [1,2]: integer 0
+[] >> [5]: integer 0
+[] >>= [5]: integer 0
+[] >> []: integer 0
+[] >>= []: integer 0
+[] >> [0]: integer 0
+[] >>= [0]: integer 0
+[] >> [1,2]: integer 0
+[] >>= [1,2]: integer 0
+[0] >> [5]: integer 0
+[0] >>= [5]: integer 0
+[0] >> []: integer 1
+[0] >>= []: integer 1
+[0] >> [0]: integer 0
+[0] >>= [0]: integer 0
+[0] >> [1,2]: integer 0
+[0] >>= [1,2]: integer 0
+[1,2] >> [5]: integer 0
+[1,2] >>= [5]: integer 0
+[1,2] >> []: integer 1
+[1,2] >>= []: integer 1
+[1,2] >> [0]: integer 0
+[1,2] >>= [0]: integer 0
+[1,2] >> [1,2]: integer 0
+[1,2] >>= [1,2]: integer 0
+[5] & [5]: integer 1
+[5] &= [5]: integer 1
+[5] & []: integer 0
+[5] &= []: integer 0
+[5] & [0]: integer 1
+[5] &= [0]: integer 1
+[5] & [1,2]: integer 1
+[5] &= [1,2]: integer 1
+[] & [5]: integer 0
+[] &= [5]: integer 0
+[] & []: integer 0
+[] &= []: integer 0
+[] & [0]: integer 0
+[] &= [0]: integer 0
+[] & [1,2]: integer 0
+[] &= [1,2]: integer 0
+[0] & [5]: integer 1
+[0] &= [5]: integer 1
+[0] & []: integer 0
+[0] &= []: integer 0
+[0] & [0]: integer 1
+[0] &= [0]: integer 1
+[0] & [1,2]: integer 1
+[0] &= [1,2]: integer 1
+[1,2] & [5]: integer 1
+[1,2] &= [5]: integer 1
+[1,2] & []: integer 0
+[1,2] &= []: integer 0
+[1,2] & [0]: integer 1
+[1,2] &= [0]: integer 1
+[1,2] & [1,2]: integer 1
+[1,2] &= [1,2]: integer 1
+[5] | [5]: integer 1
+[5] |= [5]: integer 1
+[5] | []: integer 1
+[5] |= []: integer 1
+[5] | [0]: integer 1
+[5] |= [0]: integer 1
+[5] | [1,2]: integer 1
+[5] |= [1,2]: integer 1
+[] | [5]: integer 1
+[] |= [5]: integer 1
+[] | []: integer 0
+[] |= []: integer 0
+[] | [0]: integer 1
+[] |= [0]: integer 1
+[] | [1,2]: integer 1
+[] |= [1,2]: integer 1
+[0] | [5]: integer 1
+[0] |= [5]: integer 1
+[0] | []: integer 1
+[0] |= []: integer 1
+[0] | [0]: integer 1
+[0] |= [0]: integer 1
+[0] | [1,2]: integer 1
+[0] |= [1,2]: integer 1
+[1,2] | [5]: integer 1
+[1,2] |= [5]: integer 1
+[1,2] | []: integer 1
+[1,2] |= []: integer 1
+[1,2] | [0]: integer 1
+[1,2] |= [0]: integer 1
+[1,2] | [1,2]: integer 1
+[1,2] |= [1,2]: integer 1
+[5] ^ [5]: integer 0
+[5] ^= [5]: integer 0
+[5] ^ []: integer 1
+[5] ^= []: integer 1
+[5] ^ [0]: integer 0
+[5] ^= [0]: integer 0
+[5] ^ [1,2]: integer 0
+[5] ^= [1,2]: integer 0
+[] ^ [5]: integer 1
+[] ^= [5]: integer 1
+[] ^ []: integer 0
+[] ^= []: integer 0
+[] ^ [0]: integer 1
+[] ^= [0]: integer 1
+[] ^ [1,2]: integer 1
+[] ^= [1,2]: integer 1
+[0] ^ [5]: integer 0
+[0] ^= [5]: integer 0
+[0] ^ []: integer 1
+[0] ^= []: integer 1
+[0] ^ [0]: integer 0
+[0] ^= [0]: integer 0
+[0] ^ [1,2]: integer 0
+[0] ^= [1,2]: integer 0
+[1,2] ^ [5]: integer 0
+[1,2] ^= [5]: integer 0
+[1,2] ^ []: integer 1
+[1,2] ^= []: integer 1
+[1,2] ^ [0]: integer 0
+[1,2] ^= [0]: integer 0
+[1,2] ^ [1,2]: integer 0
+[1,2] ^= [1,2]: integer 0
+== unary
+-[5]: Error: Unsupported operand types
+-[]: Error: Unsupported operand types
+-[0]: Error: Unsupported operand types
+-[1,2]: Error: Unsupported operand types
++[5]: Error: Unsupported operand types
++[]: Error: Unsupported operand types
++[0]: Error: Unsupported operand types
++[1,2]: Error: Unsupported operand types
+~[5]: Error: Unsupported operand types
+~[]: Error: Unsupported operand types
+~[0]: Error: Unsupported operand types
+~[1,2]: Error: Unsupported operand types
+== + - * / %, non-array operands
+int 3 + int 3: integer 6
+int 3 + float 2.5: double 5.5
+int 3 + string "3": integer 6
+int 3 + null: integer 3
+int 3 + true: integer 4
+int 3 + false: integer 3
+int 3 + 2: integer 5
+2 + int 3: integer 5
+float 2.5 + int 3: double 5.5
+float 2.5 + float 2.5: double 5.0
+float 2.5 + string "3": double 5.5
+float 2.5 + null: double 2.5
+float 2.5 + true: double 3.5
+float 2.5 + false: double 2.5
+float 2.5 + 2: double 4.5
+2 + float 2.5: double 4.5
+string "3" + int 3: integer 6
+string "3" + float 2.5: double 5.5
+string "3" + string "3": integer 6
+string "3" + null: integer 3
+string "3" + true: integer 4
+string "3" + false: integer 3
+string "3" + 2: integer 5
+2 + string "3": integer 5
+null + int 3: integer 3
+null + float 2.5: double 2.5
+null + string "3": integer 3
+null + null: integer 0
+null + true: integer 1
+null + false: integer 0
+null + 2: integer 2
+2 + null: integer 2
+true + int 3: integer 4
+true + float 2.5: double 3.5
+true + string "3": integer 4
+true + null: integer 1
+true + true: integer 2
+true + false: integer 1
+true + 2: integer 3
+2 + true: integer 3
+false + int 3: integer 3
+false + float 2.5: double 2.5
+false + string "3": integer 3
+false + null: integer 0
+false + true: integer 1
+false + false: integer 0
+false + 2: integer 2
+2 + false: integer 2
+int 3 - int 3: integer 0
+int 3 - float 2.5: double 0.5
+int 3 - string "3": integer 0
+int 3 - null: integer 3
+int 3 - true: integer 2
+int 3 - false: integer 3
+int 3 - 2: integer 1
+2 - int 3: integer -1
+float 2.5 - int 3: double -0.5
+float 2.5 - float 2.5: double 0.0
+float 2.5 - string "3": double -0.5
+float 2.5 - null: double 2.5
+float 2.5 - true: double 1.5
+float 2.5 - false: double 2.5
+float 2.5 - 2: double 0.5
+2 - float 2.5: double -0.5
+string "3" - int 3: integer 0
+string "3" - float 2.5: double 0.5
+string "3" - string "3": integer 0
+string "3" - null: integer 3
+string "3" - true: integer 2
+string "3" - false: integer 3
+string "3" - 2: integer 1
+2 - string "3": integer -1
+null - int 3: integer -3
+null - float 2.5: double -2.5
+null - string "3": integer -3
+null - null: integer 0
+null - true: integer -1
+null - false: integer 0
+null - 2: integer -2
+2 - null: integer 2
+true - int 3: integer -2
+true - float 2.5: double -1.5
+true - string "3": integer -2
+true - null: integer 1
+true - true: integer 0
+true - false: integer 1
+true - 2: integer -1
+2 - true: integer 1
+false - int 3: integer -3
+false - float 2.5: double -2.5
+false - string "3": integer -3
+false - null: integer 0
+false - true: integer -1
+false - false: integer 0
+false - 2: integer -2
+2 - false: integer 2
+int 3 * int 3: integer 9
+int 3 * float 2.5: double 7.5
+int 3 * string "3": integer 9
+int 3 * null: integer 0
+int 3 * true: integer 3
+int 3 * false: integer 0
+int 3 * 2: integer 6
+2 * int 3: integer 6
+float 2.5 * int 3: double 7.5
+float 2.5 * float 2.5: double 6.25
+float 2.5 * string "3": double 7.5
+float 2.5 * null: double 0.0
+float 2.5 * true: double 2.5
+float 2.5 * false: double 0.0
+float 2.5 * 2: double 5.0
+2 * float 2.5: double 5.0
+string "3" * int 3: integer 9
+string "3" * float 2.5: double 7.5
+string "3" * string "3": integer 9
+string "3" * null: integer 0
+string "3" * true: integer 3
+string "3" * false: integer 0
+string "3" * 2: integer 6
+2 * string "3": integer 6
+null * int 3: integer 0
+null * float 2.5: double 0.0
+null * string "3": integer 0
+null * null: integer 0
+null * true: integer 0
+null * false: integer 0
+null * 2: integer 0
+2 * null: integer 0
+true * int 3: integer 3
+true * float 2.5: double 2.5
+true * string "3": integer 3
+true * null: integer 0
+true * true: integer 1
+true * false: integer 0
+true * 2: integer 2
+2 * true: integer 2
+false * int 3: integer 0
+false * float 2.5: double 0.0
+false * string "3": integer 0
+false * null: integer 0
+false * true: integer 0
+false * false: integer 0
+false * 2: integer 0
+2 * false: integer 0
+int 3 / int 3: integer 1
+int 3 / float 2.5: double 1.2
+int 3 / string "3": integer 1
+int 3 / true: integer 3
+int 3 / 2: double 1.5
+2 / int 3: double 0.6666666666666666
+float 2.5 / int 3: double 0.8333333333333334
+float 2.5 / float 2.5: double 1.0
+float 2.5 / string "3": double 0.8333333333333334
+float 2.5 / true: double 2.5
+float 2.5 / 2: double 1.25
+2 / float 2.5: double 0.8
+string "3" / int 3: integer 1
+string "3" / float 2.5: double 1.2
+string "3" / string "3": integer 1
+string "3" / true: integer 3
+string "3" / 2: double 1.5
+2 / string "3": double 0.6666666666666666
+null / int 3: integer 0
+null / float 2.5: double 0.0
+null / string "3": integer 0
+null / true: integer 0
+null / 2: integer 0
+true / int 3: double 0.3333333333333333
+true / float 2.5: double 0.4
+true / string "3": double 0.3333333333333333
+true / true: integer 1
+true / 2: double 0.5
+2 / true: integer 2
+false / int 3: integer 0
+false / float 2.5: double 0.0
+false / string "3": integer 0
+false / true: integer 0
+false / 2: integer 0
+int 3 % int 3: integer 0
+int 3 % float 2.5: integer 1
+int 3 % string "3": integer 0
+int 3 % true: integer 0
+int 3 % 2: integer 1
+2 % int 3: integer 2
+float 2.5 % int 3: integer 2
+float 2.5 % float 2.5: integer 0
+float 2.5 % string "3": integer 2
+float 2.5 % true: integer 0
+float 2.5 % 2: integer 0
+2 % float 2.5: integer 0
+string "3" % int 3: integer 0
+string "3" % float 2.5: integer 1
+string "3" % string "3": integer 0
+string "3" % true: integer 0
+string "3" % 2: integer 1
+2 % string "3": integer 2
+null % int 3: integer 0
+null % float 2.5: integer 0
+null % string "3": integer 0
+null % true: integer 0
+null % 2: integer 0
+true % int 3: integer 1
+true % float 2.5: integer 1
+true % string "3": integer 1
+true % true: integer 0
+true % 2: integer 1
+2 % true: integer 0
+false % int 3: integer 0
+false % float 2.5: integer 0
+false % string "3": integer 0
+false % true: integer 0
+false % 2: integer 0
+== unary, non-array operands
+-int 3: integer -3
+-float 2.5: double -2.5
+-string "3": integer -3
+-null: integer 0
+-true: integer -1
+-false: integer 0
++int 3: integer 3
++float 2.5: double 2.5
++string "3": integer 3
++null: integer 0
++true: integer 1
++false: integer 0
+~int 3: integer -4
+~int -1: integer 0
+== & | ^, non-array operands
+int 6 & int 6: integer 6
+int 6 & float 2.5: integer 2
+int 6 & string "3": integer 2
+int 6 & null: integer 0
+int 6 & true: integer 0
+float 2.5 & int 6: integer 2
+float 2.5 & float 2.5: integer 2
+float 2.5 & string "3": integer 2
+float 2.5 & null: integer 0
+float 2.5 & true: integer 0
+string "3" & int 6: integer 2
+string "3" & float 2.5: integer 2
+string "3" & string "3": string '3'
+string "3" & string "ab": string '!'
+string "3" & string "  x": string ' '
+string "3" & null: integer 0
+string "3" & true: integer 1
+string "ab" & string "3": string '!'
+string "ab" & string "ab": string 'ab'
+string "ab" & string "  x": string '  '
+string "  x" & string "3": string ' '
+string "  x" & string "ab": string '  '
+string "  x" & string "  x": string '  x'
+null & int 6: integer 0
+null & float 2.5: integer 0
+null & string "3": integer 0
+null & null: integer 0
+null & true: integer 0
+true & int 6: integer 0
+true & float 2.5: integer 0
+true & string "3": integer 1
+true & null: integer 0
+true & true: integer 1
+int 6 | int 6: integer 6
+int 6 | float 2.5: integer 6
+int 6 | string "3": integer 7
+int 6 | null: integer 6
+int 6 | true: integer 7
+float 2.5 | int 6: integer 6
+float 2.5 | float 2.5: integer 2
+float 2.5 | string "3": integer 3
+float 2.5 | null: integer 2
+float 2.5 | true: integer 3
+string "3" | int 6: integer 7
+string "3" | float 2.5: integer 3
+string "3" | string "3": string '3'
+string "3" | string "ab": string 'sb'
+string "3" | string "  x": string '3 x'
+string "3" | null: integer 3
+string "3" | true: integer 3
+string "ab" | string "3": string 'sb'
+string "ab" | string "ab": string 'ab'
+string "ab" | string "  x": string 'abx'
+string "  x" | string "3": string '3 x'
+string "  x" | string "ab": string 'abx'
+string "  x" | string "  x": string '  x'
+null | int 6: integer 6
+null | float 2.5: integer 2
+null | string "3": integer 3
+null | null: integer 0
+null | true: integer 1
+true | int 6: integer 7
+true | float 2.5: integer 3
+true | string "3": integer 3
+true | null: integer 1
+true | true: integer 1
+int 6 ^ int 6: integer 0
+int 6 ^ float 2.5: integer 4
+int 6 ^ string "3": integer 5
+int 6 ^ null: integer 6
+int 6 ^ true: integer 7
+float 2.5 ^ int 6: integer 4
+float 2.5 ^ float 2.5: integer 0
+float 2.5 ^ string "3": integer 1
+float 2.5 ^ null: integer 2
+float 2.5 ^ true: integer 3
+string "3" ^ int 6: integer 5
+string "3" ^ float 2.5: integer 1
+string "3" ^ string "ab": string 'R'
+string "3" ^ string "  x": string ''
+string "3" ^ null: integer 3
+string "3" ^ true: integer 2
+string "ab" ^ string "3": string 'R'
+string "ab" ^ string "  x": string 'AB'
+string "  x" ^ string "3": string ''
+string "  x" ^ string "ab": string 'AB'
+null ^ int 6: integer 6
+null ^ float 2.5: integer 2
+null ^ string "3": integer 3
+null ^ null: integer 0
+null ^ true: integer 1
+true ^ int 6: integer 7
+true ^ float 2.5: integer 3
+true ^ string "3": integer 2
+true ^ null: integer 1
+true ^ true: integer 0
+== compound assignment on places
+reference -= 2: Error: Unsupported operand types
+property -= 2: Error: Unsupported operand types
+element -= 2: Error: Unsupported operand types
+static -= 2: Error: Unsupported operand types
+int -= array element: Error: Unsupported operand types
+reference += 2: Error: Unsupported operand types
+property += 2: Error: Unsupported operand types
+element += 2: Error: Unsupported operand types
+static += 2: Error: Unsupported operand types
+int += array element: Error: Unsupported operand types
+reference %= 2: integer 1
+property %= 2: integer 1
+element %= 2: integer 1
+static %= 2: integer 1
+int %= array element: integer 0
+reference **= 2: integer 0
+property **= 2: integer 0
+element **= 2: integer 0
+static **= 2: integer 0
+int **= array element: integer 1
+reference <<= 2: integer 4
+property <<= 2: integer 4
+element <<= 2: integer 4
+static <<= 2: integer 4
+int <<= array element: integer 14
+reference &= 2: integer 0
+property &= 2: integer 0
+element &= 2: integer 0
+static &= 2: integer 0
+int &= array element: integer 1
+== typed int operand
+int_add(3, [5]): Error: Unsupported operand types
+call_user_func int_add(3, [5]): Error: Unsupported operand types
+int_add(3, []): Error: Unsupported operand types
+call_user_func int_add(3, []): Error: Unsupported operand types
+int_add(3, [0]): Error: Unsupported operand types
+call_user_func int_add(3, [0]): Error: Unsupported operand types
+int_add(3, [1,2]): Error: Unsupported operand types
+call_user_func int_add(3, [1,2]): Error: Unsupported operand types
+int_div(3, [5]): Error: Unsupported operand types
+call_user_func int_div(3, [5]): Error: Unsupported operand types
+int_div(3, []): Error: Unsupported operand types
+call_user_func int_div(3, []): Error: Unsupported operand types
+int_div(3, [0]): Error: Unsupported operand types
+call_user_func int_div(3, [0]): Error: Unsupported operand types
+int_div(3, [1,2]): Error: Unsupported operand types
+call_user_func int_div(3, [1,2]): Error: Unsupported operand types
+int_mod(3, [5]): integer 0
+call_user_func int_mod(3, [5]): integer 0
+int_mod(3, [0]): integer 0
+call_user_func int_mod(3, [0]): integer 0
+int_mod(3, [1,2]): integer 0
+call_user_func int_mod(3, [1,2]): integer 0
+int_pow(3, [5]): integer 0
+call_user_func int_pow(3, [5]): integer 0
+int_pow(3, []): integer 0
+call_user_func int_pow(3, []): integer 0
+int_pow(3, [0]): integer 0
+call_user_func int_pow(3, [0]): integer 0
+int_pow(3, [1,2]): integer 0
+call_user_func int_pow(3, [1,2]): integer 0
+int_shl(3, [5]): integer 6
+call_user_func int_shl(3, [5]): integer 6
+int_shl(3, []): integer 3
+call_user_func int_shl(3, []): integer 3
+int_shl(3, [0]): integer 6
+call_user_func int_shl(3, [0]): integer 6
+int_shl(3, [1,2]): integer 6
+call_user_func int_shl(3, [1,2]): integer 6
+int_xor(3, [5]): integer 2
+call_user_func int_xor(3, [5]): integer 2
+int_xor(3, []): integer 3
+call_user_func int_xor(3, []): integer 3
+int_xor(3, [0]): integer 2
+call_user_func int_xor(3, [0]): integer 2
+int_xor(3, [1,2]): integer 2
+call_user_func int_xor(3, [1,2]): integer 2
+== side-effect order
+f([5]) + f(1): f([5]) f(1) Error: Unsupported operand types
+f(1) / f([]): f(1) f([]) Error: Unsupported operand types
+f([5]) * f([2]): f([5]) f([2]) Error: Unsupported operand types
+f([1,2]) ** f(3): f([1,2]) f(3) integer 0
+f(2.5) ** f([5]): f(2.5) f([5]) integer 1
+f([]) | f(4): f([]) f(4) integer 4
+f(9) % f([1,2]): f(9) f([1,2]) integer 0
+-f([5]): f([5]) Error: Unsupported operand types
+f([1]) + f([2, 3]): f([1]) f([2,3]) array array (   0 => 1,   1 => 3, )
