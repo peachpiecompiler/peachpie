@@ -1601,11 +1601,12 @@ namespace Pchp.Core.Dynamic
             var ps = new ParameterExpression[] { Expression.Parameter(typeof(Context), "ctx"), Expression.Parameter(typeof(ReadOnlySpan<PhpValue>), "argv") };
 
             // invoke targets
-            var invocation = OverloadBinder.BindOverloadCall(typeof(PhpValue), null, targets, ps[0], ps[1], true, callsite: callsite);
+            var name = targets[0].Name + "#" + targets.Length;
+            var invocation = OverloadBinder.BindOverloadCall(typeof(PhpValue), null, targets, ps[0], ps[1], true, callsite: callsite, lazyPhp7: LazyPhp7Delegate<PhpCallable>.Binder(name, ps));
             Debug.Assert(invocation.Type == typeof(PhpValue));
 
             // compile & create delegate
-            var lambda = Expression.Lambda<PhpCallable>(invocation, targets[0].Name + "#" + targets.Length, true, ps);
+            var lambda = Expression.Lambda<PhpCallable>(invocation, name, true, ps);
             return lambda.Compile();
         }
 
@@ -1652,11 +1653,12 @@ namespace Pchp.Core.Dynamic
                 Expression.Parameter(typeof(ReadOnlySpan<PhpValue>), "argv") };
 
             // invoke targets
-            var invocation = OverloadBinder.BindOverloadCall(typeof(PhpValue), ps[1], methods, ps[0], ps[2], true, lateStaticType, callsite);
+            var name = methods[0].Name + "#" + methods.Length;
+            var invocation = OverloadBinder.BindOverloadCall(typeof(PhpValue), ps[1], methods, ps[0], ps[2], true, lateStaticType, callsite, LazyPhp7Delegate<PhpInvokable>.Binder(name, ps));
             Debug.Assert(invocation.Type == typeof(PhpValue));
 
             // compile & create delegate
-            var lambda = Expression.Lambda<PhpInvokable>(invocation, methods[0].Name + "#" + methods.Length, true, ps);
+            var lambda = Expression.Lambda<PhpInvokable>(invocation, name, true, ps);
             return lambda.Compile();
         }
 
@@ -1670,11 +1672,12 @@ namespace Pchp.Core.Dynamic
             if (ctors.Length != 0)
             {
                 // invoke targets
-                var invocation = OverloadBinder.BindOverloadCall(type, null, ctors, ps[0], ps[1], isStaticCallSyntax: false, callsite: callsite);
+                var name = ctors[0].Name + "#" + ctors.Length;
+                var invocation = OverloadBinder.BindOverloadCall(type, null, ctors, ps[0], ps[1], isStaticCallSyntax: false, callsite: callsite, lazyPhp7: LazyPhp7Delegate<TObjectCreator>.Binder(name, ps));
                 Debug.Assert(invocation.Type == type);
 
                 // compile & create delegate
-                var lambda = Expression.Lambda<TObjectCreator>(invocation, ctors[0].Name + "#" + ctors.Length, true, ps);
+                var lambda = Expression.Lambda<TObjectCreator>(invocation, name, true, ps);
                 return lambda.Compile();
             }
             else
@@ -1683,5 +1686,37 @@ namespace Pchp.Core.Dynamic
                 throw new ArgumentException("No constructor accessible for " + type.FullName);
             }
         }
+    }
+    /// <summary>
+    /// The PHP 7 arm of a library routine or constructor bound with no known call site (<c>callsite == 0</c>, see <see cref="OverloadBinder"/>),
+    /// compiled into its own delegate on the first call from a PHP 7 <see cref="Context"/>, so the 8.x delegate does not carry its body.
+    /// </summary>
+    sealed class LazyPhp7Delegate<TDelegate> where TDelegate : Delegate
+    {
+        readonly Expression<TDelegate> _lambda;
+        TDelegate _compiled;
+
+        LazyPhp7Delegate(Expression<TDelegate> lambda) { _lambda = lambda; }
+
+        /// <summary>Whether the PHP 7 delegate has been compiled (tests).</summary>
+        internal bool IsCompiled => _compiled != null;
+
+        /// <summary>
+        /// The PHP 7 delegate, compiled on first use.
+        /// Benign race: two threads may both compile it and one of the results is kept; both delegates are compiled from the same tree and are equivalent.
+        /// </summary>
+        public TDelegate Get() => _compiled ?? (_compiled = _lambda.Compile());
+
+        static readonly MethodInfo s_get = typeof(LazyPhp7Delegate<TDelegate>).GetMethod(nameof(Get));
+
+        /// <summary>
+        /// For <see cref="OverloadBinder.BindOverloadCall(Type, Expression, MethodBase[], Expression, Expression, bool, object, int, Func{Expression, Expression})"/>:
+        /// the PHP 7 call over the lambda parameters <paramref name="ps"/> becomes <c>holder.Get()(ps)</c>; the tree is kept and compiled on first use, not built again.
+        /// </summary>
+        public static Func<Expression, Expression> Binder(string name, ParameterExpression[] ps) => php7 =>
+        {
+            var holder = new LazyPhp7Delegate<TDelegate>(Expression.Lambda<TDelegate>(php7, name + "#php7", true, ps));
+            return Expression.Invoke(Expression.Call(Expression.Constant(holder), s_get), ps);
+        };
     }
 }

@@ -99,6 +99,10 @@ namespace Pchp.Core.Dynamic
 
                 if (bound.HasArgumentUnpacking)
                 {
+                    // compiled call sites always pass the packed mode (ConversionCallSite.Pack(mode, ..) != 0),
+                    // so the PHP 7 condition of the span binder (callsite == 0) is never inlined here
+                    Debug.Assert(_callsite != 0);
+
                     var args_var = Expression.Variable(typeof(ReadOnlySpan<PhpValue>), "args_array");
 
                     /*

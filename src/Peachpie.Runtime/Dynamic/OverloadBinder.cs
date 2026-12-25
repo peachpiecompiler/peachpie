@@ -932,7 +932,10 @@ namespace Pchp.Core.Dynamic
             return CombineCosts(expr_costs);
         }
 
-        public static Expression BindOverloadCall(Type treturn, Expression target, MethodBase[] methods, Expression ctx, Expression argsarray, bool isStaticCallSyntax, object lateStaticType = null, int callsite = 0)
+        /// <param name="lazyPhp7">With <paramref name="callsite"/> <c>0</c>: given the PHP 7 call, returns the expression used for it in the
+        /// <c>Conversions.IsPhp7(ctx) ? CALL_7 : CALL</c> condition (a call of a delegate compiled on first use), so the 8.x body stays without it.
+        /// When <c>null</c>, the PHP 7 call is inlined into the condition.</param>
+        public static Expression BindOverloadCall(Type treturn, Expression target, MethodBase[] methods, Expression ctx, Expression argsarray, bool isStaticCallSyntax, object lateStaticType = null, int callsite = 0, Func<Expression, Expression> lazyPhp7 = null)
         {
             Expression Bind(int site)
             {
@@ -956,6 +959,12 @@ namespace Pchp.Core.Dynamic
                 var php7 = Bind(ConversionCallSite.Pack(ConversionMode.Coerce, s_php7));
                 if (ConvertExpression.HasPhp7Conversion(php7) || methods.Any(HasPhp7ConstructorArgument))
                 {
+                    if (lazyPhp7 != null)
+                    {
+                        php7 = lazyPhp7(php7);
+                        if (php7.Type != call.Type) php7 = Expression.Convert(php7, call.Type);
+                    }
+
                     // Template: Conversions.IsPhp7(ctx) ? CALL_7 : CALL
                     call = Expression.Condition(Expression.Call(s_isPhp7, ctx), php7, call, call.Type);
                 }
