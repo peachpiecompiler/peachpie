@@ -2449,12 +2449,8 @@ namespace Pchp.CodeAnalysis.Semantics
                     {
                         // Operators.UnaryMinus( PhpValue ), TypeError for an array
                         cg.EmitConvert(t, 0, cg.CoreTypes.PhpValue);
-                        if (CodeGenerator.IsPhp7(cg.DeclaringCompilation))
-                        {
-                            // PHP 7.x: Error for an array
-                            cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryOperandPhp7_PhpValue);
-                        }
-                        return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryMinus_PhpValue)
+                        // PHP 7.x: Error for an array
+                        return cg.EmitCall(ILOpCode.Call, CodeGenerator.IsPhp7(cg.DeclaringCompilation) ? cg.CoreMethods.Operators.UnaryMinusPhp7_PhpValue : cg.CoreMethods.Operators.UnaryMinus_PhpValue)
                             .Expect(cg.CoreTypes.PhpNumber);
                     }
 
@@ -2493,12 +2489,8 @@ namespace Pchp.CodeAnalysis.Semantics
                     {
                         // Operators.UnaryPlus( PhpValue ), TypeError for an array
                         cg.EmitConvert(t, 0, cg.CoreTypes.PhpValue);
-                        if (CodeGenerator.IsPhp7(cg.DeclaringCompilation))
-                        {
-                            // PHP 7.x: Error for an array
-                            cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryOperandPhp7_PhpValue);
-                        }
-                        return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryPlus_PhpValue)
+                        // PHP 7.x: Error for an array
+                        return cg.EmitCall(ILOpCode.Call, CodeGenerator.IsPhp7(cg.DeclaringCompilation) ? cg.CoreMethods.Operators.UnaryPlusPhp7_PhpValue : cg.CoreMethods.Operators.UnaryPlus_PhpValue)
                             .Expect(cg.CoreTypes.PhpNumber);
                     }
 
@@ -2533,12 +2525,8 @@ namespace Pchp.CodeAnalysis.Semantics
                 default:
                     // ~ PhpValue (TypeError for an array)
                     cg.EmitConvert(t, Operand.TypeRefMask, cg.CoreTypes.PhpValue);
-                    if (CodeGenerator.IsPhp7(cg.DeclaringCompilation) && cg.CanBeArray(t, Operand.TypeRefMask))
-                    {
-                        // PHP 7.x: Error for an array
-                        cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryOperandPhp7_PhpValue);
-                    }
-                    return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.BitwiseNot_PhpValue);
+                    // PHP 7.x: Error for an array
+                    return cg.EmitCall(ILOpCode.Call, CodeGenerator.IsPhp7(cg.DeclaringCompilation) && cg.CanBeArray(t, Operand.TypeRefMask) ? cg.CoreMethods.Operators.BitNotPhp7_PhpValue : cg.CoreMethods.Operators.BitwiseNot_PhpValue);
             }
         }
 

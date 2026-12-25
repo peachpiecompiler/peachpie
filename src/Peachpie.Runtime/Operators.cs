@@ -488,29 +488,56 @@ namespace Pchp.Core
         static PhpNumber PowPhp7Slow(PhpValue x, PhpValue y) =>
             IsArrayOperand(x) ? PhpNumber.Create(0L) : IsArrayOperand(y) ? PhpNumber.Create(1L) : PhpNumber.Pow(x, y);
 
-        /// <summary>Implements <c>&amp;</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise.</summary>
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        public static PhpValue BitAndPhp7(PhpValue x, PhpValue y) => IsPlainOperandPhp7(x) && IsPlainOperandPhp7(y) ? BitAnd(in x, in y) : BitAndPhp7Slow(x, y);
+        // & | ^ ~ and unary - + below: the body of the 8.x operator (BitAnd, BitOr, BitXor, BitNot, UnaryMinus, UnaryPlus) with only its array branch changed,
+        // so the common case costs the same as at 8.x. array_operand_005 runs each of them at both levels (7.4 and 8.4 expected files).
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        static PhpValue BitAndPhp7Slow(PhpValue x, PhpValue y) =>
-            IsArrayOperand(x) || IsArrayOperand(y) ? PhpValue.Create(x.ToLong() & y.ToLong()) : BitAnd(in x, in y);
+        /// <summary>Implements <c>&amp;</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise. <see cref="BitAnd(in PhpValue, in PhpValue)"/> without the array check.</summary>
+        public static PhpValue BitAndPhp7(PhpValue x, PhpValue y)
+        {
+            var bx = x.ToBytesOrNull();
+            if (bx != null)
+            {
+                var by = y.ToBytesOrNull();
+                if (by != null)
+                {
+                    return PhpValue.Create(BitAnd(bx, by));
+                }
+            }
 
-        /// <summary>Implements <c>|</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise.</summary>
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        public static PhpValue BitOrPhp7(PhpValue x, PhpValue y) => IsPlainOperandPhp7(x) && IsPlainOperandPhp7(y) ? BitOr(in x, in y) : BitOrPhp7Slow(x, y);
+            return PhpValue.Create(x.ToLong() & y.ToLong());
+        }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        static PhpValue BitOrPhp7Slow(PhpValue x, PhpValue y) =>
-            IsArrayOperand(x) || IsArrayOperand(y) ? PhpValue.Create(x.ToLong() | y.ToLong()) : BitOr(in x, in y);
+        /// <summary>Implements <c>|</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise. <see cref="BitOr(in PhpValue, in PhpValue)"/> without the array check.</summary>
+        public static PhpValue BitOrPhp7(PhpValue x, PhpValue y)
+        {
+            var bx = x.ToBytesOrNull();
+            if (bx != null)
+            {
+                var by = y.ToBytesOrNull();
+                if (by != null)
+                {
+                    return PhpValue.Create(BitOr(bx, by));
+                }
+            }
 
-        /// <summary>Implements <c>^</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise.</summary>
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        public static PhpValue BitXorPhp7(PhpValue x, PhpValue y) => IsPlainOperandPhp7(x) && IsPlainOperandPhp7(y) ? BitXor(in x, in y) : BitXorPhp7Slow(x, y);
+            return PhpValue.Create(x.ToLong() | y.ToLong());
+        }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        static PhpValue BitXorPhp7Slow(PhpValue x, PhpValue y) =>
-            IsArrayOperand(x) || IsArrayOperand(y) ? PhpValue.Create(x.ToLong() ^ y.ToLong()) : BitXor(in x, in y);
+        /// <summary>Implements <c>^</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise. <see cref="BitXor(in PhpValue, in PhpValue)"/> without the array check.</summary>
+        public static PhpValue BitXorPhp7(PhpValue x, PhpValue y)
+        {
+            var bx = x.ToBytesOrNull();
+            if (bx != null)
+            {
+                var by = y.ToBytesOrNull();
+                if (by != null)
+                {
+                    return PhpValue.Create(BitXor(bx, by));
+                }
+            }
+
+            return PhpValue.Create(x.ToLong() ^ y.ToLong());
+        }
 
         /// <summary>
         /// Operand of <c>&lt;&lt;</c> <c>&gt;&gt;</c> <c>&amp;</c> <c>|</c> <c>^</c> at PHP 7.x converted to <see cref="long"/>, as <see cref="PhpValue.ToLong"/> does
@@ -519,12 +546,20 @@ namespace Pchp.Core
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public static long ToLongPhp7(PhpValue x) => x.TypeCode == PhpTypeCode.Long ? x.Long : x.ToLong();
 
-        /// <summary>The operand of unary <c>-</c>, <c>+</c> or <c>~</c> at PHP 7.x: throws <c>Error</c> for an array, otherwise returns it.</summary>
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        public static PhpValue UnaryOperandPhp7(PhpValue x) => IsPlainOperandPhp7(x) ? x : UnaryOperandPhp7Slow(x);
+        /// <summary>Implements unary <c>-</c> at PHP 7.x; an array throws <c>Error</c>. <see cref="UnaryMinus(PhpValue)"/> with the PHP 7 error.</summary>
+        public static PhpNumber UnaryMinusPhp7(PhpValue x) => (x.ToNumber(out var number) & Convert.NumberInfo.IsPhpArray) == 0 ? -number : throw UnsupportedOperandTypesPhp7();
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        static PhpValue UnaryOperandPhp7Slow(PhpValue x) => IsArrayOperand(x) ? throw UnsupportedOperandTypesPhp7() : x;
+        /// <summary>Implements unary <c>+</c> at PHP 7.x; an array throws <c>Error</c>. <see cref="UnaryPlus(PhpValue)"/> with the PHP 7 error.</summary>
+        public static PhpNumber UnaryPlusPhp7(PhpValue x) => (x.ToNumber(out var number) & Convert.NumberInfo.IsPhpArray) == 0 ? number : throw UnsupportedOperandTypesPhp7();
+
+        /// <summary>Implements <c>~</c> at PHP 7.x; an array throws <c>Error</c>. <see cref="BitNot(in PhpValue)"/> with the PHP 7 error; the other cases are the 8.x ones.</summary>
+        public static PhpValue BitNotPhp7(PhpValue x) => x.TypeCode switch
+        {
+            PhpTypeCode.Long => PhpValue.Create(~x.Long),
+            PhpTypeCode.Alias => BitNotPhp7(x.Alias.Value),
+            PhpTypeCode.PhpArray => throw UnsupportedOperandTypesPhp7(),
+            _ => BitNot(in x),
+        };
 
         /// <summary>Implements <c>++</c> at PHP 7.x; an array stays unchanged.</summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]

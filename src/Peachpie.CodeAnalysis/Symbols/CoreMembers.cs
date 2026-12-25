@@ -488,7 +488,9 @@ namespace Pchp.CodeAnalysis.Symbols
                 BitAndPhp7_PhpValue_PhpValue = ct.Operators.Method("BitAndPhp7", ct.PhpValue, ct.PhpValue);
                 BitOrPhp7_PhpValue_PhpValue = ct.Operators.Method("BitOrPhp7", ct.PhpValue, ct.PhpValue);
                 BitXorPhp7_PhpValue_PhpValue = ct.Operators.Method("BitXorPhp7", ct.PhpValue, ct.PhpValue);
-                UnaryOperandPhp7_PhpValue = ct.Operators.Method("UnaryOperandPhp7", ct.PhpValue);
+                UnaryMinusPhp7_PhpValue = ct.Operators.Method("UnaryMinusPhp7", ct.PhpValue);
+                UnaryPlusPhp7_PhpValue = ct.Operators.Method("UnaryPlusPhp7", ct.PhpValue);
+                BitNotPhp7_PhpValue = ct.Operators.Method("BitNotPhp7", ct.PhpValue);
                 IncrementPhp7_PhpValue = ct.Operators.Method("IncrementPhp7", ct.PhpValue);
                 DecrementPhp7_PhpValue = ct.Operators.Method("DecrementPhp7", ct.PhpValue);
                 AddPhp7_PhpValue_long = ct.Operators.Method("AddPhp7", ct.PhpValue, ct.Long);
@@ -574,7 +576,7 @@ namespace Pchp.CodeAnalysis.Symbols
                 ShiftLeftAsLong_PhpValue_long, ShiftLeftAsLong_long_PhpValue, ShiftRightAsLong_PhpValue_long, ShiftRightAsLong_long_PhpValue, BitAndAsLong_PhpValue_long, BitAndAsLong_long_PhpValue, BitOrAsLong_PhpValue_long, BitOrAsLong_long_PhpValue, BitXorAsLong_PhpValue_long, BitXorAsLong_long_PhpValue,
                 UnaryMinus_PhpValue, UnaryPlus_PhpValue,
                 AddPhp7_PhpValue_PhpValue, SubPhp7_PhpValue_PhpValue, MulPhp7_PhpValue_PhpValue, DivPhp7_PhpValue_PhpValue, ModPhp7_PhpValue_PhpValue, PowPhp7_PhpValue_PhpValue,
-                BitAndPhp7_PhpValue_PhpValue, BitOrPhp7_PhpValue_PhpValue, BitXorPhp7_PhpValue_PhpValue, UnaryOperandPhp7_PhpValue, IncrementPhp7_PhpValue, DecrementPhp7_PhpValue,
+                BitAndPhp7_PhpValue_PhpValue, BitOrPhp7_PhpValue_PhpValue, BitXorPhp7_PhpValue_PhpValue, UnaryMinusPhp7_PhpValue, UnaryPlusPhp7_PhpValue, BitNotPhp7_PhpValue, IncrementPhp7_PhpValue, DecrementPhp7_PhpValue,
                 AddPhp7_PhpValue_long, AddPhp7_long_PhpValue, SubPhp7_PhpValue_long, SubPhp7_long_PhpValue, MulPhp7_PhpValue_long, MulPhp7_long_PhpValue, ModPhp7_PhpValue_long, ModPhp7_long_PhpValue, ToLongPhp7_PhpValue,
                 ToReadOnlySpanChar_String
                 ;

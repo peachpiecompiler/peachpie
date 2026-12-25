@@ -56,6 +56,16 @@ function unary($op, $a) {
   }
 }
 
+// an integer literal on one side: the (PhpValue, long) and (long, PhpValue) forms
+function lit($op, $a, $left) {
+  switch ($op) {
+    case '+': return $left ? $a + 2 : 2 + $a;
+    case '-': return $left ? $a - 2 : 2 - $a;
+    case '*': return $left ? $a * 2 : 2 * $a;
+    case '/': return $left ? $a / 2 : 2 / $a;
+  }
+}
+
 // prints the direct call's result, and each other path whose result differs
 function row($label, $name, array $args, $code) {
   $direct = result(function () use ($name, $args) { return call($name, $args); });
@@ -76,6 +86,7 @@ function call($name, $args) {
     case 'bin': return bin(...$args);
     case 'compound': return compound(...$args);
     case 'unary': return unary(...$args);
+    case 'lit': return lit(...$args);
   }
 }
 
@@ -117,6 +128,45 @@ echo "== unary\n";
 foreach (['-', '+', '~'] as $op) {
   foreach ($arrays as $an => $a) {
     row("$op$an", 'unary', [$op, $a], "return $op\$a;");
+  }
+}
+
+// At 7.x, + - * / unary - + ~ and & | ^ run copies of the 8.x operator bodies (only the array branch differs),
+// so their non-array operands are compared at both levels here (an operand converting to 0 is not a divisor).
+echo "== + - * /, non-array operands\n";
+foreach (['+', '-', '*', '/'] as $op) {
+  foreach ($others as $an => $a) {
+    foreach ($others as $bn => $b) {
+      if ($op === '/' && !$b) continue;
+      row("$an $op $bn", 'bin', [$op, $a, $b], "return \$a $op \$b;");
+    }
+    row("$an $op 2", 'lit', [$op, $a, true], "return \$a $op 2;");
+    if ($op !== '/' || $a) row("2 $op $an", 'lit', [$op, $a, false], "return 2 $op \$a;");
+  }
+}
+
+// Not here: ~ on null, bool and string (PeachPie gives NULL or fails where PHP throws, or inverts the bytes),
+// ~ on a float through eval() (the compiled eval code reads the float as an integer; a Debug build stops on an assertion).
+echo "== unary, non-array operands\n";
+foreach (['-', '+'] as $op) {
+  foreach ($others as $on => $o) {
+    row("$op$on", 'unary', [$op, $o], "return $op\$a;");
+  }
+}
+foreach (['int 3' => 3, 'int -1' => -1] as $on => $o) {
+  row("~$on", 'unary', ['~', $o], "return ~\$a;");
+}
+
+echo "== & | ^, non-array operands\n";
+$bitwise = ['int 6' => 6, 'float 2.5' => 2.5, 'string "3"' => "3", 'string "ab"' => "ab", 'string "  x"' => "  x", 'null' => null, 'true' => true];
+foreach (['&', '|', '^'] as $op) {
+  foreach ($bitwise as $an => $a) {
+    foreach ($bitwise as $bn => $b) {
+      $nn = function ($v) { return \is_string($v) && !\is_numeric($v); };
+      if (!(\is_string($a) && \is_string($b)) && ($nn($a) || $nn($b))) continue; // a non-numeric string as a number is #1296
+      if ($op === '^' && \is_string($a) && $a === $b) continue; // NUL bytes: PeachPie's var_export() writes them as a plain character
+      row("$an $op $bn", 'bin', [$op, $a, $b], "return \$a $op \$b;");
+    }
   }
 }
 

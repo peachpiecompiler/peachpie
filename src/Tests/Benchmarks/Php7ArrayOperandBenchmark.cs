@@ -25,13 +25,17 @@ function addassign($a, $b) { $a += 1; return $a; }
 function neg($a, $b) { return -$a; }
 function shl($a, $b) { return $a << 2; }
 function bandv($a, $b) { return $a & $b; }
+function plus($a, $b) { return +$a; }
+function bnot($a, $b) { return ~$a; }
+function borv($a, $b) { return $a | $b; }
+function bxorv($a, $b) { return $a ^ $b; }
 ";
 
         [Params("7.4", "8.4")]
         public string Level { get; set; }
 
         Context _ctx;
-        Func<Context, PhpValue, PhpValue, PhpValue> _add1, _addv, _sub1, _mul2, _div2, _mod3, _pow2, _inc, _addassign, _neg, _shl, _bandv;
+        Func<Context, PhpValue, PhpValue, PhpValue> _add1, _addv, _sub1, _mul2, _div2, _mod3, _pow2, _inc, _addassign, _neg, _shl, _bandv, _plus, _bnot, _borv, _bxorv;
 
         readonly PhpValue _long = 5, _numstr = "5", _double = 5.5, _two = 2;
 
@@ -55,6 +59,7 @@ function bandv($a, $b) { return $a & $b; }
 
             _add1 = Bind("add1"); _addv = Bind("addv"); _sub1 = Bind("sub1"); _mul2 = Bind("mul2"); _div2 = Bind("div2"); _mod3 = Bind("mod3");
             _pow2 = Bind("pow2"); _inc = Bind("inc"); _addassign = Bind("addassign"); _neg = Bind("neg"); _shl = Bind("shl"); _bandv = Bind("bandv");
+            _plus = Bind("plus"); _bnot = Bind("bnot"); _borv = Bind("borv"); _bxorv = Bind("bxorv");
         }
 
         Func<Context, PhpValue, PhpValue, PhpValue> Bind(string name)
@@ -94,5 +99,10 @@ function bandv($a, $b) { return $a & $b; }
         [Benchmark] public PhpValue ShiftLeft_Int() => _shl(_ctx, _long, _two);
         [Benchmark] public PhpValue ShiftLeft_NumericString() => _shl(_ctx, _numstr, _two);
         [Benchmark] public PhpValue BitAndValues_Int() => _bandv(_ctx, _long, _two);
+        [Benchmark] public PhpValue Plus_Int() => _plus(_ctx, _long, _two);
+        [Benchmark] public PhpValue Plus_Float() => _plus(_ctx, _double, _two);
+        [Benchmark] public PhpValue BitNot_Int() => _bnot(_ctx, _long, _two);
+        [Benchmark] public PhpValue BitOrValues_Int() => _borv(_ctx, _long, _two);
+        [Benchmark] public PhpValue BitXorValues_Int() => _bxorv(_ctx, _long, _two);
     }
 }
