@@ -1,0 +1,36 @@
+== float <- string
+  direct: [2] number_format() expects parameter 1 to be float, string given
+NULL
+  $f(): [2] number_format() expects parameter 1 to be float, string given
+NULL
+  call_user_func: [2] number_format() expects parameter 1 to be float, string given
+NULL
+  call_user_func_array: [2] number_format() expects parameter 1 to be float, string given
+NULL
+  array_map: [2] number_format() expects parameter 1 to be float, string given
+NULL
+  Closure::fromCallable: [2] number_format() expects parameter 1 to be float, string given
+NULL
+== bool <- object
+  direct: [2] in_array() expects parameter 3 to be bool, object given
+NULL
+  $f(): [2] in_array() expects parameter 3 to be bool, object given
+NULL
+  call_user_func: [2] in_array() expects parameter 3 to be bool, object given
+NULL
+  call_user_func_array: [2] in_array() expects parameter 3 to be bool, object given
+NULL
+  array_map: [2] in_array() expects parameter 3 to be bool, object given
+NULL
+  Closure::fromCallable: [2] in_array() expects parameter 3 to be bool, object given
+NULL
+== constructor ArrayObject("x")
+  direct: InvalidArgumentException: Passed variable is not an array or object
+  new $c: InvalidArgumentException: Passed variable is not an array or object
+  ReflectionClass::newInstance: InvalidArgumentException: Passed variable is not an array or object
+  ReflectionClass::newInstanceArgs: InvalidArgumentException: Passed variable is not an array or object
+== by reference: similar_text ok
+  direct: array ( 0 => 1, 1 => 50.0,)
+  $f(): array ( 0 => 1, 1 => 50.0,)
+  call_user_func_array: array ( 0 => 1, 1 => 50.0,)
+Done.

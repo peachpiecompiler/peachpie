@@ -21,14 +21,16 @@ function len_string(string $s) { return strlen($s) + 1; }
 function rep_value($v) { return str_repeat('a', $v); }
 function dyn($f, $v) { return $f($v); }
 function cuf($f, $v) { return call_user_func($f, $v); }
+function dyn_opt($f, $v) { return $f($v, 1); }
+function dyn_opt_given($f, $v) { return $f($v, 1, 2); }
 ";
 
         Context _ctx74, _ctx84;
         Func<Context, PhpValue, PhpValue> _lenValue74, _repValue74, _lenValue84, _repValue84;
         Func<Context, PhpString, PhpValue> _lenString74;
-        Func<Context, PhpValue, PhpValue, PhpValue> _dyn84, _cuf84, _dyn74;
+        Func<Context, PhpValue, PhpValue, PhpValue> _dyn84, _cuf84, _dyn74, _dynOpt74, _dynOptGiven74, _dynOpt84, _dynOptGiven84;
 
-        readonly PhpValue _string = "abc", _long = 3, _array = PhpValue.Create(new PhpArray()), _strlen = "strlen";
+        readonly PhpValue _string = "abc", _long = 3, _array = PhpValue.Create(new PhpArray()), _strlen = "strlen", _substr = "substr";
         readonly PhpString _phpString = new PhpString("abc");
 
         [GlobalSetup]
@@ -45,6 +47,10 @@ function cuf($f, $v) { return call_user_func($f, $v); }
             _repValue84 = Bind<Func<Context, PhpValue, PhpValue>>(_ctx84, "rep_value");
             _dyn84 = Bind<Func<Context, PhpValue, PhpValue, PhpValue>>(_ctx84, "dyn");
             _cuf84 = Bind<Func<Context, PhpValue, PhpValue, PhpValue>>(_ctx84, "cuf");
+            _dynOpt74 = Bind<Func<Context, PhpValue, PhpValue, PhpValue>>(_ctx74, "dyn_opt");
+            _dynOptGiven74 = Bind<Func<Context, PhpValue, PhpValue, PhpValue>>(_ctx74, "dyn_opt_given");
+            _dynOpt84 = Bind<Func<Context, PhpValue, PhpValue, PhpValue>>(_ctx84, "dyn_opt");
+            _dynOptGiven84 = Bind<Func<Context, PhpValue, PhpValue, PhpValue>>(_ctx84, "dyn_opt_given");
         }
 
         static Context Create(string level, Version version)
@@ -101,5 +107,11 @@ function cuf($f, $v) { return call_user_func($f, $v); }
         [Benchmark] public PhpValue Php84_StrRepeat_Value() => _repValue84(_ctx84, _long);
         [Benchmark] public PhpValue Php84_Dynamic() => _dyn84(_ctx84, _strlen, _string);
         [Benchmark] public PhpValue Php84_CallUserFunc() => _cuf84(_ctx84, _strlen, _string);
+
+        // $f = 'substr'; $f($v, 1) and $f($v, 1, 2): an optional parameter omitted and given (#1292)
+        [Benchmark] public PhpValue Php74_Dynamic_Optional() => _dynOpt74(_ctx74, _substr, _string);
+        [Benchmark] public PhpValue Php74_Dynamic_OptionalGiven() => _dynOptGiven74(_ctx74, _substr, _string);
+        [Benchmark] public PhpValue Php84_Dynamic_Optional() => _dynOpt84(_ctx84, _substr, _string);
+        [Benchmark] public PhpValue Php84_Dynamic_OptionalGiven() => _dynOptGiven84(_ctx84, _substr, _string);
     }
 }

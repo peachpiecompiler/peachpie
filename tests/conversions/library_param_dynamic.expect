@@ -1,0 +1,348 @@
+== int <- string
+  direct: TypeError: must be of type int, string given
+  $f(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: TypeError: must be of type int, string given
+  Closure::fromCallable: TypeError: must be of type int, string given
+== int <- leading numeric
+  direct: TypeError: must be of type int, string given
+  $f(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: TypeError: must be of type int, string given
+  Closure::fromCallable: TypeError: must be of type int, string given
+== int <- float out of range
+  direct: TypeError: must be of type int, float given
+  $f(): TypeError: must be of type int, float given
+  call_user_func: TypeError: must be of type int, float given
+  call_user_func_array: TypeError: must be of type int, float given
+  array_map: TypeError: must be of type int, float given
+  Closure::fromCallable: TypeError: must be of type int, float given
+== int <- NAN
+  direct: TypeError: must be of type int, float given
+  $f(): TypeError: must be of type int, float given
+  call_user_func: TypeError: must be of type int, float given
+  call_user_func_array: TypeError: must be of type int, float given
+  array_map: TypeError: must be of type int, float given
+  Closure::fromCallable: TypeError: must be of type int, float given
+== int <- array
+  direct: TypeError: must be of type int, array given
+  $f(): TypeError: must be of type int, array given
+  call_user_func: TypeError: must be of type int, array given
+  call_user_func_array: TypeError: must be of type int, array given
+  array_map: TypeError: must be of type int, array given
+  Closure::fromCallable: TypeError: must be of type int, array given
+== int <- object
+  direct: TypeError: must be of type int, C given
+  $f(): TypeError: must be of type int, C given
+  call_user_func: TypeError: must be of type int, C given
+  call_user_func_array: TypeError: must be of type int, C given
+  array_map: TypeError: must be of type int, C given
+  Closure::fromCallable: TypeError: must be of type int, C given
+== int <- resource
+  direct: TypeError: must be of type int, resource given
+  $f(): TypeError: must be of type int, resource given
+  call_user_func: TypeError: must be of type int, resource given
+  call_user_func_array: TypeError: must be of type int, resource given
+  array_map: TypeError: must be of type int, resource given
+  Closure::fromCallable: TypeError: must be of type int, resource given
+== int <- false
+  direct: ''
+  $f(): ''
+  call_user_func: ''
+  call_user_func_array: ''
+  array_map: ''
+  Closure::fromCallable: ''
+== int <- "2"
+  direct: 'aa'
+  $f(): 'aa'
+  call_user_func: 'aa'
+  call_user_func_array: 'aa'
+  array_map: 'aa'
+  Closure::fromCallable: 'aa'
+== float <- array
+  direct: TypeError: must be of type float, array given
+  $f(): TypeError: must be of type float, array given
+  call_user_func: TypeError: must be of type float, array given
+  call_user_func_array: TypeError: must be of type float, array given
+  array_map: TypeError: must be of type float, array given
+  Closure::fromCallable: TypeError: must be of type float, array given
+== float <- object
+  direct: TypeError: must be of type float, C given
+  $f(): TypeError: must be of type float, C given
+  call_user_func: TypeError: must be of type float, C given
+  call_user_func_array: TypeError: must be of type float, C given
+  array_map: TypeError: must be of type float, C given
+  Closure::fromCallable: TypeError: must be of type float, C given
+== float <- "2.25"
+  direct: 1.5
+  $f(): 1.5
+  call_user_func: 1.5
+  call_user_func_array: 1.5
+  array_map: 1.5
+  Closure::fromCallable: 1.5
+== string <- array
+  direct: TypeError: must be of type string, array given
+  $f(): TypeError: must be of type string, array given
+  call_user_func: TypeError: must be of type string, array given
+  call_user_func_array: TypeError: must be of type string, array given
+  array_map: TypeError: must be of type string, array given
+  Closure::fromCallable: TypeError: must be of type string, array given
+== string <- object
+  direct: TypeError: must be of type string, C given
+  $f(): TypeError: must be of type string, C given
+  call_user_func: TypeError: must be of type string, C given
+  call_user_func_array: TypeError: must be of type string, C given
+  array_map: TypeError: must be of type string, C given
+  Closure::fromCallable: TypeError: must be of type string, C given
+== string <- Stringable
+  direct: 'S'
+  $f(): 'S'
+  call_user_func: 'S'
+  call_user_func_array: 'S'
+  array_map: 'S'
+  Closure::fromCallable: 'S'
+== string <- resource
+  direct: TypeError: must be of type string, resource given
+  $f(): TypeError: must be of type string, resource given
+  call_user_func: TypeError: must be of type string, resource given
+  call_user_func_array: TypeError: must be of type string, resource given
+  array_map: TypeError: must be of type string, resource given
+  Closure::fromCallable: TypeError: must be of type string, resource given
+== string <- int
+  direct: 3
+  $f(): 3
+  call_user_func: 3
+  call_user_func_array: 3
+  array_map: 3
+  Closure::fromCallable: 3
+== array <- string
+  direct: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+  array_map: TypeError: must be of type array, string given
+  Closure::fromCallable: TypeError: must be of type array, string given
+== array <- int
+  direct: TypeError: must be of type array, int given
+  $f(): TypeError: must be of type array, int given
+  call_user_func: TypeError: must be of type array, int given
+  call_user_func_array: TypeError: must be of type array, int given
+  array_map: TypeError: must be of type array, int given
+  Closure::fromCallable: TypeError: must be of type array, int given
+== array <- object
+  direct: TypeError: must be of type array, C given
+  $f(): TypeError: must be of type array, C given
+  call_user_func: TypeError: must be of type array, C given
+  call_user_func_array: TypeError: must be of type array, C given
+  array_map: TypeError: must be of type array, C given
+  Closure::fromCallable: TypeError: must be of type array, C given
+== bool <- array
+  direct: TypeError: must be of type bool, array given
+  $f(): TypeError: must be of type bool, array given
+  call_user_func: TypeError: must be of type bool, array given
+  call_user_func_array: TypeError: must be of type bool, array given
+  array_map: TypeError: must be of type bool, array given
+  Closure::fromCallable: TypeError: must be of type bool, array given
+== bool <- string
+  direct: false
+  $f(): false
+  call_user_func: false
+  call_user_func_array: false
+  array_map: false
+  Closure::fromCallable: false
+== first of two
+  direct: TypeError: must be of type int, array given
+  $f(): TypeError: must be of type int, array given
+  call_user_func: TypeError: must be of type int, array given
+  call_user_func_array: TypeError: must be of type int, array given
+  array_map: TypeError: must be of type int, array given
+  Closure::fromCallable: TypeError: must be of type int, array given
+== notice then warning
+  direct: TypeError: must be of type int, string given
+  $f(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: TypeError: must be of type int, string given
+  Closure::fromCallable: TypeError: must be of type int, string given
+== optional omitted
+  direct: 'a '
+  $f(): 'a '
+  call_user_func: 'a '
+  call_user_func_array: 'a '
+  array_map: 'a '
+  Closure::fromCallable: 'a '
+== optional given
+  direct: 'a--'
+  $f(): 'a--'
+  call_user_func: 'a--'
+  call_user_func_array: 'a--'
+  array_map: 'a--'
+  Closure::fromCallable: 'a--'
+== nullable optional omitted
+  direct: 'bcdef'
+  $f(): 'bcdef'
+  call_user_func: 'bcdef'
+  call_user_func_array: 'bcdef'
+  array_map: 'bcdef'
+  Closure::fromCallable: 'bcdef'
+== user function, [DefaultValue] parameter: first of two
+  direct: TypeError: must be of type int, string given
+  $f(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: TypeError: must be of type int, string given
+  Closure::fromCallable: TypeError: must be of type int, string given
+== user function, [DefaultValue] parameter fails
+  direct: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+  array_map: TypeError: must be of type array, string given
+  Closure::fromCallable: TypeError: must be of type array, string given
+== user function, [DefaultValue] parameter omitted
+  direct: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  $f(): array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  call_user_func: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  call_user_func_array: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  array_map: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+  Closure::fromCallable: array ( 0 => 5, 1 =>  array (  0 => 1, ),)
+== overloads: strip_tags, allowed tags as an array
+  direct: '<b>x</b>y'
+  $f(): '<b>x</b>y'
+  call_user_func: '<b>x</b>y'
+  call_user_func_array: '<b>x</b>y'
+  array_map: '<b>x</b>y'
+  Closure::fromCallable: '<b>x</b>y'
+== overloads: substr_replace, an array length
+  direct: array ( 0 => 'aXdef',)
+  $f(): array ( 0 => 'aXdef',)
+  call_user_func: array ( 0 => 'aXdef',)
+  call_user_func_array: array ( 0 => 'aXdef',)
+  array_map: array ( 0 => 'aXdef',)
+  Closure::fromCallable: array ( 0 => 'aXdef',)
+== handler throws
+  direct: se(a) se(x) TypeError: must be of type int, string given
+  $f(): se(a) se(x) TypeError: must be of type int, string given
+  call_user_func: se(a) se(x) TypeError: must be of type int, string given
+== method ArrayObject::setFlags([])
+  direct: TypeError: must be of type int, array given
+  $o->$m(): TypeError: must be of type int, array given
+  call_user_func: TypeError: must be of type int, array given
+  call_user_func_array: TypeError: must be of type int, array given
+  array_map: TypeError: must be of type int, array given
+== method ArrayObject::setFlags("2")
+  direct: array ( 0 => NULL, 1 => 2,)
+  $o->$m(): array ( 0 => NULL, 1 => 2,)
+  call_user_func: array ( 0 => NULL, 1 => 2,)
+  call_user_func_array: array ( 0 => NULL, 1 => 2,)
+  array_map: array ( 0 => NULL, 1 => 2,)
+== method ArrayObject::setFlags("2x")
+  direct: TypeError: must be of type int, string given
+  $o->$m(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: TypeError: must be of type int, string given
+== method SplFileObject::fwrite, first of two
+  direct: TypeError: must be of type string, array given
+  $o->$m(): TypeError: must be of type string, array given
+  call_user_func: TypeError: must be of type string, array given
+  call_user_func_array: TypeError: must be of type string, array given
+  array_map: TypeError: must be of type string, array given
+== method SplFileObject::fwrite, optional "2x"
+  direct: TypeError: must be of type int, string given
+  $o->$m(): TypeError: must be of type int, string given
+  call_user_func: TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+  array_map: TypeError: must be of type int, string given
+== method SplFileObject::fwrite, optional omitted
+  direct: 3
+  $o->$m(): 3
+  call_user_func: 3
+  call_user_func_array: 3
+  array_map: 3
+== static SplFixedArray::fromArray, first of two
+  direct: TypeError: must be of type array, string given
+  $c::$m(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func "C::m": TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+== static SplFixedArray::fromArray ok
+  direct: object(SplFixedArray)
+  $c::$m(): object(SplFixedArray)
+  call_user_func: object(SplFixedArray)
+  call_user_func "C::m": object(SplFixedArray)
+  call_user_func_array: object(SplFixedArray)
+== constructor SplFixedArray("x")
+  direct: TypeError: must be of type int, string given
+  new $c: TypeError: must be of type int, string given
+  ReflectionClass::newInstance: TypeError: must be of type int, string given
+  ReflectionClass::newInstanceArgs: TypeError: must be of type int, string given
+== constructor SplFixedArray("2x")
+  direct: TypeError: must be of type int, string given
+  new $c: TypeError: must be of type int, string given
+  ReflectionClass::newInstance: TypeError: must be of type int, string given
+  ReflectionClass::newInstanceArgs: TypeError: must be of type int, string given
+== constructor SplFixedArray("2")
+  direct: 2
+  new $c: 2
+  ReflectionClass::newInstance: 2
+  ReflectionClass::newInstanceArgs: 2
+== constructor DateTime([])
+  direct: TypeError: must be of type string, array given
+  new $c: TypeError: must be of type string, array given
+  ReflectionClass::newInstance: TypeError: must be of type string, array given
+  ReflectionClass::newInstanceArgs: TypeError: must be of type string, array given
+== unpacked: all
+  direct: TypeError: must be of type int, string given
+  $f(...): TypeError: must be of type int, string given
+  call_user_func(...): TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+== unpacked: all ok
+  direct: 'aaa'
+  $f(...): 'aaa'
+  call_user_func(...): 'aaa'
+  call_user_func_array: 'aaa'
+== unpacked: last
+  direct: TypeError: must be of type int, string given
+  $f(...): TypeError: must be of type int, string given
+  call_user_func(...): TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+== unpacked: array value
+  direct: TypeError: must be of type string, array given
+  $f(...): TypeError: must be of type string, array given
+  call_user_func(...): TypeError: must be of type string, array given
+  call_user_func_array: TypeError: must be of type string, array given
+== unpacked: notice then warning
+  direct: TypeError: must be of type int, string given
+  $f(...): TypeError: must be of type int, string given
+  call_user_func(...): TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+== unpacked: first of two
+  direct: TypeError: must be of type int, array given
+  $f(...): TypeError: must be of type int, array given
+  call_user_func(...): TypeError: must be of type int, array given
+  call_user_func_array: TypeError: must be of type int, array given
+== unpacked: variadic library routine
+  direct: array ()
+  $f(...): array ()
+  call_user_func(...): array ()
+  call_user_func_array: array ()
+== by reference: similar_text new variable
+  direct: TypeError: must be of type string, array given
+  $f(): TypeError: must be of type string, array given
+  call_user_func_array: TypeError: must be of type string, array given
+== by reference: similar_text existing
+  direct: TypeError: must be of type string, array given
+  $f(): TypeError: must be of type string, array given
+  call_user_func_array: TypeError: must be of type string, array given
+== by reference: array_splice first
+  direct: TypeError: must be of type int, string given
+  $f(): TypeError: must be of type int, string given
+  call_user_func_array: TypeError: must be of type int, string given
+== by reference: array_splice ok
+  direct: array ( 0 =>  array (  0 => 1, ), 1 =>  array (  0 => 3, ),)
+  $f(): array ( 0 =>  array (  0 => 1, ), 1 =>  array (  0 => 3, ),)
+  call_user_func_array: array ( 0 =>  array (  0 => 1, ), 1 =>  array (  0 => 3, ),)
+Done.

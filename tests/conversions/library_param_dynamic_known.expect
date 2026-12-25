@@ -1,0 +1,24 @@
+== float <- string
+  direct: TypeError: must be of type int|float, string given
+  $f(): TypeError: must be of type int|float, string given
+  call_user_func: TypeError: must be of type int|float, string given
+  call_user_func_array: TypeError: must be of type int|float, string given
+  array_map: TypeError: must be of type int|float, string given
+  Closure::fromCallable: TypeError: must be of type int|float, string given
+== bool <- object
+  direct: TypeError: must be of type bool, C given
+  $f(): TypeError: must be of type bool, C given
+  call_user_func: TypeError: must be of type bool, C given
+  call_user_func_array: TypeError: must be of type bool, C given
+  array_map: TypeError: must be of type bool, C given
+  Closure::fromCallable: TypeError: must be of type bool, C given
+== constructor ArrayObject("x")
+  direct: TypeError: must be of type array, string given
+  new $c: TypeError: must be of type array, string given
+  ReflectionClass::newInstance: TypeError: must be of type array, string given
+  ReflectionClass::newInstanceArgs: TypeError: must be of type array, string given
+== by reference: similar_text ok
+  direct: array ( 0 => 1, 1 => 50.0,)
+  $f(): array ( 0 => 1, 1 => 50.0,)
+  call_user_func_array: array ( 0 => 1, 1 => 50.0,)
+Done.
