@@ -27,7 +27,7 @@ t("call_user_func", function () { return call_user_func("number_format", "x"); }
 t("call_user_func_array", function () { return call_user_func_array("number_format", ["x"]); });
 t("array_map", function () { return array_map("number_format", ["x"])[0]; });
 t("Closure::fromCallable", function () { $f = Closure::fromCallable("number_format"); return $f("x"); });
-// #?: a dynamic call picks the overload in_array(needle, haystack) and ignores the third argument
+// #1302: a dynamic call picks the overload in_array(needle, haystack) and ignores the third argument
 echo "== ", 'bool <- object', "\n";
 t("direct", function () { return in_array(1, [1], new C); });
 t('$f()', function () { $f = "in_array"; return $f(1, [1], new C); });

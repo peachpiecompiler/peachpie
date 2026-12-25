@@ -220,7 +220,7 @@ BYREF = [
 KNOWN_GIVEN = [
     ("#1238, PHP 8 only: the declared type int|float is not in PeachPie's message",
      ("float <- string", "number_format", ['"x"'])),
-    ("#?: a dynamic call picks the overload in_array(needle, haystack) and ignores the third argument",
+    ("#1302: a dynamic call picks the overload in_array(needle, haystack) and ignores the third argument",
      ("bool <- object", "in_array", ['1', '[1]', 'new C'])),
 ]
 KNOWN_CTORS = [

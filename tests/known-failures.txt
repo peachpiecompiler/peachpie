@@ -20,8 +20,8 @@ conversions/deprecated_float_to_int_location.php deprecated_float_to_int_locatio
 conversions/deprecated_float_to_int_variadic.php deprecated_float_to_int_variadic.expect #1275
 conversions/dynamic_substr_false.php dynamic_substr_false.expect #1295
 conversions/dynamic_substr_false.php dynamic_substr_false.lang-7.4.expect #1295
-conversions/library_param_dynamic_known.php library_param_dynamic_known.expect #1238 #1244 #1287 #?
-conversions/library_param_dynamic_known.php library_param_dynamic_known.lang-7.4.expect #1244 #1287 #?
+conversions/library_param_dynamic_known.php library_param_dynamic_known.expect #1238 #1244 #1287 #1302
+conversions/library_param_dynamic_known.php library_param_dynamic_known.lang-7.4.expect #1244 #1287 #1302
 conversions/library_param_php7_byref_place.php library_param_php7_byref_place.lang-7.4.expect #1285
 conversions/library_param_php7_order.php library_param_php7_order.expect #1284
 conversions/numeric_notice_php7_nullable_lib.php numeric_notice_php7_nullable_lib.expect #1281
