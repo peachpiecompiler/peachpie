@@ -1,0 +1,224 @@
+== non-numeric and leading-numeric strings (#1296)
+[5] + string "ab": TypeError: Unsupported operand types: array + string
+string "ab" + [5]: TypeError: Unsupported operand types: string + array
+string "ab" += [5]: TypeError: Unsupported operand types: string + array
+[5] + string "5 apples": TypeError: Unsupported operand types: array + string
+string "5 apples" + [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string + array
+string "5 apples" += [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string + array
+[] + string "ab": TypeError: Unsupported operand types: array + string
+string "ab" + []: TypeError: Unsupported operand types: string + array
+string "ab" += []: TypeError: Unsupported operand types: string + array
+[] + string "5 apples": TypeError: Unsupported operand types: array + string
+string "5 apples" + []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string + array
+string "5 apples" += []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string + array
+[1,2] + string "ab": TypeError: Unsupported operand types: array + string
+string "ab" + [1,2]: TypeError: Unsupported operand types: string + array
+string "ab" += [1,2]: TypeError: Unsupported operand types: string + array
+[1,2] + string "5 apples": TypeError: Unsupported operand types: array + string
+string "5 apples" + [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string + array
+string "5 apples" += [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string + array
+[5] - string "ab": TypeError: Unsupported operand types: array - string
+string "ab" - [5]: TypeError: Unsupported operand types: string - array
+string "ab" -= [5]: TypeError: Unsupported operand types: string - array
+[5] - string "5 apples": TypeError: Unsupported operand types: array - string
+string "5 apples" - [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string - array
+string "5 apples" -= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string - array
+[] - string "ab": TypeError: Unsupported operand types: array - string
+string "ab" - []: TypeError: Unsupported operand types: string - array
+string "ab" -= []: TypeError: Unsupported operand types: string - array
+[] - string "5 apples": TypeError: Unsupported operand types: array - string
+string "5 apples" - []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string - array
+string "5 apples" -= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string - array
+[1,2] - string "ab": TypeError: Unsupported operand types: array - string
+string "ab" - [1,2]: TypeError: Unsupported operand types: string - array
+string "ab" -= [1,2]: TypeError: Unsupported operand types: string - array
+[1,2] - string "5 apples": TypeError: Unsupported operand types: array - string
+string "5 apples" - [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string - array
+string "5 apples" -= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string - array
+[5] * string "ab": TypeError: Unsupported operand types: array * string
+string "ab" * [5]: TypeError: Unsupported operand types: string * array
+string "ab" *= [5]: TypeError: Unsupported operand types: string * array
+[5] * string "5 apples": TypeError: Unsupported operand types: array * string
+string "5 apples" * [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string * array
+string "5 apples" *= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string * array
+[] * string "ab": TypeError: Unsupported operand types: array * string
+string "ab" * []: TypeError: Unsupported operand types: string * array
+string "ab" *= []: TypeError: Unsupported operand types: string * array
+[] * string "5 apples": TypeError: Unsupported operand types: array * string
+string "5 apples" * []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string * array
+string "5 apples" *= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string * array
+[1,2] * string "ab": TypeError: Unsupported operand types: array * string
+string "ab" * [1,2]: TypeError: Unsupported operand types: string * array
+string "ab" *= [1,2]: TypeError: Unsupported operand types: string * array
+[1,2] * string "5 apples": TypeError: Unsupported operand types: array * string
+string "5 apples" * [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string * array
+string "5 apples" *= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string * array
+[5] / string "ab": TypeError: Unsupported operand types: array / string
+string "ab" / [5]: TypeError: Unsupported operand types: string / array
+string "ab" /= [5]: TypeError: Unsupported operand types: string / array
+[5] / string "5 apples": TypeError: Unsupported operand types: array / string
+string "5 apples" / [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string / array
+string "5 apples" /= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string / array
+[] / string "ab": TypeError: Unsupported operand types: array / string
+string "ab" / []: TypeError: Unsupported operand types: string / array
+string "ab" /= []: TypeError: Unsupported operand types: string / array
+[] / string "5 apples": TypeError: Unsupported operand types: array / string
+string "5 apples" / []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string / array
+string "5 apples" /= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string / array
+[1,2] / string "ab": TypeError: Unsupported operand types: array / string
+string "ab" / [1,2]: TypeError: Unsupported operand types: string / array
+string "ab" /= [1,2]: TypeError: Unsupported operand types: string / array
+[1,2] / string "5 apples": TypeError: Unsupported operand types: array / string
+string "5 apples" / [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string / array
+string "5 apples" /= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string / array
+[5] % string "ab": TypeError: Unsupported operand types: array % string
+string "ab" % [5]: TypeError: Unsupported operand types: string % array
+string "ab" %= [5]: TypeError: Unsupported operand types: string % array
+[5] % string "5 apples": TypeError: Unsupported operand types: array % string
+string "5 apples" % [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string % array
+string "5 apples" %= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string % array
+[] % string "ab": TypeError: Unsupported operand types: array % string
+string "ab" % []: TypeError: Unsupported operand types: string % array
+string "ab" %= []: TypeError: Unsupported operand types: string % array
+[] % string "5 apples": TypeError: Unsupported operand types: array % string
+string "5 apples" % []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string % array
+string "5 apples" %= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string % array
+[1,2] % string "ab": TypeError: Unsupported operand types: array % string
+string "ab" % [1,2]: TypeError: Unsupported operand types: string % array
+string "ab" %= [1,2]: TypeError: Unsupported operand types: string % array
+[1,2] % string "5 apples": TypeError: Unsupported operand types: array % string
+string "5 apples" % [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string % array
+string "5 apples" %= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string % array
+[5] ** string "ab": TypeError: Unsupported operand types: array ** string
+string "ab" ** [5]: TypeError: Unsupported operand types: string ** array
+string "ab" **= [5]: TypeError: Unsupported operand types: string ** array
+[5] ** string "5 apples": TypeError: Unsupported operand types: array ** string
+string "5 apples" ** [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ** array
+string "5 apples" **= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ** array
+[] ** string "ab": TypeError: Unsupported operand types: array ** string
+string "ab" ** []: TypeError: Unsupported operand types: string ** array
+string "ab" **= []: TypeError: Unsupported operand types: string ** array
+[] ** string "5 apples": TypeError: Unsupported operand types: array ** string
+string "5 apples" ** []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ** array
+string "5 apples" **= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ** array
+[1,2] ** string "ab": TypeError: Unsupported operand types: array ** string
+string "ab" ** [1,2]: TypeError: Unsupported operand types: string ** array
+string "ab" **= [1,2]: TypeError: Unsupported operand types: string ** array
+[1,2] ** string "5 apples": TypeError: Unsupported operand types: array ** string
+string "5 apples" ** [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ** array
+string "5 apples" **= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ** array
+[5] << string "ab": TypeError: Unsupported operand types: array << string
+string "ab" << [5]: TypeError: Unsupported operand types: string << array
+string "ab" <<= [5]: TypeError: Unsupported operand types: string << array
+[5] << string "5 apples": TypeError: Unsupported operand types: array << string
+string "5 apples" << [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string << array
+string "5 apples" <<= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string << array
+[] << string "ab": TypeError: Unsupported operand types: array << string
+string "ab" << []: TypeError: Unsupported operand types: string << array
+string "ab" <<= []: TypeError: Unsupported operand types: string << array
+[] << string "5 apples": TypeError: Unsupported operand types: array << string
+string "5 apples" << []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string << array
+string "5 apples" <<= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string << array
+[1,2] << string "ab": TypeError: Unsupported operand types: array << string
+string "ab" << [1,2]: TypeError: Unsupported operand types: string << array
+string "ab" <<= [1,2]: TypeError: Unsupported operand types: string << array
+[1,2] << string "5 apples": TypeError: Unsupported operand types: array << string
+string "5 apples" << [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string << array
+string "5 apples" <<= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string << array
+[5] >> string "ab": TypeError: Unsupported operand types: array >> string
+string "ab" >> [5]: TypeError: Unsupported operand types: string >> array
+string "ab" >>= [5]: TypeError: Unsupported operand types: string >> array
+[5] >> string "5 apples": TypeError: Unsupported operand types: array >> string
+string "5 apples" >> [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string >> array
+string "5 apples" >>= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string >> array
+[] >> string "ab": TypeError: Unsupported operand types: array >> string
+string "ab" >> []: TypeError: Unsupported operand types: string >> array
+string "ab" >>= []: TypeError: Unsupported operand types: string >> array
+[] >> string "5 apples": TypeError: Unsupported operand types: array >> string
+string "5 apples" >> []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string >> array
+string "5 apples" >>= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string >> array
+[1,2] >> string "ab": TypeError: Unsupported operand types: array >> string
+string "ab" >> [1,2]: TypeError: Unsupported operand types: string >> array
+string "ab" >>= [1,2]: TypeError: Unsupported operand types: string >> array
+[1,2] >> string "5 apples": TypeError: Unsupported operand types: array >> string
+string "5 apples" >> [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string >> array
+string "5 apples" >>= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string >> array
+[5] & string "ab": TypeError: Unsupported operand types: array & string
+string "ab" & [5]: TypeError: Unsupported operand types: string & array
+string "ab" &= [5]: TypeError: Unsupported operand types: string & array
+[5] & string "5 apples": TypeError: Unsupported operand types: array & string
+string "5 apples" & [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string & array
+string "5 apples" &= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string & array
+[] & string "ab": TypeError: Unsupported operand types: array & string
+string "ab" & []: TypeError: Unsupported operand types: string & array
+string "ab" &= []: TypeError: Unsupported operand types: string & array
+[] & string "5 apples": TypeError: Unsupported operand types: array & string
+string "5 apples" & []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string & array
+string "5 apples" &= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string & array
+[1,2] & string "ab": TypeError: Unsupported operand types: array & string
+string "ab" & [1,2]: TypeError: Unsupported operand types: string & array
+string "ab" &= [1,2]: TypeError: Unsupported operand types: string & array
+[1,2] & string "5 apples": TypeError: Unsupported operand types: array & string
+string "5 apples" & [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string & array
+string "5 apples" &= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string & array
+[5] | string "ab": TypeError: Unsupported operand types: array | string
+string "ab" | [5]: TypeError: Unsupported operand types: string | array
+string "ab" |= [5]: TypeError: Unsupported operand types: string | array
+[5] | string "5 apples": TypeError: Unsupported operand types: array | string
+string "5 apples" | [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string | array
+string "5 apples" |= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string | array
+[] | string "ab": TypeError: Unsupported operand types: array | string
+string "ab" | []: TypeError: Unsupported operand types: string | array
+string "ab" |= []: TypeError: Unsupported operand types: string | array
+[] | string "5 apples": TypeError: Unsupported operand types: array | string
+string "5 apples" | []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string | array
+string "5 apples" |= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string | array
+[1,2] | string "ab": TypeError: Unsupported operand types: array | string
+string "ab" | [1,2]: TypeError: Unsupported operand types: string | array
+string "ab" |= [1,2]: TypeError: Unsupported operand types: string | array
+[1,2] | string "5 apples": TypeError: Unsupported operand types: array | string
+string "5 apples" | [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string | array
+string "5 apples" |= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string | array
+[5] ^ string "ab": TypeError: Unsupported operand types: array ^ string
+string "ab" ^ [5]: TypeError: Unsupported operand types: string ^ array
+string "ab" ^= [5]: TypeError: Unsupported operand types: string ^ array
+[5] ^ string "5 apples": TypeError: Unsupported operand types: array ^ string
+string "5 apples" ^ [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ^ array
+string "5 apples" ^= [5]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ^ array
+[] ^ string "ab": TypeError: Unsupported operand types: array ^ string
+string "ab" ^ []: TypeError: Unsupported operand types: string ^ array
+string "ab" ^= []: TypeError: Unsupported operand types: string ^ array
+[] ^ string "5 apples": TypeError: Unsupported operand types: array ^ string
+string "5 apples" ^ []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ^ array
+string "5 apples" ^= []: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ^ array
+[1,2] ^ string "ab": TypeError: Unsupported operand types: array ^ string
+string "ab" ^ [1,2]: TypeError: Unsupported operand types: string ^ array
+string "ab" ^= [1,2]: TypeError: Unsupported operand types: string ^ array
+[1,2] ^ string "5 apples": TypeError: Unsupported operand types: array ^ string
+string "5 apples" ^ [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ^ array
+string "5 apples" ^= [1,2]: [Warning: A non-numeric value encountered] TypeError: Unsupported operand types: string ^ array
+== % by zero (#1297)
+int 3 % []: TypeError: Unsupported operand types: int % array
+int 3 %= []: TypeError: Unsupported operand types: int % array
+null % []: TypeError: Unsupported operand types: null % array
+null %= []: TypeError: Unsupported operand types: null % array
+false % []: TypeError: Unsupported operand types: bool % array
+false %= []: TypeError: Unsupported operand types: bool % array
+string "0" % []: TypeError: Unsupported operand types: string % array
+string "0" %= []: TypeError: Unsupported operand types: string % array
+[5] % []: TypeError: Unsupported operand types: array % array
+[5] %= []: TypeError: Unsupported operand types: array % array
+[5] % null: TypeError: Unsupported operand types: array % null
+[5] %= null: TypeError: Unsupported operand types: array % null
+[5] % false: TypeError: Unsupported operand types: array % bool
+[5] %= false: TypeError: Unsupported operand types: array % bool
+[5] % int 0: TypeError: Unsupported operand types: array % int
+[5] %= int 0: TypeError: Unsupported operand types: array % int
+[] % []: TypeError: Unsupported operand types: array % array
+[] %= []: TypeError: Unsupported operand types: array % array
+[] % null: TypeError: Unsupported operand types: array % null
+[] %= null: TypeError: Unsupported operand types: array % null
+[] % false: TypeError: Unsupported operand types: array % bool
+[] %= false: TypeError: Unsupported operand types: array % bool
+[] % int 0: TypeError: Unsupported operand types: array % int
+[] %= int 0: TypeError: Unsupported operand types: array % int

@@ -478,6 +478,19 @@ namespace Pchp.CodeAnalysis.Symbols
                 BitXorAsLong_long_PhpValue = ct.Operators.Method("BitXorAsLong", ct.Long, ct.PhpValue);
                 UnaryMinus_PhpValue = ct.Operators.Method("UnaryMinus", ct.PhpValue);
                 UnaryPlus_PhpValue = ct.Operators.Method("UnaryPlus", ct.PhpValue);
+
+                AddPhp7_PhpValue_PhpValue = ct.Operators.Method("AddPhp7", ct.PhpValue, ct.PhpValue);
+                SubPhp7_PhpValue_PhpValue = ct.Operators.Method("SubPhp7", ct.PhpValue, ct.PhpValue);
+                MulPhp7_PhpValue_PhpValue = ct.Operators.Method("MulPhp7", ct.PhpValue, ct.PhpValue);
+                DivPhp7_PhpValue_PhpValue = ct.Operators.Method("DivPhp7", ct.PhpValue, ct.PhpValue);
+                ModPhp7_PhpValue_PhpValue = ct.Operators.Method("ModPhp7", ct.PhpValue, ct.PhpValue);
+                PowPhp7_PhpValue_PhpValue = ct.Operators.Method("PowPhp7", ct.PhpValue, ct.PhpValue);
+                BitAndPhp7_PhpValue_PhpValue = ct.Operators.Method("BitAndPhp7", ct.PhpValue, ct.PhpValue);
+                BitOrPhp7_PhpValue_PhpValue = ct.Operators.Method("BitOrPhp7", ct.PhpValue, ct.PhpValue);
+                BitXorPhp7_PhpValue_PhpValue = ct.Operators.Method("BitXorPhp7", ct.PhpValue, ct.PhpValue);
+                UnaryOperandPhp7_PhpValue = ct.Operators.Method("UnaryOperandPhp7", ct.PhpValue);
+                IncrementPhp7_PhpValue = ct.Operators.Method("IncrementPhp7", ct.PhpValue);
+                DecrementPhp7_PhpValue = ct.Operators.Method("DecrementPhp7", ct.PhpValue);
                 ToReadOnlySpanChar_String = ct.String.CastImplicit(ct.ReadOnlySpan_T);
             }
 
@@ -551,6 +564,8 @@ namespace Pchp.CodeAnalysis.Symbols
                 ShiftLeftAsLong_PhpValue_PhpValue, ShiftRightAsLong_PhpValue_PhpValue, BitAndAsLong_PhpValue_PhpValue, BitOrAsLong_PhpValue_PhpValue, BitXorAsLong_PhpValue_PhpValue,
                 ShiftLeftAsLong_PhpValue_long, ShiftLeftAsLong_long_PhpValue, ShiftRightAsLong_PhpValue_long, ShiftRightAsLong_long_PhpValue, BitAndAsLong_PhpValue_long, BitAndAsLong_long_PhpValue, BitOrAsLong_PhpValue_long, BitOrAsLong_long_PhpValue, BitXorAsLong_PhpValue_long, BitXorAsLong_long_PhpValue,
                 UnaryMinus_PhpValue, UnaryPlus_PhpValue,
+                AddPhp7_PhpValue_PhpValue, SubPhp7_PhpValue_PhpValue, MulPhp7_PhpValue_PhpValue, DivPhp7_PhpValue_PhpValue, ModPhp7_PhpValue_PhpValue, PowPhp7_PhpValue_PhpValue,
+                BitAndPhp7_PhpValue_PhpValue, BitOrPhp7_PhpValue_PhpValue, BitXorPhp7_PhpValue_PhpValue, UnaryOperandPhp7_PhpValue, IncrementPhp7_PhpValue, DecrementPhp7_PhpValue,
                 ToReadOnlySpanChar_String
                 ;
 

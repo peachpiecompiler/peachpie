@@ -283,6 +283,16 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
         }
 
         /// <summary>
+        /// Gets value indicating a value of the given type may be an array (or a reference to one).
+        /// </summary>
+        protected bool CanBeArray(TypeRefMask tmask) => tmask.IsAnyType || tmask.IsRef || tmask.IsVoid || TypeCtx.IsArray(tmask);
+
+        /// <summary>
+        /// The routine is compiled for PHP 7.x, whose operators treat an array operand differently from PHP 8.
+        /// </summary>
+        protected bool IsPhp7 => DeclaringCompilation.Options.LanguageVersion.Major < 8;
+
+        /// <summary>
         /// Gets value indicating the given type represents only array types.
         /// </summary>
         protected bool IsArrayOnly(TypeRefMask tmask)
@@ -789,6 +799,12 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
                 }
             }
 
+            if (IsPhp7 && CanBeArray(sourcetype))
+            {
+                // PHP 7.x: ++ and -- leave an array unchanged
+                resulttype |= sourcetype.IsAnyType ? TypeCtx.GetArrayTypeMask() : TypeCtx.GetArraysFromMask(sourcetype);
+            }
+
             Visit(x.Target, BoundAccess.Write.WithWrite(resulttype));
 
             //
@@ -1174,7 +1190,8 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
                     {
                         return TypeCtx.GetTypeMaskFromLiteral(x.ConstantValue);
                     }
-                    else if (IsDoubleOnly(x.Left.TypeRefMask) || IsDoubleOnly(x.Right.TypeRefMask)) // some operand is double and nothing else
+                    else if ((IsDoubleOnly(x.Left.TypeRefMask) || IsDoubleOnly(x.Right.TypeRefMask)) && // some operand is double and nothing else
+                        !(x.Operation == Operations.Pow && IsPhp7 && (CanBeArray(x.Left.TypeRefMask) || CanBeArray(x.Right.TypeRefMask)))) // PHP 7.x: float ** array is int
                     {
                         return TypeCtx.GetDoubleTypeMask(); // double if we are sure about operands
                     }

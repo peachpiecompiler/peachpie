@@ -370,6 +370,65 @@ namespace Pchp.Core
 
         #endregion
 
+        #region PHP 7.x operators with an array operand (compiled code)
+
+        // Emitted by the compiler instead of the operators above, only in modules compiled for PHP 7.x and only when an operand may be an array.
+        // PHP 7.4: + - * / and unary - + ~ throw Error "Unsupported operand types" (array + array stays the union);
+        // % << >> & | ^ convert an array as (int) does (count ? 1 : 0); ** gives 0 for an array base, else 1 for an array exponent;
+        // ++ and -- leave an array unchanged.
+
+        /// <summary>PHP 7 <c>Error</c> "Unsupported operand types", without the operand types.</summary>
+        static Exception UnsupportedOperandTypesPhp7() => PhpException.ErrorException(ErrResources.unsupported_operand_types);
+
+        /// <summary>An array operand as <c>(int)</c> converts it (count ? 1 : 0), any other value unchanged.</summary>
+        static PhpValue LongIfArrayPhp7(in PhpValue x) =>
+            IsArrayOperand(x) ? PhpValue.Create(x.ToLong()) : x;
+
+        /// <summary>Implements <c>+</c> at PHP 7.x: array + array is the union; one array operand throws <c>Error</c>.</summary>
+        public static PhpValue AddPhp7(PhpValue x, PhpValue y) =>
+            IsArrayOperand(x) != IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Add(x, y);
+
+        /// <summary>Implements <c>-</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        public static PhpNumber SubPhp7(PhpValue x, PhpValue y) =>
+            IsArrayOperand(x) || IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Sub(x, y);
+
+        /// <summary>Implements <c>*</c> at PHP 7.x; an array operand throws <c>Error</c>.</summary>
+        public static PhpNumber MulPhp7(PhpValue x, PhpValue y) =>
+            IsArrayOperand(x) || IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : PhpNumber.Multiply(x, y);
+
+        /// <summary>Implements <c>/</c> at PHP 7.x; an array operand throws <c>Error</c> (before the division by zero check).</summary>
+        public static PhpNumber DivPhp7(PhpValue x, PhpValue y) =>
+            IsArrayOperand(x) || IsArrayOperand(y) ? throw UnsupportedOperandTypesPhp7() : Div(in x, in y);
+
+        /// <summary>Implements <c>%</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>.</summary>
+        public static long ModPhp7(PhpValue x, PhpValue y) => PhpNumber.Mod(LongIfArrayPhp7(x), LongIfArrayPhp7(y));
+
+        /// <summary>Implements <c>**</c> at PHP 7.x: an array base gives <c>0</c>, otherwise an array exponent gives <c>1</c>.</summary>
+        public static PhpNumber PowPhp7(PhpValue x, PhpValue y) =>
+            IsArrayOperand(x) ? PhpNumber.Create(0L) : IsArrayOperand(y) ? PhpNumber.Create(1L) : PhpNumber.Pow(x, y);
+
+        /// <summary>Implements <c>&amp;</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise.</summary>
+        public static PhpValue BitAndPhp7(PhpValue x, PhpValue y) => BitAnd(LongIfArrayPhp7(x), LongIfArrayPhp7(y));
+
+        /// <summary>Implements <c>|</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise.</summary>
+        public static PhpValue BitOrPhp7(PhpValue x, PhpValue y) => BitOr(LongIfArrayPhp7(x), LongIfArrayPhp7(y));
+
+        /// <summary>Implements <c>^</c> at PHP 7.x; an array operand is converted as by <c>(int)</c>, so the operation is not bytewise.</summary>
+        public static PhpValue BitXorPhp7(PhpValue x, PhpValue y) => BitXor(LongIfArrayPhp7(x), LongIfArrayPhp7(y));
+
+        /// <summary>The operand of unary <c>-</c>, <c>+</c> or <c>~</c> at PHP 7.x: throws <c>Error</c> for an array, otherwise returns it.</summary>
+        public static PhpValue UnaryOperandPhp7(PhpValue x) => IsArrayOperand(x) ? throw UnsupportedOperandTypesPhp7() : x;
+
+        /// <summary>Implements <c>++</c> at PHP 7.x; an array stays unchanged.</summary>
+        public static PhpValue IncrementPhp7(PhpValue x) =>
+            IsArrayOperand(x) ? x.GetValue() : PhpNumber.Add(x, 1L).ToPhpValue();
+
+        /// <summary>Implements <c>--</c> at PHP 7.x; an array stays unchanged.</summary>
+        public static PhpValue DecrementPhp7(PhpValue x) =>
+            IsArrayOperand(x) ? x.GetValue() : PhpNumber.Sub(x, 1L).ToPhpValue();
+
+        #endregion
+
         /// <summary>
         /// Performs division according to PHP semantics.
         /// </summary>

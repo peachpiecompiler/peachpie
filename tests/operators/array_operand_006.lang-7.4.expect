@@ -1,0 +1,224 @@
+== non-numeric and leading-numeric strings (#1296)
+[5] + string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" + [5]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" += [5]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[5] + string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" + [5]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" += [5]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[] + string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" + []: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" += []: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[] + string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" + []: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" += []: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[1,2] + string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" + [1,2]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" += [1,2]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[1,2] + string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" + [1,2]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" += [1,2]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[5] - string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" - [5]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" -= [5]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[5] - string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" - [5]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" -= [5]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[] - string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" - []: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" -= []: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[] - string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" - []: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" -= []: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[1,2] - string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" - [1,2]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" -= [1,2]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[1,2] - string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" - [1,2]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" -= [1,2]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[5] * string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" * [5]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" *= [5]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[5] * string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" * [5]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" *= [5]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[] * string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" * []: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" *= []: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[] * string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" * []: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" *= []: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[1,2] * string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" * [1,2]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" *= [1,2]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[1,2] * string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" * [1,2]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" *= [1,2]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[5] / string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" / [5]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" /= [5]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[5] / string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" / [5]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" /= [5]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[] / string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" / []: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" /= []: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[] / string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" / []: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" /= []: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[1,2] / string "ab": [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" / [1,2]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+string "ab" /= [1,2]: [Warning: A non-numeric value encountered] Error: Unsupported operand types
+[1,2] / string "5 apples": [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" / [1,2]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+string "5 apples" /= [1,2]: [Notice: A non well formed numeric value encountered] Error: Unsupported operand types
+[5] % string "ab": [Warning: A non-numeric value encountered] DivisionByZeroError: Modulo by zero
+string "ab" % [5]: [Warning: A non-numeric value encountered] integer 0
+string "ab" %= [5]: [Warning: A non-numeric value encountered] integer 0
+[5] % string "5 apples": [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" % [5]: [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" %= [5]: [Notice: A non well formed numeric value encountered] integer 0
+[] % string "ab": [Warning: A non-numeric value encountered] DivisionByZeroError: Modulo by zero
+string "ab" % []: [Warning: A non-numeric value encountered] DivisionByZeroError: Modulo by zero
+string "ab" %= []: [Warning: A non-numeric value encountered] DivisionByZeroError: Modulo by zero
+[] % string "5 apples": [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" % []: [Notice: A non well formed numeric value encountered] DivisionByZeroError: Modulo by zero
+string "5 apples" %= []: [Notice: A non well formed numeric value encountered] DivisionByZeroError: Modulo by zero
+[1,2] % string "ab": [Warning: A non-numeric value encountered] DivisionByZeroError: Modulo by zero
+string "ab" % [1,2]: [Warning: A non-numeric value encountered] integer 0
+string "ab" %= [1,2]: [Warning: A non-numeric value encountered] integer 0
+[1,2] % string "5 apples": [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" % [1,2]: [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" %= [1,2]: [Notice: A non well formed numeric value encountered] integer 0
+[5] ** string "ab": integer 0
+string "ab" ** [5]: [Warning: A non-numeric value encountered] integer 1
+string "ab" **= [5]: [Warning: A non-numeric value encountered] integer 1
+[5] ** string "5 apples": integer 0
+string "5 apples" ** [5]: [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" **= [5]: [Notice: A non well formed numeric value encountered] integer 1
+[] ** string "ab": integer 0
+string "ab" ** []: [Warning: A non-numeric value encountered] integer 1
+string "ab" **= []: [Warning: A non-numeric value encountered] integer 1
+[] ** string "5 apples": integer 0
+string "5 apples" ** []: [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" **= []: [Notice: A non well formed numeric value encountered] integer 1
+[1,2] ** string "ab": integer 0
+string "ab" ** [1,2]: [Warning: A non-numeric value encountered] integer 1
+string "ab" **= [1,2]: [Warning: A non-numeric value encountered] integer 1
+[1,2] ** string "5 apples": integer 0
+string "5 apples" ** [1,2]: [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" **= [1,2]: [Notice: A non well formed numeric value encountered] integer 1
+[5] << string "ab": [Warning: A non-numeric value encountered] integer 1
+string "ab" << [5]: [Warning: A non-numeric value encountered] integer 0
+string "ab" <<= [5]: [Warning: A non-numeric value encountered] integer 0
+[5] << string "5 apples": [Notice: A non well formed numeric value encountered] integer 32
+string "5 apples" << [5]: [Notice: A non well formed numeric value encountered] integer 10
+string "5 apples" <<= [5]: [Notice: A non well formed numeric value encountered] integer 10
+[] << string "ab": [Warning: A non-numeric value encountered] integer 0
+string "ab" << []: [Warning: A non-numeric value encountered] integer 0
+string "ab" <<= []: [Warning: A non-numeric value encountered] integer 0
+[] << string "5 apples": [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" << []: [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" <<= []: [Notice: A non well formed numeric value encountered] integer 5
+[1,2] << string "ab": [Warning: A non-numeric value encountered] integer 1
+string "ab" << [1,2]: [Warning: A non-numeric value encountered] integer 0
+string "ab" <<= [1,2]: [Warning: A non-numeric value encountered] integer 0
+[1,2] << string "5 apples": [Notice: A non well formed numeric value encountered] integer 32
+string "5 apples" << [1,2]: [Notice: A non well formed numeric value encountered] integer 10
+string "5 apples" <<= [1,2]: [Notice: A non well formed numeric value encountered] integer 10
+[5] >> string "ab": [Warning: A non-numeric value encountered] integer 1
+string "ab" >> [5]: [Warning: A non-numeric value encountered] integer 0
+string "ab" >>= [5]: [Warning: A non-numeric value encountered] integer 0
+[5] >> string "5 apples": [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" >> [5]: [Notice: A non well formed numeric value encountered] integer 2
+string "5 apples" >>= [5]: [Notice: A non well formed numeric value encountered] integer 2
+[] >> string "ab": [Warning: A non-numeric value encountered] integer 0
+string "ab" >> []: [Warning: A non-numeric value encountered] integer 0
+string "ab" >>= []: [Warning: A non-numeric value encountered] integer 0
+[] >> string "5 apples": [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" >> []: [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" >>= []: [Notice: A non well formed numeric value encountered] integer 5
+[1,2] >> string "ab": [Warning: A non-numeric value encountered] integer 1
+string "ab" >> [1,2]: [Warning: A non-numeric value encountered] integer 0
+string "ab" >>= [1,2]: [Warning: A non-numeric value encountered] integer 0
+[1,2] >> string "5 apples": [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" >> [1,2]: [Notice: A non well formed numeric value encountered] integer 2
+string "5 apples" >>= [1,2]: [Notice: A non well formed numeric value encountered] integer 2
+[5] & string "ab": [Warning: A non-numeric value encountered] integer 0
+string "ab" & [5]: [Warning: A non-numeric value encountered] integer 0
+string "ab" &= [5]: [Warning: A non-numeric value encountered] integer 0
+[5] & string "5 apples": [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" & [5]: [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" &= [5]: [Notice: A non well formed numeric value encountered] integer 1
+[] & string "ab": [Warning: A non-numeric value encountered] integer 0
+string "ab" & []: [Warning: A non-numeric value encountered] integer 0
+string "ab" &= []: [Warning: A non-numeric value encountered] integer 0
+[] & string "5 apples": [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" & []: [Notice: A non well formed numeric value encountered] integer 0
+string "5 apples" &= []: [Notice: A non well formed numeric value encountered] integer 0
+[1,2] & string "ab": [Warning: A non-numeric value encountered] integer 0
+string "ab" & [1,2]: [Warning: A non-numeric value encountered] integer 0
+string "ab" &= [1,2]: [Warning: A non-numeric value encountered] integer 0
+[1,2] & string "5 apples": [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" & [1,2]: [Notice: A non well formed numeric value encountered] integer 1
+string "5 apples" &= [1,2]: [Notice: A non well formed numeric value encountered] integer 1
+[5] | string "ab": [Warning: A non-numeric value encountered] integer 1
+string "ab" | [5]: [Warning: A non-numeric value encountered] integer 1
+string "ab" |= [5]: [Warning: A non-numeric value encountered] integer 1
+[5] | string "5 apples": [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" | [5]: [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" |= [5]: [Notice: A non well formed numeric value encountered] integer 5
+[] | string "ab": [Warning: A non-numeric value encountered] integer 0
+string "ab" | []: [Warning: A non-numeric value encountered] integer 0
+string "ab" |= []: [Warning: A non-numeric value encountered] integer 0
+[] | string "5 apples": [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" | []: [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" |= []: [Notice: A non well formed numeric value encountered] integer 5
+[1,2] | string "ab": [Warning: A non-numeric value encountered] integer 1
+string "ab" | [1,2]: [Warning: A non-numeric value encountered] integer 1
+string "ab" |= [1,2]: [Warning: A non-numeric value encountered] integer 1
+[1,2] | string "5 apples": [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" | [1,2]: [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" |= [1,2]: [Notice: A non well formed numeric value encountered] integer 5
+[5] ^ string "ab": [Warning: A non-numeric value encountered] integer 1
+string "ab" ^ [5]: [Warning: A non-numeric value encountered] integer 1
+string "ab" ^= [5]: [Warning: A non-numeric value encountered] integer 1
+[5] ^ string "5 apples": [Notice: A non well formed numeric value encountered] integer 4
+string "5 apples" ^ [5]: [Notice: A non well formed numeric value encountered] integer 4
+string "5 apples" ^= [5]: [Notice: A non well formed numeric value encountered] integer 4
+[] ^ string "ab": [Warning: A non-numeric value encountered] integer 0
+string "ab" ^ []: [Warning: A non-numeric value encountered] integer 0
+string "ab" ^= []: [Warning: A non-numeric value encountered] integer 0
+[] ^ string "5 apples": [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" ^ []: [Notice: A non well formed numeric value encountered] integer 5
+string "5 apples" ^= []: [Notice: A non well formed numeric value encountered] integer 5
+[1,2] ^ string "ab": [Warning: A non-numeric value encountered] integer 1
+string "ab" ^ [1,2]: [Warning: A non-numeric value encountered] integer 1
+string "ab" ^= [1,2]: [Warning: A non-numeric value encountered] integer 1
+[1,2] ^ string "5 apples": [Notice: A non well formed numeric value encountered] integer 4
+string "5 apples" ^ [1,2]: [Notice: A non well formed numeric value encountered] integer 4
+string "5 apples" ^= [1,2]: [Notice: A non well formed numeric value encountered] integer 4
+== % by zero (#1297)
+int 3 % []: DivisionByZeroError: Modulo by zero
+int 3 %= []: DivisionByZeroError: Modulo by zero
+null % []: DivisionByZeroError: Modulo by zero
+null %= []: DivisionByZeroError: Modulo by zero
+false % []: DivisionByZeroError: Modulo by zero
+false %= []: DivisionByZeroError: Modulo by zero
+string "0" % []: DivisionByZeroError: Modulo by zero
+string "0" %= []: DivisionByZeroError: Modulo by zero
+[5] % []: DivisionByZeroError: Modulo by zero
+[5] %= []: DivisionByZeroError: Modulo by zero
+[5] % null: DivisionByZeroError: Modulo by zero
+[5] %= null: DivisionByZeroError: Modulo by zero
+[5] % false: DivisionByZeroError: Modulo by zero
+[5] %= false: DivisionByZeroError: Modulo by zero
+[5] % int 0: DivisionByZeroError: Modulo by zero
+[5] %= int 0: DivisionByZeroError: Modulo by zero
+[] % []: DivisionByZeroError: Modulo by zero
+[] %= []: DivisionByZeroError: Modulo by zero
+[] % null: DivisionByZeroError: Modulo by zero
+[] %= null: DivisionByZeroError: Modulo by zero
+[] % false: DivisionByZeroError: Modulo by zero
+[] %= false: DivisionByZeroError: Modulo by zero
+[] % int 0: DivisionByZeroError: Modulo by zero
+[] %= int 0: DivisionByZeroError: Modulo by zero

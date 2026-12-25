@@ -216,15 +216,21 @@ namespace Pchp.CodeAnalysis.Semantics
         private static TypeSymbol EmitAdd(CodeGenerator cg, BoundExpression left, BoundExpression right, TypeSymbol resultTypeOpt = null)
         {
             // Template: x + y
-            return EmitAdd(cg, cg.Emit(left), right, resultTypeOpt);
+            return EmitAdd(cg, cg.Emit(left), right, resultTypeOpt, left.TypeRefMask);
         }
 
         /// <summary>
         /// Emits <c>+</c> operator suitable for actual operands.
         /// </summary>
-        internal static TypeSymbol EmitAdd(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null)
+        internal static TypeSymbol EmitAdd(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
             var il = cg.Builder;
+
+            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right) && !(xtype == cg.CoreTypes.PhpArray && cg.IsArrayOnly(right.TypeRefMask)))
+            {
+                // PHP 7.x: array + array is the union, one array operand is Error
+                return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.AddPhp7_PhpValue_PhpValue).Expect(cg.CoreTypes.PhpValue);
+            }
 
             xtype = cg.EmitConvertStringToPhpNumber(cg.EmitConvertIntToLong(xtype));    // int|bool -> long, string -> number
             cg.EmitPhpAliasDereference(ref xtype); // alias -> value
@@ -424,14 +430,20 @@ namespace Pchp.CodeAnalysis.Semantics
         /// </summary>
         internal static TypeSymbol EmitSub(CodeGenerator cg, BoundExpression left, BoundExpression right, TypeSymbol resultTypeOpt = null)
         {
-            return EmitSub(cg, cg.Emit(left), right, resultTypeOpt);
+            return EmitSub(cg, cg.Emit(left), right, resultTypeOpt, left.TypeRefMask);
         }
 
         /// <summary>
         /// Emits subtraction operator.
         /// </summary>
-        internal static TypeSymbol EmitSub(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null)
+        internal static TypeSymbol EmitSub(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
+            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            {
+                // PHP 7.x: an array operand is Error
+                return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.SubPhp7_PhpValue_PhpValue).Expect(cg.CoreTypes.PhpNumber);
+            }
+
             var il = cg.Builder;
 
             xtype = cg.EmitConvertStringToPhpNumber(cg.EmitConvertIntToLong(xtype));    // int|bool -> int64, string -> number
@@ -584,9 +596,9 @@ namespace Pchp.CodeAnalysis.Semantics
             // most common cases:
             if (cg.IsLongOnly(left.TypeRefMask) || cg.IsLongOnly(right.TypeRefMask))
             {
-                if (cg.CanBeArray(left.TypeRefMask) || cg.CanBeArray(right.TypeRefMask))
+                if (!CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(left.TypeRefMask) || cg.CanBeArray(right.TypeRefMask)))
                 {
-                    // the other operand may be an array: long op long, or TypeError
+                    // the other operand may be an array: long op long, or TypeError (PHP 7.x: the plain conversion below)
                     return EmitLongOperation(cg, cg.Emit(left), right, cg.CoreMethods.Operators.BitAndAsLong_PhpValue_PhpValue, cg.CoreMethods.Operators.BitAndAsLong_PhpValue_long, cg.CoreMethods.Operators.BitAndAsLong_long_PhpValue);
                 }
 
@@ -605,9 +617,9 @@ namespace Pchp.CodeAnalysis.Semantics
 
         internal static TypeSymbol EmitBitAnd(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
-            if (IsLongOperation(cg, xtype, right) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask)))
+            if (IsLongOperation(cg, xtype, right) && !CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask)))
             {
-                // an operand may be an array: long op long, or TypeError
+                // an operand may be an array: long op long, or TypeError (PHP 7.x: the plain conversion below)
                 return EmitLongOperation(cg, xtype, right, cg.CoreMethods.Operators.BitAndAsLong_PhpValue_PhpValue, cg.CoreMethods.Operators.BitAndAsLong_PhpValue_long, cg.CoreMethods.Operators.BitAndAsLong_long_PhpValue);
             }
 
@@ -634,9 +646,10 @@ namespace Pchp.CodeAnalysis.Semantics
                     }
                     else
                     {
+                        var php7 = IsPhp7ArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
                         cg.EmitConvert(xtype, 0, cg.CoreTypes.PhpValue);
                         cg.EmitConvert(right, cg.CoreTypes.PhpValue);
-                        return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.BitwiseAnd_PhpValue_PhpValue)
+                        return cg.EmitCall(ILOpCode.Call, php7 ? cg.CoreMethods.Operators.BitAndPhp7_PhpValue_PhpValue : cg.CoreMethods.Operators.BitwiseAnd_PhpValue_PhpValue)
                             .Expect(cg.CoreTypes.PhpValue);
 
                     }
@@ -648,9 +661,9 @@ namespace Pchp.CodeAnalysis.Semantics
             // most common cases:
             if (cg.IsLongOnly(left.TypeRefMask) || cg.IsLongOnly(right.TypeRefMask))
             {
-                if (cg.CanBeArray(left.TypeRefMask) || cg.CanBeArray(right.TypeRefMask))
+                if (!CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(left.TypeRefMask) || cg.CanBeArray(right.TypeRefMask)))
                 {
-                    // the other operand may be an array: long op long, or TypeError
+                    // the other operand may be an array: long op long, or TypeError (PHP 7.x: the plain conversion below)
                     return EmitLongOperation(cg, cg.Emit(left), right, cg.CoreMethods.Operators.BitOrAsLong_PhpValue_PhpValue, cg.CoreMethods.Operators.BitOrAsLong_PhpValue_long, cg.CoreMethods.Operators.BitOrAsLong_long_PhpValue);
                 }
 
@@ -669,9 +682,9 @@ namespace Pchp.CodeAnalysis.Semantics
 
         internal static TypeSymbol EmitBitOr(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
-            if (IsLongOperation(cg, xtype, right) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask)))
+            if (IsLongOperation(cg, xtype, right) && !CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask)))
             {
-                // an operand may be an array: long op long, or TypeError
+                // an operand may be an array: long op long, or TypeError (PHP 7.x: the plain conversion below)
                 return EmitLongOperation(cg, xtype, right, cg.CoreMethods.Operators.BitOrAsLong_PhpValue_PhpValue, cg.CoreMethods.Operators.BitOrAsLong_PhpValue_long, cg.CoreMethods.Operators.BitOrAsLong_long_PhpValue);
             }
 
@@ -698,9 +711,10 @@ namespace Pchp.CodeAnalysis.Semantics
                     }
                     else
                     {
+                        var php7 = IsPhp7ArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
                         cg.EmitConvert(xtype, 0, cg.CoreTypes.PhpValue);
                         cg.EmitConvert(right, cg.CoreTypes.PhpValue);
-                        return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.BitwiseOr_PhpValue_PhpValue)
+                        return cg.EmitCall(ILOpCode.Call, php7 ? cg.CoreMethods.Operators.BitOrPhp7_PhpValue_PhpValue : cg.CoreMethods.Operators.BitwiseOr_PhpValue_PhpValue)
                             .Expect(cg.CoreTypes.PhpValue);
 
                     }
@@ -712,9 +726,9 @@ namespace Pchp.CodeAnalysis.Semantics
             // most common cases:
             if (cg.IsLongOnly(left.TypeRefMask) || cg.IsLongOnly(right.TypeRefMask))
             {
-                if (cg.CanBeArray(left.TypeRefMask) || cg.CanBeArray(right.TypeRefMask))
+                if (!CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(left.TypeRefMask) || cg.CanBeArray(right.TypeRefMask)))
                 {
-                    // the other operand may be an array: long op long, or TypeError
+                    // the other operand may be an array: long op long, or TypeError (PHP 7.x: the plain conversion below)
                     return EmitLongOperation(cg, cg.Emit(left), right, cg.CoreMethods.Operators.BitXorAsLong_PhpValue_PhpValue, cg.CoreMethods.Operators.BitXorAsLong_PhpValue_long, cg.CoreMethods.Operators.BitXorAsLong_long_PhpValue);
                 }
 
@@ -733,9 +747,9 @@ namespace Pchp.CodeAnalysis.Semantics
 
         internal static TypeSymbol EmitBitXor(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
-            if (IsLongOperation(cg, xtype, right) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask)))
+            if (IsLongOperation(cg, xtype, right) && !CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask)))
             {
-                // an operand may be an array: long op long, or TypeError
+                // an operand may be an array: long op long, or TypeError (PHP 7.x: the plain conversion below)
                 return EmitLongOperation(cg, xtype, right, cg.CoreMethods.Operators.BitXorAsLong_PhpValue_PhpValue, cg.CoreMethods.Operators.BitXorAsLong_PhpValue_long, cg.CoreMethods.Operators.BitXorAsLong_long_PhpValue);
             }
 
@@ -762,9 +776,10 @@ namespace Pchp.CodeAnalysis.Semantics
                     }
                     else
                     {
+                        var php7 = IsPhp7ArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
                         cg.EmitConvert(xtype, 0, cg.CoreTypes.PhpValue);
                         cg.EmitConvert(right, cg.CoreTypes.PhpValue);
-                        return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.BitwiseXor_PhpValue_PhpValue)
+                        return cg.EmitCall(ILOpCode.Call, php7 ? cg.CoreMethods.Operators.BitXorPhp7_PhpValue_PhpValue : cg.CoreMethods.Operators.BitwiseXor_PhpValue_PhpValue)
                             .Expect(cg.CoreTypes.PhpValue);
                     }
 
@@ -788,6 +803,23 @@ namespace Pchp.CodeAnalysis.Semantics
                 default:
                     return right.ResultType != null && right.ResultType.SpecialType != SpecialType.System_String;
             }
+        }
+
+        /// <summary>
+        /// The module is compiled for PHP 7.x and an operand may be an array:
+        /// the operator is emitted as a call to one of the <c>Operators.*Php7</c> methods, which implement PHP 7.4's behaviour for an array operand.
+        /// </summary>
+        static bool IsPhp7ArrayOperation(CodeGenerator cg, TypeSymbol xtype, FlowAnalysis.TypeRefMask xtype_hint, BoundExpression right) =>
+            CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask));
+
+        /// <summary>
+        /// Emits <paramref name="method"/>(PhpValue, PhpValue) with the left operand of type <paramref name="xtype"/> already on the stack.
+        /// </summary>
+        static TypeSymbol EmitPhp7ArrayOperation(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, CoreMethod method)
+        {
+            cg.EmitConvert(xtype, 0, cg.CoreTypes.PhpValue);
+            cg.EmitConvert(right, cg.CoreTypes.PhpValue);
+            return cg.EmitCall(ILOpCode.Call, method);
         }
 
         /// <summary>
@@ -828,11 +860,17 @@ namespace Pchp.CodeAnalysis.Semantics
 
         internal static TypeSymbol EmitRemainder(CodeGenerator cg, BoundExpression left, BoundExpression right)
         {
-            return EmitRemainder(cg, cg.Emit(left), right);
+            return EmitRemainder(cg, cg.Emit(left), right, left.TypeRefMask);
         }
 
-        internal static TypeSymbol EmitRemainder(CodeGenerator cg, TypeSymbol xtype, BoundExpression right)
+        internal static TypeSymbol EmitRemainder(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
+            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            {
+                // PHP 7.x: an array operand is converted as by (int)
+                return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.ModPhp7_PhpValue_PhpValue).Expect(cg.CoreTypes.Long);
+            }
+
             switch (xtype.SpecialType)
             {
                 case SpecialType.System_Int32:
@@ -890,9 +928,10 @@ namespace Pchp.CodeAnalysis.Semantics
         {
             Debug.Assert(op == ILOpCode.Shl || op == ILOpCode.Shr);
 
-            if (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask))
+            if (!CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask)))
             {
                 // an operand may be an array: long << long, or TypeError
+                // (PHP 7.x converts an array as by (int), the plain conversion below)
                 var ops = cg.CoreMethods.Operators;
                 return op == ILOpCode.Shl
                     ? EmitLongOperation(cg, xtype, right, ops.ShiftLeftAsLong_PhpValue_PhpValue, ops.ShiftLeftAsLong_PhpValue_long, ops.ShiftLeftAsLong_long_PhpValue)
@@ -1800,11 +1839,17 @@ namespace Pchp.CodeAnalysis.Semantics
         /// Emits <c>*</c> operation.
         /// </summary>
         TypeSymbol EmitMultiply(CodeGenerator cg)
-            => EmitMul(cg, cg.Emit(Left), Right);
+            => EmitMul(cg, cg.Emit(Left), Right, xtype_hint: Left.TypeRefMask);
 
-        internal static TypeSymbol EmitMul(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null)
+        internal static TypeSymbol EmitMul(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
             var il = cg.Builder;
+
+            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            {
+                // PHP 7.x: an array operand is Error
+                return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.MulPhp7_PhpValue_PhpValue).Expect(cg.CoreTypes.PhpNumber);
+            }
 
             xtype = cg.EmitConvertStringToPhpNumber(cg.EmitConvertIntToLong(xtype));    // int|bool -> int64, string -> number
 
@@ -1982,11 +2027,17 @@ namespace Pchp.CodeAnalysis.Semantics
         /// Emits <c>/</c> operator.
         /// </summary>
         TypeSymbol EmitDivision(CodeGenerator cg)
-            => EmitDiv(cg, cg.Emit(Left), Right);
+            => EmitDiv(cg, cg.Emit(Left), Right, xtype_hint: Left.TypeRefMask);
 
-        internal static TypeSymbol EmitDiv(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null)
+        internal static TypeSymbol EmitDiv(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
             var il = cg.Builder;
+
+            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            {
+                // PHP 7.x: an array operand is Error, before the division by zero check
+                return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.DivPhp7_PhpValue_PhpValue).Expect(cg.CoreTypes.PhpNumber);
+            }
 
             xtype = cg.EmitConvertStringToPhpNumber(cg.EmitConvertIntToLong(xtype));    // int|bool -> int64, string -> number
 
@@ -2107,6 +2158,12 @@ namespace Pchp.CodeAnalysis.Semantics
         internal static TypeSymbol EmitPow(CodeGenerator cg, TypeSymbol xtype, FlowAnalysis.TypeRefMask xtype_hint, BoundExpression right)
         {
             var il = cg.Builder;
+
+            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            {
+                // PHP 7.x: an array base is 0, an array exponent is 1
+                return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.PowPhp7_PhpValue_PhpValue).Expect(cg.CoreTypes.PhpNumber);
+            }
 
             TypeSymbol ytype;
             xtype = cg.EmitConvertIntToLong(xtype);    // int|bool -> long
@@ -2345,6 +2402,11 @@ namespace Pchp.CodeAnalysis.Semantics
                     {
                         // Operators.UnaryMinus( PhpValue ), TypeError for an array
                         cg.EmitConvert(t, 0, cg.CoreTypes.PhpValue);
+                        if (CodeGenerator.IsPhp7(cg.DeclaringCompilation))
+                        {
+                            // PHP 7.x: Error for an array
+                            cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryOperandPhp7_PhpValue);
+                        }
                         return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryMinus_PhpValue)
                             .Expect(cg.CoreTypes.PhpNumber);
                     }
@@ -2384,6 +2446,11 @@ namespace Pchp.CodeAnalysis.Semantics
                     {
                         // Operators.UnaryPlus( PhpValue ), TypeError for an array
                         cg.EmitConvert(t, 0, cg.CoreTypes.PhpValue);
+                        if (CodeGenerator.IsPhp7(cg.DeclaringCompilation))
+                        {
+                            // PHP 7.x: Error for an array
+                            cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryOperandPhp7_PhpValue);
+                        }
                         return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryPlus_PhpValue)
                             .Expect(cg.CoreTypes.PhpNumber);
                     }
@@ -2419,6 +2486,11 @@ namespace Pchp.CodeAnalysis.Semantics
                 default:
                     // ~ PhpValue (TypeError for an array)
                     cg.EmitConvert(t, Operand.TypeRefMask, cg.CoreTypes.PhpValue);
+                    if (CodeGenerator.IsPhp7(cg.DeclaringCompilation) && cg.CanBeArray(t, Operand.TypeRefMask))
+                    {
+                        // PHP 7.x: Error for an array
+                        cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.UnaryOperandPhp7_PhpValue);
+                    }
                     return cg.EmitCall(ILOpCode.Call, cg.CoreMethods.Operators.BitwiseNot_PhpValue);
             }
         }
@@ -4291,7 +4363,13 @@ namespace Pchp.CodeAnalysis.Semantics
                 cg.Builder.EmitLocalStore(tempvar);
             }
 
-            if (IsIncrement)
+            if (CodeGenerator.IsPhp7(cg.DeclaringCompilation) && cg.CanBeArray(target_load_type, this.Target.TypeRefMask))
+            {
+                // PHP 7.x: an array stays unchanged
+                cg.EmitConvert(target_load_type, 0, cg.CoreTypes.PhpValue);
+                op_type = cg.EmitCall(ILOpCode.Call, IsIncrement ? cg.CoreMethods.Operators.IncrementPhp7_PhpValue : cg.CoreMethods.Operators.DecrementPhp7_PhpValue);
+            }
+            else if (IsIncrement)
             {
                 op_type = BoundBinaryEx.EmitAdd(cg, target_load_type, this.Value, target_place.Type);
             }
