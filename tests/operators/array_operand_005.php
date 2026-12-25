@@ -63,6 +63,7 @@ function lit($op, $a, $left) {
     case '-': return $left ? $a - 2 : 2 - $a;
     case '*': return $left ? $a * 2 : 2 * $a;
     case '/': return $left ? $a / 2 : 2 / $a;
+    case '%': return $left ? $a % 2 : 2 % $a;
   }
 }
 
@@ -131,17 +132,17 @@ foreach (['-', '+', '~'] as $op) {
   }
 }
 
-// At 7.x, + - * / unary - + ~ and & | ^ run copies of the 8.x operator bodies (only the array branch differs),
+// At 7.x, + - * / % unary - + ~ and & | ^ run copies of the 8.x operator bodies (only the array branch differs),
 // so their non-array operands are compared at both levels here (an operand converting to 0 is not a divisor).
-echo "== + - * /, non-array operands\n";
-foreach (['+', '-', '*', '/'] as $op) {
+echo "== + - * / %, non-array operands\n";
+foreach (['+', '-', '*', '/', '%'] as $op) {
   foreach ($others as $an => $a) {
     foreach ($others as $bn => $b) {
-      if ($op === '/' && !$b) continue;
+      if (($op === '/' && !$b) || zero($op, $b)) continue;
       row("$an $op $bn", 'bin', [$op, $a, $b], "return \$a $op \$b;");
     }
     row("$an $op 2", 'lit', [$op, $a, true], "return \$a $op 2;");
-    if ($op !== '/' || $a) row("2 $op $an", 'lit', [$op, $a, false], "return 2 $op \$a;");
+    if (($op !== '/' || $a) && !zero($op, $a)) row("2 $op $an", 'lit', [$op, $a, false], "return 2 $op \$a;");
   }
 }
 

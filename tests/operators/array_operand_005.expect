@@ -1385,7 +1385,7 @@ false ^= [1,2]: TypeError: Unsupported operand types: bool ^ array
 ~[]: TypeError: Cannot perform bitwise not on array
 ~[0]: TypeError: Cannot perform bitwise not on array
 ~[1,2]: TypeError: Cannot perform bitwise not on array
-== + - * /, non-array operands
+== + - * / %, non-array operands
 int 3 + int 3: integer 6
 int 3 + float 2.5: double 5.5
 int 3 + string "3": integer 6
@@ -1564,6 +1564,40 @@ false / float 2.5: double 0.0
 false / string "3": integer 0
 false / true: integer 0
 false / 2: integer 0
+int 3 % int 3: integer 0
+int 3 % float 2.5: integer 1
+int 3 % string "3": integer 0
+int 3 % true: integer 0
+int 3 % 2: integer 1
+2 % int 3: integer 2
+float 2.5 % int 3: integer 2
+float 2.5 % float 2.5: integer 0
+float 2.5 % string "3": integer 2
+float 2.5 % true: integer 0
+float 2.5 % 2: integer 0
+2 % float 2.5: integer 0
+string "3" % int 3: integer 0
+string "3" % float 2.5: integer 1
+string "3" % string "3": integer 0
+string "3" % true: integer 0
+string "3" % 2: integer 1
+2 % string "3": integer 2
+null % int 3: integer 0
+null % float 2.5: integer 0
+null % string "3": integer 0
+null % true: integer 0
+null % 2: integer 0
+true % int 3: integer 1
+true % float 2.5: integer 1
+true % string "3": integer 1
+true % true: integer 0
+true % 2: integer 1
+2 % true: integer 0
+false % int 3: integer 0
+false % float 2.5: integer 0
+false % string "3": integer 0
+false % true: integer 0
+false % 2: integer 0
 == unary, non-array operands
 -int 3: integer -3
 -float 2.5: double -2.5
