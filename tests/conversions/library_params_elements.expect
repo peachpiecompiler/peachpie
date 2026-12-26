@@ -1,0 +1,127 @@
+== array_merge <- string as argument 2
+  direct: TypeError: must be of type array, string given
+  unpacked: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+== array_merge <- string as argument 3
+  direct: TypeError: must be of type array, string given
+  unpacked: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+== array_map(null) <- string as argument 3
+  direct: TypeError: must be of type array, string given
+  unpacked: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+== array_map(callback) <- string as argument 3
+  direct: TypeError: must be of type array, string given
+  unpacked: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+== array_diff <- string as argument 2
+  direct: TypeError: must be of type array, string given
+  unpacked: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+== array_merge <- int as argument 2
+  direct: TypeError: must be of type array, int given
+  unpacked: TypeError: must be of type array, int given
+  $f(): TypeError: must be of type array, int given
+  call_user_func: TypeError: must be of type array, int given
+  call_user_func_array: TypeError: must be of type array, int given
+== array_merge <- int as argument 3
+  direct: TypeError: must be of type array, int given
+  unpacked: TypeError: must be of type array, int given
+  $f(): TypeError: must be of type array, int given
+  call_user_func: TypeError: must be of type array, int given
+  call_user_func_array: TypeError: must be of type array, int given
+== array_map(null) <- int as argument 3
+  direct: TypeError: must be of type array, int given
+  unpacked: TypeError: must be of type array, int given
+  $f(): TypeError: must be of type array, int given
+  call_user_func: TypeError: must be of type array, int given
+  call_user_func_array: TypeError: must be of type array, int given
+== array_map(callback) <- int as argument 3
+  direct: TypeError: must be of type array, int given
+  unpacked: TypeError: must be of type array, int given
+  $f(): TypeError: must be of type array, int given
+  call_user_func: TypeError: must be of type array, int given
+  call_user_func_array: TypeError: must be of type array, int given
+== array_diff <- int as argument 2
+  direct: TypeError: must be of type array, int given
+  unpacked: TypeError: must be of type array, int given
+  $f(): TypeError: must be of type array, int given
+  call_user_func: TypeError: must be of type array, int given
+  call_user_func_array: TypeError: must be of type array, int given
+== array_merge <- object as argument 2
+  direct: TypeError: must be of type array, A given
+  unpacked: TypeError: must be of type array, A given
+  $f(): TypeError: must be of type array, A given
+  call_user_func: TypeError: must be of type array, A given
+  call_user_func_array: TypeError: must be of type array, A given
+== array_merge <- object as argument 3
+  direct: TypeError: must be of type array, A given
+  unpacked: TypeError: must be of type array, A given
+  $f(): TypeError: must be of type array, A given
+  call_user_func: TypeError: must be of type array, A given
+  call_user_func_array: TypeError: must be of type array, A given
+== array_map(null) <- object as argument 3
+  direct: TypeError: must be of type array, A given
+  unpacked: TypeError: must be of type array, A given
+  $f(): TypeError: must be of type array, A given
+  call_user_func: TypeError: must be of type array, A given
+  call_user_func_array: TypeError: must be of type array, A given
+== array_map(callback) <- object as argument 3
+  direct: TypeError: must be of type array, A given
+  unpacked: TypeError: must be of type array, A given
+  $f(): TypeError: must be of type array, A given
+  call_user_func: TypeError: must be of type array, A given
+  call_user_func_array: TypeError: must be of type array, A given
+== array_diff <- object as argument 2
+  direct: TypeError: must be of type array, A given
+  unpacked: TypeError: must be of type array, A given
+  $f(): TypeError: must be of type array, A given
+  call_user_func: TypeError: must be of type array, A given
+  call_user_func_array: TypeError: must be of type array, A given
+== array_merge <- array as argument 2
+  direct: array ( 0 => 1, 1 => 3,)
+  unpacked: array ( 0 => 1, 1 => 3,)
+  $f(): array ( 0 => 1, 1 => 3,)
+  call_user_func: array ( 0 => 1, 1 => 3,)
+  call_user_func_array: array ( 0 => 1, 1 => 3,)
+== array_merge <- array as argument 3
+  direct: array ( 0 => 1, 1 => 2, 2 => 3,)
+  unpacked: array ( 0 => 1, 1 => 2, 2 => 3,)
+  $f(): array ( 0 => 1, 1 => 2, 2 => 3,)
+  call_user_func: array ( 0 => 1, 1 => 2, 2 => 3,)
+  call_user_func_array: array ( 0 => 1, 1 => 2, 2 => 3,)
+== array_map(callback) <- array as argument 3
+  direct: array ( 0 => 3,)
+  unpacked: array ( 0 => 3,)
+  $f(): array ( 0 => 3,)
+  call_user_func: array ( 0 => 3,)
+  call_user_func_array: array ( 0 => 3,)
+== array_diff <- array as argument 2
+  direct: array ( 0 => 1,)
+  unpacked: array ( 0 => 1,)
+  $f(): array ( 0 => 1,)
+  call_user_func: array ( 0 => 1,)
+  call_user_func_array: array ( 0 => 1,)
+== array_merge <- two bad arguments
+  direct: TypeError: must be of type array, string given
+  unpacked: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+== array_merge <- bad argument 1
+  direct: TypeError: must be of type array, string given
+  unpacked: TypeError: must be of type array, string given
+  $f(): TypeError: must be of type array, string given
+  call_user_func: TypeError: must be of type array, string given
+  call_user_func_array: TypeError: must be of type array, string given
+Done.

@@ -294,7 +294,17 @@ namespace Pchp.Core.Dynamic
             /// Bind arguments to array of parameters.
             /// Can return expression with element_type[] or ReadOnlySpan&lt;element_type&gt;
             /// </summary>
-            public abstract Expression BindParamsArray(int fromarg, Type element_type);
+            /// <param name="targetparam">The params parameter; its elements are converted as arguments if <see cref="ConvertsParamsElements"/>.</param>
+            public abstract Expression BindParamsArray(int fromarg, Type element_type, ParameterInfo targetparam = null);
+
+            /// <summary>
+            /// The params parameter of a library routine (<c>params PhpArray[]</c> of <c>array_merge</c>, <c>array_map</c>, ...): its elements are the routine's arguments
+            /// and are converted as arguments are (<see cref="ConvertExpression.BindParamsElement"/>), as the compiler does (<c>CodeGenerator.ConvertsParamsElements</c>).
+            /// Elements of type <c>PhpValue</c> and <c>PhpAlias</c> need no conversion; params of user routines keep their binding.
+            /// </summary>
+            protected static bool ConvertsParamsElements(ParameterInfo p, Type element_type) =>
+                p != null && p.Member is MethodBase method && !method.IsUserRoutine() &&
+                element_type != typeof(PhpValue) && element_type != typeof(PhpAlias) && !element_type.IsByRef;
 
             /// <summary>
             /// Gets expression representing cost of argument binding operation.
@@ -572,11 +582,16 @@ namespace Pchp.Core.Dynamic
                                 ConvertExpression.BindToValue(expression))));
                 }
 
-                public override Expression BindParamsArray(int fromarg, Type element_type)
+                public override Expression BindParamsArray(int fromarg, Type element_type, ParameterInfo targetparam = null)
                 {
                     var array_element_type = this.ElementType; // PhpValue always
                     if (array_element_type != element_type)
                     {
+                        if (ConvertsParamsElements(targetparam, element_type))
+                        {
+                            return BindConvertedParamsArray(fromarg, element_type, targetparam);
+                        }
+
                         throw new NotImplementedException();
                     }
 
@@ -590,6 +605,40 @@ namespace Pchp.Core.Dynamic
                         Cache.Operators.ReadOnlySpanPhpValue_Slice_Int,
                         Cache.Expressions.Create(fromarg)
                     );
+                }
+
+                /// <summary>
+                /// Template:
+                /// <code>
+                /// n = argc - fromarg; arr = new T[n &gt; 0 ? n : 0];
+                /// for (i = 0; i &lt; n; i++) arr[i] = CONVERT(argv[fromarg + i]);   // in order; the first failure throws (or raises the PHP 7 warning)
+                /// arr
+                /// </code>
+                /// </summary>
+                Expression BindConvertedParamsArray(int fromarg, Type element_type, ParameterInfo targetparam)
+                {
+                    var n = Expression.Variable(typeof(int), "params_n");
+                    var i = Expression.Variable(typeof(int), "params_i");
+                    var arr = Expression.Variable(element_type.MakeArrayType(), "params");
+                    var brk = Expression.Label("params_end");
+
+                    var value = Expression.Call(Cache.Operators.GetItem_ReadOnlySpanPhpValue_Int, _argsarray, Expression.Add(i, Expression.Constant(fromarg)));
+                    var element = ConvertExpression.BindParamsElement(value, targetparam, element_type, CallSite, _ctx, 0, indexExpr: i);
+
+                    return Expression.Block(
+                        new[] { n, i, arr },
+                        Expression.Assign(n, Expression.Subtract(BindArgsCount(), Expression.Constant(fromarg))),
+                        Expression.Assign(arr, Expression.NewArrayBounds(element_type, Expression.Condition(Expression.GreaterThan(n, Expression.Constant(0)), n, Expression.Constant(0)))),
+                        Expression.Assign(i, Expression.Constant(0)),
+                        Expression.Loop(
+                            Expression.IfThenElse(
+                                Expression.LessThan(i, n),
+                                Expression.Block(
+                                    Expression.Assign(Expression.ArrayAccess(arr, i), element),
+                                    Expression.PreIncrementAssign(i)),
+                                Expression.Break(brk)),
+                            brk),
+                        arr);
                 }
 
                 public override Expression CreatePreamble(List<ParameterExpression> variables)
@@ -793,7 +842,7 @@ namespace Pchp.Core.Dynamic
                     return BinderHelpers.BindAssign(arg, expression, _ctx);
                 }
 
-                public override Expression BindParamsArray(int fromarg, Type element_type)
+                public override Expression BindParamsArray(int fromarg, Type element_type, ParameterInfo targetparam = null)
                 {
                     var count = _args.Length - fromarg;
 
@@ -807,10 +856,13 @@ namespace Pchp.Core.Dynamic
                     }
 
                     var values = new List<Expression>(count);
+                    var converts = ConvertsParamsElements(targetparam, element_type);
                     int srcarg = fromarg;
-                    while (TryBindArgument(srcarg++, element_type, out var arg, out var expr, isClrSemantic: false))
+                    while (TryBindArgument(srcarg++, converts ? null : element_type, out var arg, out var expr, isClrSemantic: false))
                     {
-                        values.Add(expr);
+                        values.Add(converts
+                            ? ConvertExpression.BindParamsElement(expr, targetparam, element_type, CallSite, _ctx, values.Count) // as an argument (expr is the argument with its runtime chain)
+                            : expr);
                     }
 
                     return Expression.NewArrayInit(element_type, values);

@@ -1,0 +1,43 @@
+== array_merge <- null as argument 2
+  direct: TypeError: must be of type array, null given
+  unpacked: TypeError: must be of type array, null given
+  $f(): TypeError: must be of type array, null given
+  call_user_func: TypeError: must be of type array, null given
+  call_user_func_array: TypeError: must be of type array, null given
+== array_merge <- null as argument 3
+  direct: TypeError: must be of type array, null given
+  unpacked: TypeError: must be of type array, null given
+  $f(): TypeError: must be of type array, null given
+  call_user_func: TypeError: must be of type array, null given
+  call_user_func_array: TypeError: must be of type array, null given
+== array_map(null) <- null as argument 3
+  direct: TypeError: must be of type array, null given
+  unpacked: TypeError: must be of type array, null given
+  $f(): TypeError: must be of type array, null given
+  call_user_func: TypeError: must be of type array, null given
+  call_user_func_array: TypeError: must be of type array, null given
+== array_map(callback) <- null as argument 3
+  direct: TypeError: must be of type array, null given
+  unpacked: TypeError: must be of type array, null given
+  $f(): TypeError: must be of type array, null given
+  call_user_func: TypeError: must be of type array, null given
+  call_user_func_array: TypeError: must be of type array, null given
+== array_diff <- null as argument 2
+  direct: TypeError: must be of type array, null given
+  unpacked: TypeError: must be of type array, null given
+  $f(): TypeError: must be of type array, null given
+  call_user_func: TypeError: must be of type array, null given
+  call_user_func_array: TypeError: must be of type array, null given
+== array_merge <- side effects
+  direct: se(array) se('x') se(array) TypeError: must be of type array, string given
+  unpacked: se(array) se('x') se(array) TypeError: must be of type array, string given
+  $f(): se(array) se('x') se(array) TypeError: must be of type array, string given
+  call_user_func: se(array) se('x') se(array) TypeError: must be of type array, string given
+  call_user_func_array: se(array) se('x') se(array) TypeError: must be of type array, string given
+== array_map(callback) <- side effects
+  direct: se(array) se(5) se(array) TypeError: must be of type array, int given
+  unpacked: se(array) se(5) se(array) TypeError: must be of type array, int given
+  $f(): se(array) se(5) se(array) TypeError: must be of type array, int given
+  call_user_func: se(array) se(5) se(array) TypeError: must be of type array, int given
+  call_user_func_array: se(array) se(5) se(array) TypeError: must be of type array, int given
+Done.

@@ -72,10 +72,98 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
-        /// Whether an argument of type <paramref name="mask"/> may not convert to <paramref name="p"/> (<see cref="IsCheckedLibraryParameter_Php7"/>).
+        /// The params parameter of a library routine (<c>params PhpArray[]</c> of <c>array_merge</c>, <c>array_map</c>, ...): its elements are the routine's arguments
+        /// and are converted as arguments are (the resolver, in the argument's mode, <see cref="GetParamsElementTypeErrorSite"/>), not cast.
+        /// Elements of type <c>PhpValue</c> and <c>PhpAlias</c> need no conversion; params of user routines (<c>array ...$a</c>) keep their conversion.
+        /// </summary>
+        internal static bool ConvertsParamsElements(ParameterSymbol p)
+        {
+            if (!p.IsParams || p.RefKind != RefKind.None || !(p.Type is ArrayTypeSymbol arr))
+            {
+                return false;
+            }
+
+            var t = p.ContainingType;
+            if (t == null || t.IsPhpSourceFile() || t.IsPhpUserType())
+            {
+                return false;
+            }
+
+            return !arr.ElementType.Is_PhpValue() && !arr.ElementType.Is_PhpAlias();
+        }
+
+        /// <summary>The target of an element of a params array (<see cref="ConvertsParamsElements"/>): <c>null</c> passes, as for the other library parameters (#1238).</summary>
+        static TargetType<TypeSymbol> GetParamsElementTarget(TypeSymbol element) => new TargetType<TypeSymbol>(element, allowsNull: true);
+
+        /// <summary>
+        /// Emits the conversion of an element of a params array (<see cref="ConvertsParamsElements"/>) by <paramref name="convert"/>.
+        /// At PHP 7, a failed conversion raises the warning instead of the call, as for the other arguments (<see cref="EmitConvertArgument"/>).
+        /// </summary>
+        /// <param name="loaded">Values on the stack below the element (the instance, the arguments loaded so far, the array being filled and the index).</param>
+        /// <param name="srcindex">The element's position is known only at run time: a local with its PHP argument number minus one, for the message.</param>
+        void EmitConvertParamsElement(ParameterSymbol p, TypeSymbol element, int index, ArgumentFailure failure, int loaded, System.Action convert, LocalDefinition srcindex = null)
+        {
+            var savedNumber = _activeArgumentIndex;
+            _activeArgumentIndex = srcindex;
+            try
+            {
+                if (failure != null && GetArgumentConversionMode(p) == ConversionMode.CoerceInternal && IsCheckedParamsElement_Php7(DeclaringCompilation, p))
+                {
+                    var saved = failure.Loaded;
+                    failure.Loaded = loaded;
+                    EmitConvertArgument(failure, convert);
+                    failure.Loaded = saved;
+                }
+                else
+                {
+                    convert();
+                }
+            }
+            finally
+            {
+                _activeArgumentIndex = savedNumber;
+            }
+        }
+
+        /// <summary>The local of <see cref="EmitConvertParamsElement"/>'s <c>srcindex</c> while the element is converted; <c>null</c> otherwise.</summary>
+        LocalDefinition _activeArgumentIndex;
+
+        /// <summary>
+        /// Loads the message of a failed conversion. A message with <see cref="TypeErrorMessages.ArgumentNumberMarker"/> (an element whose position is known only at run time)
+        /// gets the number there. Template: <c>message.Replace("{#}", (srcindex + 1).ToString())</c>.
+        /// </summary>
+        internal void EmitTypeErrorMessage(string message)
+        {
+            _il.EmitStringConstant(message);
+
+            if (_activeArgumentIndex != null && message.Contains(TypeErrorMessages.ArgumentNumberMarker))
+            {
+                var number = GetTemporaryLocal(CoreTypes.Int32, immediateReturn: true);
+                _il.EmitLocalLoad(_activeArgumentIndex);
+                _il.EmitIntConstant(1);
+                _il.EmitOpCode(ILOpCode.Add);
+                _il.EmitLocalStore(number);
+
+                _il.EmitStringConstant(TypeErrorMessages.ArgumentNumberMarker);
+                _il.EmitLocalAddress(number);
+                EmitCall(ILOpCode.Call, (MethodSymbol)CoreTypes.Int32.Symbol.GetMembers(WellKnownMemberNames.ObjectToString).OfType<MethodSymbol>().Single(m => m.ParameterCount == 0));
+                EmitCall(ILOpCode.Callvirt, (MethodSymbol)CoreTypes.String.Symbol.GetMembers("Replace").OfType<MethodSymbol>().Single(m => m.ParameterCount == 2 && m.Parameters[0].Type.SpecialType == SpecialType.System_String && m.Parameters[1].Type.SpecialType == SpecialType.System_String));
+            }
+        }
+
+        /// <summary>
+        /// The params parameter of a library routine whose elements PHP 7 checks with the warning of <see cref="TypeErrorSite.IsArrayCheck_Php7"/>
+        /// (<c>params PhpArray[]</c>: <c>array_merge</c>, <c>array_map</c>, ...); see <see cref="ConvertsParamsElements"/>.
+        /// </summary>
+        internal static bool IsCheckedParamsElement_Php7(PhpCompilation compilation, ParameterSymbol p) =>
+            IsPhp7(compilation) && p.IsParams && ConvertsParamsElements(p) && p.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method);
+
+        /// <summary>
+        /// Whether an argument of type <paramref name="mask"/> may not convert to <paramref name="ptype"/>, the type of a parameter (<see cref="IsCheckedLibraryParameter_Php7"/>)
+        /// or of a params element (<see cref="IsCheckedParamsElement_Php7"/>).
         /// <c>null</c> converts to all of them (as library parameters take it).
         /// </summary>
-        static bool MayFailArgument_Php7(PhpCompilation compilation, TypeRefContext ctx, ParameterSymbol p, TypeRefMask mask)
+        static bool MayFailArgument_Php7(PhpCompilation compilation, TypeRefContext ctx, TypeSymbol ptype, TypeRefMask mask)
         {
             if (mask.IsAnyType || mask.IsRef || mask.IsUninitialized || ctx == null)
             {
@@ -83,7 +171,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
 
             TypeRefMask safe;
-            switch (compilation.Conversions.TypeFacts.Classify(p.Type))
+            switch (compilation.Conversions.TypeFacts.Classify(ptype))
             {
                 case PhpKind.Long:
                 case PhpKind.Int32:
@@ -147,7 +235,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                     // the values are not known: any parameter from here on
                     for (; pi < ps.Length; pi++)
                     {
-                        if (IsCheckedLibraryParameter_Php7(compilation, ps[pi])) return true;
+                        if (IsCheckedLibraryParameter_Php7(compilation, ps[pi]) || IsCheckedParamsElement_Php7(compilation, ps[pi])) return true;
                     }
 
                     return false;
@@ -155,10 +243,22 @@ namespace Pchp.CodeAnalysis.CodeGen
 
                 if (p.IsParams)
                 {
+                    // the remaining arguments are its elements
+                    if (!IsCheckedParamsElement_Php7(compilation, p))
+                    {
+                        return false;
+                    }
+
+                    var element = ((ArrayTypeSymbol)p.Type).ElementType;
+                    for (; ai < args.Length; ai++)
+                    {
+                        if (args[ai].IsUnpacking || MayFailArgument_Php7(compilation, ctx, element, args[ai].Value.TypeRefMask)) return true;
+                    }
+
                     return false;
                 }
 
-                if (IsCheckedLibraryParameter_Php7(compilation, p) && MayFailArgument_Php7(compilation, ctx, p, args[ai].Value.TypeRefMask))
+                if (IsCheckedLibraryParameter_Php7(compilation, p) && MayFailArgument_Php7(compilation, ctx, p.Type, args[ai].Value.TypeRefMask))
                 {
                     return true;
                 }
@@ -348,7 +448,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 EmitConvertToPhpValue(plan.From, 0);
             }
-            _il.EmitStringConstant(message);
+            EmitTypeErrorMessage(message);
             EmitCall(ILOpCode.Call, (MethodSymbol)CoreTypes.Conversions.Symbol.GetMembers("ArgumentWarning_Php7").Single());
 
             _il.EmitBranch(ILOpCode.Br, failure.FailLabel);

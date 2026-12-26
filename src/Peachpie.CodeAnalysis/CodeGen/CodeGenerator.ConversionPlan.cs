@@ -156,21 +156,64 @@ namespace Pchp.CodeAnalysis.CodeGen
             if (IsCheckedLibraryParameter_Php7(compilation, targetp) && targetp.ContainingSymbol is MethodSymbol method)
             {
                 // PHP 7: "f() expects parameter 1 to be int, string given", the number among the parameters PHP sees
-                var number = 1;
-                foreach (var p in method.Parameters)
+                var number = PhpParameterNumber(method, targetp);
+
+                if (targetp.Type == compilation.CoreTypes.PhpArray && IsArrayCheckRoutine_Php7(compilation, method))
                 {
-                    if (p.Ordinal >= targetp.Ordinal) break;
-                    if (!p.IsImplicitlyDeclared || p.IsParams) number++;
+                    return TypeErrorSite.ForLibraryArrayArgument_Php7(LibraryRoutineName(method), number);
                 }
 
-                var type = method.ContainingType;
-                var name = method.MethodKind == MethodKind.Constructor ? "__construct" : method.RoutineName;
-                var routine = type.IsPhpType() ? type.PhpQualifiedName().ToString() + "::" + name : name;
-
-                return TypeErrorSite.ForLibraryArgument_Php7(routine, number, compilation.Conversions.TypeFacts.PhpTypeName(targetp.Type));
+                return TypeErrorSite.ForLibraryArgument_Php7(LibraryRoutineName(method), number, compilation.Conversions.TypeFacts.PhpTypeName(targetp.Type));
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// The site of an element of the params array <paramref name="targetp"/> of a library routine (<see cref="ConvertsParamsElements"/>):
+        /// at PHP 7, an array element of a routine PHP 7 checks in its body (<see cref="TypeErrorSite.IsArrayCheck_Php7"/>); otherwise <c>null</c>, as for the other library parameters.
+        /// </summary>
+        /// <param name="index">0-based index of the element, or <c>-1</c> if it is known only at run time (<see cref="TypeErrorSite.UnknownArgument"/>).</param>
+        internal TypeErrorSite? GetParamsElementTypeErrorSite(ParameterSymbol targetp, TypeSymbol element, int index)
+        {
+            var compilation = DeclaringCompilation;
+            if (IsPhp7(compilation) && element == CoreTypes.PhpArray && targetp.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method))
+            {
+                return TypeErrorSite.ForLibraryArrayArgument_Php7(LibraryRoutineName(method), index < 0 ? TypeErrorSite.UnknownArgument : PhpParameterNumber(method, targetp) + index);
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// A library routine whose last parameter is <c>params PhpArray[]</c> (<c>array_merge</c>, <c>array_map</c>, <c>array_diff</c>, ...):
+        /// PHP 7 checks all its array arguments in the body, with a warning (<see cref="TypeErrorSite.IsArrayCheck_Php7"/>).
+        /// </summary>
+        static bool IsArrayCheckRoutine_Php7(PhpCompilation compilation, MethodSymbol method)
+        {
+            var ps = method.Parameters;
+            return ps.Length != 0 && ps[ps.Length - 1].IsParams && ps[ps.Length - 1].Type is ArrayTypeSymbol arr && arr.ElementType == compilation.CoreTypes.PhpArray;
+        }
+
+        /// <summary>The 1-based number of <paramref name="targetp"/> among the parameters PHP sees (implicit parameters come first).</summary>
+        static int PhpParameterNumber(MethodSymbol method, ParameterSymbol targetp)
+        {
+            var number = 1;
+            foreach (var p in method.Parameters)
+            {
+                if (p.Ordinal >= targetp.Ordinal) break;
+                if (!p.IsImplicitlyDeclared || p.IsParams) number++;
+            }
+
+            return number;
+        }
+
+        /// <summary>A library routine as PHP names it in messages: <c>f</c>, <c>A::m</c>.</summary>
+        static string LibraryRoutineName(MethodSymbol method)
+        {
+            var type = method.ContainingType;
+            var name = method.MethodKind == MethodKind.Constructor ? "__construct" : method.RoutineName;
+            return type.IsPhpType() ? type.PhpQualifiedName().ToString() + "::" + name : name;
         }
 
         /// <summary>
@@ -582,7 +625,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 EmitConvertToPhpValue(plan.From, 0);
             }
-            _il.EmitStringConstant(typeErrorMessage ?? TypeErrorMessages.Plain(plan.TypeName));
+            EmitTypeErrorMessage(typeErrorMessage ?? TypeErrorMessages.Plain(plan.TypeName));
             EmitCall(ILOpCode.Call, plan.Method);
             _il.EmitThrow(false);
         }

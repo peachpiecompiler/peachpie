@@ -1304,7 +1304,7 @@ namespace Pchp.Core.Dynamic
 
                 if (i == ps.Length - 1 && p.IsParamsParameter(out var elementType))
                 {
-                    var arg = args.BindParamsArray(argi, elementType);
+                    var arg = args.BindParamsArray(argi, elementType, p);
                     if (arg.Type != p.ParameterType)
                     {
                         // ReadOnlySpan -> Array
