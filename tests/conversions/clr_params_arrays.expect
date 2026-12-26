@@ -1,0 +1,8 @@
+Combine5 string: string(9) "a/b/c/d/x"
+Combine5 int: string(9) "a/b/c/d/5"
+Combine5 null: string(7) "a/b/c/d"
+Combine5 null variable: string(7) "a/b/c/d"
+Combine5 array: string(13) "a/b/c/d/Array"
+Concat5 int: string(5) "a1cde"
+Concat5 null: string(4) "acde"
+Concat5 null variable: string(4) "acde"
