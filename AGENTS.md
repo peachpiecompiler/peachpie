@@ -23,7 +23,7 @@ dotnet run --no-build --no-launch-profile --project src/Tests/Peachpie.Test -- t
 ```
 
   `--lang X.Y` compiles for that language version, as for a `name.lang-X.Y.expect` file (the example prints `concat_001.lang-7.4.expect` byte for byte); without it the default (PHP 8.4) is used, as for `name.expect`. Exit codes: 0 the script ran; 1 an exception left the script (compile error, uncaught PHP exception or .NET exception), printed on stderr with its type and message after the output so far; 2 file not found or bad arguments. Rebuild after changing the compiler, runtime or libraries.
-- CI (GitHub Actions) runs `Peachpie.Runtime.Tests` and `Peachpie.DiagnosticTests` only; ScriptTests are not run there.
+- CI: GitHub Actions (`.github/workflows/dotnet.yml`, Linux) runs `Peachpie.Runtime.Tests` and `Peachpie.DiagnosticTests` only. Azure Pipelines (`azure-pipelines.yml`, Windows) runs `build/test.ps1`, so ScriptTests are checked there against `tests/known-failures.txt`.
 
 ## Rules for every change
 
