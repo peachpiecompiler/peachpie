@@ -1,0 +1,162 @@
+== array_merge <- string as argument 2
+  direct: [2] array_merge(): Expected parameter 2 to be an array, string given
+NULL
+  unpacked: [2] array_merge(): Expected parameter 2 to be an array, string given
+NULL
+  $f(): [2] array_merge(): Expected parameter 2 to be an array, string given
+NULL
+  call_user_func: [2] array_merge(): Expected parameter 2 to be an array, string given
+NULL
+  call_user_func_array: [2] array_merge(): Expected parameter 2 to be an array, string given
+NULL
+== array_merge <- string as argument 3
+  direct: [2] array_merge(): Expected parameter 3 to be an array, string given
+NULL
+  unpacked: [2] array_merge(): Expected parameter 3 to be an array, string given
+NULL
+  $f(): [2] array_merge(): Expected parameter 3 to be an array, string given
+NULL
+  call_user_func: [2] array_merge(): Expected parameter 3 to be an array, string given
+NULL
+  call_user_func_array: [2] array_merge(): Expected parameter 3 to be an array, string given
+NULL
+== array_map(null) <- string as argument 3
+  direct: [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+  unpacked: [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+  $f(): [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+  call_user_func: [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+  call_user_func_array: [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+== array_map(callback) <- string as argument 3
+  direct: [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+  unpacked: [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+  $f(): [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+  call_user_func: [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+  call_user_func_array: [2] array_map(): Expected parameter 3 to be an array, string given
+NULL
+== array_diff <- string as argument 2
+  direct: [2] array_diff(): Expected parameter 2 to be an array, string given
+NULL
+  unpacked: [2] array_diff(): Expected parameter 2 to be an array, string given
+NULL
+  $f(): [2] array_diff(): Expected parameter 2 to be an array, string given
+NULL
+  call_user_func: [2] array_diff(): Expected parameter 2 to be an array, string given
+NULL
+  call_user_func_array: [2] array_diff(): Expected parameter 2 to be an array, string given
+NULL
+== array_merge <- int as argument 2
+  direct: [2] array_merge(): Expected parameter 2 to be an array, int given
+NULL
+  unpacked: [2] array_merge(): Expected parameter 2 to be an array, int given
+NULL
+  $f(): [2] array_merge(): Expected parameter 2 to be an array, int given
+NULL
+  call_user_func: [2] array_merge(): Expected parameter 2 to be an array, int given
+NULL
+  call_user_func_array: [2] array_merge(): Expected parameter 2 to be an array, int given
+NULL
+== array_merge <- int as argument 3
+  direct: [2] array_merge(): Expected parameter 3 to be an array, int given
+NULL
+  unpacked: [2] array_merge(): Expected parameter 3 to be an array, int given
+NULL
+  $f(): [2] array_merge(): Expected parameter 3 to be an array, int given
+NULL
+  call_user_func: [2] array_merge(): Expected parameter 3 to be an array, int given
+NULL
+  call_user_func_array: [2] array_merge(): Expected parameter 3 to be an array, int given
+NULL
+== array_map(null) <- int as argument 3
+  direct: [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+  unpacked: [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+  $f(): [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+  call_user_func: [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+  call_user_func_array: [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+== array_map(callback) <- int as argument 3
+  direct: [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+  unpacked: [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+  $f(): [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+  call_user_func: [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+  call_user_func_array: [2] array_map(): Expected parameter 3 to be an array, int given
+NULL
+== array_diff <- int as argument 2
+  direct: [2] array_diff(): Expected parameter 2 to be an array, int given
+NULL
+  unpacked: [2] array_diff(): Expected parameter 2 to be an array, int given
+NULL
+  $f(): [2] array_diff(): Expected parameter 2 to be an array, int given
+NULL
+  call_user_func: [2] array_diff(): Expected parameter 2 to be an array, int given
+NULL
+  call_user_func_array: [2] array_diff(): Expected parameter 2 to be an array, int given
+NULL
+== array_diff <- string as argument 1
+  direct: [2] array_diff(): Expected parameter 1 to be an array, string given
+NULL
+  unpacked: [2] array_diff(): Expected parameter 1 to be an array, string given
+NULL
+  $f(): [2] array_diff(): Expected parameter 1 to be an array, string given
+NULL
+  call_user_func: [2] array_diff(): Expected parameter 1 to be an array, string given
+NULL
+  call_user_func_array: [2] array_diff(): Expected parameter 1 to be an array, string given
+NULL
+== array_map(null) <- string as argument 2
+  direct: [2] array_map(): Expected parameter 2 to be an array, string given
+NULL
+  unpacked: [2] array_map(): Expected parameter 2 to be an array, string given
+NULL
+  $f(): [2] array_map(): Expected parameter 2 to be an array, string given
+NULL
+  call_user_func: [2] array_map(): Expected parameter 2 to be an array, string given
+NULL
+  call_user_func_array: [2] array_map(): Expected parameter 2 to be an array, string given
+NULL
+== array_map(callback) <- int as argument 2
+  direct: [2] array_map(): Expected parameter 2 to be an array, int given
+NULL
+  unpacked: [2] array_map(): Expected parameter 2 to be an array, int given
+NULL
+  $f(): [2] array_map(): Expected parameter 2 to be an array, int given
+NULL
+  call_user_func: [2] array_map(): Expected parameter 2 to be an array, int given
+NULL
+  call_user_func_array: [2] array_map(): Expected parameter 2 to be an array, int given
+NULL
+== array_keys <- string as argument 1 (checked in parameter parsing)
+  direct: TypeError: array_keys() expects parameter 1 to be array, string given
+  unpacked: TypeError: array_keys() expects parameter 1 to be array, string given
+  $f(): TypeError: array_keys() expects parameter 1 to be array, string given
+  call_user_func: TypeError: array_keys() expects parameter 1 to be array, string given
+  call_user_func_array: TypeError: array_keys() expects parameter 1 to be array, string given
+== array_values <- int as argument 1 (checked in parameter parsing)
+  direct: TypeError: array_values() expects parameter 1 to be array, int given
+  unpacked: TypeError: array_values() expects parameter 1 to be array, int given
+  $f(): TypeError: array_values() expects parameter 1 to be array, int given
+  call_user_func: TypeError: array_values() expects parameter 1 to be array, int given
+  call_user_func_array: TypeError: array_values() expects parameter 1 to be array, int given
+== array_flip <- string as argument 1 (checked in parameter parsing)
+  direct: TypeError: array_flip() expects parameter 1 to be array, string given
+  unpacked: TypeError: array_flip() expects parameter 1 to be array, string given
+  $f(): TypeError: array_flip() expects parameter 1 to be array, string given
+  call_user_func: TypeError: array_flip() expects parameter 1 to be array, string given
+  call_user_func_array: TypeError: array_flip() expects parameter 1 to be array, string given
+Done.

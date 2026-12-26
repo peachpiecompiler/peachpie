@@ -98,7 +98,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
         /// <summary>
         /// Emits the conversion of an element of a params array (<see cref="ConvertsParamsElements"/>) by <paramref name="convert"/>.
-        /// At PHP 7, a failed conversion raises the warning instead of the call, as for the other arguments (<see cref="EmitConvertArgument"/>).
+        /// At PHP 7, a failed conversion raises the warning instead of the call (<see cref="EmitConvertArgument"/>), in every mode (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>).
         /// </summary>
         /// <param name="loaded">Values on the stack below the element (the instance, the arguments loaded so far, the array being filled and the index).</param>
         /// <param name="srcindex">The element's position is known only at run time: a local with its PHP argument number minus one, for the message.</param>
@@ -108,7 +108,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             _activeArgumentIndex = srcindex;
             try
             {
-                if (failure != null && GetArgumentConversionMode(p) == ConversionMode.CoerceInternal && IsCheckedParamsElement_Php7(DeclaringCompilation, p))
+                if (failure != null && IsCheckedParamsElement_Php7(DeclaringCompilation, p))
                 {
                     var saved = failure.Loaded;
                     failure.Loaded = loaded;
@@ -160,6 +160,14 @@ namespace Pchp.CodeAnalysis.CodeGen
             IsPhp7(compilation) && p.IsParams && ConvertsParamsElements(p) && p.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method);
 
         /// <summary>
+        /// A parameter whose failed conversion raises the PHP 7 warning in the caller's mode (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>):
+        /// with <c>strict_types</c>, only the arrays PHP 7 checks in the body.
+        /// </summary>
+        static bool RaisesArgumentWarning_Php7(PhpCompilation compilation, bool strictTypes, ParameterSymbol p) =>
+            IsCheckedParamsElement_Php7(compilation, p) ||
+            (IsCheckedLibraryParameter_Php7(compilation, p) && (!strictTypes || IsArrayCheckParameter_Php7(compilation, p)));
+
+        /// <summary>
         /// Whether an argument of type <paramref name="mask"/> may not convert to <paramref name="ptype"/>, the type of a parameter (<see cref="IsCheckedLibraryParameter_Php7"/>)
         /// or of a params element (<see cref="IsCheckedParamsElement_Php7"/>).
         /// <c>null</c> converts to all of them (as library parameters take it).
@@ -201,11 +209,12 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Whether a call of <paramref name="method"/> with <paramref name="args"/> raises the PHP 7 warning instead of the call when an argument does not convert,
         /// so the call may give <c>NULL</c>. The same for the type analysis (the call's type includes <c>null</c>) and the emitter.
-        /// Not in strict mode and not for constructors (both throw <c>TypeError</c>), and not when the call's value is accessed for writing or by reference.
+        /// In strict mode only for the arrays PHP 7 checks in the body (<see cref="RaisesArgumentWarning_Php7(PhpCompilation, bool, ParameterSymbol)"/>);
+        /// not for constructors (they throw <c>TypeError</c>), and not when the call's value is accessed for writing or by reference.
         /// </summary>
         internal static bool IsArgumentWarningCall_Php7(PhpCompilation compilation, bool strictTypes, MethodSymbol method, ImmutableArray<BoundArgument> args, BoundAccess access, TypeRefContext ctx)
         {
-            if (strictTypes || method == null || !IsPhp7(compilation) || method.MethodKind == MethodKind.Constructor || args.IsDefaultOrEmpty)
+            if (method == null || !IsPhp7(compilation) || method.MethodKind == MethodKind.Constructor || args.IsDefaultOrEmpty)
             {
                 return false;
             }
@@ -236,7 +245,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                     // the values are not known: any parameter from here on
                     for (; pi < ps.Length; pi++)
                     {
-                        if (IsCheckedLibraryParameter_Php7(compilation, ps[pi]) || IsCheckedParamsElement_Php7(compilation, ps[pi])) return true;
+                        if (RaisesArgumentWarning_Php7(compilation, strictTypes, ps[pi])) return true;
                     }
 
                     return false;
@@ -259,7 +268,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                     return false;
                 }
 
-                if (IsCheckedLibraryParameter_Php7(compilation, p) && MayFailArgument_Php7(compilation, ctx, p.Type, args[ai].Value.TypeRefMask))
+                if (RaisesArgumentWarning_Php7(compilation, strictTypes, p) && MayFailArgument_Php7(compilation, ctx, p.Type, args[ai].Value.TypeRefMask))
                 {
                     return true;
                 }

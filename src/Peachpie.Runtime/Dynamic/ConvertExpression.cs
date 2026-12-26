@@ -60,7 +60,7 @@ namespace Pchp.Core.Dynamic
                 var site = ArgumentTypeErrorSite(method, p, ptype, language);
                 var bound = Bind(arg, target, mode, language, ctx, site);
 
-                if (mode == ConversionMode.CoerceInternal && site.HasValue && site.Value.IsLibraryArgument_Php7 && !(method is ConstructorInfo))
+                if (site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode) && !(method is ConstructorInfo))
                 {
                     // PHP 7: the warning instead of the call (OverloadBinder catches it), not TypeError
                     bound = ArgumentWarningRewriter.Instance.Visit(bound);
@@ -93,11 +93,8 @@ namespace Pchp.Core.Dynamic
 
             if (site.HasValue)
             {
-                if (mode == ConversionMode.CoerceInternal)
-                {
-                    // PHP 7: the warning instead of the call (OverloadBinder catches it), not TypeError
-                    bound = ArgumentWarningRewriter.Instance.Visit(bound);
-                }
+                // PHP 7: the warning instead of the call (OverloadBinder catches it), in every mode
+                bound = ArgumentWarningRewriter.Instance.Visit(bound);
 
                 if (indexExpr != null)
                 {

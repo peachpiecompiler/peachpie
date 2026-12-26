@@ -158,7 +158,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 // PHP 7: "f() expects parameter 1 to be int, string given", the number among the parameters PHP sees
                 var number = PhpParameterNumber(method, targetp);
 
-                if (targetp.Type == compilation.CoreTypes.PhpArray && IsArrayCheckRoutine_Php7(compilation, method))
+                if (IsArrayCheckParameter_Php7(compilation, targetp))
                 {
                     return TypeErrorSite.ForLibraryArrayArgument_Php7(LibraryRoutineName(method), number);
                 }
@@ -194,6 +194,10 @@ namespace Pchp.CodeAnalysis.CodeGen
             var ps = method.Parameters;
             return ps.Length != 0 && ps[ps.Length - 1].IsParams && ps[ps.Length - 1].Type is ArrayTypeSymbol arr && arr.ElementType == compilation.CoreTypes.PhpArray;
         }
+
+        /// <summary>An array parameter of an <see cref="IsArrayCheckRoutine_Php7"/> routine (<c>array_map</c>'s second, <c>array_diff</c>'s first).</summary>
+        static bool IsArrayCheckParameter_Php7(PhpCompilation compilation, ParameterSymbol p) =>
+            p.Type == compilation.CoreTypes.PhpArray && p.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method);
 
         /// <summary>The 1-based number of <paramref name="targetp"/> among the parameters PHP sees (implicit parameters come first).</summary>
         static int PhpParameterNumber(MethodSymbol method, ParameterSymbol targetp)

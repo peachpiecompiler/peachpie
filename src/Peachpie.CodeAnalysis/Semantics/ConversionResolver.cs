@@ -252,6 +252,13 @@ namespace Pchp.CodeAnalysis.Semantics
         /// </summary>
         public bool IsArrayCheck_Php7 { get; }
 
+        /// <summary>
+        /// At PHP 7, a failed conversion in <paramref name="mode"/> raises the warning instead of the routine call, not <c>TypeError</c>:
+        /// an argument checked in parameter parsing only in coercive mode, an array checked in the body (<see cref="IsArrayCheck_Php7"/>) in every mode,
+        /// since <c>strict_types</c> does not apply to the body (#1313).
+        /// </summary>
+        public bool RaisesArgumentWarning_Php7(ConversionMode mode) => IsArrayCheck_Php7 || (IsLibraryArgument_Php7 && mode == ConversionMode.CoerceInternal);
+
         /// <summary><see cref="Argument"/> of an element of a variadic parameter whose position is known only at run time;
         /// the message has <see cref="TypeErrorMessages.ArgumentNumberMarker"/> in place of the number.</summary>
         public const int UnknownArgument = -1;

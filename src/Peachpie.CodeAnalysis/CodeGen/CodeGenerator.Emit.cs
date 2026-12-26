@@ -2835,7 +2835,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 {
                     var mode = GetArgumentConversionMode(targetp);
                     var site = GetArgumentTypeErrorSite(targetp);
-                    if (failure != null && mode == ConversionMode.CoerceInternal && site.HasValue && site.Value.IsLibraryArgument_Php7)
+                    if (failure != null && site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
                     {
                         EmitConvertArgument(failure, () => EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: site));
                     }
@@ -2891,7 +2891,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 EmitSymbolToken(arr_element, null);
                 var mode = GetArgumentConversionMode(targetp);
                 var site = GetArgumentTypeErrorSite(targetp);
-                if (failure != null && mode == ConversionMode.CoerceInternal && site.HasValue && site.Value.IsLibraryArgument_Php7)
+                if (failure != null && site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
                 {
                     EmitConvertArgument(failure, () => EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, site));
                 }

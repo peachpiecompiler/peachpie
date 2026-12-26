@@ -1,5 +1,5 @@
-# Generates library_params_elements.php and library_params_elements_known.php: the elements of a library routine's params array
-# (array_merge, array_map, array_diff: params PhpArray[]) called directly, unpacked and dynamically.
+# Generates library_params_elements.php, library_params_elements_known.php and library_params_elements_strict.php: the elements of a library
+# routine's params array (array_merge, array_map, array_diff: params PhpArray[]) called directly, unpacked and dynamically.
 # Usage: python3 generate_params_elements.py (in tests/conversions); expected files from real PHP (tests/make-expect.py).
 import os
 HEAD = '''<?php
@@ -60,9 +60,22 @@ known = [
 # array_map(null, [1], [3]) called unpacked or dynamically gives NULL (a callback problem, not of the elements): not a row here
 main = [r for r in main if r[0] != "array_map(null) <- array as argument 3"]
 
+# strict_types=1: PHP 7 checks the arrays of these routines in the body, so strict mode does not apply to them (warning + NULL, #1313);
+# an array parameter PHP 7 checks in parameter parsing (array_keys, array_values, array_flip) throws TypeError on every call path
+strict = rows([("string", '"x"'), ("int", "5")]) + [
+    ("array_diff <- string as argument 1", "array_diff", ['"x"', "[1]"]),
+    ("array_map(null) <- string as argument 2", "array_map", ["null", '"x"']),
+    ("array_map(callback) <- int as argument 2", "array_map", ["'max'", "5", "[1]"]),
+    ("array_keys <- string as argument 1 (checked in parameter parsing)", "array_keys", ['"x"']),
+    ("array_values <- int as argument 1 (checked in parameter parsing)", "array_values", ["5"]),
+    ("array_flip <- string as argument 1 (checked in parameter parsing)", "array_flip", ['"x"']),
+]
+strict = [r for r in strict if r[0] != "array_map(null) <- array as argument 3"]
+
 here = os.path.dirname(os.path.abspath(__file__))
 open(os.path.join(here, "library_params_elements.php"), "w").write(HEAD % "The elements of a library routine's variadic (params) array parameter, called directly, unpacked and dynamically, coercive mode." + emit(main) + 'echo "Done.\\n";\n')
 body = ""
 for title, rl in known:
     body += "// " + title + "\n" + emit(rl)
 open(os.path.join(here, "library_params_elements_known.php"), "w").write(HEAD % "Rows of library_params_elements.php that differ from PHP because of an open issue (named above each row)." + body + 'echo "Done.\\n";\n')
+open(os.path.join(here, "library_params_elements_strict.php"), "w").write((HEAD % "The rows of library_params_elements.php with strict_types=1, and array parameters PHP 7 checks in parameter parsing.").replace("<?php\n", "<?php\ndeclare(strict_types=1);\n", 1) + emit(strict) + 'echo "Done.\\n";\n')
