@@ -629,7 +629,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 EmitConvertToPhpValue(plan.From, 0);
             }
-            EmitTypeErrorMessage(typeErrorMessage ?? TypeErrorMessages.Plain(plan.TypeName));
+            _il.EmitStringConstant(typeErrorMessage ?? TypeErrorMessages.Plain(plan.TypeName));
             EmitCall(ILOpCode.Call, plan.Method);
             _il.EmitThrow(false);
         }

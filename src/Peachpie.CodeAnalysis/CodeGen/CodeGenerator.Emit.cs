@@ -1806,9 +1806,9 @@ namespace Pchp.CodeAnalysis.CodeGen
                             arrayType = ArrayToNewArray(tmpargs_place, arg_index, elementType, (srcindex, loader) =>
                             {
                                 var site = GetParamsElementTypeErrorSite(p, elementType, -1);
-                                EmitConvertParamsElement(p, elementType, -1, failure, loaded + 2 /*array, index*/,
+                                EmitConvertParamsElement(p, failure, loaded + 2 /*array, index*/,
                                     () => EmitConvert(loader(), 0, GetParamsElementTarget(elementType), GetArgumentConversionMode(p), site),
-                                    site.HasValue ? srcindex : null); // the PHP number of tmpargs[srcindex] is srcindex + 1
+                                    srcindex); // the PHP number of tmpargs[srcindex] is srcindex + 1
                             });
                         }
                         else
@@ -2088,7 +2088,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                             // the elements of a library routine's params array are its arguments: converted as arguments are
                             var loaded = (thisType != null ? 1 : 0) + param_index;
                             result_type = Emit_NewArray(p_element, values.Length, (i) =>
-                                EmitConvertParamsElement(p, p_element, i, failure, loaded + 3 /*array, array, index*/, () => EmitConvert(values[i].Value, GetParamsElementTarget(p_element), GetArgumentConversionMode(p), site: GetParamsElementTypeErrorSite(p, p_element, i))));
+                                EmitConvertParamsElement(p, failure, loaded + 3 /*array, array, index*/, () => EmitConvert(values[i].Value, GetParamsElementTarget(p_element), GetArgumentConversionMode(p), site: GetParamsElementTypeErrorSite(p, p_element, i))));
                         }
                         else
                         {

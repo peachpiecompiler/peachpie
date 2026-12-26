@@ -1007,11 +1007,19 @@ namespace Pchp.Core
         public static void ArgumentWarning_Php7(Context ctx, PhpValue value, string message) =>
             PhpException.TriggerError(ctx, PhpError.E_WARNING, FormatTypeError(value, message));
 
+        /// <summary><see cref="ArgumentWarning_Php7(Context, PhpValue, string)"/> with <paramref name="argument"/> in place of <c>{2}</c>: an element of a params array whose position is known only at run time.</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void ArgumentWarning_Php7(Context ctx, PhpValue value, string message, int argument) =>
+            PhpException.TriggerError(ctx, PhpError.E_WARNING, FormatTypeError(value, message, argument));
+
         /// <summary>
         /// The runtime binder's form of <see cref="ArgumentWarning_Php7(Context, PhpValue, string)"/>: a failed argument conversion throws this,
         /// the bound call catches it, raises the warning and gives <c>NULL</c> (<see cref="Dynamic.OverloadBinder"/>).
         /// </summary>
         internal static Exception ArgumentWarningError_Php7(PhpValue value, string message) => new ArgumentWarningException(FormatTypeError(value, message));
+
+        /// <summary><see cref="ArgumentWarningError_Php7(PhpValue, string)"/> with <paramref name="argument"/> in place of <c>{2}</c>.</summary>
+        internal static Exception ArgumentWarningError_Php7(PhpValue value, string message, int argument) => new ArgumentWarningException(FormatTypeError(value, message, argument));
 
         /// <summary>Raises the warning of <see cref="ArgumentWarningError_Php7(PhpValue, string)"/>.</summary>
         internal static void RaiseArgumentWarning(Context ctx, ArgumentWarningException e) => PhpException.TriggerError(ctx, PhpError.E_WARNING, e.Message);
@@ -1222,6 +1230,14 @@ namespace Pchp.Core
             }
 
             return message;
+        }
+
+        /// <summary><see cref="FormatTypeError(PhpValue, string)"/>, with the argument number in place of <c>{2}</c>.</summary>
+        static string FormatTypeError(PhpValue value, string message, int argument)
+        {
+            var at = message.IndexOf("{2}", StringComparison.Ordinal);
+            System.Diagnostics.Debug.Assert(at >= 0);
+            return FormatTypeError(value, message.Substring(0, at) + argument.ToString(CultureInfo.InvariantCulture) + message.Substring(at + 3));
         }
 
         /// <summary>The value's type as PHP 7 names it in argument errors (<c>zend_zval_type_name</c>): <c>null</c>, <c>bool</c>, <c>int</c>, <c>float</c>, <c>string</c>, <c>array</c>, <c>object</c>, <c>resource</c>.</summary>

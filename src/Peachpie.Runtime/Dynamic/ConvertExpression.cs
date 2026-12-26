@@ -93,14 +93,11 @@ namespace Pchp.Core.Dynamic
 
             if (site.HasValue)
             {
-                // PHP 7: the warning instead of the call (OverloadBinder catches it), in every mode
-                bound = ArgumentWarningRewriter.Instance.Visit(bound);
-
-                if (indexExpr != null)
-                {
-                    // the number in the message, made only when the conversion fails
-                    bound = new ArgumentNumberRewriter(Expression.Add(indexExpr, Expression.Constant(PhpParameterNumber(method, p)))).Visit(bound);
-                }
+                // PHP 7: the warning instead of the call (OverloadBinder catches it), in every mode; an index known only at run time gives the number
+                var rewriter = indexExpr != null
+                    ? new ArgumentWarningRewriter(Expression.Add(indexExpr, Expression.Constant(PhpParameterNumber(method, p))))
+                    : ArgumentWarningRewriter.Instance;
+                bound = rewriter.Visit(bound);
             }
 
             return bound;
@@ -117,57 +114,49 @@ namespace Pchp.Core.Dynamic
         }
 
         /// <summary>
-        /// Puts the argument number in the message of a failed conversion (<see cref="TypeErrorMessages.ArgumentNumberMarker"/>):
-        /// <c>message.Replace("{#}", number.ToString())</c> in the call creating the exception.
-        /// </summary>
-        sealed class ArgumentNumberRewriter : ExpressionVisitor
-        {
-            static readonly MethodInfo s_replace = typeof(string).GetMethod(nameof(string.Replace), new[] { typeof(string), typeof(string) });
-            static readonly MethodInfo s_toString = typeof(int).GetMethod(nameof(int.ToString), Type.EmptyTypes);
-
-            readonly Expression _number;
-
-            public ArgumentNumberRewriter(Expression number) { _number = number; }
-
-            protected override Expression VisitConstant(ConstantExpression node) =>
-                node.Value is string message && message.Contains(TypeErrorMessages.ArgumentNumberMarker)
-                    ? Expression.Call(node, s_replace, Expression.Constant(TypeErrorMessages.ArgumentNumberMarker), Expression.Call(_number, s_toString))
-                    : node;
-        }
-
-        /// <summary>
-        /// Replaces <c>Conversions.DeclaredTypeError</c> with <c>Conversions.ArgumentWarningError_Php7</c> in the conversion of an argument.
+        /// Replaces <c>Conversions.DeclaredTypeError</c> with <c>Conversions.ArgumentWarningError_Php7</c> in the conversion of an argument,
+        /// with the argument number if it is known only at run time (<see cref="TypeErrorSite.UnknownArgument"/>).
         /// </summary>
         sealed class ArgumentWarningRewriter : ExpressionVisitor
         {
-            public static readonly ArgumentWarningRewriter Instance = new ArgumentWarningRewriter();
+            public static readonly ArgumentWarningRewriter Instance = new ArgumentWarningRewriter(null);
 
             static readonly MethodInfo s_declaredTypeError = typeof(Conversions).GetMethod(nameof(Conversions.DeclaredTypeError), new[] { typeof(PhpValue), typeof(string) });
 
-            internal static readonly MethodInfo s_argumentWarningError = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentWarningError_Php7), BindingFlags.NonPublic | BindingFlags.Static);
+            internal static readonly MethodInfo s_argumentWarningError = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentWarningError_Php7), BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(PhpValue), typeof(string) }, null);
+
+            internal static readonly MethodInfo s_argumentWarningErrorNumbered = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentWarningError_Php7), BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(PhpValue), typeof(string), typeof(int) }, null);
+
+            readonly Expression _number;
+
+            public ArgumentWarningRewriter(Expression number) { _number = number; }
 
             protected override Expression VisitMethodCall(MethodCallExpression node) =>
-                node.Method == s_declaredTypeError
-                    ? Expression.Call(s_argumentWarningError, node.Arguments.Select(Visit))
-                    : base.VisitMethodCall(node);
+                node.Method != s_declaredTypeError ? base.VisitMethodCall(node)
+                : _number != null ? Expression.Call(s_argumentWarningErrorNumbered, Visit(node.Arguments[0]), Visit(node.Arguments[1]), _number)
+                : Expression.Call(s_argumentWarningError, node.Arguments.Select(Visit));
+
+            /// <summary>Whether <paramref name="method"/> raises the PHP 7 argument warning.</summary>
+            public static bool IsArgumentWarning(MethodInfo method) => method == s_argumentWarningError || method == s_argumentWarningErrorNumbered;
         }
 
-        /// <summary>Whether the expression contains a conversion that raises the PHP 7 argument warning (<see cref="Conversions.ArgumentWarningError_Php7"/>).</summary>
-        internal static bool HasArgumentWarning(Expression expr) => ArgumentWarningFinder.Find(expr, ArgumentWarningRewriter.s_argumentWarningError);
+        /// <summary>Whether the expression contains a conversion that raises the PHP 7 argument warning (<see cref="Conversions.ArgumentWarningError_Php7(PhpValue, string)"/>).</summary>
+        internal static bool HasArgumentWarning(Expression expr) => ArgumentWarningFinder.Find(expr, php7Methods: false);
 
         /// <summary>Whether the expression calls a method limited to PHP 7 (<c>[PhpLanguageVersion]</c> up to 7.x), or raises the PHP 7 argument warning.</summary>
-        internal static bool HasPhp7Conversion(Expression expr) => ArgumentWarningFinder.Find(expr, null);
+        internal static bool HasPhp7Conversion(Expression expr) => ArgumentWarningFinder.Find(expr, php7Methods: true);
 
         sealed class ArgumentWarningFinder : ExpressionVisitor
         {
-            readonly MethodInfo _method;
+            readonly bool _php7Methods;
             bool _found;
 
-            ArgumentWarningFinder(MethodInfo method) { _method = method; }
+            ArgumentWarningFinder(bool php7Methods) { _php7Methods = php7Methods; }
 
-            public static bool Find(Expression expr, MethodInfo method)
+            /// <param name="php7Methods">Also methods limited to PHP 7 (<c>[PhpLanguageVersion]</c> up to 7.x).</param>
+            public static bool Find(Expression expr, bool php7Methods)
             {
-                var finder = new ArgumentWarningFinder(method);
+                var finder = new ArgumentWarningFinder(php7Methods);
                 finder.Visit(expr);
                 return finder._found;
             }
@@ -176,9 +165,8 @@ namespace Pchp.Core.Dynamic
 
             protected override Expression VisitMethodCall(MethodCallExpression node)
             {
-                if (_method != null
-                    ? node.Method == _method
-                    : node.Method == ArgumentWarningRewriter.s_argumentWarningError || node.Method.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max is Version max && max.Major < 8)
+                if (ArgumentWarningRewriter.IsArgumentWarning(node.Method) ||
+                    _php7Methods && node.Method.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max is Version max && max.Major < 8)
                 {
                     _found = true;
                     return node;

@@ -26,10 +26,28 @@ namespace Pchp.CodeAnalysis.CodeGen
         internal sealed class ArgumentFailure
         {
             /// <summary>The routine is not called; the call gives <c>NULL</c>.</summary>
-            public readonly object FailLabel = new object();
+            public readonly object FailLabel;
 
             /// <summary>Number of values the call pushed on the stack so far (the instance, arguments already loaded); popped on failure.</summary>
             public int Loaded;
+
+            /// <summary>
+            /// A local with the PHP argument number minus one of an element whose position is known only at run time (<see cref="TypeErrorSite.UnknownArgument"/>):
+            /// the warning gets the number; otherwise <c>null</c>.
+            /// </summary>
+            public readonly LocalDefinition ElementIndex;
+
+            public ArgumentFailure() : this(new object(), 0, null) { }
+
+            ArgumentFailure(object failLabel, int loaded, LocalDefinition elementIndex)
+            {
+                FailLabel = failLabel;
+                Loaded = loaded;
+                ElementIndex = elementIndex;
+            }
+
+            /// <summary>The failure of an element of a params array, with <paramref name="loaded"/> values on the stack: the same call, the same label.</summary>
+            public ArgumentFailure ForElement(int loaded, LocalDefinition elementIndex) => new ArgumentFailure(FailLabel, loaded, elementIndex);
         }
 
         /// <summary>The failure of the argument being converted, see <see cref="EmitThrowTypeError"/>; <c>null</c> otherwise.</summary>
@@ -101,54 +119,16 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// At PHP 7, a failed conversion raises the warning instead of the call (<see cref="EmitConvertArgument"/>), in every mode (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>).
         /// </summary>
         /// <param name="loaded">Values on the stack below the element (the instance, the arguments loaded so far, the array being filled and the index).</param>
-        /// <param name="srcindex">The element's position is known only at run time: a local with its PHP argument number minus one, for the message.</param>
-        void EmitConvertParamsElement(ParameterSymbol p, TypeSymbol element, int index, ArgumentFailure failure, int loaded, System.Action convert, LocalDefinition srcindex = null)
+        /// <param name="index">The element's position is known only at run time: a local with its PHP argument number minus one (<see cref="ArgumentFailure.ElementIndex"/>).</param>
+        void EmitConvertParamsElement(ParameterSymbol p, ArgumentFailure failure, int loaded, System.Action convert, LocalDefinition index = null)
         {
-            var savedNumber = _activeArgumentIndex;
-            _activeArgumentIndex = srcindex;
-            try
+            if (failure != null && IsCheckedParamsElement_Php7(DeclaringCompilation, p))
             {
-                if (failure != null && IsCheckedParamsElement_Php7(DeclaringCompilation, p))
-                {
-                    var saved = failure.Loaded;
-                    failure.Loaded = loaded;
-                    EmitConvertArgument(failure, convert);
-                    failure.Loaded = saved;
-                }
-                else
-                {
-                    convert();
-                }
+                EmitConvertArgument(failure.ForElement(loaded, index), convert);
             }
-            finally
+            else
             {
-                _activeArgumentIndex = savedNumber;
-            }
-        }
-
-        /// <summary>The local of <see cref="EmitConvertParamsElement"/>'s <c>srcindex</c> while the element is converted; <c>null</c> otherwise.</summary>
-        LocalDefinition _activeArgumentIndex;
-
-        /// <summary>
-        /// Loads the message of a failed conversion. A message with <see cref="TypeErrorMessages.ArgumentNumberMarker"/> (an element whose position is known only at run time)
-        /// gets the number there. Template: <c>message.Replace("{#}", (srcindex + 1).ToString())</c>.
-        /// </summary>
-        internal void EmitTypeErrorMessage(string message)
-        {
-            _il.EmitStringConstant(message);
-
-            if (_activeArgumentIndex != null && message.Contains(TypeErrorMessages.ArgumentNumberMarker))
-            {
-                var number = GetTemporaryLocal(CoreTypes.Int32, immediateReturn: true);
-                _il.EmitLocalLoad(_activeArgumentIndex);
-                _il.EmitIntConstant(1);
-                _il.EmitOpCode(ILOpCode.Add);
-                _il.EmitLocalStore(number);
-
-                _il.EmitStringConstant(TypeErrorMessages.ArgumentNumberMarker);
-                _il.EmitLocalAddress(number);
-                EmitCall(ILOpCode.Call, (MethodSymbol)CoreTypes.Int32.Symbol.GetMembers(WellKnownMemberNames.ObjectToString).OfType<MethodSymbol>().Single(m => m.ParameterCount == 0));
-                EmitCall(ILOpCode.Callvirt, (MethodSymbol)CoreTypes.String.Symbol.GetMembers("Replace").OfType<MethodSymbol>().Single(m => m.ParameterCount == 2 && m.Parameters[0].Type.SpecialType == SpecialType.System_String && m.Parameters[1].Type.SpecialType == SpecialType.System_String));
+                convert();
             }
         }
 
@@ -441,7 +421,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
         /// <summary>
         /// Instead of throwing (<see cref="EmitThrowTypeError"/>):
-        /// pop the values of the call, <c>Conversions.ArgumentWarning_Php7(ctx, (PhpValue)v, message)</c>, goto fail.
+        /// pop the values of the call, <c>Conversions.ArgumentWarning_Php7(ctx, (PhpValue)v, message[, index + 1])</c>, goto fail.
         /// </summary>
         void EmitArgumentWarning(ConversionPlan<TypeSymbol, MethodSymbol> plan, LocalDefinition v, string message)
         {
@@ -458,13 +438,24 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 EmitConvertToPhpValue(plan.From, 0);
             }
-            EmitTypeErrorMessage(message);
-            EmitCall(ILOpCode.Call, (MethodSymbol)CoreTypes.Conversions.Symbol.GetMembers("ArgumentWarning_Php7").Single());
+            _il.EmitStringConstant(message);
+            if (failure.ElementIndex != null)
+            {
+                // the element's argument number, for the message
+                _il.EmitLocalLoad(failure.ElementIndex);
+                _il.EmitIntConstant(1);
+                _il.EmitOpCode(ILOpCode.Add);
+            }
+            EmitCall(ILOpCode.Call, ArgumentWarningMethod_Php7(withNumber: failure.ElementIndex != null));
 
             _il.EmitBranch(ILOpCode.Br, failure.FailLabel);
 
             // the code after continues with the values of the call on the stack
             _il.AdjustStack(failure.Loaded);
         }
+
+        /// <summary><c>Conversions.ArgumentWarning_Php7(Context, PhpValue, string)</c>, or the overload with the argument number (<c>int</c>).</summary>
+        MethodSymbol ArgumentWarningMethod_Php7(bool withNumber) =>
+            CoreTypes.Conversions.Symbol.GetMembers("ArgumentWarning_Php7").OfType<MethodSymbol>().Single(m => m.ParameterCount == (withNumber ? 4 : 3));
     }
 }
