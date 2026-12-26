@@ -74,7 +74,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// The params parameter of a library routine (<c>params PhpArray[]</c> of <c>array_merge</c>, <c>array_map</c>, ...): its elements are the routine's arguments
         /// and are converted as arguments are (the resolver, in the argument's mode, <see cref="GetParamsElementTypeErrorSite"/>), not cast.
-        /// Elements of type <c>PhpValue</c> and <c>PhpAlias</c> need no conversion; params of user routines (<c>array ...$a</c>) keep their conversion.
+        /// Elements of type <c>PhpValue</c> and <c>PhpAlias</c> need no conversion; params of user routines (<c>array ...$a</c>) and of other .NET methods
+        /// (<c>params string[]</c> of <c>System\IO\Path::Combine</c>) keep their conversion.
         /// </summary>
         internal static bool ConvertsParamsElements(ParameterSymbol p)
         {
@@ -84,7 +85,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
 
             var t = p.ContainingType;
-            if (t == null || t.IsPhpSourceFile() || t.IsPhpUserType())
+            if (t == null || t.IsPhpSourceFile() || t.IsPhpUserType() || DetermineClrSemantic(p))
             {
                 return false;
             }

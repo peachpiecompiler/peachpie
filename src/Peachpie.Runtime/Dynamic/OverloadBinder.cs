@@ -300,11 +300,15 @@ namespace Pchp.Core.Dynamic
             /// <summary>
             /// The params parameter of a library routine (<c>params PhpArray[]</c> of <c>array_merge</c>, <c>array_map</c>, ...): its elements are the routine's arguments
             /// and are converted as arguments are (<see cref="ConvertExpression.BindParamsElement"/>), as the compiler does (<c>CodeGenerator.ConvertsParamsElements</c>).
-            /// Elements of type <c>PhpValue</c> and <c>PhpAlias</c> need no conversion; params of user routines keep their binding.
+            /// Elements of type <c>PhpValue</c> and <c>PhpAlias</c> need no conversion; params of user routines and of other .NET methods keep their binding.
             /// </summary>
             protected static bool ConvertsParamsElements(ParameterInfo p, Type element_type) =>
-                p != null && p.Member is MethodBase method && !method.IsUserRoutine() &&
+                p != null && p.Member is MethodBase method && !method.IsUserRoutine() && IsLibraryType(method.DeclaringType) &&
                 element_type != typeof(PhpValue) && element_type != typeof(PhpAlias) && !element_type.IsByRef;
+
+            /// <summary>A type of the runtime or of a PHP extension library, as the compiler's <c>CodeGenerator.DetermineClrSemantic</c> decides.</summary>
+            static bool IsLibraryType(Type type) =>
+                type != null && (type.Assembly == typeof(Context).Assembly || ReflectionUtils.IsInExtensionLibrary(type));
 
             /// <summary>
             /// Gets expression representing cost of argument binding operation.
