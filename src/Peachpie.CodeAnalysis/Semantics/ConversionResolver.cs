@@ -246,19 +246,40 @@ namespace Pchp.CodeAnalysis.Semantics
         /// </summary>
         public bool IsLibraryArgument_Php7 { get; }
 
-        TypeErrorSite(string routine, int argument, string? parameter, string? typeName, bool php7 = false)
+        /// <summary>
+        /// PHP 7 checks the array arguments of a library routine with a variadic array parameter (<c>array_merge</c>, <c>array_map</c>, <c>array_diff</c>, ...)
+        /// in the routine's body: <c>f(): Expected parameter 2 to be an array, string given</c>. Implies <see cref="IsLibraryArgument_Php7"/>.
+        /// </summary>
+        public bool IsArrayCheck_Php7 { get; }
+
+        /// <summary>
+        /// At PHP 7, a failed conversion in <paramref name="mode"/> raises the warning instead of the routine call, not <c>TypeError</c>:
+        /// an argument checked in parameter parsing only in coercive mode, an array checked in the body (<see cref="IsArrayCheck_Php7"/>) in every mode,
+        /// since <c>strict_types</c> does not apply to the body (#1313).
+        /// </summary>
+        public bool RaisesArgumentWarning_Php7(ConversionMode mode) => IsArrayCheck_Php7 || (IsLibraryArgument_Php7 && mode == ConversionMode.CoerceInternal);
+
+        /// <summary><see cref="Argument"/> of an element of a variadic parameter whose position is known only at run time;
+        /// the message has <c>{2}</c> in place of the number, which the PHP 7 warning fills in (<c>Conversions.ArgumentWarning_Php7</c>).</summary>
+        public const int UnknownArgument = -1;
+
+        TypeErrorSite(string routine, int argument, string? parameter, string? typeName, bool php7 = false, bool arrayCheck = false)
         {
             Routine = routine;
             Argument = argument;
             Parameter = parameter;
             TypeName = typeName;
             IsLibraryArgument_Php7 = php7;
+            IsArrayCheck_Php7 = arrayCheck;
         }
 
         public static TypeErrorSite ForArgument(string routine, int number, string? parameter, string? typeName = null) => new TypeErrorSite(routine, number, parameter, typeName);
 
         /// <summary>An argument of a library routine at PHP 7 (<see cref="IsLibraryArgument_Php7"/>); <paramref name="typeName"/> is the parameter's type as PHP 7 names it.</summary>
         public static TypeErrorSite ForLibraryArgument_Php7(string routine, int number, string typeName) => new TypeErrorSite(routine, number, null, typeName, php7: true);
+
+        /// <summary>An array argument of a library routine at PHP 7 checked as <see cref="IsArrayCheck_Php7"/>; <paramref name="number"/> may be <see cref="UnknownArgument"/>.</summary>
+        public static TypeErrorSite ForLibraryArrayArgument_Php7(string routine, int number) => new TypeErrorSite(routine, number, null, "array", php7: true, arrayCheck: true);
 
         public static TypeErrorSite ForReturn(string routine) => new TypeErrorSite(routine, 0, null, null);
 
@@ -282,9 +303,15 @@ namespace Pchp.CodeAnalysis.Semantics
             ? site.Routine + "(): Return value must be of type " + typeName + ", {0} returned"
             : site.Routine + "(): Argument #" + site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture) + (site.Parameter != null ? " ($" + site.Parameter + ")" : "") + " must be of type " + typeName + ", {0} given";
 
-        /// <summary>PHP 7 <c>f() expects parameter 1 to be int, {1} given</c> (<c>zend_wrong_parameter_type_error</c>), <c>{1}</c> for the value's PHP 7 type name.</summary>
-        static string Php7(TypeErrorSite site) =>
-            site.Routine + "() expects parameter " + site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture) + " to be " + site.TypeName + ", {1} given";
+        /// <summary>PHP 7 <c>f() expects parameter 1 to be int, {1} given</c> (<c>zend_wrong_parameter_type_error</c>), <c>{1}</c> for the value's PHP 7 type name;
+        /// <c>f(): Expected parameter 1 to be an array, {1} given</c> for <see cref="TypeErrorSite.IsArrayCheck_Php7"/>; <c>{2}</c> for a number known only at run time.</summary>
+        static string Php7(TypeErrorSite site) => site.IsArrayCheck_Php7
+            ? site.Routine + "(): Expected parameter " + Number(site) + " to be an array, {1} given"
+            : site.Routine + "() expects parameter " + Number(site) + " to be " + site.TypeName + ", {1} given";
+
+        static string Number(TypeErrorSite site) => site.Argument == TypeErrorSite.UnknownArgument
+            ? "{2}"
+            : site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>

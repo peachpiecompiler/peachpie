@@ -60,7 +60,7 @@ namespace Pchp.Core.Dynamic
                 var site = ArgumentTypeErrorSite(method, p, ptype, language);
                 var bound = Bind(arg, target, mode, language, ctx, site);
 
-                if (mode == ConversionMode.CoerceInternal && site.HasValue && site.Value.IsLibraryArgument_Php7 && !(method is ConstructorInfo))
+                if (site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode) && !(method is ConstructorInfo))
                 {
                     // PHP 7: the warning instead of the call (OverloadBinder catches it), not TypeError
                     bound = ArgumentWarningRewriter.Instance.Visit(bound);
@@ -73,38 +73,90 @@ namespace Pchp.Core.Dynamic
         }
 
         /// <summary>
-        /// Replaces <c>Conversions.DeclaredTypeError</c> with <c>Conversions.ArgumentWarningError_Php7</c> in the conversion of an argument.
+        /// An element of the params array <paramref name="p"/> of a library routine (<c>params PhpArray[]</c> of <c>array_merge</c>, <c>array_map</c>, ...):
+        /// converted as an argument is (the compiler's <c>CodeGenerator.ConvertsParamsElements</c>), <c>null</c> passes as for the other library parameters (#1238).
+        /// At PHP 7, the warning instead of the call (<see cref="TypeErrorSite.IsArrayCheck_Php7"/>).
+        /// </summary>
+        /// <param name="index">0-based index of the element in the params array.</param>
+        /// <param name="indexExpr">The index if it is known only at run time, otherwise <c>null</c>.</param>
+        internal static Expression BindParamsElement(Expression arg, ParameterInfo p, Type element, int callsite, Expression ctx, int index, Expression indexExpr = null)
+        {
+            var method = (MethodBase)p.Member;
+            var mode = ConversionCallSite.ModeOf(callsite) == ConversionMode.Strict ? ConversionMode.Strict : ConversionMode.CoerceInternal;
+            var language = callsite != 0 ? ConversionCallSite.LanguageOf(callsite) : LanguageVersionOf(method.DeclaringType);
+
+            var site = language != null && language.Major < 8 && element == typeof(PhpArray) && IsArrayCheckRoutine_Php7(method)
+                ? TypeErrorSite.ForLibraryArrayArgument_Php7(TypeErrorRoutineName(method), indexExpr != null ? TypeErrorSite.UnknownArgument : PhpParameterNumber(method, p) + index)
+                : (TypeErrorSite?)null;
+
+            var bound = Bind(arg, new TargetType<Type>(element, allowsNull: true), mode, language, ctx, site);
+
+            if (site.HasValue)
+            {
+                // PHP 7: the warning instead of the call (OverloadBinder catches it), in every mode; an index known only at run time gives the number
+                var rewriter = indexExpr != null
+                    ? new ArgumentWarningRewriter(Expression.Add(indexExpr, Expression.Constant(PhpParameterNumber(method, p))))
+                    : ArgumentWarningRewriter.Instance;
+                bound = rewriter.Visit(bound);
+            }
+
+            return bound;
+        }
+
+        /// <summary>
+        /// A library routine whose last parameter is <c>params PhpArray[]</c>: PHP 7 checks its array arguments in the body (<see cref="TypeErrorSite.IsArrayCheck_Php7"/>),
+        /// as the compiler decides it (<c>CodeGenerator.IsArrayCheckRoutine_Php7</c>).
+        /// </summary>
+        static bool IsArrayCheckRoutine_Php7(MethodBase method)
+        {
+            var ps = method.GetParameters();
+            return ps.Length != 0 && ps[ps.Length - 1].ParameterType == typeof(PhpArray[]) && ps[ps.Length - 1].IsDefined(typeof(ParamArrayAttribute), false);
+        }
+
+        /// <summary>
+        /// Replaces <c>Conversions.DeclaredTypeError</c> with <c>Conversions.ArgumentWarningError_Php7</c> in the conversion of an argument,
+        /// with the argument number if it is known only at run time (<see cref="TypeErrorSite.UnknownArgument"/>).
         /// </summary>
         sealed class ArgumentWarningRewriter : ExpressionVisitor
         {
-            public static readonly ArgumentWarningRewriter Instance = new ArgumentWarningRewriter();
+            public static readonly ArgumentWarningRewriter Instance = new ArgumentWarningRewriter(null);
 
             static readonly MethodInfo s_declaredTypeError = typeof(Conversions).GetMethod(nameof(Conversions.DeclaredTypeError), new[] { typeof(PhpValue), typeof(string) });
 
-            internal static readonly MethodInfo s_argumentWarningError = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentWarningError_Php7), BindingFlags.NonPublic | BindingFlags.Static);
+            internal static readonly MethodInfo s_argumentWarningError = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentWarningError_Php7), BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(PhpValue), typeof(string) }, null);
+
+            internal static readonly MethodInfo s_argumentWarningErrorNumbered = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentWarningError_Php7), BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(PhpValue), typeof(string), typeof(int) }, null);
+
+            readonly Expression _number;
+
+            public ArgumentWarningRewriter(Expression number) { _number = number; }
 
             protected override Expression VisitMethodCall(MethodCallExpression node) =>
-                node.Method == s_declaredTypeError
-                    ? Expression.Call(s_argumentWarningError, node.Arguments.Select(Visit))
-                    : base.VisitMethodCall(node);
+                node.Method != s_declaredTypeError ? base.VisitMethodCall(node)
+                : _number != null ? Expression.Call(s_argumentWarningErrorNumbered, Visit(node.Arguments[0]), Visit(node.Arguments[1]), _number)
+                : Expression.Call(s_argumentWarningError, node.Arguments.Select(Visit));
+
+            /// <summary>Whether <paramref name="method"/> raises the PHP 7 argument warning.</summary>
+            public static bool IsArgumentWarning(MethodInfo method) => method == s_argumentWarningError || method == s_argumentWarningErrorNumbered;
         }
 
-        /// <summary>Whether the expression contains a conversion that raises the PHP 7 argument warning (<see cref="Conversions.ArgumentWarningError_Php7"/>).</summary>
-        internal static bool HasArgumentWarning(Expression expr) => ArgumentWarningFinder.Find(expr, ArgumentWarningRewriter.s_argumentWarningError);
+        /// <summary>Whether the expression contains a conversion that raises the PHP 7 argument warning (<see cref="Conversions.ArgumentWarningError_Php7(PhpValue, string)"/>).</summary>
+        internal static bool HasArgumentWarning(Expression expr) => ArgumentWarningFinder.Find(expr, php7Methods: false);
 
         /// <summary>Whether the expression calls a method limited to PHP 7 (<c>[PhpLanguageVersion]</c> up to 7.x), or raises the PHP 7 argument warning.</summary>
-        internal static bool HasPhp7Conversion(Expression expr) => ArgumentWarningFinder.Find(expr, null);
+        internal static bool HasPhp7Conversion(Expression expr) => ArgumentWarningFinder.Find(expr, php7Methods: true);
 
         sealed class ArgumentWarningFinder : ExpressionVisitor
         {
-            readonly MethodInfo _method;
+            readonly bool _php7Methods;
             bool _found;
 
-            ArgumentWarningFinder(MethodInfo method) { _method = method; }
+            ArgumentWarningFinder(bool php7Methods) { _php7Methods = php7Methods; }
 
-            public static bool Find(Expression expr, MethodInfo method)
+            /// <param name="php7Methods">Also methods limited to PHP 7 (<c>[PhpLanguageVersion]</c> up to 7.x).</param>
+            public static bool Find(Expression expr, bool php7Methods)
             {
-                var finder = new ArgumentWarningFinder(method);
+                var finder = new ArgumentWarningFinder(php7Methods);
                 finder.Visit(expr);
                 return finder._found;
             }
@@ -113,9 +165,8 @@ namespace Pchp.Core.Dynamic
 
             protected override Expression VisitMethodCall(MethodCallExpression node)
             {
-                if (_method != null
-                    ? node.Method == _method
-                    : node.Method == ArgumentWarningRewriter.s_argumentWarningError || node.Method.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max is Version max && max.Major < 8)
+                if (ArgumentWarningRewriter.IsArgumentWarning(node.Method) ||
+                    _php7Methods && node.Method.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max is Version max && max.Major < 8)
                 {
                     _found = true;
                     return node;
@@ -139,9 +190,14 @@ namespace Pchp.Core.Dynamic
             if (!method.IsUserRoutine())
             {
                 // PHP 7: "f() expects parameter 1 to be int, string given", as the compiler names it (CodeGenerator.GetArgumentTypeErrorSite)
-                return language != null && language.Major < 8 && ptype != null && !p.ParameterType.IsByRef && !p.IsDefined(typeof(ParamArrayAttribute), false) && IsCheckedLibraryKind(RuntimeTypeFacts.Instance.Classify(ptype))
-                    ? TypeErrorSite.ForLibraryArgument_Php7(TypeErrorRoutineName(method), PhpParameterNumber(method, p), RuntimeTypeFacts.Instance.PhpTypeName(ptype))
-                    : (TypeErrorSite?)null;
+                if (language != null && language.Major < 8 && ptype != null && !p.ParameterType.IsByRef && !p.IsDefined(typeof(ParamArrayAttribute), false) && IsCheckedLibraryKind(RuntimeTypeFacts.Instance.Classify(ptype)))
+                {
+                    return ptype == typeof(PhpArray) && IsArrayCheckRoutine_Php7(method)
+                        ? TypeErrorSite.ForLibraryArrayArgument_Php7(TypeErrorRoutineName(method), PhpParameterNumber(method, p))
+                        : TypeErrorSite.ForLibraryArgument_Php7(TypeErrorRoutineName(method), PhpParameterNumber(method, p), RuntimeTypeFacts.Instance.PhpTypeName(ptype));
+                }
+
+                return null;
             }
 
             return TypeErrorSite.ForArgument(TypeErrorRoutineName(method), PhpParameterNumber(method, p), p.Name);

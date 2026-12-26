@@ -40,6 +40,8 @@ Most `.expect` files come from PHP 8.4.23 (static build from static-php.dev). Ex
 - `*.lang-7.4.expect`: PHP 7.4.33 (Debian packages); `*.lang-8.0.expect`: PHP 8.0.30 (static build). These tests are about behaviour of that PHP version.
   They also have a `name.expect` from PHP 8.4.23, so the script is checked at the default level too; where PeachPie still behaves the old way, that file fails.
   Exception: `hash/password_hash_001` has only `password_hash_001.lang-7.4.expect`, because its PHP 8 output is random (PHP 8 ignores the `salt` option).
+- `conversions/clr_*`: .NET interop (calls of .NET methods such as `System\IO\Path::Combine`), which real PHP cannot run. Their expected files are written by hand
+  from PeachPie's output at the commit named in the script's header comment; they record PeachPie behaviour that must not change, not PHP behaviour.
 
 - `ftp/ftp_test`: PHP 8.4.23 against a local FTP server (pyftpdlib, plain FTP and explicit FTPS) on a port other than 21.
   The script needs `PEACHPIE_FTP_TEST_SERVER`, `PEACHPIE_FTP_TEST_USER`, `PEACHPIE_FTP_TEST_PASSWORD` and optionally `PEACHPIE_FTP_TEST_PORT` (default 21), and prints `***SKIP***` without them.

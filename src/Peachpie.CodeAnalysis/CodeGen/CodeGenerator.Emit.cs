@@ -922,6 +922,30 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
         }
 
+        /// <summary>
+        /// Template: <code>new elementType[length] { emitElement(0), ..., emitElement(length - 1) }</code>,
+        /// <paramref name="emitElement"/> emits the element of type <paramref name="elementType"/> (the array, the array and the index are on the stack below it).
+        /// </summary>
+        TypeSymbol Emit_NewArray(TypeSymbol elementType, int length, Action<int> emitElement)
+        {
+            Debug.Assert(length > 0);
+
+            _il.EmitIntConstant(length);
+            _il.EmitOpCode(ILOpCode.Newarr);
+            EmitSymbolToken(elementType, null);
+
+            for (int i = 0; i < length; i++)
+            {
+                _il.EmitOpCode(ILOpCode.Dup);   // <array>
+                _il.EmitIntConstant(i);         // [i]
+                emitElement(i);
+                _il.EmitOpCode(ILOpCode.Stelem);
+                EmitSymbolToken(elementType, null);
+            }
+
+            return ArrayTypeSymbol.CreateSZArray(this.DeclaringCompilation.SourceAssembly, elementType);
+        }
+
         /// <summary>Template: <code>Array.Empty&lt;elementType&gt;()</code></summary>
         /// <param name="elementType"></param>
         /// <returns></returns>
@@ -1291,7 +1315,9 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <param name="srcfrom">First element to be copied.</param>
         /// <param name="targetArrElement">Target array element type.</param>
         /// <returns>Type of target array which is left on top of stack.</returns>
-        public TypeSymbol ArrayToNewArray(IPlace srcarray, int srcfrom, TypeSymbol targetArrElement)
+        /// <param name="convertElement">Emits the conversion of an element to <paramref name="targetArrElement"/>, given the source index and the element loader;
+        /// by default <c>EmitConvert</c>.</param>
+        public TypeSymbol ArrayToNewArray(IPlace srcarray, int srcfrom, TypeSymbol targetArrElement, Action<LocalDefinition, Func<TypeSymbol>> convertElement = null)
         {
             // Template: <tmplength> = srcarray.Length - srcfrom
             srcarray.EmitLoad(_il);
@@ -1329,7 +1355,14 @@ namespace Pchp.CodeAnalysis.CodeGen
                 _il.EmitIntConstant(srcfrom);   // srcfrom
                 _il.EmitOpCode(ILOpCode.Sub);   // -
 
-                EmitConvert(element_loader(), 0, targetArrElement);  // (T) LOAD source element
+                if (convertElement != null)
+                {
+                    convertElement(srcindex, element_loader);
+                }
+                else
+                {
+                    EmitConvert(element_loader(), 0, targetArrElement);  // (T) LOAD source element
+                }
 
                 _il.EmitOpCode(ILOpCode.Stelem);    // STORE
                 EmitSymbolToken(targetArrElement, null);
@@ -1765,7 +1798,23 @@ namespace Pchp.CodeAnalysis.CodeGen
                             throw new NotImplementedException($"params {p.Type} is unhandled");
 
                         // Array<ElementType>
-                        var arrayType = ArrayToNewArray(tmpargs_place, arg_index, elementType);
+                        TypeSymbol arrayType;
+                        if (ConvertsParamsElements(p))
+                        {
+                            // the elements of a library routine's params array are its arguments: converted as arguments are
+                            var loaded = (thisType != null ? 1 : 0) + param_index;
+                            arrayType = ArrayToNewArray(tmpargs_place, arg_index, elementType, (srcindex, loader) =>
+                            {
+                                var site = GetParamsElementTypeErrorSite(p, elementType, -1);
+                                EmitConvertParamsElement(p, failure, loaded + 2 /*array, index*/,
+                                    () => EmitConvert(loader(), 0, GetParamsElementTarget(elementType), GetArgumentConversionMode(p), site),
+                                    srcindex); // the PHP number of tmpargs[srcindex] is srcindex + 1
+                            });
+                        }
+                        else
+                        {
+                            arrayType = ArrayToNewArray(tmpargs_place, arg_index, elementType);
+                        }
 
                         //
                         EmitConvert(arrayType, 0, p.Type);
@@ -2034,8 +2083,18 @@ namespace Pchp.CodeAnalysis.CodeGen
                             break;
                         }
 
-                        // 
-                        result_type = Emit_NewArray(p_element, values);
+                        if (ConvertsParamsElements(p) && !values.IsDefaultOrEmpty)
+                        {
+                            // the elements of a library routine's params array are its arguments: converted as arguments are
+                            var loaded = (thisType != null ? 1 : 0) + param_index;
+                            result_type = Emit_NewArray(p_element, values.Length, (i) =>
+                                EmitConvertParamsElement(p, failure, loaded + 3 /*array, array, index*/, () => EmitConvert(values[i].Value, GetParamsElementTarget(p_element), GetArgumentConversionMode(p), site: GetParamsElementTypeErrorSite(p, p_element, i))));
+                        }
+                        else
+                        {
+                            // 
+                            result_type = Emit_NewArray(p_element, values);
+                        }
                     }
 
                     // eventually convert to ReadOnlySpan<T>
@@ -2776,7 +2835,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 {
                     var mode = GetArgumentConversionMode(targetp);
                     var site = GetArgumentTypeErrorSite(targetp);
-                    if (failure != null && mode == ConversionMode.CoerceInternal && site.HasValue && site.Value.IsLibraryArgument_Php7)
+                    if (failure != null && site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
                     {
                         EmitConvertArgument(failure, () => EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: site));
                     }
@@ -2832,7 +2891,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 EmitSymbolToken(arr_element, null);
                 var mode = GetArgumentConversionMode(targetp);
                 var site = GetArgumentTypeErrorSite(targetp);
-                if (failure != null && mode == ConversionMode.CoerceInternal && site.HasValue && site.Value.IsLibraryArgument_Php7)
+                if (failure != null && site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
                 {
                     EmitConvertArgument(failure, () => EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, site));
                 }
