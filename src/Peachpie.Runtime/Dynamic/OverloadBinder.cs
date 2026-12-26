@@ -1012,8 +1012,8 @@ namespace Pchp.Core.Dynamic
                 var php7 = Bind(ConversionCallSite.Pack(ConversionMode.Coerce, s_php7));
                 if (ConvertExpression.HasPhp7Conversion(php7) || methods.Any(HasPhp7ConstructorArgument))
                 {
-                    // Template: Conversions.IsPhp7(ctx) ? CALL_7 : CALL
-                    call = Expression.Condition(Expression.Call(s_isPhp7, ctx), php7, call, call.Type);
+                    // Template: ctx.ArgumentErrorsWarn() ? CALL_7 : CALL
+                    call = Expression.Condition(Expression.Call(s_argumentErrorsWarn, ctx), php7, call, call.Type);
                 }
             }
 
@@ -1038,7 +1038,7 @@ namespace Pchp.Core.Dynamic
         static bool HasPhp7ConstructorArgument(MethodBase m) =>
             m is ConstructorInfo && m.GetParameters().Any(p => ConvertExpression.ArgumentTypeErrorSite(m, p, p.ParameterType, s_php7)?.IsLibraryArgument_Php7 == true);
 
-        static readonly MethodInfo s_isPhp7 = typeof(Conversions).GetMethod(nameof(Conversions.IsPhp7), BindingFlags.NonPublic | BindingFlags.Static);
+        static readonly MethodInfo s_argumentErrorsWarn = typeof(LanguageLevelExtensions).GetMethod(nameof(LanguageLevelExtensions.ArgumentErrorsWarn));
 
         static readonly MethodInfo s_raiseArgumentWarning = typeof(Conversions).GetMethod(nameof(Conversions.RaiseArgumentWarning), BindingFlags.NonPublic | BindingFlags.Static);
 

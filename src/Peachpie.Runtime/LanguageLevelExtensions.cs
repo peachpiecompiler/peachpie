@@ -1,0 +1,39 @@
+#nullable enable
+
+using System;
+using Pchp.CodeAnalysis.Semantics;
+
+namespace Pchp.Core
+{
+    /// <summary>
+    /// What the PHP language level of a <see cref="Context"/> decides at run time, named by the kind of difference, never by a function.
+    /// The only place in the runtime and the library that compares language versions.
+    /// </summary>
+    public static class LanguageLevelExtensions
+    {
+        static readonly Version s_php80 = new Version(8, 0);
+        static readonly Version s_php81 = new Version(8, 1);
+
+        /// <summary>
+        /// The language level of <paramref name="ctx"/> (<see cref="Context.TargetPhpLanguage"/>), never <c>null</c>:
+        /// the default level when none is set, or without a Context (a CLR method bound without one).
+        /// To report or to pass on; decisions are the other members of this class.
+        /// </summary>
+        public static Version LanguageVersion(this Context? ctx) => ctx?.TargetPhpLanguage?.LanguageVersion ?? PhpLanguageLevel.Default;
+
+        /// <summary>Whether an invalid argument of a library routine raises PHP 7's <c>E_WARNING</c> (the routine then returns <c>null</c>) instead of PHP 8's <c>TypeError</c> or <c>ValueError</c>.</summary>
+        public static bool ArgumentErrorsWarn(this Context? ctx) => ctx.LanguageVersion() < s_php80;
+
+        /// <summary>Whether an implicit conversion of a fractional float to int raises <c>E_DEPRECATED</c> (PHP 8.1).</summary>
+        public static bool RaisesFloatToLongDeprecation(this Context? ctx) => ctx.LanguageVersion() >= s_php81;
+
+        /// <summary>Whether a numeric string may end with whitespace, as in <c>is_numeric("1 ")</c> (PHP 8.0, saner numeric strings).</summary>
+        public static bool NumericAllowsTrailingWhitespace(this Context? ctx) => ctx.LanguageVersion() >= s_php80;
+
+        /// <summary>
+        /// The loose comparison (<c>==</c>, <c>&lt;=&gt;</c>) of values inside library routines: <c>SORT_REGULAR</c> sorting, <c>in_array</c>, <c>array_search</c>, <c>max</c>, ...
+        /// Today's rule at every level; PHP 8 compares a number with a non-numeric string differently (#1314).
+        /// </summary>
+        public static PhpComparer LooseComparer(this Context? ctx) => PhpComparer.Default;
+    }
+}

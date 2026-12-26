@@ -10,6 +10,7 @@ using Devsense.PHP.Syntax.Ast;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using Pchp.CodeAnalysis.Errors;
+using Pchp.CodeAnalysis.Semantics;
 using Pchp.CodeAnalysis.Utilities;
 using Peachpie.CodeAnalysis.Syntax;
 using Peachpie.CodeAnalysis.Utilities;
@@ -93,7 +94,7 @@ namespace Pchp.CodeAnalysis
 
         public static Version LatestLanguageVersion => SupportedLanguageVersions.Max();
 
-        public static Version DefaultLanguageVersion => new Version(8, 4);
+        public static Version DefaultLanguageVersion => PhpLanguageLevel.Default;
 
         public static IReadOnlyCollection<Version> SupportedLanguageVersions => s_langversions.Keys;
 
