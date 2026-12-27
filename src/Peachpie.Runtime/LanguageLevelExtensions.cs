@@ -38,11 +38,13 @@ namespace Pchp.Core
         public static PhpComparer LooseComparer(this Context? ctx) => PhpComparer.Default;
 
         /// <summary>The loose comparison <c>&lt;=&gt;</c> of <see cref="LooseComparer"/>, for loops over values.</summary>
+        /// <remarks>The values are passed by reference (<c>in</c>), so the .NET 6 JIT does not copy them into the inlined body on every iteration.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LooseCompare(this Context? ctx, PhpValue x, PhpValue y) => Comparison.Compare(x, y);
+        public static int LooseCompare(this Context? ctx, in PhpValue x, in PhpValue y) => Comparison.Compare(x, y);
 
         /// <summary>The loose equality <c>==</c> of <see cref="LooseComparer"/>, for loops over values.</summary>
+        /// <remarks>The values are passed by reference (<c>in</c>), as in <see cref="LooseCompare"/>.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool LooseEquals(this Context? ctx, PhpValue x, PhpValue y) => Comparison.Compare(x, y) == 0;
+        public static bool LooseEquals(this Context? ctx, in PhpValue x, in PhpValue y) => Comparison.Compare(x, y) == 0;
     }
 }

@@ -24,7 +24,8 @@ function f_max($a) { return max($a); }
         Func<Context, PhpValue, PhpValue, PhpValue> _inArray, _arraySearch;
         Func<Context, PhpValue, PhpValue> _sort, _max;
 
-        readonly PhpValue _needle = "0"; // the last element
+        readonly PhpValue _needle = "0"; // the last element, a string compared with ints
+        readonly PhpValue _intNeedle = 0; // the last element, an int compared with ints
         readonly PhpValue _array = PhpValue.Create(new PhpArray(Enumerable.Range(0, 16).Reverse().Select(i => PhpValue.Create(i))));
 
         [GlobalSetup]
@@ -67,6 +68,8 @@ function f_max($a) { return max($a); }
 
         [Benchmark] public PhpValue InArray_Last() => _inArray(_ctx, _needle, _array);
         [Benchmark] public PhpValue ArraySearch_Last() => _arraySearch(_ctx, _needle, _array);
+        [Benchmark] public PhpValue InArray_LastInt() => _inArray(_ctx, _intNeedle, _array);
+        [Benchmark] public PhpValue ArraySearch_LastInt() => _arraySearch(_ctx, _intNeedle, _array);
         [Benchmark] public PhpValue Sort_16() => _sort(_ctx, _array);
         [Benchmark] public PhpValue Max_16() => _max(_ctx, _array);
     }
