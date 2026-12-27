@@ -1134,7 +1134,7 @@ namespace Pchp.Library.Standard
                         return new KeyComparer(new PhpNaturalComparer(ctx, caseInsensitive: true), order == SortingOrder.Descending);
 
                     default:
-                        return new KeyComparer(ctx.LooseComparer(), order == SortingOrder.Descending);
+                        return ctx.LooseComparer().ByKeys(reverse: order == SortingOrder.Descending);
                 }
             }
             else
@@ -1160,7 +1160,7 @@ namespace Pchp.Library.Standard
                         return new ValueComparer(new PhpNaturalComparer(ctx, caseInsensitive: true), order == SortingOrder.Descending);
 
                     default:
-                        return new ValueComparer(ctx.LooseComparer(), order == SortingOrder.Descending);
+                        return ctx.LooseComparer().ByValues(reverse: order == SortingOrder.Descending);
                 }
             }
         }

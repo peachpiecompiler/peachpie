@@ -18,7 +18,7 @@ namespace Pchp.Core
 	public sealed class KeyComparer : IComparer<KeyValuePair<IntStringKey, PhpValue>>, IComparer<IntStringKey>
     {
         /// <summary>Regular comparer.</summary>
-        public static readonly KeyComparer Default = new KeyComparer(PhpComparer.Default, false);
+        public static KeyComparer Default => PhpComparer.Default.ByKeys(reverse: false);
         /// <summary>Numeric comparer.</summary>
         public static readonly KeyComparer Numeric = new KeyComparer(PhpNumericComparer.Default, false);
         /// <summary>String comparer.</summary>
@@ -26,7 +26,7 @@ namespace Pchp.Core
         /// <summary>Array keys comparer.</summary>
         public static readonly KeyComparer ArrayKeys = new KeyComparer(PhpArrayKeysComparer.Default, false);
         /// <summary>Regular comparer with reverse order.</summary>
-        public static readonly KeyComparer Reverse = new KeyComparer(PhpComparer.Default, true);
+        public static KeyComparer Reverse => PhpComparer.Default.ByKeys(reverse: true);
         /// <summary>Numeric comparer with reverse order.</summary>
         public static readonly KeyComparer ReverseNumeric = new KeyComparer(PhpNumericComparer.Default, true);
         /// <summary>String comparer with reverse order.</summary>
@@ -85,13 +85,13 @@ namespace Pchp.Core
     public sealed class ValueComparer : IComparer<KeyValuePair<IntStringKey, PhpValue>>, IComparer<PhpValue>
     {
         /// <summary>Regular comparer.</summary>
-        public static readonly ValueComparer Default = new ValueComparer(PhpComparer.Default, false);
+        public static ValueComparer Default => PhpComparer.Default.ByValues(reverse: false);
         /// <summary>Numeric comparer.</summary>
         public static readonly ValueComparer Numeric = new ValueComparer(PhpNumericComparer.Default, false);
         /// <summary>String comparer.</summary>
         public static ValueComparer String(Context ctx, bool caseInsensitive = false) => new ValueComparer(new PhpStringComparer(ctx, caseInsensitive), false);
         /// <summary>Regular comparer with reverse order.</summary>
-        public static readonly ValueComparer Reverse = new ValueComparer(PhpComparer.Default, true);
+        public static ValueComparer Reverse => PhpComparer.Default.ByValues(reverse: true);
         /// <summary>Numeric comparer with reverse order.</summary>
         public static readonly ValueComparer ReverseNumeric = new ValueComparer(PhpNumericComparer.Default, true);
         /// <summary>String comparer with reverse order.</summary>
@@ -232,12 +232,27 @@ namespace Pchp.Core
     public sealed class PhpComparer : IComparer<PhpValue>, IEqualityComparer<PhpValue>
     {
         /// <summary>Prevents from creating instances of this class.</summary>
-        private PhpComparer() { }
+        private PhpComparer()
+        {
+            _byKeys = new KeyComparer(this, reverse: false);
+            _byKeysReverse = new KeyComparer(this, reverse: true);
+            _byValues = new ValueComparer(this, reverse: false);
+            _byValuesReverse = new ValueComparer(this, reverse: true);
+        }
 
         /// <summary>
         /// Default comparer used to compare objects where no other comparer is provided by user.
         /// </summary>
         public static readonly PhpComparer/*!*/ Default = new PhpComparer();
+
+        readonly KeyComparer _byKeys, _byKeysReverse;
+        readonly ValueComparer _byValues, _byValuesReverse;
+
+        /// <summary>Compares array entries by their keys with this comparer; one instance per order, so sorting allocates none.</summary>
+        public KeyComparer ByKeys(bool reverse) => reverse ? _byKeysReverse : _byKeys;
+
+        /// <summary>Compares array entries by their values with this comparer; one instance per order, so sorting allocates none.</summary>
+        public ValueComparer ByValues(bool reverse) => reverse ? _byValuesReverse : _byValues;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int Compare(PhpValue x, PhpValue y) => Comparison.Compare(x, y);
