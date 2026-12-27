@@ -711,12 +711,11 @@ namespace Pchp.Library.Standard
             {
                 // using operator ==:
 
-                var comparer = ctx.LooseComparer();
                 var enumerator = haystack.GetFastEnumerator();
                 while (enumerator.MoveNext())
                 {
                     // note: comparator manages references well:
-                    if (comparer.Equals(needle, enumerator.CurrentValue))
+                    if (ctx.LooseEquals(needle, enumerator.CurrentValue))
                         return PhpValue.Create(enumerator.CurrentKey);
                 }
             }
@@ -2584,10 +2583,9 @@ namespace Pchp.Library.Standard
             }
             else
             {
-                var comparer = ctx.LooseComparer();
                 while (enumerator.MoveNext())
                 {
-                    if (comparer.Equals(enumerator.CurrentValue, searchValue))
+                    if (ctx.LooseEquals(enumerator.CurrentValue, searchValue))
                         result.AddValue(PhpValue.Create(enumerator.CurrentKey));
                 }
             }

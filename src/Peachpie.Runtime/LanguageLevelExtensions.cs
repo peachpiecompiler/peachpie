@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Runtime.CompilerServices;
 using Pchp.CodeAnalysis.Semantics;
 
 namespace Pchp.Core
@@ -22,7 +23,7 @@ namespace Pchp.Core
         public static Version LanguageVersion(this Context? ctx) => ctx?.TargetPhpLanguage?.LanguageVersion ?? PhpLanguageLevel.Default;
 
         /// <summary>Whether an invalid argument of a library routine raises PHP 7's <c>E_WARNING</c> (the routine then returns <c>null</c>) instead of PHP 8's <c>TypeError</c> or <c>ValueError</c>.</summary>
-        public static bool ArgumentErrorsWarn(this Context? ctx) => ctx.LanguageVersion() < s_php80;
+        internal static bool ArgumentErrorsWarn(this Context? ctx) => ctx.LanguageVersion() < s_php80;
 
         /// <summary>Whether an implicit conversion of a fractional float to int raises <c>E_DEPRECATED</c> (PHP 8.1).</summary>
         public static bool RaisesFloatToLongDeprecation(this Context? ctx) => ctx.LanguageVersion() >= s_php81;
@@ -35,5 +36,13 @@ namespace Pchp.Core
         /// Today's rule at every level; PHP 8 compares a number with a non-numeric string differently (#1314).
         /// </summary>
         public static PhpComparer LooseComparer(this Context? ctx) => PhpComparer.Default;
+
+        /// <summary>The loose comparison <c>&lt;=&gt;</c> of <see cref="LooseComparer"/>, for loops over values.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int LooseCompare(this Context? ctx, PhpValue x, PhpValue y) => Comparison.Compare(x, y);
+
+        /// <summary>The loose equality <c>==</c> of <see cref="LooseComparer"/>, for loops over values.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool LooseEquals(this Context? ctx, PhpValue x, PhpValue y) => Comparison.Compare(x, y) == 0;
     }
 }

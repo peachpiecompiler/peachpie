@@ -1038,7 +1038,7 @@ namespace Pchp.Core.Dynamic
         static bool HasPhp7ConstructorArgument(MethodBase m) =>
             m is ConstructorInfo && m.GetParameters().Any(p => ConvertExpression.ArgumentTypeErrorSite(m, p, p.ParameterType, s_php7)?.IsLibraryArgument_Php7 == true);
 
-        static readonly MethodInfo s_argumentErrorsWarn = typeof(LanguageLevelExtensions).GetMethod(nameof(LanguageLevelExtensions.ArgumentErrorsWarn));
+        static readonly MethodInfo s_argumentErrorsWarn = typeof(LanguageLevelExtensions).GetMethod(nameof(LanguageLevelExtensions.ArgumentErrorsWarn), BindingFlags.NonPublic | BindingFlags.Static);
 
         static readonly MethodInfo s_raiseArgumentWarning = typeof(Conversions).GetMethod(nameof(Conversions.RaiseArgumentWarning), BindingFlags.NonPublic | BindingFlags.Static);
 

@@ -1258,11 +1258,10 @@ namespace Pchp.Library
                 ex = enumerator.Current.GetValue();
 
                 int fact = maximum ? 1 : -1;
-                var comparer = ctx.LooseComparer();
 
                 while (enumerator.MoveNext())
                 {
-                    if (comparer.Compare(enumerator.Current, ex) * fact > 0)
+                    if (ctx.LooseCompare(enumerator.Current, ex) * fact > 0)
                     {
                         ex = enumerator.Current.GetValue();
                     }
