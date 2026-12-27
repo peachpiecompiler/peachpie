@@ -1477,16 +1477,66 @@ namespace Pchp.CodeAnalysis.Symbols
         }
 
         /// <summary>
-        /// Enumerates all members including fields that will be contained in <c>_statics</c> holder.
+        /// Gets all declarations, including fields contained in the <c>_statics</c> holder.
         /// </summary>
-        internal IEnumerable<Symbol> GetDeclaredMembers()
+        internal ImmutableArray<Symbol> GetDeclaredMembers()
         {
-            IEnumerable<Symbol> members = EnsureMembers();
-
-            // lookup trait members
-            if (!TraitUses.IsEmpty)
+            if (_lazyDeclaredMembers.IsDefault)
             {
-                members = members.Concat(TraitMembers);
+                IEnumerable<Symbol> members = EnsureMembers();
+
+                // Declaration and trait specialization identities are stable, but
+                // ContainingType can change when a class constant is folded.
+                if (!TraitUses.IsEmpty)
+                {
+                    members = members.Concat(TraitMembers);
+                }
+
+                ImmutableInterlocked.InterlockedInitialize(ref _lazyDeclaredMembers, members.AsImmutable());
+            }
+
+            return _lazyDeclaredMembers;
+        }
+
+        ImmutableArray<Symbol> _lazyDeclaredMembers;
+        Dictionary<string, ImmutableArray<Symbol>> _lazyMembersByName;
+        Dictionary<string, ImmutableArray<Symbol>> _lazyMembersByPhpName;
+
+        ImmutableArray<Symbol> GetNamedDeclarations(string name, bool phpName)
+        {
+            var members = GetDeclaredMembers();
+
+            // Small types do not need a separately allocated index.
+            if (members.Length < 8)
+            {
+                return members.Where(s => phpName
+                    ? s.PhpName().StringsEqual(name, ignoreCase: true)
+                    : s.Name == name).AsImmutable();
+            }
+
+            ref var cache = ref (phpName ? ref _lazyMembersByPhpName : ref _lazyMembersByName);
+            var index = Volatile.Read(ref cache);
+            if (index == null)
+            {
+                var comparer = phpName ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+                var built = members.GroupBy(s => phpName ? s.PhpName() : s.Name, comparer)
+                    .ToDictionary(g => g.Key, g => g.AsImmutable(), comparer);
+                index = Interlocked.CompareExchange(ref cache, built, null) ?? built;
+            }
+
+            return name != null && index.TryGetValue(name, out var found) ? found : ImmutableArray<Symbol>.Empty;
+        }
+
+        ImmutableArray<Symbol> MembersInThisType(ImmutableArray<Symbol> members)
+        {
+            // Evaluate ownership at lookup time: folding can move constants out
+            // of the statics holder. Usually no filtering or allocation is needed.
+            for (int i = 0; i < members.Length; i++)
+            {
+                if (members[i].ContainingType != this)
+                {
+                    return members.Where(m => m.ContainingType == this).AsImmutable();
+                }
             }
 
             return members;
@@ -1494,25 +1544,17 @@ namespace Pchp.CodeAnalysis.Symbols
 
         public override ImmutableArray<Symbol> GetMembers()
         {
-            return GetDeclaredMembers()
-                .Where(m => m.ContainingType == this)   // skips members contained in _statics holder
-                .AsImmutable();
+            return MembersInThisType(GetDeclaredMembers());
         }
 
         public override ImmutableArray<Symbol> GetMembers(string name)
         {
-            return GetDeclaredMembers()
-                .Where(m => m.ContainingType == this)   // skips members contained in _statics holder
-                .Where(s => s.Name == name) // s.Name.StringsEqual(name, ignoreCase))
-                .AsImmutable();
+            return MembersInThisType(GetNamedDeclarations(name, phpName: false));
         }
 
         public override ImmutableArray<Symbol> GetMembersByPhpName(string name)
         {
-            return GetDeclaredMembers()
-                .Where(s => s.ContainingType == this)   // skips members contained in _statics holder
-                .Where(s => s.PhpName().StringsEqual(name, ignoreCase: true))
-                .AsImmutable();
+            return MembersInThisType(GetNamedDeclarations(name, phpName: true));
         }
 
         public override ImmutableArray<NamedTypeSymbol> GetTypeMembers()
