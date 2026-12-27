@@ -45,7 +45,7 @@ namespace Pchp.Core.Dynamic
                 }
 
                 // instance := (T)instance
-                bound.TargetInstance = Expression.Convert(bound.TargetInstance, bound.TargetType.Type.AsType());
+                bound.TargetInstance = ConvertExpression.BindReceiver(bound.TargetInstance, bound.TargetType.Type.AsType());
             }
 
             //

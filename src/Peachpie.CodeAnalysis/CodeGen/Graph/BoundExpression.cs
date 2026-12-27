@@ -3164,6 +3164,13 @@ namespace Pchp.CodeAnalysis.Semantics
 
         private TypeSymbol EmitNewClass(CodeGenerator cg)
         {
+            if (_arguments.IsDefaultOrEmpty && ((BoundTypeRef)_typeref).ResolvedType is NamedTypeSymbol valueType &&
+                valueType.IsStructType() && !valueType.InstanceConstructors.Any(c => c.ParameterCount == 0))
+            {
+                cg.EmitLoadDefault(valueType);
+                return valueType;
+            }
+
             if (!TargetMethod.IsErrorMethodOrNull())
             {
                 // when instantiating anonoymous class

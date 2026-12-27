@@ -952,6 +952,9 @@ namespace Pchp.Core
             if (type == typeof(string)) return this.ToString();
             if (type == typeof(object)) return this.ToClass();
 
+            if (IsAlias) return Alias.Value.ToClr(type);
+            if (IsNull && type.IsNullable_T(out _)) return null;
+
             var obj = this.Object;
             if (obj != null)
             {

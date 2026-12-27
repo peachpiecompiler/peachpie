@@ -346,7 +346,9 @@ namespace Pchp.Core.Dynamic
 
                 if (!value.GetType().IsAssignableFrom(expr.Type))
                 {
-                    expr = Expression.Convert(expr, value.GetType());
+                    // Preserve the address of a boxed CLR struct for setters and
+                    // non-readonly calls; Convert would mutate a temporary copy.
+                    expr = ConvertExpression.BindReceiver(expr, value.GetType());
                 }
             }
 
@@ -1396,7 +1398,7 @@ namespace Pchp.Core.Dynamic
 
                 if (instance != null && !method.DeclaringType.IsAssignableFrom(instance.Type))
                 {
-                    instance = Expression.Convert(instance, method.DeclaringType);
+                    instance = ConvertExpression.BindReceiver(instance, method.DeclaringType);
                 }
 
                 // NOTE: instead of "HasToBeCalledNonVirtually" magic above, it would be great to just use ".call" opcode always (as of now Linq cannot do that)
@@ -1672,6 +1674,11 @@ namespace Pchp.Core.Dynamic
                 // invoke targets
                 var invocation = OverloadBinder.BindOverloadCall(type, null, ctors, ps[0], ps[1], isStaticCallSyntax: false);
                 Debug.Assert(invocation.Type == type);
+
+                if (type.IsValueType)
+                {
+                    invocation = Expression.Convert(invocation, typeof(object));
+                }
 
                 // compile & create delegate
                 var lambda = Expression.Lambda<TObjectCreator>(invocation, ctors[0].Name + "#" + ctors.Length, true, ps);

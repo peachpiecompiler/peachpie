@@ -1356,6 +1356,38 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
+        /// Loads the address of a CLR value-type receiver, preserving its storage when possible.
+        /// </summary>
+        internal void EmitValueTypeReceiver(BoundExpression receiver, NamedTypeSymbol target)
+        {
+            if (receiver is BoundReferenceExpression reference)
+            {
+                var variable = reference.BindPlace(this);
+                if (variable?.Type == target && variable.HasAddress &&
+                    !(variable is FieldReference field && field.Field.IsReadOnly))
+                {
+                    var lhs = default(LhsStack);
+                    variable.EmitLoadAddress(this, ref lhs);
+                    lhs.Dispose();
+                    return;
+                }
+            }
+
+            var type = Emit(receiver);
+            if (type == target)
+            {
+                EmitStructAddr(target);
+            }
+            else
+            {
+                EmitConvertToPhpValue(type, 0);
+                EmitAsObject(CoreTypes.PhpValue);
+                Builder.EmitOpCode(ILOpCode.Unbox);
+                EmitSymbolToken(target, null);
+            }
+        }
+
+        /// <summary>
         /// Emits <paramref name="thisExpr"/> to be used as target instance of method call, field or property.
         /// </summary>
         internal TypeSymbol LoadTargetInstance(BoundExpression thisExpr, MethodSymbol method)
@@ -1366,29 +1398,14 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 if (targetType.SpecialType != SpecialType.System_Void)
                 {
-                    //var lhs = default(LhsStack);
-                    //lhs = VariableReferenceExtensions.EmitReceiver(this, ref lhs, method, thisExpr);
-
-                    var receiverPlace = PlaceOrNull(thisExpr);
-                    if (receiverPlace != null && targetType.IsValueType)
+                    if (targetType.IsValueType)
                     {
-                        // load addr of the receiver:
-                        var lhs = VariableReferenceExtensions.EmitReceiver(this, receiverPlace);
-
-                        if (lhs.Stack == null || lhs.Stack.IsVoid())
-                        {
-                            throw this.NotImplementedException();
-                        }
+                        EmitValueTypeReceiver(thisExpr, targetType);
                     }
                     else
                     {
                         // <thisExpr> -> <TObject>
                         EmitConvert(thisExpr, targetType);
-
-                        if (targetType.IsValueType)
-                        {
-                            EmitStructAddr(targetType);   // value -> valueaddr
-                        }
                     }
 
                     //

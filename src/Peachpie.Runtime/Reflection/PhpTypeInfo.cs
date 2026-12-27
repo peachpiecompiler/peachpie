@@ -159,7 +159,18 @@ namespace Pchp.Core.Reflection
                     if (ReflectionUtils.IsInstantiable(_type) && !IsTrait)
                     {
                         var ctors = _type.DeclaredConstructors.Where(c => c.IsPublic && !c.IsStatic && !c.IsPhpHidden()).ToArray();
-                        if (ctors.Length != 0)
+                        if (_type.IsValueType && !ctors.Any(c => c.GetParameters().Length == 0))
+                        {
+                            // An implicit default constructor has no metadata entry.
+                            // Explicit parameterless constructors still use BindToCreator below.
+                            var createDefault = System.Linq.Expressions.Expression.Lambda<Func<object>>(
+                                System.Linq.Expressions.Expression.Convert(System.Linq.Expressions.Expression.Default(_type), typeof(object))).Compile();
+                            var withArguments = ctors.Length == 0 ? null : Dynamic.BinderHelpers.BindToCreator(_type.AsType(), ctors);
+                            _lazyCreator = (ctx, args) => args.Length == 0 ? createDefault() :
+                                withArguments != null ? withArguments(ctx, args) :
+                                throw new ArgumentException($"No constructor of {Name} accepts arguments.");
+                        }
+                        else if (ctors.Length != 0)
                         {
                             _lazyCreator = Dynamic.BinderHelpers.BindToCreator(_type.AsType(), ctors);
                         }
