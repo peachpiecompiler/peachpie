@@ -655,35 +655,38 @@ namespace Pchp.Library.Standard
         /// <summary>
         /// Checks if a value exists in an array.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="needle">The value to search for.</param>
         /// <param name="haystack">The <see cref="PhpArray"/> where to search.</param>
         /// <returns>Whether there is the <paramref name="needle"/> value in the <see cref="PhpArray"/>.</returns>
         /// <exception cref="PhpException"><paramref name="haystack"/> is a <B>null</B> reference (Warning).</exception>
-        public static bool in_array(PhpValue needle, PhpArray haystack) => in_array(needle, haystack, strict: false);
+        public static bool in_array(Context ctx, PhpValue needle, PhpArray haystack) => in_array(ctx, needle, haystack, strict: false);
 
         /// <summary>
         /// Checks if a value exists in an array.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="needle">The value to search for.</param>
         /// <param name="haystack">The <see cref="PhpArray"/> where to search.</param>
         /// <param name="strict">Whether strict comparison method (operator ===) is used for comparing values. Default is <c>false</c>.</param>
         /// <returns>Whether there is the <paramref name="needle"/> value in the <see cref="PhpArray"/>.</returns>
         /// <exception cref="PhpException"><paramref name="haystack"/> is a <B>null</B> reference (Warning).</exception>
-        public static bool in_array(PhpValue needle, PhpArray haystack, bool strict /*= false*/)
+        public static bool in_array(Context ctx, PhpValue needle, PhpArray haystack, bool strict /*= false*/)
         {
-            var b = array_search(needle, haystack, strict);
+            var b = array_search(ctx, needle, haystack, strict);
             return !b.IsBoolean || b.Boolean;
         }
 
         /// <summary>
         /// Searches the array for a given value and returns the corresponding key if successful.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="needle">The value to search for.</param>
         /// <param name="haystack">The <see cref="PhpArray"/> where to search.</param>
         /// <param name="strict">Whether strict comparison method (operator ===) is used for comparing values.</param>
         /// <returns>The key associated with the <paramref name="needle"/> or <B>false</B> if there is no such key.</returns>
         /// <exception cref="PhpException"><paramref name="haystack"/> is a <B>null</B> reference (Warning).</exception>
-        public static PhpValue array_search(PhpValue needle, PhpArray haystack, bool strict = false)
+        public static PhpValue array_search(Context ctx, PhpValue needle, PhpArray haystack, bool strict = false)
         {
             // result needn't to be deeply copied because it is a key of an array //
 
@@ -712,7 +715,7 @@ namespace Pchp.Library.Standard
                 while (enumerator.MoveNext())
                 {
                     // note: comparator manages references well:
-                    if (needle.Equals(enumerator.CurrentValue))
+                    if (ctx.LooseEquals(needle, enumerator.CurrentValue))
                         return PhpValue.Create(enumerator.CurrentKey);
                 }
             }
@@ -1131,7 +1134,7 @@ namespace Pchp.Library.Standard
                         return new KeyComparer(new PhpNaturalComparer(ctx, caseInsensitive: true), order == SortingOrder.Descending);
 
                     default:
-                        return (order == SortingOrder.Descending) ? KeyComparer.Reverse : KeyComparer.Default;
+                        return ctx.LooseComparer().ByKeys(reverse: order == SortingOrder.Descending);
                 }
             }
             else
@@ -1157,7 +1160,7 @@ namespace Pchp.Library.Standard
                         return new ValueComparer(new PhpNaturalComparer(ctx, caseInsensitive: true), order == SortingOrder.Descending);
 
                     default:
-                        return (order == SortingOrder.Descending) ? ValueComparer.Reverse : ValueComparer.Default;
+                        return ctx.LooseComparer().ByValues(reverse: order == SortingOrder.Descending);
                 }
             }
         }
@@ -2430,7 +2433,7 @@ namespace Pchp.Library.Standard
 
             IEqualityComparer<PhpValue> comparer = sortFlags switch
             {
-                ComparisonMethod.Regular => PhpComparer.Default,
+                ComparisonMethod.Regular => ctx.LooseComparer(),
                 ComparisonMethod.Numeric => PhpNumericComparer.Default,
                 ComparisonMethod.String => new PhpStringComparer(ctx, false),
                 ComparisonMethod.String | ComparisonMethod.FlagCase => new PhpStringComparer(ctx, caseInsensitive: true),
@@ -2551,6 +2554,7 @@ namespace Pchp.Library.Standard
         /// <summary>
         /// Retrieves an array of some keys contained in a given array.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="array">An array which keys to get.</param>
         /// <param name="searchValue">Only the keys for this value are returned. 
         /// Values are compared using regular comparison method (<see cref="PhpComparer.CompareEq"/>).</param>
@@ -2558,7 +2562,7 @@ namespace Pchp.Library.Standard
         /// <returns>An array of keys being associated with specified value. 
         /// Keys in returned array are successive integers starting from zero.</returns>
         /// <exception cref="PhpException"><paramref name="array"/> is a <B>null</B> reference.</exception>
-        public static PhpArray array_keys(PhpArray array, PhpValue searchValue, bool strict = false)
+        public static PhpArray array_keys(Context ctx, PhpArray array, PhpValue searchValue, bool strict = false)
         {
             if (array == null)
             {
@@ -2581,7 +2585,7 @@ namespace Pchp.Library.Standard
             {
                 while (enumerator.MoveNext())
                 {
-                    if (enumerator.CurrentValue.Equals(searchValue))
+                    if (ctx.LooseEquals(enumerator.CurrentValue, searchValue))
                         result.AddValue(PhpValue.Create(enumerator.CurrentKey));
                 }
             }

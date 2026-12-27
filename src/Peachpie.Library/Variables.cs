@@ -565,8 +565,7 @@ namespace Pchp.Library
                     switch (Conversions.ParseNumericString(s.AsSpan(), out _, out _, out _))
                     {
                         case Conversions.NumericStringKind.Whole:
-                            // PHP < 8.0: trailing whitespace is not numeric
-                            return s.Length == 0 || !IsNumericWhitespace(s[s.Length - 1]) || ctx.TargetPhpLanguage?.LanguageVersion is not Version v || v.Major >= 8;
+                            return s.Length == 0 || !IsNumericWhitespace(s[s.Length - 1]) || ctx.NumericAllowsTrailingWhitespace();
                         default:
                             return false;
                     }

@@ -433,15 +433,11 @@ namespace Pchp.Core
             return false;
         }
 
-        /// <summary>Whether the language level of <paramref name="ctx"/> raises the PHP 8.1 deprecation of an implicit fractional float to int conversion.</summary>
-        static bool RaisesFloatToLongDeprecation(Context ctx) =>
-            ctx.TargetPhpLanguage?.LanguageVersion is not Version v || v.Major > 8 || (v.Major == 8 && v.Minor >= 1); // null: the default level (8.4)
-
         /// <summary><c>E_DEPRECATED</c> "Implicit conversion from float 1.5 to int loses precision" (<c>zend_incompatible_double_to_long_error</c>).</summary>
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void DeprecatedFloatToLong(Context ctx, double value)
         {
-            if (RaisesFloatToLongDeprecation(ctx))
+            if (ctx.RaisesFloatToLongDeprecation())
             {
                 Deprecated(ctx, "Implicit conversion from float " + FormatDouble(value, -1) + " to int loses precision");
             }
@@ -451,7 +447,7 @@ namespace Pchp.Core
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void DeprecatedFloatStringToLong(Context ctx, string value)
         {
-            if (RaisesFloatToLongDeprecation(ctx))
+            if (ctx.RaisesFloatToLongDeprecation())
             {
                 Deprecated(ctx, "Implicit conversion from float-string \"" + value + "\" to int loses precision");
             }
@@ -1029,9 +1025,6 @@ namespace Pchp.Core
         {
             public ArgumentWarningException(string message) : base(message) { }
         }
-
-        /// <summary>Whether the language level of <paramref name="ctx"/> is PHP 7 (for calls whose calling module is not known); not without a Context (a CLR method bound without one).</summary>
-        internal static bool IsPhp7(Context ctx) => ctx?.TargetPhpLanguage?.LanguageVersion is Version v && v.Major < 8;
 
         #endregion
 
