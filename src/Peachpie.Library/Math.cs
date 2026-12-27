@@ -1215,6 +1215,7 @@ namespace Pchp.Library
         /// Find highest value.
         /// If the first and only parameter is an array, max() returns the highest value in that array. If at least two parameters are provided, max() returns the biggest of these values.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="args">An array containing the values or values separately.</param>
         /// <returns>max() returns the numerically highest of the parameter values. If multiple values can be considered of the same size, the one that is listed first will be returned.
         /// When max() is given multiple arrays, the longest array is returned. If all the arrays have the same length, max() will use lexicographic ordering to find the return value.
@@ -1225,6 +1226,7 @@ namespace Pchp.Library
         /// Find lowest value.
         /// If the first and only parameter is an array, min() returns the lowest value in that array. If at least two parameters are provided, min() returns the smallest of these values.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="args">An array containing the values or values separately.</param>
         /// <returns>min() returns the numerically lowest of the parameter values.</returns>
 		public static PhpValue min(Context ctx, params PhpValue[] args) => GetExtreme(ctx, args, false);
