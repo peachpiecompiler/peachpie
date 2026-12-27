@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -238,9 +239,11 @@ namespace Pchp.Core
         /// </summary>
         public static readonly PhpComparer/*!*/ Default = new PhpComparer();
 
-        public int Compare(PhpValue x, PhpValue y) => x.Compare(y);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int Compare(PhpValue x, PhpValue y) => Comparison.Compare(x, y);
 
-        public bool Equals(PhpValue x, PhpValue y) => x.Equals(y);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool Equals(PhpValue x, PhpValue y) => Comparison.Compare(x, y) == 0;
 
         internal static int GetHashCodeInternal(PhpValue obj)
         {
