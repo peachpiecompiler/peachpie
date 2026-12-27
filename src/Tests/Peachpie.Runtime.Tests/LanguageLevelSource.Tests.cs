@@ -19,14 +19,14 @@ namespace Peachpie.Runtime.Tests
         {
             new Regex(@"\bIsPhp7\w*\b"),
             new Regex(@"\.(Major|Minor)\s*(<(?!<)|>(?!>)|==|!=)"),
-            new Regex(@"\b\w*(LanguageVersion|LangVersion|language)\b(\(\))?\s*(<(?!<)|>(?!>)|==|!=)(?!\s*null)"),
-            new Regex(@"\b(LanguageVersion|LangVersion)\b.*\bCompareTo\b"),
+            new Regex(@"\b\w*(LanguageVersion|LangVersion|language)\b(\(\))?\s*(<(?!<)|>(?!>)|==|!=)(?!\s*null)", RegexOptions.IgnoreCase),
+            new Regex(@"\b\w*(LanguageVersion|LangVersion)\b.*\bCompareTo\b", RegexOptions.IgnoreCase),
         };
 
         /// <summary><c>Context.TargetPhpLanguage</c>, allowed in the Context's own files.</summary>
         static readonly Regex s_targetPhpLanguage = new Regex(@"\bTargetPhpLanguage\b(?!Attribute)");
 
-        /// <summary>The files where version comparisons live.</summary>
+        /// <summary>The files where version comparisons live: <c>Peachpie.Runtime/LanguageLevelExtensions.cs</c> and <c>Peachpie.CodeAnalysis/Compilation/LanguageLevelExtensions.cs</c>.</summary>
         static readonly string[] s_levelFiles = { "LanguageLevelExtensions.cs" };
 
         /// <summary>
@@ -34,16 +34,9 @@ namespace Peachpie.Runtime.Tests
         /// </summary>
         static readonly Dictionary<string, int> s_allowed = new Dictionary<string, int>
         {
-            // compiler level checks (B2)
-            { "Peachpie.CodeAnalysis/CodeGen/CodeGenerator.ArgumentWarning.cs", 4 },
-            { "Peachpie.CodeAnalysis/CodeGen/CodeGenerator.ConversionPlan.cs", 1 },
-            { "Peachpie.CodeAnalysis/CodeGen/Graph/BoundExpression.cs", 16 },
-            { "Peachpie.CodeAnalysis/FlowAnalysis/ExpressionAnalysis.cs", 3 },
-            { "Peachpie.CodeAnalysis/FlowAnalysis/AnalysisFacts.cs", 2 },
-            // binder checks of the calling module's level (B2)
-            { "Peachpie.Runtime/Dynamic/ConvertExpression.cs", 3 },
             // PhpType(MinimumLangVersion) (B4)
-            { "Peachpie.CodeAnalysis/Semantics/Model/GlobalSymbolProvider.cs", 1 },
+            { "Peachpie.CodeAnalysis/FlowAnalysis/AnalysisFacts.cs", 1 },
+            { "Peachpie.CodeAnalysis/Semantics/Model/GlobalSymbolProvider.cs", 2 },
             // parses and compares the option itself
             { "Peachpie.CodeAnalysis/CommandLine/PhpParseOptions.cs", 1 },
         };

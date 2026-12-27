@@ -105,7 +105,7 @@ namespace Pchp.CodeAnalysis.Symbols
         {
             if (this.QualifiedName == new QualifiedName(Devsense.PHP.Syntax.Name.AutoloadName))
             {
-                if (AnalysisFacts.IsAutoloadDeprecated(this.DeclaringCompilation.Options.LanguageVersion))
+                if (this.DeclaringCompilation.AutoloadDeprecated())
                 {
                     // __autoload is deprecated
                     diagnostic.Add(this, _syntax, Errors.ErrorCode.WRN_SymbolDeprecated, string.Empty, this.QualifiedName, Peachpie.CodeAnalysis.Errors.ErrorStrings.AutoloadDeprecatedMessage);

@@ -177,7 +177,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         internal TypeErrorSite? GetParamsElementTypeErrorSite(ParameterSymbol targetp, TypeSymbol element, int index)
         {
             var compilation = DeclaringCompilation;
-            if (IsPhp7(compilation) && element == CoreTypes.PhpArray && targetp.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method))
+            if (compilation.ArgumentErrorsWarn() && element == CoreTypes.PhpArray && targetp.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method))
             {
                 return TypeErrorSite.ForLibraryArrayArgument_Php7(LibraryRoutineName(method), index < 0 ? TypeErrorSite.UnknownArgument : PhpParameterNumber(method, targetp) + index);
             }

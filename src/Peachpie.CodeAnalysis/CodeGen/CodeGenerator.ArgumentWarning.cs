@@ -53,9 +53,6 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>The failure of the argument being converted, see <see cref="EmitThrowTypeError"/>; <c>null</c> otherwise.</summary>
         ArgumentFailure _activeArgumentFailure;
 
-        /// <summary>The module is compiled for PHP 7.</summary>
-        internal static bool IsPhp7(PhpCompilation compilation) => compilation.Options.LanguageVersion.Major < 8;
-
         /// <summary>
         /// A parameter of a library routine whose argument PHP 7 checks with the warning (or <c>TypeError</c>) of <see cref="TypeErrorSite.IsLibraryArgument_Php7"/>:
         /// scalars, strings and arrays passed by value. Other parameters (<c>PhpValue</c>, <c>int|float</c>, objects, classes, resources, callables,
@@ -63,7 +60,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// </summary>
         internal static bool IsCheckedLibraryParameter_Php7(PhpCompilation compilation, ParameterSymbol p)
         {
-            if (!IsPhp7(compilation) || p.RefKind != RefKind.None || p.IsParams || p.IsImplicitlyDeclared || DetermineStrictSemantic(p))
+            if (!compilation.ArgumentErrorsWarn() || p.RefKind != RefKind.None || p.IsParams || p.IsImplicitlyDeclared || DetermineStrictSemantic(p))
             {
                 return false;
             }
@@ -137,7 +134,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// (<c>params PhpArray[]</c>: <c>array_merge</c>, <c>array_map</c>, ...); see <see cref="ConvertsParamsElements"/>.
         /// </summary>
         internal static bool IsCheckedParamsElement_Php7(PhpCompilation compilation, ParameterSymbol p) =>
-            IsPhp7(compilation) && p.IsParams && ConvertsParamsElements(p) && p.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method);
+            compilation.ArgumentErrorsWarn() && p.IsParams && ConvertsParamsElements(p) && p.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method);
 
         /// <summary>
         /// A parameter whose failed conversion raises the PHP 7 warning in the caller's mode (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>):
@@ -194,7 +191,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// </summary>
         internal static bool IsArgumentWarningCall_Php7(PhpCompilation compilation, bool strictTypes, MethodSymbol method, ImmutableArray<BoundArgument> args, BoundAccess access, TypeRefContext ctx)
         {
-            if (method == null || !IsPhp7(compilation) || method.MethodKind == MethodKind.Constructor || args.IsDefaultOrEmpty)
+            if (method == null || !compilation.ArgumentErrorsWarn() || method.MethodKind == MethodKind.Constructor || args.IsDefaultOrEmpty)
             {
                 return false;
             }

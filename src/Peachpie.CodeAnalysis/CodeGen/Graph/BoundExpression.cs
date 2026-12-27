@@ -226,7 +226,7 @@ namespace Pchp.CodeAnalysis.Semantics
         {
             var il = cg.Builder;
 
-            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right) && !(xtype == cg.CoreTypes.PhpArray && cg.IsArrayOnly(right.TypeRefMask)))
+            if (IsLooseArrayOperation(cg, xtype, xtype_hint, right) && !(xtype == cg.CoreTypes.PhpArray && cg.IsArrayOnly(right.TypeRefMask)))
             {
                 // PHP 7.x: array + array is the union, one array operand is Error
                 return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.AddPhp7_PhpValue_PhpValue, cg.CoreMethods.Operators.AddPhp7_PhpValue_long, cg.CoreMethods.Operators.AddPhp7_long_PhpValue); // PhpValue, or PhpNumber for an integer operand
@@ -438,7 +438,7 @@ namespace Pchp.CodeAnalysis.Semantics
         /// </summary>
         internal static TypeSymbol EmitSub(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, TypeSymbol resultTypeOpt = null, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
-            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            if (IsLooseArrayOperation(cg, xtype, xtype_hint, right))
             {
                 // PHP 7.x: an array operand is Error
                 return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.SubPhp7_PhpValue_PhpValue, cg.CoreMethods.Operators.SubPhp7_PhpValue_long, cg.CoreMethods.Operators.SubPhp7_long_PhpValue).Expect(cg.CoreTypes.PhpNumber);
@@ -646,7 +646,7 @@ namespace Pchp.CodeAnalysis.Semantics
                     }
                     else
                     {
-                        var php7 = IsPhp7ArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
+                        var php7 = IsLooseArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
                         cg.EmitConvert(xtype, 0, cg.CoreTypes.PhpValue);
                         cg.EmitConvert(right, cg.CoreTypes.PhpValue);
                         return cg.EmitCall(ILOpCode.Call, php7 ? cg.CoreMethods.Operators.BitAndPhp7_PhpValue_PhpValue : cg.CoreMethods.Operators.BitwiseAnd_PhpValue_PhpValue)
@@ -711,7 +711,7 @@ namespace Pchp.CodeAnalysis.Semantics
                     }
                     else
                     {
-                        var php7 = IsPhp7ArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
+                        var php7 = IsLooseArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
                         cg.EmitConvert(xtype, 0, cg.CoreTypes.PhpValue);
                         cg.EmitConvert(right, cg.CoreTypes.PhpValue);
                         return cg.EmitCall(ILOpCode.Call, php7 ? cg.CoreMethods.Operators.BitOrPhp7_PhpValue_PhpValue : cg.CoreMethods.Operators.BitwiseOr_PhpValue_PhpValue)
@@ -776,7 +776,7 @@ namespace Pchp.CodeAnalysis.Semantics
                     }
                     else
                     {
-                        var php7 = IsPhp7ArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
+                        var php7 = IsLooseArrayOperation(cg, xtype, xtype_hint, right); // PHP 7.x: an array operand is converted as by (int)
                         cg.EmitConvert(xtype, 0, cg.CoreTypes.PhpValue);
                         cg.EmitConvert(right, cg.CoreTypes.PhpValue);
                         return cg.EmitCall(ILOpCode.Call, php7 ? cg.CoreMethods.Operators.BitXorPhp7_PhpValue_PhpValue : cg.CoreMethods.Operators.BitwiseXor_PhpValue_PhpValue)
@@ -806,11 +806,11 @@ namespace Pchp.CodeAnalysis.Semantics
         }
 
         /// <summary>
-        /// The module is compiled for PHP 7.x and an operand may be an array:
+        /// The module's level treats array operands as PHP 7 does (<see cref="LanguageLevelExtensions.LooseArrayOperands"/>) and an operand may be an array:
         /// the operator is emitted as a call to one of the <c>Operators.*Php7</c> methods, which implement PHP 7.4's behaviour for an array operand.
         /// </summary>
-        static bool IsPhp7ArrayOperation(CodeGenerator cg, TypeSymbol xtype, FlowAnalysis.TypeRefMask xtype_hint, BoundExpression right) =>
-            CodeGenerator.IsPhp7(cg.DeclaringCompilation) && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask));
+        static bool IsLooseArrayOperation(CodeGenerator cg, TypeSymbol xtype, FlowAnalysis.TypeRefMask xtype_hint, BoundExpression right) =>
+            cg.DeclaringCompilation.LooseArrayOperands() && (cg.CanBeArray(xtype, xtype_hint) || cg.CanBeArray(right.TypeRefMask));
 
         /// <summary>
         /// Emits one of the <c>Operators.*Php7</c> methods with the left operand of type <paramref name="xtype"/> already on the stack:
@@ -871,7 +871,7 @@ namespace Pchp.CodeAnalysis.Semantics
         {
             MethodSymbol method;
 
-            if (CodeGenerator.IsPhp7(cg.DeclaringCompilation))
+            if (cg.DeclaringCompilation.LooseArrayOperands())
             {
                 // PHP 7.x: an array operand is converted as by (int); long op long
                 EmitConvertToLongPhp7(cg, xtype);
@@ -913,7 +913,7 @@ namespace Pchp.CodeAnalysis.Semantics
 
         internal static TypeSymbol EmitRemainder(CodeGenerator cg, TypeSymbol xtype, BoundExpression right, FlowAnalysis.TypeRefMask xtype_hint = default)
         {
-            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            if (IsLooseArrayOperation(cg, xtype, xtype_hint, right))
             {
                 // PHP 7.x: an array operand is converted as by (int)
                 return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.ModPhp7_PhpValue_PhpValue, cg.CoreMethods.Operators.ModPhp7_PhpValue_long, cg.CoreMethods.Operators.ModPhp7_long_PhpValue).Expect(cg.CoreTypes.Long);
@@ -1892,7 +1892,7 @@ namespace Pchp.CodeAnalysis.Semantics
         {
             var il = cg.Builder;
 
-            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            if (IsLooseArrayOperation(cg, xtype, xtype_hint, right))
             {
                 // PHP 7.x: an array operand is Error
                 return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.MulPhp7_PhpValue_PhpValue, cg.CoreMethods.Operators.MulPhp7_PhpValue_long, cg.CoreMethods.Operators.MulPhp7_long_PhpValue).Expect(cg.CoreTypes.PhpNumber);
@@ -2080,7 +2080,7 @@ namespace Pchp.CodeAnalysis.Semantics
         {
             var il = cg.Builder;
 
-            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            if (IsLooseArrayOperation(cg, xtype, xtype_hint, right))
             {
                 // PHP 7.x: an array operand is Error, before the division by zero check
                 return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.DivPhp7_PhpValue_PhpValue).Expect(cg.CoreTypes.PhpNumber);
@@ -2206,7 +2206,7 @@ namespace Pchp.CodeAnalysis.Semantics
         {
             var il = cg.Builder;
 
-            if (IsPhp7ArrayOperation(cg, xtype, xtype_hint, right))
+            if (IsLooseArrayOperation(cg, xtype, xtype_hint, right))
             {
                 // PHP 7.x: an array base is 0, an array exponent is 1
                 return EmitPhp7ArrayOperation(cg, xtype, right, cg.CoreMethods.Operators.PowPhp7_PhpValue_PhpValue).Expect(cg.CoreTypes.PhpNumber);
@@ -2450,7 +2450,7 @@ namespace Pchp.CodeAnalysis.Semantics
                         // Operators.UnaryMinus( PhpValue ), TypeError for an array
                         cg.EmitConvert(t, 0, cg.CoreTypes.PhpValue);
                         // PHP 7.x: Error for an array
-                        return cg.EmitCall(ILOpCode.Call, CodeGenerator.IsPhp7(cg.DeclaringCompilation) ? cg.CoreMethods.Operators.UnaryMinusPhp7_PhpValue : cg.CoreMethods.Operators.UnaryMinus_PhpValue)
+                        return cg.EmitCall(ILOpCode.Call, cg.DeclaringCompilation.LooseArrayOperands() ? cg.CoreMethods.Operators.UnaryMinusPhp7_PhpValue : cg.CoreMethods.Operators.UnaryMinus_PhpValue)
                             .Expect(cg.CoreTypes.PhpNumber);
                     }
 
@@ -2490,7 +2490,7 @@ namespace Pchp.CodeAnalysis.Semantics
                         // Operators.UnaryPlus( PhpValue ), TypeError for an array
                         cg.EmitConvert(t, 0, cg.CoreTypes.PhpValue);
                         // PHP 7.x: Error for an array
-                        return cg.EmitCall(ILOpCode.Call, CodeGenerator.IsPhp7(cg.DeclaringCompilation) ? cg.CoreMethods.Operators.UnaryPlusPhp7_PhpValue : cg.CoreMethods.Operators.UnaryPlus_PhpValue)
+                        return cg.EmitCall(ILOpCode.Call, cg.DeclaringCompilation.LooseArrayOperands() ? cg.CoreMethods.Operators.UnaryPlusPhp7_PhpValue : cg.CoreMethods.Operators.UnaryPlus_PhpValue)
                             .Expect(cg.CoreTypes.PhpNumber);
                     }
 
@@ -2526,7 +2526,7 @@ namespace Pchp.CodeAnalysis.Semantics
                     // ~ PhpValue (TypeError for an array)
                     cg.EmitConvert(t, Operand.TypeRefMask, cg.CoreTypes.PhpValue);
                     // PHP 7.x: Error for an array
-                    return cg.EmitCall(ILOpCode.Call, CodeGenerator.IsPhp7(cg.DeclaringCompilation) && cg.CanBeArray(t, Operand.TypeRefMask) ? cg.CoreMethods.Operators.BitNotPhp7_PhpValue : cg.CoreMethods.Operators.BitwiseNot_PhpValue);
+                    return cg.EmitCall(ILOpCode.Call, cg.DeclaringCompilation.LooseArrayOperands() && cg.CanBeArray(t, Operand.TypeRefMask) ? cg.CoreMethods.Operators.BitNotPhp7_PhpValue : cg.CoreMethods.Operators.BitwiseNot_PhpValue);
             }
         }
 
@@ -4398,7 +4398,7 @@ namespace Pchp.CodeAnalysis.Semantics
                 cg.Builder.EmitLocalStore(tempvar);
             }
 
-            if (CodeGenerator.IsPhp7(cg.DeclaringCompilation) && cg.CanBeArray(target_load_type, this.Target.TypeRefMask))
+            if (cg.DeclaringCompilation.LooseArrayOperands() && cg.CanBeArray(target_load_type, this.Target.TypeRefMask))
             {
                 // PHP 7.x: an array stays unchanged
                 cg.EmitConvert(target_load_type, 0, cg.CoreTypes.PhpValue);
