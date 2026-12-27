@@ -85,7 +85,7 @@ namespace Pchp.Core.Dynamic
             var mode = ConversionCallSite.ModeOf(callsite) == ConversionMode.Strict ? ConversionMode.Strict : ConversionMode.CoerceInternal;
             var language = callsite != 0 ? ConversionCallSite.LanguageOf(callsite) : LanguageVersionOf(method.DeclaringType);
 
-            var site = language != null && language.Major < 8 && element == typeof(PhpArray) && IsArrayCheckRoutine_Php7(method)
+            var site = LanguageLevelExtensions.ArgumentErrorsWarn(language) && element == typeof(PhpArray) && IsArrayCheckRoutine_Php7(method)
                 ? TypeErrorSite.ForLibraryArrayArgument_Php7(TypeErrorRoutineName(method), indexExpr != null ? TypeErrorSite.UnknownArgument : PhpParameterNumber(method, p) + index)
                 : (TypeErrorSite?)null;
 
@@ -166,7 +166,7 @@ namespace Pchp.Core.Dynamic
             protected override Expression VisitMethodCall(MethodCallExpression node)
             {
                 if (ArgumentWarningRewriter.IsArgumentWarning(node.Method) ||
-                    _php7Methods && node.Method.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max is Version max && max.Major < 8)
+                    _php7Methods && node.Method.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max is Version max && LanguageLevelExtensions.ArgumentErrorsWarn(max))
                 {
                     _found = true;
                     return node;
@@ -190,7 +190,7 @@ namespace Pchp.Core.Dynamic
             if (!method.IsUserRoutine())
             {
                 // PHP 7: "f() expects parameter 1 to be int, string given", as the compiler names it (CodeGenerator.GetArgumentTypeErrorSite)
-                if (language != null && language.Major < 8 && ptype != null && !p.ParameterType.IsByRef && !p.IsDefined(typeof(ParamArrayAttribute), false) && IsCheckedLibraryKind(RuntimeTypeFacts.Instance.Classify(ptype)))
+                if (LanguageLevelExtensions.ArgumentErrorsWarn(language) && ptype != null && !p.ParameterType.IsByRef && !p.IsDefined(typeof(ParamArrayAttribute), false) && IsCheckedLibraryKind(RuntimeTypeFacts.Instance.Classify(ptype)))
                 {
                     return ptype == typeof(PhpArray) && IsArrayCheckRoutine_Php7(method)
                         ? TypeErrorSite.ForLibraryArrayArgument_Php7(TypeErrorRoutineName(method), PhpParameterNumber(method, p))

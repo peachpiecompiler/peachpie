@@ -23,7 +23,13 @@ namespace Pchp.Core
         public static Version LanguageVersion(this Context? ctx) => ctx?.TargetPhpLanguage?.LanguageVersion ?? PhpLanguageLevel.Default;
 
         /// <summary>Whether an invalid argument of a library routine raises PHP 7's <c>E_WARNING</c> (the routine then returns <c>null</c>) instead of PHP 8's <c>TypeError</c> or <c>ValueError</c>.</summary>
-        internal static bool ArgumentErrorsWarn(this Context? ctx) => ctx.LanguageVersion() < s_php80;
+        internal static bool ArgumentErrorsWarn(this Context? ctx) => ArgumentErrorsWarn(ctx.LanguageVersion());
+
+        /// <summary>
+        /// <see cref="ArgumentErrorsWarn(Context)"/> at the level <paramref name="language"/> of a module (the binder's calling module, or the range of a <c>[PhpLanguageVersion]</c> body);
+        /// <c>null</c> is the default level.
+        /// </summary>
+        internal static bool ArgumentErrorsWarn(Version? language) => (language ?? PhpLanguageLevel.Default) < s_php80;
 
         /// <summary>Whether an implicit conversion of a fractional float to int raises <c>E_DEPRECATED</c> (PHP 8.1).</summary>
         public static bool RaisesFloatToLongDeprecation(this Context? ctx) => ctx.LanguageVersion() >= s_php81;
