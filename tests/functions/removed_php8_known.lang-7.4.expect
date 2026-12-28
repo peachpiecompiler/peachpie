@@ -1,27 +1,3 @@
-money_format: function_exists true, is_callable true
-convert_cyr_string: function_exists true, is_callable true
-hebrevc: function_exists true, is_callable true
-get_magic_quotes_gpc: function_exists true, is_callable true
-get_magic_quotes_runtime: function_exists true, is_callable true
-fgetss: function_exists true, is_callable true
-gzgetss: function_exists true, is_callable true
-image2wbmp: function_exists true, is_callable true
-read_exif_data: function_exists true, is_callable true
-ezmlm_hash: function_exists true, is_callable true
-is_real: function_exists true, is_callable true
-get_extension_funcs: true
-function_exists literal: true
-is_real direct: true
-get_magic_quotes_gpc direct: false
-ezmlm_hash direct: 44
-is_real by variable: true
-get_magic_quotes_runtime by variable: false
-ezmlm_hash by variable: 44
-hebrevc by variable: 'abc'
-is_real call_user_func_array: true
-get_magic_quotes_runtime call_user_func_array: false
-ezmlm_hash call_user_func_array: 44
-hebrevc call_user_func_array: 'abc'
 is_real call_user_func: true
 each call_user_func: array (
   1 => 1,
@@ -29,3 +5,13 @@ each call_user_func: array (
   0 => 'x',
   'key' => 'x',
 )
+each call_user_func_array: array (
+  1 => 1,
+  'value' => 1,
+  0 => 'x',
+  'key' => 'x',
+)
+is_real call_user_func_array: true
+get_magic_quotes_runtime call_user_func_array: false
+ezmlm_hash call_user_func_array: 44
+hebrevc call_user_func_array: 'abc'

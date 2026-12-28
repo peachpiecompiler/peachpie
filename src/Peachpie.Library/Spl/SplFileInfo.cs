@@ -363,7 +363,7 @@ namespace Pchp.Library.Spl
         public virtual PhpString fgets() => PhpPath.fgets(_stream);
 
         [return: CastToFalse]
-        public virtual string fgetss(string allowable_tags = null) => PhpPath.fgetss(_stream, -1, allowable_tags);
+        public virtual string fgetss(string allowable_tags = null) => StandardRemovedInPhp8.fgetss(_stream, -1, allowable_tags);
 
         public virtual bool flock(int operation, ref int wouldblock) => PhpPath.flock(_stream, operation, ref wouldblock);
 

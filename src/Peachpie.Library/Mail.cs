@@ -64,32 +64,6 @@ namespace Pchp.Library
             }
         }
 
-        /// <summary>
-		/// Counts hash value needed by EZMLM.
-		/// </summary>
-		/// <param name="addr">Mail address for which is hash value calculating.</param>
-		/// <returns>Calculated hash value.</returns>
-		[PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
-		public static int ezmlm_hash(string addr)
-        {
-            // this algorithm is assumed from PHP source code
-
-            uint h = 5381; // must be 32-bit unsigned
-            addr = addr.ToLower();
-
-            unchecked // overflow may occur, this is OK.
-            {
-                for (int j = 0; j < addr.Length; j++)
-                {
-                    h = (h + (h << 5)) ^ (uint)addr[j];
-                }
-            }
-
-            h = (h % 53);
-
-            return (int)h;
-        }
-
         #region Mail headers parsing
 
         ///// <summary>

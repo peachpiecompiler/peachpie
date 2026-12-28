@@ -1289,16 +1289,6 @@ namespace Peachpie.Library.Graphics
         #endregion
 
         /// <summary>
-        /// Output WBMP image to browser or file
-        /// </summary> 
-        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
-        public static bool image2wbmp(Context ctx, PhpResource im, PhpValue to = default(PhpValue), int threshold = 0)
-        {
-            throw new NotImplementedException();
-            //return imagesave(ctx, im, filename, (img, stream) => img.SaveAsWirelessBmp(stream));
-        }
-
-        /// <summary>
         /// Output JPEG image to browser or a file.
         /// </summary> 
         public static bool imagejpeg(Context ctx, PhpResource im, PhpValue to = default(PhpValue), int quality = 75)

@@ -447,15 +447,6 @@ namespace Pchp.Library
         public static bool is_double(PhpValue variable) => variable.IsDouble();
 
         /// <summary>
-        /// Checks whether a dereferenced variable is double.
-        /// Alias for is_float().
-        /// </summary>
-        /// <param name="variable">The variable.</param>
-        /// <returns>Whether <paramref name="variable"/> is double.</returns>
-        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
-        public static bool is_real(PhpValue variable) => is_double(variable);
-
-        /// <summary>
         /// Checks whether a dereferenced variable is string.
         /// </summary>
         /// <param name="variable">The variable.</param>

@@ -172,6 +172,8 @@ namespace Pchp.Core
     /// Limits a declaration to the PHP language versions it exists in:
     /// a conversion method of <see cref="Conversions"/> (the conversion resolver picks the variant by the language version of the calling module),
     /// or a library function, class or interface (visible to the compiler only for a module compiled at a level in the range, e.g. functions removed in PHP 8.0; the runtime does not read it).
+    /// The compiler imports a library functions container as a whole, so all functions of one container have the same range
+    /// (functions removed in PHP 8.0 are in containers of their own, such as <c>StandardRemovedInPhp8</c>).
     /// </summary>
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class | AttributeTargets.Interface, AllowMultiple = false)]
     public sealed class PhpLanguageVersionAttribute : Attribute

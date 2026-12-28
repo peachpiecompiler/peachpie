@@ -113,7 +113,7 @@ PeachPie is a modern PHP compiler based on the Microsoft Roslyn compiler platfor
 
 `LangVersion` selects syntax and semantics for that PHP level. Function and extension coverage is tracked on the [compatibility overview](https://docs.peachpie.io/php/compatibility/) and the [function-level status](https://docs.peachpie.io/compatibility-status/). The status page is labeled "PeachPie 1.0.6 vs. PHP 8.0.0", so it is older than release 1.1.13. The [roadmap](https://docs.peachpie.io/roadmap/) milestones stop around the 1.1 line.
 
-`LangVersion` also selects, at compile time, the library functions and classes the compiled code sees: functions removed in PHP 8.0, such as `each()` and `create_function()`, exist only up to `7.4`, and classes added in PHP 8.0 (`Stringable`, `Attribute`, `WeakMap`) only from `8.0`. The runtime does not check the level: it declares what the compiled modules import, which is every function of an imported functions container, including ones the level excludes (so a call by name, e.g. `$f()` or `function_exists($name)`, still finds `is_real()` at 8.x). An application is expected to compile all its modules at one level.
+`LangVersion` also selects, at compile time, the library functions and classes the compiled code sees: functions removed in PHP 8.0, such as `each()` and `create_function()`, exist only up to `7.4`, and classes added in PHP 8.0 (`Stringable`, `Attribute`, `WeakMap`) only from `8.0`. The runtime does not check the level: it declares what the compiled modules import. An application is expected to compile all its modules at one level.
 
 ### ASP.NET Core
 
