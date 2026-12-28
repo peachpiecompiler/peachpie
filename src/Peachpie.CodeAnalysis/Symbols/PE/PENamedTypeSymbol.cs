@@ -33,7 +33,7 @@ namespace Pchp.CodeAnalysis.Symbols
         {
             get
             {
-                return this.TryGetPhpTypeAttribute(out var fullname, out _) ? fullname : this.MakeQualifiedName();
+                return this.TryGetPhpTypeAttribute(out var fullname) ? fullname : this.MakeQualifiedName();
             }
         }
 

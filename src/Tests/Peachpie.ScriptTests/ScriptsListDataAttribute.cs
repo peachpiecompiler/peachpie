@@ -16,9 +16,17 @@ namespace ScriptsTest
     /// Each script is run once per expected-output file next to it:
     /// <c>name.expect</c> (default language version) and <c>name.lang-X.Y.expect</c> (language version X.Y).
     /// A script without any expected file is still listed (with <c>expect</c> set to <c>null</c>), so the test fails.
+    /// <see cref="LevelVariable"/> limits the cases to one language level.
     /// </remarks>
     sealed class ScriptsListDataAttribute : DataAttribute
     {
+        /// <summary>
+        /// Environment variable that limits the cases to one language level: <c>X.Y</c> runs the <c>name.lang-X.Y.expect</c> files,
+        /// <c>default</c> the <c>name.expect</c> files (and scripts without one). Not set: all of them.
+        /// The functions and classes of a process are those imported by the modules loaded so far (by each module's level), so <c>build/test.sh</c> runs one process per level.
+        /// </summary>
+        public const string LevelVariable = "PEACHPIE_TEST_LEVEL";
+
         static string GetRootDirectory()
         {
             var d = Directory.GetCurrentDirectory();
@@ -59,17 +67,30 @@ namespace ScriptsTest
 
                 if (expects.Count == 0)
                 {
+                    if (!IsSelectedLevel(name, null)) continue;
+
                     // separate file name and path so we see the file name in Test Explorer
                     yield return new object[] { fname, subdir, null };
                 }
                 else
                 {
-                    foreach (var e in expects)
+                    foreach (var e in expects.Where(e => IsSelectedLevel(name, e)))
                     {
                         yield return new object[] { fname, subdir, e };
                     }
                 }
             }
+        }
+
+        /// <summary>Whether the expected file <paramref name="expect"/> (<c>null</c>: none) is of the level <see cref="LevelVariable"/> selects.</summary>
+        static bool IsSelectedLevel(string name, string expect)
+        {
+            var level = Environment.GetEnvironmentVariable(LevelVariable);
+            if (string.IsNullOrEmpty(level)) return true;
+
+            return expect != null && ExpectedOutput.TryGetLanguageVersion(name, expect, out var version)
+                ? version.ToString(2) == level
+                : level == "default";
         }
     }
 

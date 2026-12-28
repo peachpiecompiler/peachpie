@@ -102,6 +102,7 @@ namespace Pchp.CodeAnalysis.Symbols
         /// Name of attribute class representing a PHP type descriptor.
         /// </summary>
         public const string PhpTypeAttributeFullName = PeachpieRuntimeNamespace + ".PhpTypeAttribute";
+        public const string PhpLanguageVersionAttributeFullName = PeachpieRuntimeNamespace + ".PhpLanguageVersionAttribute";
 
         /// <summary>
         /// Name of attribute class representing a script type.
@@ -139,7 +140,7 @@ namespace Pchp.CodeAnalysis.Symbols
         public const string PhpMemberVisibilityAttributeName = "PhpMemberVisibilityAttribute";
 
         public readonly CoreType
-            Context, Operators, Convert, StrictConvert, Conversions, PhpLanguageVersionAttribute, Comparison, StrictComparison, PhpException, PhpCallableToDelegate_T,
+            Context, Operators, Convert, StrictConvert, Conversions, Comparison, StrictComparison, PhpException, PhpCallableToDelegate_T,
             ScriptAttribute, PhpTraitAttribute, PharAttribute, PhpTypeAttribute, PhpHiddenAttribute, PhpFieldsOnlyCtorAttribute, DefaultValueAttribute, PhpDeclaredTypeAttribute, PhpMemberVisibilityAttribute, PhpStaticLocalAttribute, PhpCustomAtribute,
             NullableAttribute, NullableContextAttribute,
             ScriptDiedException,
@@ -196,7 +197,6 @@ namespace Pchp.CodeAnalysis.Symbols
             Convert = Create("Convert");
             StrictConvert = Create("StrictConvert");
             Conversions = Create("Conversions");
-            PhpLanguageVersionAttribute = Create("PhpLanguageVersionAttribute");
             PhpException = Create("PhpException");
             PhpCallableToDelegate_T = Create("PhpCallableToDelegate`1"); // Arity 1
             ReadOnlySpan_T = CreateFromFullName("System.ReadOnlySpan`1"); // Arity 1

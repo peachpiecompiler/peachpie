@@ -1,0 +1,18 @@
+library each
+Array
+(
+    [1] => q
+    [value] => q
+    [0] => p
+    [key] => p
+)
+Array
+(
+    [1] => s
+    [value] => s
+    [0] => r
+    [key] => r
+)
+false
+user defined: false
+is_real: true

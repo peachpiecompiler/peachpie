@@ -803,7 +803,7 @@ namespace Pchp.Library
 
         #endregion
 
-        #region fgets, fgetss
+        #region fgets
 
         /// <summary>
         /// Gets one line of text from file pointer including the end-of-line character. 
@@ -872,54 +872,6 @@ namespace Pchp.Library
             // Use the default accessor to the stream breaking at \n, no superfluous conversion.
             //return Core.Convert.Quote(stream.ReadData(length, true), ScriptContext.CurrentContext);
             return stream.ReadData(length, true).ToPhpString();
-        }
-
-        /// <summary>
-        /// Gets a whole line from file pointer and strips HTML tags.
-        /// </summary>
-        [return: CastToFalse]
-        public static string fgetss(PhpResource handle)
-        {
-            return ReadLineStripTagsInternal(handle, -1, null);
-        }
-
-        /// <summary>
-        /// Gets one line from file pointer and strips HTML tags.
-        /// </summary>
-        /// <param name="handle"></param>
-        /// <param name="length"></param>
-        /// <param name="allowableTags"></param>
-        /// <returns></returns>
-        [return: CastToFalse]
-        public static string fgetss(PhpResource handle, int length, string allowableTags = null)
-        {
-            if (length <= 0 && length != -1)
-            {
-                //PhpException.Throw(PhpError.Warning, LibResources.GetString("arg_negative", "Length"));
-                //return null;
-                throw new ArgumentOutOfRangeException(nameof(length));
-            }
-
-            return ReadLineStripTagsInternal(handle, length, allowableTags);
-        }
-
-        static string ReadLineStripTagsInternal(PhpResource handle, int length, string allowableTags)
-        {
-            var stream = PhpStream.GetValid(handle);
-            if (stream == null)
-            {
-                return null;
-            }
-
-            var line = stream.ReadLine(length, null);
-            if (line != null)
-            {
-                int state = stream.StripTagsState;
-                line = Strings.StripTags(line, new Strings.TagsHelper(allowableTags), ref state);
-                stream.StripTagsState = state;
-            }
-
-            return line;
         }
 
         #endregion

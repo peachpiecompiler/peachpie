@@ -1,0 +1,6 @@
+Stringable: class_exists false, interface_exists false
+Attribute: class_exists false, interface_exists false
+WeakMap: class_exists false, interface_exists false
+class_exists literal: false false
+instanceof Stringable: false
+implements: 
