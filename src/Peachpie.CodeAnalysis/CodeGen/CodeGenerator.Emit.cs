@@ -1316,11 +1316,9 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <param name="targetArrElement">Target array element type.</param>
         /// <returns>Type of target array which is left on top of stack.</returns>
         /// <param name="convertElement">Emits the conversion of an element to <paramref name="targetArrElement"/>, given the source index and the element loader;
-        /// by default <c>EmitConvert</c>. The stack is empty during the conversion, so it may jump out (<see cref="EmitCall_UnpackingArgs"/>).</param>
+        /// by default <c>EmitConvert</c>.</param>
         public TypeSymbol ArrayToNewArray(IPlace srcarray, int srcfrom, TypeSymbol targetArrElement, Action<LocalDefinition, Func<TypeSymbol>> convertElement = null)
         {
-            convertElement ??= (srcindex, element_loader) => EmitConvert(element_loader(), 0, targetArrElement);
-
             // Template: <tmplength> = srcarray.Length - srcfrom
             srcarray.EmitLoad(_il);
             EmitArrayLength();
@@ -1350,20 +1348,24 @@ namespace Pchp.CodeAnalysis.CodeGen
             // enumerator body:
             EmitEnumerateArray(srcarray, srcfrom, (srcindex, element_loader) =>
             {
-                // Template: e = (T)element_loader(); tmparr[srcindex - srcfrom] = e;
-                convertElement(srcindex, element_loader);
-                var e = GetTemporaryLocal(targetArrElement);
-                _il.EmitLocalStore(e);
-
+                // Template: tmparr[srcindex - srcfrom] = (T)element_loader();
                 _il.EmitLocalLoad(tmparr);
+
                 _il.EmitLocalLoad(srcindex);    // srcindex
                 _il.EmitIntConstant(srcfrom);   // srcfrom
                 _il.EmitOpCode(ILOpCode.Sub);   // -
-                _il.EmitLocalLoad(e);
+
+                if (convertElement != null)
+                {
+                    convertElement(srcindex, element_loader);
+                }
+                else
+                {
+                    EmitConvert(element_loader(), 0, targetArrElement);  // (T) LOAD source element
+                }
+
                 _il.EmitOpCode(ILOpCode.Stelem);    // STORE
                 EmitSymbolToken(targetArrElement, null);
-
-                ReturnTemporaryLocal(e);
             });
 
             _il.EmitLocalLoad(tmparr);  // LOAD tmparr
@@ -1736,18 +1738,13 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Emits known method call if arguments have to be unpacked before the call.
         /// </summary>
-        /// <param name="warningLabel">PHP 7: a failed conversion of an argument that raises the warning jumps there (<see cref="EmitCallArgumentWarnings_Php7"/>);
-        /// the loaded values wait in temporaries (<see cref="Spill"/>), so the stack is empty at the label.</param>
-        internal TypeSymbol EmitCall_UnpackingArgs(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> packedarguments, BoundTypeRef staticType = null, object warningLabel = null)
+        internal TypeSymbol EmitCall_UnpackingArgs(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> packedarguments, BoundTypeRef staticType = null)
         {
             Contract.ThrowIfNull(method);
             Debug.Assert(packedarguments.Any(a => a.IsUnpacking));
 
-            var spills = warningLabel != null ? new List<LocalDefinition>() : null;
-
             // {this}
             var thisType = (code != ILOpCode.Newobj) ? LoadTargetInstance(thisExpr, method) : null;
-            Spill(thisType, spills);
 
             // .callvirt -> .call
             if (code == ILOpCode.Callvirt && (!method.HasThis || !method.IsMetadataVirtual()))
@@ -1778,7 +1775,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                     p.IsImplicitlyDeclared &&   // implicitly declared parameter
                     !p.IsParams)
                 {
-                    Spill(LoadMethodSpecialArgument(p, staticType, thisType ?? method.ContainingType), spills);
+                    LoadMethodSpecialArgument(p, staticType, thisType ?? method.ContainingType);
                     continue;
                 }
 
@@ -1805,7 +1802,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                         {
                             // the elements of a library routine's params array are its arguments: converted as arguments are
                             arrayType = ArrayToNewArray(tmpargs_place, arg_index, elementType, (srcindex, loader) =>
-                                EmitConvertParamsElement(p, loader(), -1, warningLabel, srcindex)); // the PHP number of tmpargs[srcindex] is srcindex + 1
+                                EmitConvert(loader(), 0, GetParamsElementTarget(elementType), GetArgumentConversionMode(p)));
                         }
                         else
                         {
@@ -1816,7 +1813,6 @@ namespace Pchp.CodeAnalysis.CodeGen
                         EmitConvert(arrayType, 0, p.Type);
                     }
 
-                    Spill(p.Type, spills);
                     break;  // p is last one
                 }
                 else
@@ -1829,12 +1825,11 @@ namespace Pchp.CodeAnalysis.CodeGen
                     _il.EmitLocalLoad(tmpargs); EmitArrayLength();  // LOAD <tmpargs>.Length
                     _il.EmitBranch(ILOpCode.Bge, lbldefault);       // .bge (lbldefault)
                     EmitLoadArgument(p, tmpargs_place, arg_index,
-                        writebacks, warningLabel);                  // LOAD tmpargs[index]
+                        writebacks);                                // LOAD tmpargs[index]
                     _il.EmitBranch(ILOpCode.Br, lblend);            // goto lblend;
                     _il.MarkLabel(lbldefault);                      // lbldefault:
                     EmitParameterDefaultValue(p);                   // default(p)
                     _il.MarkLabel(lblend);                          // lblend:
-                    Spill(p.Type, spills);
 
                     //
                     arg_index++;
@@ -1845,8 +1840,6 @@ namespace Pchp.CodeAnalysis.CodeGen
             ReturnTemporaryLocal(tmpargs);
             tmpargs = null;
 
-            Unspill(spills);
-
             // call the method
             var result = EmitCall(code, method);
 
@@ -1855,27 +1848,6 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             //
             return result;
-        }
-
-        /// <summary>Stores the value on the stack in a temporary added to <paramref name="spills"/>; nothing if <paramref name="spills"/> or <paramref name="type"/> is <c>null</c>.</summary>
-        void Spill(TypeSymbol type, List<LocalDefinition> spills)
-        {
-            if (spills != null && type != null)
-            {
-                var tmp = GetTemporaryLocal(type);
-                _il.EmitLocalStore(tmp);
-                spills.Add(tmp);
-            }
-        }
-
-        /// <summary>Loads the values of <see cref="Spill"/> back on the stack, in order.</summary>
-        void Unspill(List<LocalDefinition> spills)
-        {
-            foreach (var tmp in spills ?? Enumerable.Empty<LocalDefinition>())
-            {
-                _il.EmitLocalLoad(tmp);
-                ReturnTemporaryLocal(tmp);
-            }
         }
 
         internal TypeSymbol EmitCall(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> arguments, BoundTypeRef staticType = null)
@@ -2836,8 +2808,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Loads argument from bound expression.
         /// </summary>
-        /// <param name="warningLabel">PHP 7: a failed conversion of an argument that raises the warning (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>) jumps there; otherwise <c>null</c>.</param>
-        void EmitLoadArgument(ParameterSymbol targetp, BoundExpression expr, List<WriteBackInfo> writebacks, object warningLabel = null)
+        void EmitLoadArgument(ParameterSymbol targetp, BoundExpression expr, List<WriteBackInfo> writebacks)
         {
             if (targetp.RefKind == RefKind.None)
             {
@@ -2851,15 +2822,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 else
                 {
                     var mode = GetArgumentConversionMode(targetp);
-                    var site = GetArgumentTypeErrorSite(targetp);
-                    if (warningLabel != null && site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
-                    {
-                        EmitConvertArgumentOrWarn_Php7(EmitArgumentValue(expr), GetArgumentTarget(targetp, mode), mode, site.Value, warningLabel);
-                    }
-                    else
-                    {
-                        EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: site);
-                    }
+                    EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: GetArgumentTypeErrorSite(targetp));
                 }
             }
             else
@@ -2889,8 +2852,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Loads argument from arguments array.
         /// </summary>
-        /// <param name="warningLabel">PHP 7: a failed conversion of an argument that raises the warning (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>) jumps there; otherwise <c>null</c>.</param>
-        void EmitLoadArgument(ParameterSymbol targetp, IPlace arrplace, int argindex, List<WriteBackInfo> writebacks, object warningLabel = null)
+        void EmitLoadArgument(ParameterSymbol targetp, IPlace arrplace, int argindex, List<WriteBackInfo> writebacks)
         {
             // assert arrplace is of type PhpValue[]
             Debug.Assert(arrplace != null);
@@ -2908,15 +2870,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 _il.EmitOpCode(ILOpCode.Ldelem);
                 EmitSymbolToken(arr_element, null);
                 var mode = GetArgumentConversionMode(targetp);
-                var site = GetArgumentTypeErrorSite(targetp);
-                if (warningLabel != null && site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
-                {
-                    EmitConvertArgumentOrWarn_Php7(CoreTypes.PhpValue, GetArgumentTarget(targetp, mode), mode, site.Value, warningLabel);
-                }
-                else
-                {
-                    EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, site);
-                }
+                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, GetArgumentTypeErrorSite(targetp));
             }
             else
             {

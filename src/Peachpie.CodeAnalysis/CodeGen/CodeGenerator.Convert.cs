@@ -768,8 +768,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// Emits conversion of the value on the stack to a declared PHP type, in the given mode.
         /// </summary>
         /// <param name="site">An argument or a return value of a routine, named by the <c>TypeError</c> of a failed conversion.</param>
-        /// <param name="argumentIndex">The 0-based position of the argument of <paramref name="site"/>, if it is known only at run time.</param>
-        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite? site = null, LocalDefinition argumentIndex = null)
+        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite? site = null)
         {
             Contract.ThrowIfNull(from);
 
@@ -781,7 +780,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             from = EmitSpecialize(from, fromHint);
 
-            if (!TryEmitConversionPlan(from, to, mode, explicitCast: false, site, argumentIndex))
+            if (!TryEmitConversionPlan(from, to, mode, explicitCast: false, site))
             {
                 EmitConvert(from, 0, to.Clr, LegacyKindOf(mode), useResolver: false);
             }

@@ -174,13 +174,13 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// The site of an element of the params array <paramref name="targetp"/> of a library routine (<see cref="ConvertsParamsElements"/>):
         /// at PHP 7, an array element of a routine PHP 7 checks in its body (<see cref="TypeErrorSite.IsArrayCheck_Php7"/>); otherwise <c>null</c>, as for the other library parameters.
         /// </summary>
-        /// <param name="index">0-based index of the element, or <c>-1</c> if it is known only at run time (<see cref="TypeErrorSite.UnknownArgument"/>).</param>
+        /// <param name="index">0-based index of the element.</param>
         internal TypeErrorSite? GetParamsElementTypeErrorSite(ParameterSymbol targetp, TypeSymbol element, int index)
         {
             var compilation = DeclaringCompilation;
             if (compilation.ArgumentErrorsWarn() && element == CoreTypes.PhpArray && targetp.ContainingSymbol is MethodSymbol method && IsArrayCheckRoutine_Php7(compilation, method))
             {
-                return TypeErrorSite.ForLibraryArrayArgument_Php7(LibraryRoutineName(method), index < 0 ? TypeErrorSite.UnknownArgument : PhpParameterNumber(method, targetp) + index);
+                return TypeErrorSite.ForLibraryArrayArgument_Php7(LibraryRoutineName(method), PhpParameterNumber(method, targetp) + index);
             }
 
             return null;
@@ -343,8 +343,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <param name="mode">The conversion mode.</param>
         /// <param name="explicitCast">A PHP cast (<c>(array)$x</c>).</param>
         /// <param name="site">An argument or a return value of a routine: a failed conversion throws <c>TypeError</c> naming them, as PHP words it.</param>
-        /// <param name="argumentIndex">The 0-based position of the argument of <paramref name="site"/>, if it is known only at run time.</param>
-        bool TryEmitConversionPlan(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, bool explicitCast, TypeErrorSite? site = null, LocalDefinition argumentIndex = null)
+        bool TryEmitConversionPlan(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, bool explicitCast, TypeErrorSite? site = null)
         {
             if (!UsesResolver(from, to, mode, explicitCast))
             {
@@ -363,7 +362,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 var facts = DeclaringCompilation.Conversions.TypeFacts;
                 plan = ConversionResolver<TypeSymbol, MethodSymbol>.WithTypeError(plan, DeclaringCompilation.Options.LanguageVersion, facts);
                 error = site.Value.IsLibraryArgument_Php7
-                    ? new ConversionError(site.Value, argumentIndex, warningLabel: null)
+                    ? new ConversionError(site.Value, warningLabel: null)
                     : new ConversionError(TypeErrorMessages.For(site.Value, ConversionResolver<TypeSymbol, MethodSymbol>.TypeErrorName(to, facts)));
             }
 
@@ -376,8 +375,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>, <see cref="ConversionResolver{TType, TMethod}.ResolveArgumentWarning_Php7"/>):
         /// a failed conversion jumps to <paramref name="warningLabel"/>, with the stack as before the value.
         /// </summary>
-        /// <param name="argumentIndex">The 0-based position of the argument, if it is known only at run time.</param>
-        internal void EmitConvertArgumentOrWarn_Php7(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite site, object warningLabel, LocalDefinition argumentIndex = null)
+        internal void EmitConvertArgumentOrWarn_Php7(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite site, object warningLabel)
         {
             var plan = ConversionResolver<TypeSymbol, MethodSymbol>.ResolveArgumentWarning_Php7(from, to, mode, site.IsArrayCheck_Php7, DeclaringCompilation.Options.LanguageVersion, DeclaringCompilation.Conversions.TypeFacts);
             if (!plan.Exists)
@@ -385,7 +383,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 throw this.NotImplementedException($"Conversion from '{from}' to '{to.Clr}'");
             }
 
-            EmitConversionPlan(plan, new ConversionError(site, argumentIndex, warningLabel));
+            EmitConversionPlan(plan, new ConversionError(site, warningLabel));
         }
 
         /// <summary>
@@ -401,18 +399,14 @@ namespace Pchp.CodeAnalysis.CodeGen
             /// <summary>PHP 7, an argument of a library routine; otherwise <c>null</c>.</summary>
             public TypeErrorSite? Site { get; }
 
-            /// <summary>The 0-based position of the argument, if it is known only at run time (<see cref="TypeErrorSite.UnknownArgument"/>); otherwise <c>null</c>.</summary>
-            public LocalDefinition ArgumentIndex { get; }
-
             /// <summary>The routine is not called, the call gives <c>NULL</c>.</summary>
             public object WarningLabel { get; }
 
             public ConversionError(string message) { Message = message; }
 
-            public ConversionError(TypeErrorSite site, LocalDefinition argumentIndex, object warningLabel)
+            public ConversionError(TypeErrorSite site, object warningLabel)
             {
                 Site = site;
-                ArgumentIndex = argumentIndex;
                 WarningLabel = warningLabel;
             }
         }
@@ -677,7 +671,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             var result = GetTemporaryLocal(plan.To);
 
             EmitLoadContext();
-            EmitArgumentNumber(error);
+            _il.EmitIntConstant(error.Site.Value.Argument);
             _il.EmitStringConstant(error.Site.Value.Routine);
             _il.EmitLocalAddress(result);
             EmitCall(ILOpCode.Call, plan.Method);
@@ -703,7 +697,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             if (error?.Site != null)
             {
-                EmitArgumentNumber(error);
+                _il.EmitIntConstant(error.Site.Value.Argument);
                 _il.EmitStringConstant(error.Site.Value.Routine);
                 _il.EmitOpCode(ILOpCode.Ldtoken);
                 EmitSymbolToken(plan.To, null);
@@ -716,21 +710,6 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
 
             _il.EmitThrow(false);
-        }
-
-        /// <summary>The argument number of a PHP 7 library argument error: a constant, or the position known at run time plus one.</summary>
-        void EmitArgumentNumber(ConversionError error)
-        {
-            if (error.ArgumentIndex != null)
-            {
-                _il.EmitLocalLoad(error.ArgumentIndex);
-                _il.EmitIntConstant(1);
-                _il.EmitOpCode(ILOpCode.Add);
-            }
-            else
-            {
-                _il.EmitIntConstant(error.Site.Value.Argument);
-            }
         }
 
         #endregion
