@@ -3404,6 +3404,7 @@ namespace Pchp.Library
         /// </returns>
         [Obsolete]
         [return: CastToFalse]
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static PhpArray each(PhpArray arr)
         {
             if (arr == null)

@@ -1,0 +1,17 @@
+is_real call_user_func: true
+each call_user_func: array (
+  1 => 1,
+  'value' => 1,
+  0 => 'x',
+  'key' => 'x',
+)
+each call_user_func_array: array (
+  1 => 1,
+  'value' => 1,
+  0 => 'x',
+  'key' => 'x',
+)
+is_real call_user_func_array: true
+get_magic_quotes_runtime call_user_func_array: false
+ezmlm_hash call_user_func_array: 44
+hebrevc call_user_func_array: 'abc'

@@ -29,6 +29,7 @@ Each test script has its expected output checked in next to it:
 - `name.lang-X.Y.expect` - expected output when the script is compiled for language version X.Y (e.g. `name.lang-7.4.expect`).
 
 The runner compiles and runs the script once per expected file, with that language version, and compares PeachPie's output with the file byte by byte.
+`build/test.sh` (`build/test.ps1`) runs ScriptTests in one process per language level, since the library functions and classes of a process are those imported by the modules loaded so far, and the compiler imports them by the module's level: the environment variable `PEACHPIE_TEST_LEVEL` selects the `name.lang-X.Y.expect` files (`X.Y`) or the `name.expect` files (`default`). Without it, all cases run in one process, and the cases about functions or classes of one level (e.g. `functions/removed_php8`) depend on which cases ran before them.
 A script without any expected file fails. On Windows, when PeachPie's output differs from the expected file, it is compared once more with `\r\n` turned to `\n`, since the expected files are generated with `PHP_EOL` = `\n`; a script that prints `\r\n` itself therefore still matches byte for byte. A test must not depend on the operating system otherwise: sort directory listings, print paths with `/` (`str_replace(DIRECTORY_SEPARATOR, '/', ...)`), and put OS-specific parts in a separate script that prints `***SKIP***` on the other systems.
 
 Expected files are produced by a real PHP of the matching version, never written by hand.

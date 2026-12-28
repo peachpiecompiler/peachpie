@@ -7,7 +7,7 @@ namespace Pchp.Core.Std
     /// <summary>
     /// The Attribute class denotating a custom PHP attribute.
     /// </summary>
-    [PhpType(PhpTypeAttribute.InheritName, MinimumLangVersion = "8.0"), PhpExtension("Core")]
+    [PhpType(PhpTypeAttribute.InheritName), PhpExtension("Core"), PhpLanguageVersion("8.0", null)]
     [AttributeUsage(AttributeTargets.Class)]
     [Attribute(Attribute.TARGET_CLASS)]
     public sealed class Attribute : System.Attribute

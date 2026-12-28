@@ -28,19 +28,6 @@ namespace Peachpie.Library.Graphics
 
         #endregion
 
-        #region read_exif_data
-
-        /// <summary>
-        /// This is alternative alias of <see cref="exif_read_data(string,string,bool,bool)"/>.
-        /// </summary>
-        [return: CastToFalse]
-        public static PhpArray read_exif_data(Context ctx, string filename, string sections_needed = null, bool sub_arrays = false, bool read_thumbnail = false)
-        {
-            return exif_read_data(ctx, filename, sections_needed, sub_arrays, read_thumbnail);
-        }
-
-        #endregion
-
         #region exif_read_data
 
         /// <summary>

@@ -806,7 +806,7 @@ namespace Pchp.Library
 
         #endregion
 
-        #region gzgetc, gzgets, gzgetss
+        #region gzgetc, gzgets
 
         /// <summary>
         /// Returns a string containing a single (uncompressed) character read from the given gz-file pointer.
@@ -831,21 +831,6 @@ namespace Pchp.Library
         public static PhpString gzgets(PhpResource zp, int length = -1)
         {
             return (length == -1) ? PhpPath.fgets(zp) : PhpPath.fgets(zp, length);
-        }
-
-        /// <summary>
-        /// Identical to gzgets(), except that gzgetss() attempts to strip any HTML and PHP tags from the text it reads.
-        /// </summary>
-        /// <param name="zp">The gz-file pointer. It must be valid, and must point to a file successfully opened by gzopen().</param>
-        /// <param name="length">The length of data to get.</param>
-        /// /// <param name="allowable_tags">You can use this optional parameter to specify tags which should not be stripped.</param>
-        /// <returns>The uncompressed and striped string, or FALSE on error.</returns>
-        [return: CastToFalse]
-        public static string gzgetss(PhpResource zp, int length = -1, string allowable_tags = null)
-        {
-            return length < 0
-                ? PhpPath.fgetss(zp)
-                : PhpPath.fgetss(zp, length, allowable_tags);
         }
 
         #endregion

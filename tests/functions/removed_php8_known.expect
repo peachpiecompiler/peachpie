@@ -1,0 +1,7 @@
+is_real call_user_func: TypeError: call_user_func(): Argument #1 ($callback) must be a valid callback, function "is_real" not found or invalid function name
+each call_user_func: TypeError: call_user_func(): Argument #1 ($callback) must be a valid callback, function "each" not found or invalid function name
+each call_user_func_array: TypeError: call_user_func_array(): Argument #1 ($callback) must be a valid callback, function "each" not found or invalid function name
+is_real call_user_func_array: TypeError: call_user_func_array(): Argument #1 ($callback) must be a valid callback, function "is_real" not found or invalid function name
+get_magic_quotes_runtime call_user_func_array: TypeError: call_user_func_array(): Argument #1 ($callback) must be a valid callback, function "get_magic_quotes_runtime" not found or invalid function name
+ezmlm_hash call_user_func_array: TypeError: call_user_func_array(): Argument #1 ($callback) must be a valid callback, function "ezmlm_hash" not found or invalid function name
+hebrevc call_user_func_array: TypeError: call_user_func_array(): Argument #1 ($callback) must be a valid callback, function "hebrevc" not found or invalid function name
