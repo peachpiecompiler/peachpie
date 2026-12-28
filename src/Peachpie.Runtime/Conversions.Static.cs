@@ -1067,21 +1067,7 @@ namespace Pchp.Core
         }
 
         /// <summary>
-        /// PHP 7 <c>E_WARNING</c> of a library routine's argument that does not convert (<c>zend_wrong_parameter_type_error</c>):
-        /// <paramref name="message"/> is the whole message with <c>{1}</c> for the value's type (<c>"str_repeat() expects parameter 2 to be int, {1} given"</c>).
-        /// The caller does not call the routine and gives <c>NULL</c>.
-        /// </summary>
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void ArgumentWarning_Php7(Context ctx, PhpValue value, string message) =>
-            PhpException.TriggerError(ctx, PhpError.E_WARNING, FormatTypeError(value, message));
-
-        /// <summary><see cref="ArgumentWarning_Php7(Context, PhpValue, string)"/> with <paramref name="argument"/> in place of <c>{2}</c>: an element of a params array whose position is known only at run time.</summary>
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void ArgumentWarning_Php7(Context ctx, PhpValue value, string message, int argument) =>
-            PhpException.TriggerError(ctx, PhpError.E_WARNING, FormatTypeError(value, message, argument));
-
-        /// <summary>
-        /// The runtime binder's form of <see cref="ArgumentWarning_Php7(Context, PhpValue, string)"/>: a failed argument conversion throws this,
+        /// The runtime binder's PHP 7 argument warning: a failed argument conversion throws this,
         /// the bound call catches it, raises the warning and gives <c>NULL</c> (<see cref="Dynamic.OverloadBinder"/>).
         /// </summary>
         internal static Exception ArgumentWarningError_Php7(PhpValue value, string message) => new ArgumentWarningException(FormatTypeError(value, message));
