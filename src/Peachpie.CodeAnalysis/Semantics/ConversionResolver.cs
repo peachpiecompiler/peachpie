@@ -830,6 +830,15 @@ namespace Pchp.CodeAnalysis.Semantics
             // a union already throws through the error method
             Rewrite(plan, p => p.Kind == PlanKind.Call ? TryForm(p, language, facts) ?? p : null);
 
+        /// <summary>Whether the conversion may fail: no conversion exists, or its <see cref="WithTypeError"/> form has a conversion that may fail.</summary>
+        public static bool MayFail(TType from, TargetType<TType> to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            var plan = WithTypeError(Resolve(from, to, mode, language, facts), language, facts);
+            var mayFail = !plan.Exists;
+            Rewrite(plan, p => { mayFail |= p.Kind == PlanKind.UnionDispatch; return null; });
+            return mayFail;
+        }
+
         /// <summary>
         /// PHP 7: the conversion of an argument of a library routine that raises the warning instead of the call (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>).
         /// The value as <c>PhpValue</c>, then the plan from <c>PhpValue</c> with each <c>Try*</c> conversion of <see cref="WithTypeError"/> in its <see cref="PlanKind.ArgumentWarning"/> form:

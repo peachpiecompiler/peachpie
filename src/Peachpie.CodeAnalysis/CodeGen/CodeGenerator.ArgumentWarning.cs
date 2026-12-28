@@ -95,8 +95,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
         /// <summary>
         /// Whether an argument of type <paramref name="mask"/> may not convert to <paramref name="ptype"/>, the type of a parameter (<see cref="IsCheckedLibraryParameter_Php7"/>)
-        /// or of a params element (<see cref="IsCheckedParamsElement_Php7"/>).
-        /// <c>null</c> converts to all of them (as library parameters take it).
+        /// or of a params element (<see cref="IsCheckedParamsElement_Php7"/>): the resolver decides for each type of the mask; <c>null</c> converts (as library parameters take it).
         /// </summary>
         static bool MayFailArgument_Php7(PhpCompilation compilation, TypeRefContext ctx, TypeSymbol ptype, TypeRefMask mask)
         {
@@ -105,31 +104,9 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return true;
             }
 
-            TypeRefMask safe;
-            switch (compilation.Conversions.TypeFacts.Classify(ptype))
-            {
-                case PhpKind.Long:
-                case PhpKind.Int32:
-                    safe = ctx.GetLongTypeMask() | ctx.GetBooleanTypeMask();
-                    break;
-                case PhpKind.Double:
-                    safe = ctx.GetLongTypeMask() | ctx.GetDoubleTypeMask() | ctx.GetBooleanTypeMask();
-                    break;
-                case PhpKind.Boolean:
-                case PhpKind.String:
-                case PhpKind.PhpString:
-                    safe = ctx.GetLongTypeMask() | ctx.GetDoubleTypeMask() | ctx.GetBooleanTypeMask() | ctx.GetStringTypeMask() | ctx.GetWritableStringTypeMask();
-                    break;
-                case PhpKind.PhpArray:
-                    safe = ctx.GetArrayTypeMask();
-                    break;
-                default:
-                    return false;
-            }
-
-            safe |= ctx.GetNullTypeMask();
-
-            return (mask.TypesMask & ~safe.TypesMask) != 0;
+            var to = new TargetType<TypeSymbol>(ptype, allowsNull: true);
+            return ctx.GetTypes(ctx.WithoutNull(mask)).Any(t => ConversionResolver<TypeSymbol, MethodSymbol>.MayFail(
+                t.ResolveRuntimeType(compilation), to, ConversionMode.CoerceInternal, compilation.Options.LanguageVersion, compilation.Conversions.TypeFacts));
         }
 
         /// <summary>
