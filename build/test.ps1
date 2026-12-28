@@ -22,14 +22,31 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 $projects = @("Peachpie.Runtime.Tests", "Peachpie.DiagnosticTests", "Peachpie.ScriptTests")
 if ($ScriptsOnly) { $projects = @("Peachpie.ScriptTests") }
 
-foreach ($p in $projects) {
-    $trx = Join-Path $out "$p.trx"
+# ScriptTests run once per language level (PEACHPIE_TEST_LEVEL, see ScriptsListDataAttribute.cs), since the functions
+# and classes of a process are those of the level of its first module: "default" (name.expect) and each X.Y of name.lang-X.Y.expect
+$levels = @("default") + @(Get-ChildItem -Recurse -File (Join-Path $root "tests") -Filter "*.lang-*.expect" |
+    ForEach-Object { [regex]::Match($_.Name, '\.lang-(.*)\.expect$').Groups[1].Value } | Sort-Object -Unique)
+
+# <name of .trx and .log> <dotnet test arguments>
+function Invoke-Test([string]$name, [string[]]$testArgs) {
+    $trx = Join-Path $out "$name.trx"
     Remove-Item -Force -ErrorAction SilentlyContinue $trx
-    $testArgs = @("test", (Join-Path $root "src/Tests/$p"), "-m:1", "-nodeReuse:false", "-p:UseSharedCompilation=false", "--logger", "trx;LogFileName=$trx")
-    if ($p -eq "Peachpie.ScriptTests" -and $Filter -ne "") { $testArgs += @("--filter", $Filter) }
-    Write-Host "=== $p (log: artifacts/test-results/$p.log)"
-    & dotnet @testArgs *> (Join-Path $out "$p.log")
+    Write-Host "=== $name (log: artifacts/test-results/$name.log)"
+    & dotnet test @testArgs "-m:1" "-nodeReuse:false" "-p:UseSharedCompilation=false" "--logger" "trx;LogFileName=$trx" *> (Join-Path $out "$name.log")
     Write-Host "dotnet test exit code $LASTEXITCODE"
+}
+
+foreach ($p in $projects) {
+    $testArgs = @((Join-Path $root "src/Tests/$p"))
+    if ($p -ne "Peachpie.ScriptTests") { Invoke-Test $p $testArgs; continue }
+
+    if ($Filter -ne "") { $testArgs += @("--filter", $Filter) }
+    foreach ($level in $levels) {
+        $env:PEACHPIE_TEST_LEVEL = $level
+        Invoke-Test "$p.$level" $testArgs
+        if ($level -eq "default") { $testArgs += "--no-build" } # built by the first run
+    }
+    Remove-Item Env:PEACHPIE_TEST_LEVEL
 }
 & dotnet build-server shutdown *> $null
 
@@ -37,16 +54,22 @@ $ok = $true
 $nameRe = '^ScriptsTest\.ScriptsTest\.ScriptRunTest\(fname: "([^"]*)", subdir: "([^"]*)", expect: (?:"([^"]*)"|null)\)$'
 
 foreach ($p in $projects) {
-    $trx = Join-Path $out "$p.trx"
-    if (-not (Test-Path $trx)) {
-        Write-Host "${p}: no results ($trx missing; build failed?), see $p.log"
-        $ok = $false
-        continue
+    # ScriptTests: one .trx per language level, summed
+    $names = if ($p -eq "Peachpie.ScriptTests") { @($levels | ForEach-Object { "$p.$_" }) } else { @($p) }
+    $res = @()
+    $missing = $false
+    foreach ($name in $names) {
+        $trx = Join-Path $out "$name.trx"
+        if (-not (Test-Path $trx)) {
+            Write-Host "${name}: no results ($trx missing; build failed?), see $name.log"
+            $missing = $true
+            continue
+        }
+        [xml]$doc = Get-Content -Raw $trx
+        # data-driven (MSTest) tests have a parent result and one inner result per data row; count the rows
+        $res += @($doc.GetElementsByTagName("UnitTestResult") | Where-Object { $_.resultType -ne "DataDrivenTest" })
     }
-
-    [xml]$doc = Get-Content -Raw $trx
-    # data-driven (MSTest) tests have a parent result and one inner result per data row; count the rows
-    $res = @($doc.GetElementsByTagName("UnitTestResult") | Where-Object { $_.resultType -ne "DataDrivenTest" })
+    if ($missing) { $ok = $false; continue }
     $failed = @($res | Where-Object { $_.outcome -eq "Failed" })
     $passed = @($res | Where-Object { $_.outcome -eq "Passed" })
     $skipped = @($res | Where-Object { $_.outcome -eq "NotExecuted" })

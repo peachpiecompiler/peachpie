@@ -33,35 +33,56 @@ BUILD_ARGS=(-m:1 -nodeReuse:false -p:UseSharedCompilation=false)
 PROJECTS=(Peachpie.Runtime.Tests Peachpie.DiagnosticTests Peachpie.ScriptTests)
 [ $SCRIPTS_ONLY -eq 1 ] && PROJECTS=(Peachpie.ScriptTests)
 
-for p in "${PROJECTS[@]}"; do
-  rm -f "$OUT/$p.trx"
-  args=(test "$ROOT/src/Tests/$p" "${BUILD_ARGS[@]}" --logger "trx;LogFileName=$OUT/$p.trx")
-  if [ "$p" = Peachpie.ScriptTests ] && [ -n "$FILTER" ]; then
-    args+=(--filter "$FILTER")
-  fi
-  echo "=== $p (log: artifacts/test-results/$p.log)"
-  dotnet "${args[@]}" > "$OUT/$p.log" 2>&1
+# ScriptTests run once per language level (PEACHPIE_TEST_LEVEL, see ScriptsListDataAttribute.cs), since the functions
+# and classes of a process are those of the level of its first module: "default" (name.expect) and each X.Y of name.lang-X.Y.expect
+LEVELS=(default $(find "$ROOT/tests" -name '*.lang-*.expect' | sed -E 's/.*\.lang-(.*)\.expect$/\1/' | LC_ALL=C sort -u))
+
+run() { # <name of .trx and .log> <dotnet test arguments...>
+  local name=$1; shift
+  rm -f "$OUT/$name.trx"
+  echo "=== $name (log: artifacts/test-results/$name.log)"
+  dotnet test "$@" "${BUILD_ARGS[@]}" --logger "trx;LogFileName=$OUT/$name.trx" > "$OUT/$name.log" 2>&1
   echo "dotnet test exit code $?"
+}
+
+for p in "${PROJECTS[@]}"; do
+  if [ "$p" != Peachpie.ScriptTests ]; then
+    run "$p" "$ROOT/src/Tests/$p"
+    continue
+  fi
+  rm -f "$OUT/$p".*.trx
+  args=("$ROOT/src/Tests/$p")
+  [ -n "$FILTER" ] && args+=(--filter "$FILTER")
+  for level in "${LEVELS[@]}"; do
+    PEACHPIE_TEST_LEVEL=$level run "$p.$level" "${args[@]}"
+    [ "$level" = default ] && args+=(--no-build) # built by the first run
+  done
 done
 dotnet build-server shutdown > /dev/null 2>&1
 
-FILTERED=$([ -n "$FILTER" ] && echo 1 || echo 0) python3 - "$OUT" "$ROOT/tests/known-failures.txt" "${PROJECTS[@]}" <<'EOF'
+FILTERED=$([ -n "$FILTER" ] && echo 1 || echo 0) LEVELS="${LEVELS[*]}" python3 - "$OUT" "$ROOT/tests/known-failures.txt" "${PROJECTS[@]}" <<'EOF'
 import os, re, sys
 import xml.etree.ElementTree as ET
 
 out, listfile, projects = sys.argv[1], sys.argv[2], sys.argv[3:]
+levels = os.environ['LEVELS'].split()
 ns = {'t': 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
 name_re = re.compile(r'^ScriptsTest\.ScriptsTest\.ScriptRunTest\(fname: "([^"]*)", subdir: "([^"]*)", expect: (?:"([^"]*)"|null)\)$')
 ok = True
 
 def results(project):
-    path = os.path.join(out, project + '.trx')
-    if not os.path.exists(path):
-        print(f'{project}: no results ({path} missing; build failed?), see {project}.log')
-        return None
-    # data-driven (MSTest) tests have a parent result and one inner result per data row; count the rows
-    return [(r.get('testName'), r.get('outcome')) for r in ET.parse(path).getroot().iterfind('.//t:UnitTestResult', ns)
-            if r.get('resultType') != 'DataDrivenTest']
+    # ScriptTests: one .trx per language level, summed
+    names = [project + '.' + level for level in levels] if project == 'Peachpie.ScriptTests' else [project]
+    res = []
+    for name in names:
+        path = os.path.join(out, name + '.trx')
+        if not os.path.exists(path):
+            print(f'{name}: no results ({path} missing; build failed?), see {name}.log')
+            return None
+        # data-driven (MSTest) tests have a parent result and one inner result per data row; count the rows
+        res += [(r.get('testName'), r.get('outcome')) for r in ET.parse(path).getroot().iterfind('.//t:UnitTestResult', ns)
+                if r.get('resultType') != 'DataDrivenTest']
+    return res
 
 def totals(project, res):
     c = {}

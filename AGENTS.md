@@ -14,7 +14,7 @@ dotnet test src/Tests/Peachpie.Runtime.Tests -m:1 -nodeReuse:false -p:UseSharedC
 dotnet build-server shutdown
 ```
 
-- The one test command: `build/test.sh` (Windows: `build/test.ps1`). It runs `Peachpie.Runtime.Tests`, `Peachpie.DiagnosticTests` and `Peachpie.ScriptTests` and compares the ScriptTests failures with `tests/known-failures.txt`. It succeeds only when the first two pass and the failing set equals the list: a new failure and a listed test that now passes both fail the run.
+- The one test command: `build/test.sh` (Windows: `build/test.ps1`). It runs `Peachpie.Runtime.Tests`, `Peachpie.DiagnosticTests` and `Peachpie.ScriptTests` (once per language level, see `tests/readme.md`) and compares the ScriptTests failures with `tests/known-failures.txt`. It succeeds only when the first two pass and the failing set equals the list: a new failure and a listed test that now passes both fail the run.
 - One script: compile and run a single `tests/**/*.php` the way ScriptTests does and print its output (the bytes compared with the expected file). Build once, then run with `--no-build --no-launch-profile`, so build messages and the launch profile line do not get mixed into the script's output:
 
 ```shell
