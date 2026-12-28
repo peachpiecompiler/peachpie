@@ -280,6 +280,14 @@ namespace Pchp.Core
             /// </remarks>
             static bool IsLibraryFunction(MethodInfo m, Version language) =>
                 m.IsPublic && m.IsStatic && !m.IsSpecialName && !m.IsPhpHidden() &&
+                IsIncludedIn(m, language);
+
+            /// <summary>
+            /// Whether the method's <c>[PhpLanguageVersion]</c> range, if any, includes <paramref name="language"/>.
+            /// <see cref="MemberInfo.IsDefined"/> first, so the attribute is instantiated only on the few limited methods.
+            /// </summary>
+            static bool IsIncludedIn(MethodInfo m, Version language) =>
+                !m.IsDefined(typeof(PhpLanguageVersionAttribute), false) ||
                 m.GetCustomAttribute<PhpLanguageVersionAttribute>().Includes(language);
 
             /// <summary>
