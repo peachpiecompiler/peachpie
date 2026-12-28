@@ -31,18 +31,6 @@ namespace Pchp.Core
         /// </summary>
         internal static bool ArgumentErrorsWarn(Version? language) => (language ?? PhpLanguageLevel.Default) < s_php80;
 
-        /// <summary>
-        /// Whether a declaration limited by <c>[PhpLanguageVersion]</c> (<paramref name="range"/>; <c>null</c>: not limited)
-        /// exists in a module compiled at <paramref name="language"/> (<c>null</c>: the default level). Versions are compared as <c>major.minor</c>.
-        /// </summary>
-        internal static bool Includes(this PhpLanguageVersionAttribute? range, Version? language)
-        {
-            var level = language ?? PhpLanguageLevel.Default;
-            var v = new Version(level.Major, Math.Max(level.Minor, 0));
-
-            return range == null || ((range.Min == null || v >= range.Min) && (range.Max == null || v <= range.Max));
-        }
-
         /// <summary>Whether an implicit conversion of a fractional float to int raises <c>E_DEPRECATED</c> (PHP 8.1).</summary>
         public static bool RaisesFloatToLongDeprecation(this Context? ctx) => ctx.LanguageVersion() >= s_php81;
 

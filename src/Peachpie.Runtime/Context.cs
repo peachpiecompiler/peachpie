@@ -163,7 +163,6 @@ namespace Pchp.Core
                 // reflect the module for imported symbols:
 
                 var module = assembly.ManifestModule;
-                var language = assembly.GetCustomAttribute<TargetPhpLanguageAttribute>();
 
                 // PhpPackageReferenceAttribute
                 foreach (var r in module.GetCustomAttributes<PhpPackageReferenceAttribute>())
@@ -184,7 +183,7 @@ namespace Pchp.Core
                     {
                         foreach (var m in t.ContainerType.GetMethods())
                         {
-                            if (IsLibraryFunction(m, language?.LanguageVersion))
+                            if (m.IsPublic && m.IsStatic && !m.IsSpecialName && !m.IsPhpHidden())
                             {
                                 ExtensionsAppContext.ExtensionsTable.AddRoutine(attr, RoutinesTable.DeclareAppRoutine(m.Name, m));
                             }
@@ -267,28 +266,8 @@ namespace Pchp.Core
                 }
 
                 //
-                s_targetPhpLanguageAttribute ??= language;
+                s_targetPhpLanguageAttribute ??= assembly.GetCustomAttribute<TargetPhpLanguageAttribute>();
             }
-
-            /// <summary>
-            /// Whether a method of a functions container (<see cref="ImportPhpFunctionsAttribute"/>) is declared as a PHP function
-            /// for a module compiled at <paramref name="language"/>; <c>[PhpLanguageVersion]</c> limits it to a range of levels.
-            /// </summary>
-            /// <remarks>
-            /// The function table is one for the process, and a container is visited once: the first module importing it decides.
-            /// Modules compiled at different levels are assumed not to be mixed in one process.
-            /// </remarks>
-            static bool IsLibraryFunction(MethodInfo m, Version language) =>
-                m.IsPublic && m.IsStatic && !m.IsSpecialName && !m.IsPhpHidden() &&
-                IsIncludedIn(m, language);
-
-            /// <summary>
-            /// Whether the method's <c>[PhpLanguageVersion]</c> range, if any, includes <paramref name="language"/>.
-            /// <see cref="MemberInfo.IsDefined"/> first, so the attribute is instantiated only on the few limited methods.
-            /// </summary>
-            static bool IsIncludedIn(MethodInfo m, Version language) =>
-                !m.IsDefined(typeof(PhpLanguageVersionAttribute), false) ||
-                m.GetCustomAttribute<PhpLanguageVersionAttribute>().Includes(language);
 
             /// <summary>
             /// Defines Core constants depending on host OS and runtime.
