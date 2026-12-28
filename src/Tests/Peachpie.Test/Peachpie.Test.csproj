@@ -2,11 +2,21 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- one framework, so dotnet run needs no framework option -->
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net6.0</TargetFramework>
     <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Peachpie.App\Peachpie.App.csproj" />
+    <!-- the libraries Peachpie.ScriptTests references (ScriptRunner.cs) -->
+    <ProjectReference Include="..\..\PDO\Peachpie.Library.PDO.Sqlite\Peachpie.Library.PDO.Sqlite.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- compile and run a script the same way Peachpie.ScriptTests does -->
+    <Compile Include="..\Peachpie.ScriptTests\ScriptRunner.cs" Link="ScriptRunner.cs" />
   </ItemGroup>
 
   <ItemGroup>

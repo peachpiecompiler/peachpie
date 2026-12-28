@@ -37,7 +37,7 @@ namespace Pchp.Core
         /// <summary>User error.</summary>
         E_USER_ERROR = 256,
         /// <summary>User warning.</summary>
-        E_USER_WARNING = 521,
+        E_USER_WARNING = 512,
         /// <summary>User notice.</summary>
         E_USER_NOTICE = 1024,
         /// <summary>Strict error.</summary>

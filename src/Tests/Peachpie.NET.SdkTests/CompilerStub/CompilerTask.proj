@@ -1,0 +1,9 @@
+<Project DefaultTargets="Compile">
+  <UsingTask AssemblyFile="$(TaskAssembly)" TaskName="Peachpie.NET.Sdk.Tools.BuildTask" />
+  <Target Name="Compile">
+    <BuildTask PeachpieCompilerFullPath="$(CompilerStub)"
+               OutputPath="$(OutDir)/Test.dll" OutputName="$(Mode)"
+               TempOutputPath="$(OutDir)" TargetFramework=".NETCoreApp,Version=v6.0"
+               BasePath="$(MSBuildThisFileDirectory)" ReferencePath="$(TaskAssembly)" />
+  </Target>
+</Project>
