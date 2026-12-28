@@ -269,6 +269,12 @@ namespace Pchp.Core.Dynamic
             /// </summary>
             public int CallSite { get; set; }
 
+            /// <summary>
+            /// PHP 7: a failed conversion of an argument that raises the warning instead of the call jumps there (<see cref="ConvertExpression.BindArgument"/>);
+            /// the bound call gives <c>NULL</c> then (<see cref="WithArgumentWarningLabel"/>).
+            /// </summary>
+            public LabelTarget ArgumentWarning { get; } = Expression.Label("argument_warning");
+
             #region ArgumentsBinder Methods
 
             /// <summary>
@@ -532,7 +538,7 @@ namespace Pchp.Core.Dynamic
 
                             var expression = (targetparam.ParameterType == typeof(object) && BinderHelpers.DetermineClrSemantic(targetparam))
                                 ? ConvertExpression.Bind_ToClr(value.Expression, _ctx) // (object)expression
-                                : ConvertExpression.BindArgument(value.Expression, targetparam, targetparam.ParameterType, CallSite, _ctx);
+                                : ConvertExpression.BindArgument(value.Expression, targetparam, targetparam.ParameterType, CallSite, _ctx, ArgumentWarning);
 
                             // converted in the call's argument list, in the order of the parameters as PHP does, and only for the overload that is called (#1292);
                             // the default value is evaluated only when the argument is not passed
@@ -561,7 +567,7 @@ namespace Pchp.Core.Dynamic
 
                         return (ptype == typeof(object) && BinderHelpers.DetermineClrSemantic(targetparam))
                             ? ConvertExpression.Bind_ToClr(value.Expression, _ctx) // (object)expression // CLR semantic
-                            : ConvertExpression.BindArgument(value.Expression, targetparam, ptype, CallSite, _ctx); // regular PHP conversion
+                            : ConvertExpression.BindArgument(value.Expression, targetparam, ptype, CallSite, _ctx, ArgumentWarning); // regular PHP conversion
                     }
                 }
 
@@ -627,7 +633,7 @@ namespace Pchp.Core.Dynamic
                     var brk = Expression.Label("params_end");
 
                     var value = Expression.Call(Cache.Operators.GetItem_ReadOnlySpanPhpValue_Int, _argsarray, Expression.Add(i, Expression.Constant(fromarg)));
-                    var element = ConvertExpression.BindParamsElement(value, targetparam, element_type, CallSite, _ctx, 0, indexExpr: i);
+                    var element = ConvertExpression.BindParamsElement(value, targetparam, element_type, CallSite, _ctx, ArgumentWarning, 0, indexExpr: i);
 
                     return Expression.Block(
                         new[] { n, i, arr },
@@ -750,7 +756,7 @@ namespace Pchp.Core.Dynamic
                                 expr = (targetType == typeof(object) && isClrSemantic)
                                     ? ConvertExpression.Bind_ToClr(arg, _ctx) // (object)expression
                                     : targetparam != null
-                                        ? ConvertExpression.BindArgument(arg, targetparam, targetType.IsByRef ? targetType.GetElementType() : targetType, CallSite, _ctx)
+                                        ? ConvertExpression.BindArgument(arg, targetparam, targetType.IsByRef ? targetType.GetElementType() : targetType, CallSite, _ctx, ArgumentWarning)
                                         : ConvertExpression.Bind(arg, targetType, _ctx);
                             }
                             else
@@ -865,7 +871,7 @@ namespace Pchp.Core.Dynamic
                     while (TryBindArgument(srcarg++, converts ? null : element_type, out var arg, out var expr, isClrSemantic: false))
                     {
                         values.Add(converts
-                            ? ConvertExpression.BindParamsElement(expr, targetparam, element_type, CallSite, _ctx, values.Count) // as an argument (expr is the argument with its runtime chain)
+                            ? ConvertExpression.BindParamsElement(expr, targetparam, element_type, CallSite, _ctx, ArgumentWarning, values.Count) // as an argument (expr is the argument with its runtime chain)
                             : expr);
                     }
 
@@ -995,10 +1001,11 @@ namespace Pchp.Core.Dynamic
                 var candidates = methods;
                 for (; ; )
                 {
-                    var result = BindOverloadCall(treturn, target, ref candidates, ctx, new ArgumentsBinder.ArgsSpanBinder(ctx, argsarray) { CallSite = site }, isStaticCallSyntax, lateStaticType);
+                    var args = new ArgumentsBinder.ArgsSpanBinder(ctx, argsarray) { CallSite = site };
+                    var result = BindOverloadCall(treturn, target, ref candidates, ctx, args, isStaticCallSyntax, lateStaticType);
                     if (result != null)
                     {
-                        return WithArgumentWarnings(result, treturn, ctx);
+                        return WithArgumentWarningLabel(result, args.ArgumentWarning, ctx);
                     }
                 }
             }
@@ -1024,10 +1031,11 @@ namespace Pchp.Core.Dynamic
         {
             for (; ; )
             {
-                var result = BindOverloadCall(treturn, target, ref methods, ctx, new ArgumentsBinder.ArgsBinder(ctx, args, classContext) { CallSite = callsite }, isStaticCallSyntax, lateStaticType);
+                var binder = new ArgumentsBinder.ArgsBinder(ctx, args, classContext) { CallSite = callsite };
+                var result = BindOverloadCall(treturn, target, ref methods, ctx, binder, isStaticCallSyntax, lateStaticType);
                 if (result != null)
                 {
-                    return WithArgumentWarnings(result, treturn, ctx);
+                    return WithArgumentWarningLabel(result, binder.ArgumentWarning, ctx);
                 }
             }
         }
@@ -1040,30 +1048,24 @@ namespace Pchp.Core.Dynamic
 
         static readonly MethodInfo s_argumentErrorsWarn = typeof(LanguageLevelExtensions).GetMethod(nameof(LanguageLevelExtensions.ArgumentErrorsWarn), BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(Context) }, null);
 
-        static readonly MethodInfo s_raiseArgumentWarning = typeof(Conversions).GetMethod(nameof(Conversions.RaiseArgumentWarning), BindingFlags.NonPublic | BindingFlags.Static);
-
         /// <summary>
-        /// PHP 7: a library routine whose argument does not convert is not called, raises the warning and gives <c>NULL</c>.
-        /// Template: try { CALL } catch (ArgumentWarningException e) { Conversions.RaiseArgumentWarning(ctx, e); NULL }
-        /// The exception comes only from the conversions of this call's arguments (<see cref="ConvertExpression.BindArgument"/>);
-        /// a routine called inside catches its own.
+        /// PHP 7: a library routine whose argument does not convert is not called; the conversion raised the warning and jumped to <paramref name="warning"/>.
+        /// Template: { return CALL; warning: NULL }
         /// </summary>
-        static Expression WithArgumentWarnings(Expression call, Type treturn, Expression ctx)
+        static Expression WithArgumentWarningLabel(Expression call, LabelTarget warning, Expression ctx)
         {
-            if (!ConvertExpression.HasArgumentWarning(call))
+            if (!ConvertExpression.JumpsTo(call, warning))
             {
                 return call;
             }
 
-            var e = Expression.Parameter(typeof(Conversions.ArgumentWarningException), "e");
-            var raise = Expression.Call(s_raiseArgumentWarning, ctx, e);
             var type = call.Type;
+            var end = Expression.Label(type, "end");
 
-            Expression result = type == typeof(void)
-                ? (Expression)Expression.Block(typeof(void), raise)
-                : Expression.Block(type, raise, ConvertExpression.Bind(Expression.Constant(PhpValue.Null), type, ctx));
-
-            return Expression.TryCatch(call, Expression.Catch(e, result));
+            return Expression.Block(type,
+                type == typeof(void) ? Expression.Block(call, Expression.Return(end)) : Expression.Return(end, call),
+                Expression.Label(warning),
+                Expression.Label(end, type == typeof(void) ? null : ConvertExpression.Bind(Expression.Constant(PhpValue.Null), type, ctx)));
         }
 
         #region MethodCostInfo
@@ -1337,7 +1339,7 @@ namespace Pchp.Core.Dynamic
 
                 // Template: x = <expr>; test ? (PhpValue)value : PhpValue.False
                 // the call is a statement of its own: a member access on a value type (x.IsDefault) cannot contain the call,
-                // the argument conversions may throw inside a try block (OverloadBinder.WithArgumentWarnings) and the tree could not be compiled
+                // the argument conversions may jump out of the call (OverloadBinder.WithArgumentWarningLabel)
                 expr = Expression.Condition(
                     test,
                     ConvertExpression.BindToValue(value),

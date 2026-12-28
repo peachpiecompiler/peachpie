@@ -96,7 +96,7 @@ function dyn_opt_given($f, $v) { return $f($v, 1, 2); }
             catch (Exception) { return PhpValue.Null; }
         }
         [Benchmark] public PhpValue Php74_Dynamic() => _dyn74(_ctx74, _strlen, _string);
-        [Benchmark] public PhpValue Php74_Dynamic_Array() // $f = 'strlen'; $f([]): the bound call throws and catches ArgumentWarningException, then the warning (no handler); TypeError before #1230
+        [Benchmark] public PhpValue Php74_Dynamic_Array() // $f = 'strlen'; $f([]): the bound conversion raises the warning (no handler) and the call gives NULL; TypeError before #1230
         {
             try { return _dyn74(_ctx74, _strlen, _array); }
             catch (Exception) { return PhpValue.Null; }

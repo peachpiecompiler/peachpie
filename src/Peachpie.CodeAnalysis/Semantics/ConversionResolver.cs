@@ -267,7 +267,7 @@ namespace Pchp.CodeAnalysis.Semantics
         public bool RaisesArgumentWarning_Php7(ConversionMode mode) => IsArrayCheck_Php7 || (IsLibraryArgument_Php7 && mode == ConversionMode.CoerceInternal);
 
         /// <summary><see cref="Argument"/> of an element of a variadic parameter whose position is known only at run time;
-        /// the message has <c>{2}</c> in place of the number, which the PHP 7 warning fills in (<c>Conversions.ArgumentWarning_Php7</c>).</summary>
+        /// the caller passes the number to the runtime, which words the PHP 7 warning (<c>Conversions.TryCoerceToPhpArrayOrWarnInBody</c>).</summary>
         public const int UnknownArgument = -1;
 
         TypeErrorSite(string routine, int argument, string? parameter, string? typeName, bool php7 = false, bool arrayCheck = false)
@@ -311,14 +311,12 @@ namespace Pchp.CodeAnalysis.Semantics
             : site.Routine + "(): Argument #" + site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture) + (site.Parameter != null ? " ($" + site.Parameter + ")" : "") + " must be of type " + typeName + ", {0} given";
 
         /// <summary>PHP 7 <c>f() expects parameter 1 to be int, {1} given</c> (<c>zend_wrong_parameter_type_error</c>), <c>{1}</c> for the value's PHP 7 type name;
-        /// <c>f(): Expected parameter 1 to be an array, {1} given</c> for <see cref="TypeErrorSite.IsArrayCheck_Php7"/>; <c>{2}</c> for a number known only at run time.</summary>
+        /// <c>f(): Expected parameter 1 to be an array, {1} given</c> for <see cref="TypeErrorSite.IsArrayCheck_Php7"/>.</summary>
         static string Php7(TypeErrorSite site) => site.IsArrayCheck_Php7
             ? site.Routine + "(): Expected parameter " + Number(site) + " to be an array, {1} given"
             : site.Routine + "() expects parameter " + Number(site) + " to be " + site.TypeName + ", {1} given";
 
-        static string Number(TypeErrorSite site) => site.Argument == TypeErrorSite.UnknownArgument
-            ? "{2}"
-            : site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        static string Number(TypeErrorSite site) => site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>
