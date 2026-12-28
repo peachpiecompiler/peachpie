@@ -1244,7 +1244,7 @@ namespace Pchp.Core
         /// </summary>
         /// <param name="ctx">Current runtime context.</param>
         /// <param name="object">String or object. Other value types cause an exception.</param>
-        /// <returns>Corresponding <see cref="PhpTypeInfo"/> descriptor. Cannot be <c>null</c>.</returns>
+        /// <returns>Corresponding <see cref="PhpTypeInfo"/> descriptor, or <c>null</c> if the class is not declared.</returns>
         public static PhpTypeInfo TypeNameOrObjectToType(Context ctx, PhpValue @object)
         {
             object obj;
@@ -1262,6 +1262,30 @@ namespace Pchp.Core
             {
                 throw new ArgumentException();
             }
+        }
+
+        /// <summary>
+        /// Gets <see cref="PhpTypeInfo"/> from a string or an object instance,
+        /// throwing a PHP error if the class is not declared after autoloading.
+        /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
+        /// <param name="object">String or object. Other value types cause an exception.</param>
+        /// <returns>Corresponding <see cref="PhpTypeInfo"/> descriptor. Cannot be <c>null</c>.</returns>
+        public static PhpTypeInfo TypeNameOrObjectToTypeOrThrow(Context ctx, PhpValue @object)
+        {
+            var obj = @object.AsObject();
+            if (obj != null)
+            {
+                return obj.GetType().GetPhpTypeInfo();
+            }
+
+            var str = PhpVariable.AsString(@object);
+            if (str != null)
+            {
+                return ctx.GetDeclaredTypeOrThrow(str, autoload: true);
+            }
+
+            throw new ArgumentException();
         }
 
         /// <summary>

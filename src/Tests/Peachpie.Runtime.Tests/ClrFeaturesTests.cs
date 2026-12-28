@@ -54,6 +54,77 @@ namespace Peachpie.Runtime.Tests
             Assert.AreEqual("ok", CompileAndRun("<?php echo 'ok';"));
         }
 
+        [DataTestMethod]
+        [DataRow("new $name()")]
+        [DataRow("$name::sing()")]
+        [DataRow("$name::VALUE")]
+        [DataRow("$name::$value")]
+        public void MissingDynamicClass(string expression)
+        {
+            Assert.AreEqual("Class 'Missing\\People' not found", CompileAndRun(@"<?php
+function test($name) {
+    try { echo " + expression + @"; }
+    catch (\Error $e) { echo $e->getMessage(); }
+}
+test('Missing\\People');
+"));
+        }
+
+        [TestMethod]
+        public void DynamicClassAutoload()
+        {
+            Assert.AreEqual("DynamicPerson:construct:sing", CompileAndRun(@"<?php
+spl_autoload_register(function ($name) {
+    echo $name, ':';
+    if ($name === 'DynamicPerson') {
+        class DynamicPerson {
+            function __construct() { echo 'construct:'; }
+            function sing() { echo 'sing'; }
+        }
+    }
+});
+function test($name) { return new $name(); }
+test('DynamicPerson')->sing();
+"));
+        }
+
+        [TestMethod]
+        public void DynamicClassFromObject()
+        {
+            Assert.AreEqual("construct:construct:sing", CompileAndRun(@"<?php
+class Person {
+    function __construct() { echo 'construct:'; }
+    function sing() { echo 'sing'; }
+}
+function test($name) { return new $name(); }
+test(new Person())->sing();
+"));
+        }
+
+        [TestMethod]
+        public void MissingDynamicInstanceOf()
+        {
+            Assert.AreEqual("false", CompileAndRun(@"<?php
+function test($object, $name) {
+    echo $object instanceof $name ? 'true' : 'false';
+}
+test(new \stdClass(), 'Missing\\People');
+"));
+        }
+
+        [TestMethod]
+        public void DynamicClassAutoloadException()
+        {
+            Assert.AreEqual("autoload failed", CompileAndRun(@"<?php
+spl_autoload_register(function ($name) { throw new \Exception('autoload failed'); });
+function test($name) {
+    try { return new $name(); }
+    catch (\Exception $e) { echo $e->getMessage(); }
+}
+test('Missing\\People');
+"));
+        }
+
         [TestMethod]
         public void Dictionary()
         {
