@@ -23,7 +23,7 @@ $projects = @("Peachpie.Runtime.Tests", "Peachpie.DiagnosticTests", "Peachpie.Sc
 if ($ScriptsOnly) { $projects = @("Peachpie.ScriptTests") }
 
 # ScriptTests run once per language level (PEACHPIE_TEST_LEVEL, see ScriptsListDataAttribute.cs), since the functions
-# and classes of a process are those of the level of its first module: "default" (name.expect) and each X.Y of name.lang-X.Y.expect
+# and classes of a process are those imported by the modules loaded so far: "default" (name.expect) and each X.Y of name.lang-X.Y.expect
 $levels = @("default") + @(Get-ChildItem -Recurse -File (Join-Path $root "tests") -Filter "*.lang-*.expect" |
     ForEach-Object { [regex]::Match($_.Name, '\.lang-(.*)\.expect$').Groups[1].Value } | Sort-Object -Unique)
 

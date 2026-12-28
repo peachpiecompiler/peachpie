@@ -34,7 +34,7 @@ PROJECTS=(Peachpie.Runtime.Tests Peachpie.DiagnosticTests Peachpie.ScriptTests)
 [ $SCRIPTS_ONLY -eq 1 ] && PROJECTS=(Peachpie.ScriptTests)
 
 # ScriptTests run once per language level (PEACHPIE_TEST_LEVEL, see ScriptsListDataAttribute.cs), since the functions
-# and classes of a process are those of the level of its first module: "default" (name.expect) and each X.Y of name.lang-X.Y.expect
+# and classes of a process are those imported by the modules loaded so far: "default" (name.expect) and each X.Y of name.lang-X.Y.expect
 LEVELS=(default $(find "$ROOT/tests" -name '*.lang-*.expect' | sed -E 's/.*\.lang-(.*)\.expect$/\1/' | LC_ALL=C sort -u))
 
 run() { # <name of .trx and .log> <dotnet test arguments...>

@@ -23,7 +23,7 @@ namespace ScriptsTest
         /// <summary>
         /// Environment variable that limits the cases to one language level: <c>X.Y</c> runs the <c>name.lang-X.Y.expect</c> files,
         /// <c>default</c> the <c>name.expect</c> files (and scripts without one). Not set: all of them.
-        /// The functions and classes of a process are those of the level of its first module, so <c>build/test.sh</c> runs one process per level.
+        /// The functions and classes of a process are those imported by the modules loaded so far (by each module's level), so <c>build/test.sh</c> runs one process per level.
         /// </summary>
         public const string LevelVariable = "PEACHPIE_TEST_LEVEL";
 

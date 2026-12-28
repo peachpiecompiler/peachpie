@@ -37,7 +37,7 @@ datetime/strtotime_of.php strtotime_of.expect #1211
 functions/__call_001.php __call_001.expect #1211
 functions/callback_005.php callback_005.expect #1211
 functions/instance_call_001.php instance_call_001.expect #1211
-functions/removed_php8_known.php removed_php8_known.expect #1321
+functions/removed_php8_known.php removed_php8_known.expect #? #1321
 functions/runtimechain_001.php runtimechain_001.expect #1211
 functions/usort_callback_throws.php usort_callback_throws.expect #1289
 gd/gd_imageaffinematrixget001.php gd_imageaffinematrixget001.expect #1211

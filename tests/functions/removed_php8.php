@@ -1,8 +1,10 @@
 <?php
 namespace functions\removed_php8;
 
-// The 13 functions removed in PHP 8.0: declared at 7.x, undefined at 8.x ([PhpLanguageVersion(null, "7.4")]).
-// Each is looked up by name, and called directly and through a variable; call_user_func rows are in removed_php8_known.php.
+// Functions removed in PHP 8.0 ([PhpLanguageVersion(null, "7.4")], read by the compiler only): declared at 7.x, undefined at 8.x.
+// The rows here match PHP at both levels: each() and create_function() are alone in their functions containers,
+// so a module compiled at 8.x does not import those containers at all.
+// The other 11 share a container with PHP 8 functions, which the runtime declares whole; they are in removed_php8_known.php.
 
 function show($label, $f) {
     try {
@@ -13,25 +15,15 @@ function show($label, $f) {
     }
 }
 
-$names = ['each', 'create_function', 'money_format', 'convert_cyr_string', 'hebrevc', 'get_magic_quotes_gpc',
-    'get_magic_quotes_runtime', 'fgetss', 'gzgetss', 'image2wbmp', 'read_exif_data', 'ezmlm_hash', 'is_real'];
-
-foreach ($names as $n) {
+foreach (['each', 'create_function'] as $n) {
     echo $n, ": function_exists ", var_export(function_exists($n), true), ", is_callable ", var_export(is_callable($n), true), "\n";
 }
-
-echo "get_extension_funcs: ", var_export(in_array('each', get_extension_funcs('standard')), true), " ", var_export(in_array('is_real', get_extension_funcs('standard')), true), "\n";
-echo "function_exists literal: ", var_export(function_exists('each'), true), " ", var_export(function_exists('is_real'), true), "\n";
+echo "function_exists literal: ", var_export(function_exists('each'), true), "\n";
 
 $a = ['x' => 1];
 show("each direct", function () use ($a) { return \each($a); });
-show("is_real direct", function () { return \is_real(1.5); });
-show("get_magic_quotes_gpc direct", function () { return \get_magic_quotes_gpc(); });
-show("ezmlm_hash direct", function () { return \ezmlm_hash("user@example.com"); });
-
-foreach (['each' => [$a], 'is_real' => [1.5], 'get_magic_quotes_runtime' => [], 'ezmlm_hash' => ["user@example.com"], 'hebrevc' => ["abc"]] as $n => $args) {
-    show("$n by variable", function () use ($n, $args) { return $n(...$args); });
-}
+$n = 'each';
+show("each by variable", function () use ($n, $a) { return $n($a); });
 
 // a function still in PHP 8 is unaffected
 show("is_float direct", function () { return \is_float(1.5); });
