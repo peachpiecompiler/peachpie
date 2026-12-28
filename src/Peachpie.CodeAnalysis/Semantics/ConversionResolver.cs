@@ -117,6 +117,13 @@ namespace Pchp.CodeAnalysis.Semantics
         /// (one <c>Try*</c> step, from and to any type).
         /// </summary>
         UnionDispatch,
+        /// <summary>
+        /// PHP 7, an argument of a library routine (<see cref="ConversionResolver{TType, TMethod}.ResolveArgumentWarning_Php7"/>):
+        /// <see cref="ConversionPlan{TType, TMethod}.Method"/> (<c>bool TryXOrWarn(PhpValue value, Context ctx, int argument, string routine, out T result)</c>)
+        /// converts the value, or raises the warning and gives <c>false</c>; then the routine is not called and the call gives <c>NULL</c>.
+        /// The emitter passes the argument number and the routine name.
+        /// </summary>
+        ArgumentWarning,
     }
 
     /// <summary>
@@ -821,20 +828,77 @@ namespace Pchp.CodeAnalysis.Semantics
         /// so the emitter can throw the error with the routine, argument and type (<see cref="TypeErrorMessages"/>).
         /// Values convert exactly as by <paramref name="plan"/>; a call with no <c>Try*</c> counterpart stays as it is (and throws its own, plain message).
         /// </summary>
-        public static ConversionPlan<TType, TMethod> WithTypeError(ConversionPlan<TType, TMethod> plan, Version? language, ITypeFacts<TType, TMethod> facts)
+        public static ConversionPlan<TType, TMethod> WithTypeError(ConversionPlan<TType, TMethod> plan, Version? language, ITypeFacts<TType, TMethod> facts) =>
+            // a union already throws through the error method
+            Rewrite(plan, p => p.Kind == PlanKind.Call ? TryForm(p, language, facts) ?? p : null);
+
+        /// <summary>
+        /// PHP 7: the conversion of an argument of a library routine that raises the warning instead of the call (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>).
+        /// The value as <c>PhpValue</c>, then the plan from <c>PhpValue</c> with each <c>Try*</c> conversion of <see cref="WithTypeError"/> in its <see cref="PlanKind.ArgumentWarning"/> form:
+        /// the method named as the <c>Try*</c> method without its version tag followed by <c>OrWarn</c>, taking the same value and giving the same type
+        /// (<c>TryCoerceInternalToLong_Php7</c>: <c>TryCoerceInternalToLongOrWarn</c>). An array the routine checks in its body (<paramref name="inBody"/>,
+        /// <see cref="TypeErrorSite.IsArrayCheck_Php7"/>) converts as in coercive mode, since <c>strict_types</c> does not apply to the body, by the method followed by <c>OrWarnInBody</c>.
+        /// A conversion with no such method stays as it is.
+        /// </summary>
+        public static ConversionPlan<TType, TMethod> ResolveArgumentWarning_Php7(TType from, TargetType<TType> to, ConversionMode mode, bool inBody, Version? language, ITypeFacts<TType, TMethod> facts)
         {
+            var phpvalue = facts.PhpValue;
+            var plan = WithTypeError(Resolve(phpvalue, to, inBody ? ConversionMode.CoerceInternal : mode, language, facts), language, facts);
+            plan = Rewrite(plan, p => p.Kind == PlanKind.UnionDispatch ? WarningForm(p, inBody ? "OrWarnInBody" : "OrWarn", language, facts) ?? p : null);
+
+            if (s_eq.Equals(from, phpvalue) || !plan.Exists)
+            {
+                return plan;
+            }
+
+            var box = FindMethod(from, phpvalue, ConversionMode.Cast, language, facts);
+            return box != null
+                ? new ConversionPlan<TType, TMethod>(PlanKind.Sequence, plan.Rank, from, to.Clr, steps: new[] { new ConversionPlan<TType, TMethod>(PlanKind.Call, ConversionRank.Lossless, from, phpvalue, box.Method, box.TakesContext), plan })
+                : None(from, to.Clr);
+        }
+
+        /// <summary>A <see cref="PlanKind.UnionDispatch"/> of one <c>Try*</c> step as <see cref="PlanKind.ArgumentWarning"/>, or <c>null</c>.</summary>
+        static ConversionPlan<TType, TMethod>? WarningForm(ConversionPlan<TType, TMethod> union, string suffix, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            if (union.Steps.Length != 1 || union.Steps[0].Method == null)
+            {
+                return null;
+            }
+
+            var step = union.Steps[0];
+            var name = facts.MethodName(step.Method);
+            var tag = name.IndexOf('_');
+            var basename = (tag < 0 ? name : name.Substring(0, tag)) + suffix;
+
+            var m = FindUnique(facts.ConversionMethods, c =>
+                c.IsTry && c.ExtraParameters == 2 && c.TakesContext && !c.IsGenericDefinition && NameIs(c.Name, basename) &&
+                s_eq.Equals(c.ParameterType, step.From) && s_eq.Equals(c.ResultType, step.To) && c.AppliesTo(language), step.From, step.To);
+
+            return m != null && step.Steps[0].Kind == PlanKind.Identity
+                ? new ConversionPlan<TType, TMethod>(PlanKind.ArgumentWarning, union.Rank, union.From, union.To, m.Method, true)
+                : null;
+        }
+
+        /// <summary>
+        /// The plan with each part replaced by <paramref name="map"/>; where it gives <c>null</c>, the steps of a sequence, null check or type check are rewritten.
+        /// </summary>
+        static ConversionPlan<TType, TMethod> Rewrite(ConversionPlan<TType, TMethod> plan, Func<ConversionPlan<TType, TMethod>, ConversionPlan<TType, TMethod>?> map)
+        {
+            var mapped = map(plan);
+            if (mapped != null)
+            {
+                return mapped;
+            }
+
             switch (plan.Kind)
             {
-                case PlanKind.Call:
-                    return TryForm(plan, language, facts) ?? plan;
-
                 case PlanKind.Sequence:
                 case PlanKind.NullCheck:
                 case PlanKind.TypeCheck:
                     var steps = plan.Steps;
                     for (int i = 0; i < steps.Length; i++)
                     {
-                        var step = WithTypeError(steps[i], language, facts);
+                        var step = Rewrite(steps[i], map);
                         if (!ReferenceEquals(step, steps[i]))
                         {
                             if (ReferenceEquals(steps, plan.Steps)) steps = (ConversionPlan<TType, TMethod>[])steps.Clone();
@@ -847,7 +911,6 @@ namespace Pchp.CodeAnalysis.Semantics
                         : new ConversionPlan<TType, TMethod>(plan.Kind, plan.Rank, plan.From, plan.To, plan.Method, plan.TakesContext, steps, plan.TypeName, plan.PassKinds);
 
                 default:
-                    // a union already throws through the error method
                     return plan;
             }
         }

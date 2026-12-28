@@ -4,6 +4,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using Pchp.CodeAnalysis.Semantics;
 using Pchp.Core.Reflection;
 
 namespace Pchp.Core
@@ -994,6 +995,77 @@ namespace Pchp.Core
             return TryCoerceToPhpString(value, ctx, out result);
         }
 
+        // The caller of a library routine converts an argument PHP 7 checks with the methods below: the conversion above, or on failure
+        // the E_WARNING (zend_wrong_parameter_type_error) and false; the caller then does not call the routine and gives NULL.
+        // The shared resolver finds them by the name of the conversion (ConversionResolver.ResolveArgumentWarning_Php7).
+
+        /// <summary><see cref="TryCoerceInternalToBoolean(PhpValue, out bool)"/>, or the PHP 7 warning of argument <paramref name="argument"/> of <paramref name="routine"/>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToBooleanOrWarn(PhpValue value, Context ctx, int argument, string routine, out bool result) =>
+            TryCoerceInternalToBoolean(value, out result) || ArgumentWarning_Php7(ctx, value, argument, routine, typeof(bool));
+
+        /// <summary><see cref="TryCoerceInternalToLong_Php7(PhpValue, Context, out long)"/>, or the PHP 7 warning of argument <paramref name="argument"/> of <paramref name="routine"/>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToLongOrWarn(PhpValue value, Context ctx, int argument, string routine, out long result) =>
+            TryCoerceInternalToLong_Php7(value, ctx, out result) || ArgumentWarning_Php7(ctx, value, argument, routine, typeof(long));
+
+        /// <summary><see cref="TryCoerceInternalToDouble_Php7(PhpValue, Context, out double)"/>, or the PHP 7 warning of argument <paramref name="argument"/> of <paramref name="routine"/>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToDoubleOrWarn(PhpValue value, Context ctx, int argument, string routine, out double result) =>
+            TryCoerceInternalToDouble_Php7(value, ctx, out result) || ArgumentWarning_Php7(ctx, value, argument, routine, typeof(double));
+
+        /// <summary><see cref="TryCoerceInternalToString(PhpValue, Context, out string)"/>, or the PHP 7 warning of argument <paramref name="argument"/> of <paramref name="routine"/>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToStringOrWarn(PhpValue value, Context ctx, int argument, string routine, out string result) =>
+            TryCoerceInternalToString(value, ctx, out result) || ArgumentWarning_Php7(ctx, value, argument, routine, typeof(string));
+
+        /// <summary><see cref="TryCoerceInternalToPhpString(PhpValue, Context, out PhpString)"/>, or the PHP 7 warning of argument <paramref name="argument"/> of <paramref name="routine"/>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceInternalToPhpStringOrWarn(PhpValue value, Context ctx, int argument, string routine, out PhpString result) =>
+            TryCoerceInternalToPhpString(value, ctx, out result) || ArgumentWarning_Php7(ctx, value, argument, routine, typeof(PhpString));
+
+        /// <summary><see cref="TryCoerceToPhpArray(PhpValue, out PhpArray)"/>, or the PHP 7 warning of argument <paramref name="argument"/> of <paramref name="routine"/>.</summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceToPhpArrayOrWarn(PhpValue value, Context ctx, int argument, string routine, out PhpArray result) =>
+            TryCoerceToPhpArray(value, out result) || ArgumentWarning_Php7(ctx, value, argument, routine, typeof(PhpArray));
+
+        /// <summary>
+        /// <see cref="TryCoerceToPhpArray(PhpValue, out PhpArray)"/>, or the PHP 7 warning of an array argument the routine checks in its body
+        /// (<c>array_merge(): Expected parameter 2 to be an array, string given</c>; <see cref="TypeErrorSite.IsArrayCheck_Php7"/>).
+        /// </summary>
+        [PhpLanguageVersion(null, "7.4")]
+        public static bool TryCoerceToPhpArrayOrWarnInBody(PhpValue value, Context ctx, int argument, string routine, out PhpArray result)
+        {
+            if (TryCoerceToPhpArray(value, out result))
+            {
+                return true;
+            }
+
+            PhpException.TriggerError(ctx, PhpError.E_WARNING, FormatTypeError(value, TypeErrorMessages.For(TypeErrorSite.ForLibraryArrayArgument_Php7(routine, argument), PhpArray.PhpTypeName)));
+            return false;
+        }
+
+        /// <summary>
+        /// PHP 7 <c>TypeError</c> of a library routine's argument that does not convert to <paramref name="parameterType"/>, with the text of the warning:
+        /// strict mode, and constructors (<c>"str_repeat() expects parameter 2 to be int, string given"</c>). The caller throws the result.
+        /// </summary>
+        public static Exception ArgumentTypeError_Php7(PhpValue value, int argument, string routine, RuntimeTypeHandle parameterType) =>
+            PhpException.TypeErrorException(ArgumentErrorMessage_Php7(value, argument, routine, Type.GetTypeFromHandle(parameterType)));
+
+        /// <summary>Raises the PHP 7 <c>E_WARNING</c> of a library routine's argument that does not convert to <paramref name="parameterType"/>; gives <c>false</c>.</summary>
+        static bool ArgumentWarning_Php7(Context ctx, PhpValue value, int argument, string routine, Type parameterType)
+        {
+            PhpException.TriggerError(ctx, PhpError.E_WARNING, ArgumentErrorMessage_Php7(value, argument, routine, parameterType));
+            return false;
+        }
+
+        /// <summary><c>f() expects parameter 1 to be int, string given</c>, as the shared resolver words it (<see cref="TypeErrorMessages"/>).</summary>
+        static string ArgumentErrorMessage_Php7(PhpValue value, int argument, string routine, Type parameterType)
+        {
+            var type = Dynamic.RuntimeTypeFacts.Instance.PhpTypeName(parameterType);
+            return FormatTypeError(value, TypeErrorMessages.For(TypeErrorSite.ForLibraryArgument_Php7(routine, argument, type), type));
+        }
+
         /// <summary>
         /// PHP 7 <c>E_WARNING</c> of a library routine's argument that does not convert (<c>zend_wrong_parameter_type_error</c>):
         /// <paramref name="message"/> is the whole message with <c>{1}</c> for the value's type (<c>"str_repeat() expects parameter 2 to be int, {1} given"</c>).
@@ -1224,6 +1296,7 @@ namespace Pchp.Core
 
             return message;
         }
+
 
         /// <summary><see cref="FormatTypeError(PhpValue, string)"/>, with the argument number in place of <c>{2}</c>.</summary>
         static string FormatTypeError(PhpValue value, string message, int argument)
