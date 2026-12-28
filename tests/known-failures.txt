@@ -9,6 +9,7 @@ arrays/max_key.php max_key.expect #1211
 classes/chaining_test.php chaining_test.expect #1211
 classes/iterators_006.php iterators_006.expect #1211
 classes/overloading_011.php overloading_011.expect #1211
+classes/php8_classes_by_level_known.php php8_classes_by_level_known.lang-7.4.expect #1022
 classes/stdClass.php stdClass.expect #1211
 conversions/cast.php cast.expect #1259
 conversions/coercive_call_user_func.php coercive_call_user_func.expect #1215
@@ -36,6 +37,7 @@ datetime/strtotime_of.php strtotime_of.expect #1211
 functions/__call_001.php __call_001.expect #1211
 functions/callback_005.php callback_005.expect #1211
 functions/instance_call_001.php instance_call_001.expect #1211
+functions/removed_php8_known.php removed_php8_known.expect #?
 functions/runtimechain_001.php runtimechain_001.expect #1211
 functions/usort_callback_throws.php usort_callback_throws.expect #1289
 gd/gd_imageaffinematrixget001.php gd_imageaffinematrixget001.expect #1211

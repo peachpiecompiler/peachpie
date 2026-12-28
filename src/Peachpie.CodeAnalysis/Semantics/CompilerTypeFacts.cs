@@ -55,13 +55,7 @@ namespace Pchp.CodeAnalysis.Semantics
 
                 if (extra < 0 || ps.Take(count).Any(p => p.RefKind != RefKind.None)) continue;
 
-                Version? min = null, max = null;
-                var attr = m.GetAttributes().FirstOrDefault(a => a.AttributeClass == CoreTypes.PhpLanguageVersionAttribute.Symbol);
-                if (attr != null && attr.CommonConstructorArguments.Length == 2)
-                {
-                    if (attr.CommonConstructorArguments[0].Value is string s0) min = Version.Parse(s0);
-                    if (attr.CommonConstructorArguments[1].Value is string s1) max = Version.Parse(s1);
-                }
+                m.GetPhpLanguageVersion(out var min, out var max);
 
                 result.Add(new ConversionMethod<TypeSymbol, MethodSymbol>(
                     m, m.Name, resultType, ps[0].Type, takesContext, isTry, isGenericDefinition: m.Arity == 1, min, max, extra));

@@ -76,7 +76,7 @@ namespace Pchp.CodeAnalysis.Semantics.Model
 
         internal bool IsFunction(MethodSymbol method)
         {
-            return method != null && method.IsStatic && method.DeclaredAccessibility == Accessibility.Public && method.MethodKind == MethodKind.Ordinary && !method.IsPhpHidden;
+            return method != null && method.IsStatic && method.DeclaredAccessibility == Accessibility.Public && method.MethodKind == MethodKind.Ordinary && !method.IsPhpHidden && _compilation.Includes(method);
         }
 
         internal bool IsGlobalConstant(Symbol symbol)
@@ -119,7 +119,6 @@ namespace Pchp.CodeAnalysis.Semantics.Model
                 if (_lazyExportedTypes == null)
                 {
                     var result = new Dictionary<QualifiedName, NamedTypeSymbol>();
-                    var langVersion = _compilation.Options.LanguageVersion;
 
                     // lookup extensions and cor library for exported types
                     var libs = GetExtensionLibraries(_compilation).ToList();
@@ -135,12 +134,12 @@ namespace Pchp.CodeAnalysis.Semantics.Model
                                 continue;
                             }
 
-                            if (t.TryGetPhpTypeAttribute(out var fullname, out var minLangVersion) == false)
+                            if (t.TryGetPhpTypeAttribute(out var fullname) == false)
                             {
                                 continue;
                             }
 
-                            if (minLangVersion != null && langVersion < minLangVersion)
+                            if (!_compilation.Includes(t))
                             {
                                 // PHP type not valid in current language version:
                                 continue;
@@ -306,14 +305,10 @@ namespace Pchp.CodeAnalysis.Semantics.Model
 
                     if (candidate.IsValidType())
                     {
-                        if (candidate is PENamedTypeSymbol pe &&
-                            pe.TryGetPhpTypeAttribute(out _, out var minLangVersion) && minLangVersion != null)
+                        if (!_compilation.Includes(candidate))
                         {
-                            if (minLangVersion > _compilation.Options.LanguageVersion)
-                            {
-                                // PHP type not valid in current language version:
-                                continue;
-                            }
+                            // PHP type not valid in current language version:
+                            continue;
                         }
 
                         return candidate;

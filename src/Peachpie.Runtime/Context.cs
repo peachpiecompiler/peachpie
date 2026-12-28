@@ -163,6 +163,7 @@ namespace Pchp.Core
                 // reflect the module for imported symbols:
 
                 var module = assembly.ManifestModule;
+                var language = assembly.GetCustomAttribute<TargetPhpLanguageAttribute>();
 
                 // PhpPackageReferenceAttribute
                 foreach (var r in module.GetCustomAttributes<PhpPackageReferenceAttribute>())
@@ -183,7 +184,7 @@ namespace Pchp.Core
                     {
                         foreach (var m in t.ContainerType.GetMethods())
                         {
-                            if (m.IsPublic && m.IsStatic && !m.IsSpecialName && !m.IsPhpHidden())
+                            if (IsLibraryFunction(m, language?.LanguageVersion))
                             {
                                 ExtensionsAppContext.ExtensionsTable.AddRoutine(attr, RoutinesTable.DeclareAppRoutine(m.Name, m));
                             }
@@ -266,8 +267,20 @@ namespace Pchp.Core
                 }
 
                 //
-                s_targetPhpLanguageAttribute ??= assembly.GetCustomAttribute<TargetPhpLanguageAttribute>();
+                s_targetPhpLanguageAttribute ??= language;
             }
+
+            /// <summary>
+            /// Whether a method of a functions container (<see cref="ImportPhpFunctionsAttribute"/>) is declared as a PHP function
+            /// for a module compiled at <paramref name="language"/>; <c>[PhpLanguageVersion]</c> limits it to a range of levels.
+            /// </summary>
+            /// <remarks>
+            /// The function table is one for the process, and a container is visited once: the first module importing it decides.
+            /// Modules compiled at different levels are assumed not to be mixed in one process.
+            /// </remarks>
+            static bool IsLibraryFunction(MethodInfo m, Version language) =>
+                m.IsPublic && m.IsStatic && !m.IsSpecialName && !m.IsPhpHidden() &&
+                m.GetCustomAttribute<PhpLanguageVersionAttribute>().Includes(language);
 
             /// <summary>
             /// Defines Core constants depending on host OS and runtime.

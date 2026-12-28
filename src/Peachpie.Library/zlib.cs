@@ -841,6 +841,7 @@ namespace Pchp.Library
         /// /// <param name="allowable_tags">You can use this optional parameter to specify tags which should not be stripped.</param>
         /// <returns>The uncompressed and striped string, or FALSE on error.</returns>
         [return: CastToFalse]
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static string gzgetss(PhpResource zp, int length = -1, string allowable_tags = null)
         {
             return length < 0

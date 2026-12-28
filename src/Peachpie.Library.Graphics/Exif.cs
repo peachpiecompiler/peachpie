@@ -34,6 +34,7 @@ namespace Peachpie.Library.Graphics
         /// This is alternative alias of <see cref="exif_read_data(string,string,bool,bool)"/>.
         /// </summary>
         [return: CastToFalse]
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static PhpArray read_exif_data(Context ctx, string filename, string sections_needed = null, bool sub_arrays = false, bool read_thumbnail = false)
         {
             return exif_read_data(ctx, filename, sections_needed, sub_arrays, read_thumbnail);

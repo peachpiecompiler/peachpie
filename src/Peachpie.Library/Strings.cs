@@ -349,6 +349,7 @@ namespace Pchp.Library
 
         #endregion
 
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static PhpString convert_cyr_string(byte[] bytes, string srcCharset, string dstCharset)
         {
             if (bytes == null) return default(PhpString);
@@ -4648,6 +4649,7 @@ namespace Pchp.Library
         /// Not supported.
         /// </summary>
         [Obsolete]
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static string money_format(string format, double number)
         {
             throw new NotImplementedException();
@@ -4874,6 +4876,7 @@ namespace Pchp.Library
         /// <param name="str">The string to convert.</param>
         /// <returns>The converted string.</returns>
         /// <remarks>Although PHP returns false if <paramref name="str"/> is null or empty there is no reason to do so.</remarks>
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static string hebrevc(string str)
         {
             return HebrewReverseInternal(str, 0, true);
@@ -4886,6 +4889,7 @@ namespace Pchp.Library
         /// <param name="maxCharactersPerLine">Maximum number of characters per line.</param>
         /// <returns>The converted string.</returns>
         /// <remarks>Although PHP returns false if <paramref name="str"/> is null or empty there is no reason to do so.</remarks>
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static string hebrevc(string str, int maxCharactersPerLine)
         {
             return HebrewReverseInternal(str, maxCharactersPerLine, true);

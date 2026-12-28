@@ -19,9 +19,7 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
             // >= 8.0
             return
                 compilation.CoreTypes.Stringable.Symbol is PENamedTypeSymbol pe &&
-                pe.TryGetPhpTypeAttribute(out _, out var minLangVersion) &&
-                minLangVersion != null &&
-                compilation.Options.LanguageVersion >= minLangVersion;
+                compilation.Includes(pe);
 
             //var langVersion = compilation.Options.LanguageVersion;
             //return langVersion != null && langVersion.Major >= 8;

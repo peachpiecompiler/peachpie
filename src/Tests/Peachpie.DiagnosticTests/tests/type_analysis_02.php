@@ -17,7 +17,7 @@ function bool_check(/*|mixed|*/$x) {
 }
 
 function double_check(/*|mixed|*/$x) {
-  if (is_double(/*|mixed|*/$x) || is_double(/*|mixed|*/$x) || is_real(/*|mixed|*/$x)) {
+  if (is_double(/*|mixed|*/$x) || is_double(/*|mixed|*/$x) || is_real/*!PHP5006!*/(/*|mixed|*/$x)) { // removed in PHP 8.0
     echo /*|double|*/$x;
   } else {
     echo /*|mixed|*/$x;

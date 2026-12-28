@@ -90,9 +90,9 @@ namespace Pchp.CodeAnalysis.Symbols
         /// Resolves [PhpTypeAttribute] and resulting type name.
         /// Returns <c>false</c> in case the type is not declared as a PHP type.
         /// </summary>
-        public static bool TryGetPhpTypeAttribute(this PENamedTypeSymbol s, out QualifiedName resolvedFullName, out Version minLangVersion)
+        public static bool TryGetPhpTypeAttribute(this PENamedTypeSymbol s, out QualifiedName resolvedFullName)
         {
-            if (TryGetPhpTypeAttribute(s, out var tname, out _, out _, out minLangVersion))
+            if (TryGetPhpTypeAttribute(s, out var tname, out _, out _))
             {
                 resolvedFullName = tname != null
                     ? QualifiedName.Parse(tname, true)
@@ -173,17 +173,10 @@ namespace Pchp.CodeAnalysis.Symbols
         /// <summary>
         /// Gets [PhpType] attribute and its parameters.
         /// </summary>
-        public static bool TryGetPhpTypeAttribute(this TypeSymbol symbol, out string typename, out string filename, out byte autoload) =>
-            TryGetPhpTypeAttribute(symbol, out typename, out filename, out autoload, out _);
-
-        /// <summary>
-        /// Gets [PhpType] attribute and its parameters.
-        /// </summary>
-        public static bool TryGetPhpTypeAttribute(this TypeSymbol symbol, out string typename, out string filename, out byte autoload, out Version minLangVersion)
+        public static bool TryGetPhpTypeAttribute(this TypeSymbol symbol, out string typename, out string filename, out byte autoload)
         {
             typename = filename = null;
             autoload = 0;
-            minLangVersion = null;
 
             var a = symbol.GetAttribute(CoreTypes.PhpTypeAttributeFullName);
             if (a != null)
@@ -201,23 +194,28 @@ namespace Pchp.CodeAnalysis.Symbols
                     if (phptype == 1/*PhpTypeName.NameOnly*/) typename = symbol.Name;
                 }
 
-                var named = a.NamedArguments;
-                if (named.IsDefaultOrEmpty == false)
-                {
-                    foreach (var pair in named)
-                    {
-                        if (pair.Key == "MinimumLangVersion")
-                            Version.TryParse((string)pair.Value.Value, out minLangVersion);
-                        else
-                            Debug.Fail($"Unexpected named attribute PhpType::{pair.Key}");
-                    }
-                }
+                Debug.Assert(a.NamedArguments.IsDefaultOrEmpty, "Unexpected named attribute PhpType");
 
                 return true;
             }
 
             //
             return false;
+        }
+
+        /// <summary>
+        /// Gets the range of language versions of <c>[PhpLanguageVersion(min, max)]</c>; a bound is <c>null</c> when not given or without the attribute.
+        /// </summary>
+        public static void GetPhpLanguageVersion(this Symbol symbol, out Version min, out Version max)
+        {
+            min = max = null;
+
+            var args = symbol.GetAttribute(CoreTypes.PhpLanguageVersionAttributeFullName)?.ConstructorArguments ?? ImmutableArray<TypedConstant>.Empty;
+            if (args.Length == 2)
+            {
+                if (args[0].Value is string s0) min = Version.Parse(s0);
+                if (args[1].Value is string s1) max = Version.Parse(s1);
+            }
         }
 
         public static AttributeData GetAttribute(this Symbol symbol, string clrname)

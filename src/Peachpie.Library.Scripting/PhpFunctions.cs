@@ -33,6 +33,7 @@ namespace Peachpie.Library.Scripting
         /// <returns>Returns a unique function name as a string, or <c>FALSE</c> on error.</returns>
         [Obsolete]
         [return: CastToFalse]
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static string create_function(Context ctx, string args, string code)
         {
             // prepare function script

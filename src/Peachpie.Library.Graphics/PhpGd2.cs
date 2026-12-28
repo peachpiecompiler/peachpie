@@ -1291,6 +1291,7 @@ namespace Peachpie.Library.Graphics
         /// <summary>
         /// Output WBMP image to browser or file
         /// </summary> 
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static bool image2wbmp(Context ctx, PhpResource im, PhpValue to = default(PhpValue), int threshold = 0)
         {
             throw new NotImplementedException();

@@ -6,7 +6,7 @@ using Pchp.Core;
 
 namespace Pchp.Library.Spl
 {
-    [PhpType(PhpTypeAttribute.InheritName, MinimumLangVersion = "8.0")]
+    [PhpType(PhpTypeAttribute.InheritName), PhpLanguageVersion("8.0", null)]
     public sealed class WeakMap : ArrayAccess, Countable, IteratorAggregate, Traversable
     {
         // - Setting dynamic properties on it is forbidden (does not have RuntimeFields)

@@ -34,9 +34,6 @@ namespace Peachpie.Runtime.Tests
         /// </summary>
         static readonly Dictionary<string, int> s_allowed = new Dictionary<string, int>
         {
-            // PhpType(MinimumLangVersion) (B4)
-            { "Peachpie.CodeAnalysis/FlowAnalysis/AnalysisFacts.cs", 1 },
-            { "Peachpie.CodeAnalysis/Semantics/Model/GlobalSymbolProvider.cs", 2 },
             // parses and compares the option itself
             { "Peachpie.CodeAnalysis/CommandLine/PhpParseOptions.cs", 1 },
         };

@@ -752,6 +752,7 @@ namespace Pchp.Library
         /// Always returns <c>false</c>.
         /// </summary>
         /// <returns>Always <c>false</c>.</returns>
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static bool get_magic_quotes_gpc() => false;
 
         /// <summary>
@@ -759,6 +760,7 @@ namespace Pchp.Library
         /// Always <c>false</c>.
         /// </summary>
         /// <returns>Always <c>false</c>.</returns>
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static bool get_magic_quotes_runtime() => false;
 
         /// <summary>

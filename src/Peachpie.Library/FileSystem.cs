@@ -878,6 +878,7 @@ namespace Pchp.Library
         /// Gets a whole line from file pointer and strips HTML tags.
         /// </summary>
         [return: CastToFalse]
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static string fgetss(PhpResource handle)
         {
             return ReadLineStripTagsInternal(handle, -1, null);
@@ -891,6 +892,7 @@ namespace Pchp.Library
         /// <param name="allowableTags"></param>
         /// <returns></returns>
         [return: CastToFalse]
+        [PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
         public static string fgetss(PhpResource handle, int length, string allowableTags = null)
         {
             if (length <= 0 && length != -1)

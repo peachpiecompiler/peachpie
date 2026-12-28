@@ -1,0 +1,25 @@
+each: function_exists false, is_callable false
+create_function: function_exists false, is_callable false
+money_format: function_exists false, is_callable false
+convert_cyr_string: function_exists false, is_callable false
+hebrevc: function_exists false, is_callable false
+get_magic_quotes_gpc: function_exists false, is_callable false
+get_magic_quotes_runtime: function_exists false, is_callable false
+fgetss: function_exists false, is_callable false
+gzgetss: function_exists false, is_callable false
+image2wbmp: function_exists false, is_callable false
+read_exif_data: function_exists false, is_callable false
+ezmlm_hash: function_exists false, is_callable false
+is_real: function_exists false, is_callable false
+get_extension_funcs: false false
+function_exists literal: false false
+each direct: Error: Call to undefined function each()
+is_real direct: Error: Call to undefined function is_real()
+get_magic_quotes_gpc direct: Error: Call to undefined function get_magic_quotes_gpc()
+ezmlm_hash direct: Error: Call to undefined function ezmlm_hash()
+each by variable: Error: Call to undefined function each()
+is_real by variable: Error: Call to undefined function is_real()
+get_magic_quotes_runtime by variable: Error: Call to undefined function get_magic_quotes_runtime()
+ezmlm_hash by variable: Error: Call to undefined function ezmlm_hash()
+hebrevc by variable: Error: Call to undefined function hebrevc()
+is_float direct: true

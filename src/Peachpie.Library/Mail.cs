@@ -69,6 +69,7 @@ namespace Pchp.Library
 		/// </summary>
 		/// <param name="addr">Mail address for which is hash value calculating.</param>
 		/// <returns>Calculated hash value.</returns>
+		[PhpLanguageVersion(null, "7.4")] // removed in PHP 8.0
 		public static int ezmlm_hash(string addr)
         {
             // this algorithm is assumed from PHP source code
