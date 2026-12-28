@@ -155,52 +155,43 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return false;
             }
 
-            var ps = method.Parameters;
-            int pi = 0;
-            while (pi < ps.Length && ps[pi].IsImplicitlyDeclared && !ps[pi].IsParams)
+            foreach (var (arg, p, element) in ArgumentParameters(method, args))
             {
-                pi++;
-            }
-
-            for (int ai = 0; ai < args.Length && pi < ps.Length; ai++, pi++)
-            {
-                var p = ps[pi];
-
-                if (args[ai].IsUnpacking)
+                if (p != null && arg.IsUnpacking)
                 {
                     // the values are not known: any parameter from here on
-                    for (; pi < ps.Length; pi++)
-                    {
-                        if (RaisesArgumentWarning_Php7(compilation, strictTypes, ps[pi])) return true;
-                    }
-
-                    return false;
+                    return method.Parameters.Skip(p.Ordinal).Any(q => RaisesArgumentWarning_Php7(compilation, strictTypes, q));
                 }
 
-                if (p.IsParams)
-                {
-                    // the remaining arguments are its elements
-                    if (!IsCheckedParamsElement_Php7(compilation, p))
-                    {
-                        return false;
-                    }
-
-                    var element = ((ArrayTypeSymbol)p.Type).ElementType;
-                    for (; ai < args.Length; ai++)
-                    {
-                        if (args[ai].IsUnpacking || MayFailArgument_Php7(compilation, ctx, element, args[ai].Value.TypeRefMask)) return true;
-                    }
-
-                    return false;
-                }
-
-                if (RaisesArgumentWarning_Php7(compilation, strictTypes, p) && MayFailArgument_Php7(compilation, ctx, p.Type, args[ai].Value.TypeRefMask))
+                if (p != null && RaisesArgumentWarning_Php7(compilation, strictTypes, p) &&
+                    MayFailArgument_Php7(compilation, ctx, element < 0 ? p.Type : ((ArrayTypeSymbol)p.Type).ElementType, arg.Value.TypeRefMask))
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// The parameter of each argument, in order: the implicit parameters are skipped, the params parameter takes the remaining arguments
+        /// (<c>Element</c> is the index among them, otherwise <c>-1</c>), an argument with no parameter has <c>null</c>.
+        /// Ends with an unpacking argument, whose values are not known.
+        /// </summary>
+        static IEnumerable<(BoundArgument Argument, ParameterSymbol Parameter, int Element)> ArgumentParameters(MethodSymbol method, ImmutableArray<BoundArgument> args)
+        {
+            var ps = method.Parameters;
+            var pi = ps.TakeWhile(p => p.IsImplicitlyDeclared && !p.IsParams).Count();
+
+            for (int ai = 0, element = -1; ai < args.Length; ai++)
+            {
+                var p = pi < ps.Length ? ps[pi] : null;
+                if (p != null && p.IsParams) element++; else pi++;
+
+                yield return (args[ai], p, element);
+
+                if (args[ai].IsUnpacking) yield break;
+            }
         }
 
         /// <summary>
@@ -297,24 +288,13 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// </summary>
         ImmutableArray<BoundArgument> EvaluateArgumentsToTemporaries(MethodSymbol method, ImmutableArray<BoundArgument> arguments, List<LocalDefinition> temps)
         {
-            var result = ImmutableArray.CreateBuilder<BoundArgument>(arguments.Length);
-
-            for (int i = 0; i < arguments.Length; i++)
+            return ArgumentParameters(method, arguments).Select(a =>
             {
-                var arg = arguments[i];
-                var p = ArgumentParameter(method, i);
-
-                if (arg.Value.ConstantValue.HasValue || (p != null && p.RefKind != RefKind.None && !p.IsParams))
-                {
-                    result.Add(arg);
-                    continue;
-                }
-
-                var expr = arg.Value;
-                result.Add(BoundArgument.Create(StoreToTemporary(Emit(expr), expr.TypeRefMask, temps)));
-            }
-
-            return result.MoveToImmutable();
+                var expr = a.Argument.Value;
+                return expr.ConstantValue.HasValue || (a.Parameter != null && a.Parameter.RefKind != RefKind.None && !a.Parameter.IsParams)
+                    ? a.Argument
+                    : BoundArgument.Create(StoreToTemporary(Emit(expr), expr.TypeRefMask, temps));
+            }).ToImmutableArray();
         }
 
         /// <summary>
@@ -324,24 +304,19 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// </summary>
         ImmutableArray<BoundArgument> ConvertArgumentsToTemporaries(MethodSymbol method, ImmutableArray<BoundArgument> arguments, object failLbl, List<LocalDefinition> temps)
         {
-            var result = ImmutableArray.CreateBuilder<BoundArgument>(arguments.Length);
-
-            for (int i = 0; i < arguments.Length; i++)
+            return ArgumentParameters(method, arguments).Select(a =>
             {
-                var arg = arguments[i];
-                var p = ArgumentParameter(method, i);
-
-                if (p == null || (p.IsParams ? !ConvertsParamsElements(p) : p.RefKind != RefKind.None))
+                var (arg, p, element) = a;
+                if (p == null || (element >= 0 ? !ConvertsParamsElements(p) : p.RefKind != RefKind.None))
                 {
-                    result.Add(arg);
-                    continue;
+                    return arg;
                 }
 
                 TypeSymbol type;
-                if (p.IsParams)
+                if (element >= 0)
                 {
                     type = ((ArrayTypeSymbol)p.Type).ElementType;
-                    EmitConvertParamsElement(p, EmitArgumentValue(arg.Value), i - PhpParameterIndex(method, p), failLbl);
+                    EmitConvertParamsElement(p, EmitArgumentValue(arg.Value), element, failLbl);
                 }
                 else
                 {
@@ -349,10 +324,8 @@ namespace Pchp.CodeAnalysis.CodeGen
                     EmitLoadArgument(p, arg.Value, null, failLbl);
                 }
 
-                result.Add(BoundArgument.Create(StoreToTemporary(type, arg.Value.TypeRefMask, temps)));
-            }
-
-            return result.MoveToImmutable();
+                return BoundArgument.Create(StoreToTemporary(type, arg.Value.TypeRefMask, temps));
+            }).ToImmutableArray();
         }
 
         /// <summary>
@@ -389,28 +362,6 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
 
             return Emit(expr);
-        }
-
-        /// <summary>The parameter of the argument at <paramref name="index"/>: the params parameter for the arguments from its position on; <c>null</c> if there is none.</summary>
-        static ParameterSymbol ArgumentParameter(MethodSymbol method, int index)
-        {
-            var ps = method.Parameters;
-            var pi = PhpParameterIndex(method, null) + index;
-
-            return pi < ps.Length ? ps[pi] : (ps.Length != 0 && ps[ps.Length - 1].IsParams ? ps[ps.Length - 1] : null);
-        }
-
-        /// <summary>The index of <paramref name="p"/> among the parameters of <paramref name="method"/>, after the implicit ones; the first after them if <paramref name="p"/> is <c>null</c>.</summary>
-        static int PhpParameterIndex(MethodSymbol method, ParameterSymbol p)
-        {
-            var ps = method.Parameters;
-            int first = 0;
-            while (first < ps.Length && ps[first].IsImplicitlyDeclared && !ps[first].IsParams)
-            {
-                first++;
-            }
-
-            return p != null ? p.Ordinal - first : first;
         }
 
         /// <summary>Stores the value on the stack in a new temporary and gives an expression reading it.</summary>
