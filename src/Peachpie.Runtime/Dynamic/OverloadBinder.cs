@@ -1050,7 +1050,8 @@ namespace Pchp.Core.Dynamic
 
         /// <summary>
         /// PHP 7: a library routine whose argument does not convert is not called; the conversion raised the warning and jumped to <paramref name="warning"/>.
-        /// Template: { return CALL; warning: NULL }
+        /// Template: { result = CALL; goto end; warning: result = NULL; end: result }
+        /// (the result in a variable: a label with a value of a reference type gives an invalid program in a call site's rule).
         /// </summary>
         static Expression WithArgumentWarningLabel(Expression call, LabelTarget warning, Expression ctx)
         {
@@ -1059,13 +1060,20 @@ namespace Pchp.Core.Dynamic
                 return call;
             }
 
-            var type = call.Type;
-            var end = Expression.Label(type, "end");
+            var end = Expression.Label("end");
+            if (call.Type == typeof(void))
+            {
+                return Expression.Block(call, Expression.Goto(end), Expression.Label(warning), Expression.Label(end));
+            }
 
-            return Expression.Block(type,
-                type == typeof(void) ? Expression.Block(call, Expression.Return(end)) : Expression.Return(end, call),
+            var result = Expression.Variable(call.Type, "result");
+            return Expression.Block(call.Type, new[] { result },
+                Expression.Assign(result, call),
+                Expression.Goto(end),
                 Expression.Label(warning),
-                Expression.Label(end, type == typeof(void) ? null : ConvertExpression.Bind(Expression.Constant(PhpValue.Null), type, ctx)));
+                Expression.Assign(result, ConvertExpression.Bind(Expression.Constant(PhpValue.Null), call.Type, ctx)),
+                Expression.Label(end),
+                result);
         }
 
         #region MethodCostInfo
