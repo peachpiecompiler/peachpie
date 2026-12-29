@@ -18,7 +18,7 @@ namespace Peachpie.Runtime.Tests
     /// </summary>
     /// <remarks>
     /// For every PHP-visible routine of Peachpie.Runtime and Peachpie.Library whose public CLR overloads differ in a parameter type
-    /// (the "type differs" sets of <c>tools/OverloadInventory</c>), the binder is asked to bind a call with one argument varied over
+    /// (see <see cref="OverloadSets"/>), the binder is asked to bind a call with one argument varied over
     /// the argument kinds, and the method it would call is recorded. The bound call is never executed: each candidate call is replaced
     /// by a marker before the expression is compiled, so only the cost expressions run.
     ///
@@ -83,7 +83,10 @@ namespace Peachpie.Runtime.Tests
 
         internal static string Sig(MethodInfo m) => m.Name + "(" + string.Join(", ", PhpParams(m).Select(p => ParamKey(p) + (p.HasDefaultValue ? "=" : ""))) + ")";
 
-        /// <summary>Routines visible to PHP whose public overloads differ in a parameter type, same rules as <c>tools/OverloadInventory</c>.</summary>
+        /// <summary>
+        /// Routines visible to PHP whose public CLR overloads differ in the type of a PHP parameter at the same position:
+        /// library functions grouped by name (case-insensitive, not hidden), and methods of PHP classes declared in Peachpie assemblies.
+        /// </summary>
         static IEnumerable<(string Name, MethodInfo[] Methods)> OverloadSets()
         {
             var assemblies = new[] { typeof(Context).Assembly, typeof(Pchp.Library.Strings).Assembly };

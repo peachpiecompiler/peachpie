@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generates the overload scripts in this folder (stage 4b of the conversions redesign).
 
-Library functions and classes whose PeachPie implementation has more than one CLR overload
-(see tools/OverloadInventory) are called with one argument varied over the argument kinds,
+Library functions and classes whose PeachPie implementation has more than one public CLR overload
+differing in a parameter type are called with one argument varied over the argument kinds,
 in four ways: a direct call, a direct call with an untyped variable, a dynamic call ($f(), new $c)
 and call_user_func. The same calls are generated into a strict_types=1 file.
 The expected output comes from PHP, which has one signature per function, so any line where
