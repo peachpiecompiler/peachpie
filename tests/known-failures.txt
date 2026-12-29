@@ -35,6 +35,9 @@ conversions/strict_call_user_func.php strict_call_user_func.expect #1215
 conversions/strict_callback.php strict_callback.expect #1215
 conversions/strict_lib_func.php strict_lib_func.expect #1238
 conversions/strict_property.php strict_property.expect #1239
+conversions/typeerror_declared.php typeerror_declared.lang-7.4.expect #1330
+conversions/typeerror_declared_known.php typeerror_declared_known.expect #1331
+conversions/typeerror_declared_known.php typeerror_declared_known.lang-7.4.expect #1330
 datetime/strtotime_of.php strtotime_of.expect #1211
 functions/__call_001.php __call_001.expect #1211
 functions/callback_005.php callback_005.expect #1211

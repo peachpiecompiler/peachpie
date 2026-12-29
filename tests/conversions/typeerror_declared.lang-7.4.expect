@@ -1,0 +1,27 @@
+function: Argument 1 passed to f() must be of the type int, array given
+function dynamic: Argument 1 passed to f() must be of the type int, array given
+namespaced function: Argument 1 passed to N\h() must be of the type int, array given
+namespaced function dynamic: Argument 1 passed to N\h() must be of the type int, array given
+instance method: Argument 1 passed to A::m() must be of the type int, array given
+instance method dynamic: Argument 1 passed to A::m() must be of the type int, array given
+static method: Argument 1 passed to A::s() must be of the type int, array given
+static method dynamic: Argument 1 passed to A::s() must be of the type int, array given
+constructor: Argument 1 passed to A::__construct() must be of the type int, array given
+constructor dynamic: Argument 1 passed to A::__construct() must be of the type int, array given
+trait method: Argument 1 passed to B::t() must be of the type int, array given
+trait method dynamic: Argument 1 passed to B::t() must be of the type int, array given
+trait method from the trait: Argument 1 passed to B::t() must be of the type int, array given
+trait method ?int: Argument 1 passed to B::tn() must be of the type int or null, array given
+trait method ?int dynamic: Argument 1 passed to B::tn() must be of the type int or null, array given
+trait method return: Return value of B::tr() must be of the type int or null, string returned
+omitted default: Argument 1 passed to g() must be of the type int, array given
+omitted default dynamic: Argument 1 passed to g() must be of the type int, array given
+?int: Argument 1 passed to n() must be of the type int or null, array given
+?int dynamic: Argument 1 passed to n() must be of the type int or null, array given
+class: Argument 1 passed to o() must be an instance of stdClass, array given
+class dynamic: Argument 1 passed to o() must be an instance of stdClass, array given
+?class: Argument 1 passed to on() must be an instance of stdClass or null, array given
+?class dynamic: Argument 1 passed to on() must be an instance of stdClass or null, array given
+return: Return value of r() must be of the type int, string returned
+return dynamic: Return value of r() must be of the type int, string returned
+return ?int: Return value of rn() must be of the type int or null, string returned

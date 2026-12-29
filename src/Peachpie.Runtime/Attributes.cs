@@ -477,11 +477,11 @@ namespace Pchp.Core
     }
 
     /// <summary>
-    /// The declared PHP type of a parameter whose CLR type is <see cref="PhpValue"/> and the PHP type is narrower,
+    /// The declared PHP type of a parameter or a return value whose CLR type is <see cref="PhpValue"/> and the PHP type is narrower,
     /// such as <c>?int</c> or <c>string|int</c>, as PHP prints it in a <c>TypeError</c> message.
-    /// Emitted by the compiler; the runtime binder reads it to check arguments of a call from a file with <c>strict_types=1</c>.
+    /// Emitted by the compiler; the runtime words <c>TypeError</c> messages with it, and the binder checks arguments of a call from a file with <c>strict_types=1</c>.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false, Inherited = false)]
+    [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.ReturnValue, AllowMultiple = false, Inherited = false)]
     public sealed class PhpDeclaredTypeAttribute : Attribute
     {
         /// <summary>
@@ -493,6 +493,15 @@ namespace Pchp.Core
         {
             TypeName = typeName;
         }
+    }
+
+    /// <summary>
+    /// A parameter of an anonymous function that receives a variable of its <c>use()</c> clause; it is not one of the function's PHP parameters.
+    /// Emitted by the compiler.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false, Inherited = false)]
+    public sealed class PhpClosureUseAttribute : Attribute
+    {
     }
 
     /// <summary>

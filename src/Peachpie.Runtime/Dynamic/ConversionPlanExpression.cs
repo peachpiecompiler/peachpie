@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using Pchp.CodeAnalysis.Semantics;
@@ -59,6 +60,9 @@ namespace Pchp.Core.Dynamic
 
                 case PlanKind.ArgumentWarning:
                     return ArgumentWarning(value, plan, ctx, error!);
+
+                case PlanKind.ThrowingCall:
+                    return Expression.Call(plan.Method!, new[] { ConvertExpression.BindToValue(value), ctx }.Concat(Declaration(error!.Parameter!)));
 
                 default:
                     throw new ArgumentException($"Conversion from '{plan.From}' to '{plan.To}' does not exist.");
@@ -152,9 +156,16 @@ namespace Pchp.Core.Dynamic
         /// PHP 7, an argument of a library routine: Conversions.ArgumentTypeError_Php7((PhpValue)v, argument, "routine", typeof(T)).
         /// </summary>
         static Expression TypeError(ConversionPlan<Type, MethodInfo> plan, Expression value, ConversionError? error) =>
-            error?.Site is TypeErrorSite site
+            error?.Parameter != null ? Expression.Call(plan.Method!, new[] { value }.Concat(Declaration(error.Parameter)))
+            : error?.Site is TypeErrorSite site
                 ? Expression.Call(s_argumentTypeError, value, error.Argument!, Expression.Constant(site.Routine), Expression.Constant(plan.To.TypeHandle))
-                : Expression.Call(plan.Method!, value, Expression.Constant(error?.Message ?? TypeErrorMessages.Plain(plan.TypeName!)));
+                : Expression.Call(plan.Method!, value, Expression.Constant(TypeErrorMessages.Plain(plan.TypeName!)));
+
+        /// <summary>The routine, its declaring type and the position of <paramref name="p"/>, from which the runtime words the <c>TypeError</c> (<see cref="PlanKind.ThrowingCall"/>).</summary>
+        static Expression[] Declaration(ParameterInfo p) => new Expression[]
+        {
+            Expression.Constant(((MethodBase)p.Member).MethodHandle), Expression.Constant(p.Member.DeclaringType!.TypeHandle), Expression.Constant(p.Position),
+        };
 
         static readonly MethodInfo s_argumentTypeError = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentTypeError_Php7))!;
 
@@ -169,16 +180,16 @@ namespace Pchp.Core.Dynamic
         }
 
         /// <summary>
-        /// What a failed conversion of an argument does (the compiler's <c>CodeGenerator.ConversionError</c>): throws <c>TypeError</c> with <see cref="Message"/>;
+        /// What a failed conversion of an argument does (the compiler's <c>CodeGenerator.ConversionError</c>): throws <c>TypeError</c> worded from the declaration of <see cref="Parameter"/>;
         /// for an argument of a library routine at PHP 7 (<see cref="TypeErrorSite.IsLibraryArgument_Php7"/>) the runtime words it from the routine and the argument number,
         /// and a <see cref="PlanKind.ArgumentWarning"/> jumps to <see cref="WarningLabel"/> instead.
         /// </summary>
         internal sealed class ConversionError
         {
-            /// <summary>The message of <c>Conversions.DeclaredTypeError</c> (<see cref="TypeErrorMessages"/>), or <c>null</c>.</summary>
-            public string? Message { get; private set; }
+            /// <summary>The parameter of a user routine, or <c>null</c>.</summary>
+            public ParameterInfo? Parameter { get; private set; }
 
-            /// <summary>PHP 7, an argument of a library routine; otherwise <c>null</c>.</summary>
+            /// <summary>At PHP 7, an argument of a library routine; otherwise <c>null</c>.</summary>
             public TypeErrorSite? Site { get; private set; }
 
             /// <summary>The number of the argument of <see cref="Site"/>.</summary>
@@ -187,20 +198,14 @@ namespace Pchp.Core.Dynamic
             /// <summary>The routine is not called, the call gives <c>NULL</c>; or <c>null</c> (<c>TypeError</c>).</summary>
             public LabelTarget? WarningLabel { get; private set; }
 
-            /// <summary>The error of an argument at <paramref name="site"/>, or <c>null</c> if there is no site.</summary>
+            /// <summary>The error of an argument passed to the parameter <paramref name="p"/> of a user routine.</summary>
+            public static ConversionError ForDeclaration(ParameterInfo p) => new ConversionError { Parameter = p };
+
+            /// <summary>The error of an argument of a library routine at <paramref name="site"/>, or <c>null</c> if there is no site.</summary>
             /// <param name="argument">The argument number if it is known only at run time, otherwise <c>null</c>.</param>
             /// <param name="warning">PHP 7: the label of a conversion that raises the warning instead of the call, or <c>null</c>.</param>
-            public static ConversionError? For(TypeErrorSite? site, TargetType<Type> target, Expression? argument, LabelTarget? warning)
-            {
-                if (site == null)
-                {
-                    return null;
-                }
-
-                return site.Value.IsLibraryArgument_Php7
-                    ? new ConversionError { Site = site, Argument = argument ?? Expression.Constant(site.Value.Argument), WarningLabel = warning }
-                    : new ConversionError { Message = TypeErrorMessages.For(site.Value, ConversionResolver<Type, MethodInfo>.TypeErrorName(target, RuntimeTypeFacts.Instance)) };
-            }
+            public static ConversionError? For(TypeErrorSite? site, Expression? argument, LabelTarget? warning) =>
+                site != null ? new ConversionError { Site = site, Argument = argument ?? Expression.Constant(site.Value.Argument), WarningLabel = warning } : null;
         }
     }
 }

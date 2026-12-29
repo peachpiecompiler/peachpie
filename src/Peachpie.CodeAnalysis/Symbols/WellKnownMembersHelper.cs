@@ -114,6 +114,10 @@ namespace Pchp.CodeAnalysis.Symbols
                 ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty);
         }
 
+        /// <summary><c>[PhpClosureUse]</c> on a parameter of an anonymous function receiving a variable of its <c>use()</c>.</summary>
+        public static AttributeData CreatePhpClosureUseAttribute(this PhpCompilation compilation) =>
+            new SynthesizedAttributeData(compilation.CoreMethods.Ctors.PhpClosureUseAttribute, ImmutableArray<TypedConstant>.Empty, ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty);
+
         public static AttributeData CreateDefaultValueAttribute(this PhpCompilation compilation, TypeSymbol containingType, FieldSymbol field)
         {
             var namedparameters = ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty;

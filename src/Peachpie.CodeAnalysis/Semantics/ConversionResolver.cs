@@ -124,6 +124,13 @@ namespace Pchp.CodeAnalysis.Semantics
         /// The emitter passes the argument number and the routine name.
         /// </summary>
         ArgumentWarning,
+        /// <summary>
+        /// A parameter or the return value of a user routine (<see cref="ConversionResolver{TType, TMethod}.WithDeclaredTypeError"/>):
+        /// <see cref="ConversionPlan{TType, TMethod}.Method"/> (<c>T XOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter)</c>)
+        /// converts the value, or throws <c>TypeError</c> worded by the runtime from the routine's metadata.
+        /// The emitter passes the routine, its declaring type and the CLR position of the parameter (<see cref="TypeErrorMessages.ReturnValue"/>).
+        /// </summary>
+        ThrowingCall,
     }
 
     /// <summary>
@@ -280,7 +287,7 @@ namespace Pchp.CodeAnalysis.Semantics
             IsArrayCheck_Php7 = arrayCheck;
         }
 
-        public static TypeErrorSite ForArgument(string routine, int number, string? parameter, string? typeName = null) => new TypeErrorSite(routine, number, parameter, typeName);
+        public static TypeErrorSite ForArgument(string routine, int number, string? parameter) => new TypeErrorSite(routine, number, parameter, null);
 
         /// <summary>An argument of a library routine at PHP 7 (<see cref="IsLibraryArgument_Php7"/>); <paramref name="typeName"/> is the parameter's type as PHP 7 names it.</summary>
         public static TypeErrorSite ForLibraryArgument_Php7(string routine, int number, string typeName) => new TypeErrorSite(routine, number, null, typeName, php7: true);
@@ -300,13 +307,15 @@ namespace Pchp.CodeAnalysis.Semantics
     /// </summary>
     internal static class TypeErrorMessages
     {
+        /// <summary>The position passed for the return value of a routine (<see cref="PlanKind.ThrowingCall"/>), as <c>ParameterInfo.Position</c> of the return parameter.</summary>
+        public const int ReturnValue = -1;
+
         /// <summary><c>must be of type int, {0} given</c>: no routine known.</summary>
         public static string Plain(string typeName) => "must be of type " + typeName + ", {0} given";
 
         /// <summary><c>f(): Argument #1 ($x) must be of type int, {0} given</c>, or <c>f(): Return value must be of type int, {0} returned</c>.</summary>
         public static string For(TypeErrorSite site, string typeName) =>
-            site.IsLibraryArgument_Php7 ? Php7(site) :
-            site.TypeName != null && site.TypeName != typeName ? For(site, site.TypeName) : site.IsReturn
+            site.IsLibraryArgument_Php7 ? Php7(site) : site.IsReturn
             ? site.Routine + "(): Return value must be of type " + typeName + ", {0} returned"
             : site.Routine + "(): Argument #" + site.Argument.ToString(System.Globalization.CultureInfo.InvariantCulture) + (site.Parameter != null ? " ($" + site.Parameter + ")" : "") + " must be of type " + typeName + ", {0} given";
 
@@ -830,6 +839,52 @@ namespace Pchp.CodeAnalysis.Semantics
             // a union already throws through the error method
             Rewrite(plan, p => p.Kind == PlanKind.Call ? TryForm(p, language, facts) ?? p : null);
 
+        /// <summary>
+        /// <see cref="WithTypeError"/> for a parameter or the return value of a user routine, whose <c>TypeError</c> the runtime words from the routine's metadata:
+        /// a single <c>Try*</c> conversion in its <see cref="PlanKind.ThrowingCall"/> form (<c>TryCoerceToLong</c>: <c>CoerceToLongOrThrow</c>),
+        /// any other <see cref="PlanKind.UnionDispatch"/> failing through <c>Exception DeclaredTypeError(PhpValue value, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter)</c>.
+        /// </summary>
+        public static ConversionPlan<TType, TMethod> WithDeclaredTypeError(ConversionPlan<TType, TMethod> plan, Version? language, ITypeFacts<TType, TMethod> facts) =>
+            Rewrite(WithTypeError(plan, language, facts), p => p.Kind == PlanKind.UnionDispatch ? ThrowingForm(p, language, facts) ?? WithDeclarationError(p, facts) : null);
+
+        /// <summary>A <see cref="PlanKind.UnionDispatch"/> of one <c>Try*</c> step as <see cref="PlanKind.ThrowingCall"/>, or <c>null</c>.</summary>
+        static ConversionPlan<TType, TMethod>? ThrowingForm(ConversionPlan<TType, TMethod> union, Version? language, ITypeFacts<TType, TMethod> facts)
+        {
+            if (union.Steps.Length != 1 || union.Steps[0].Steps[0].Kind != PlanKind.Identity)
+            {
+                return null;
+            }
+
+            var step = union.Steps[0];
+            var name = WithoutVersionTag(facts.MethodName(step.Method!)).Substring("Try".Length) + "OrThrow";
+            var generic = facts.Classify(step.To) == PhpKind.Class;
+            var m = FindUnique(facts.ConversionMethods, c =>
+                !c.IsTry && c.ExtraParameters == 3 && c.TakesContext && c.IsGenericDefinition == generic && NameIs(c.Name, name) &&
+                s_eq.Equals(c.ParameterType, step.From) && (generic || s_eq.Equals(c.ResultType, step.To)) && c.AppliesTo(language), step.From, step.To);
+
+            return m != null
+                ? new ConversionPlan<TType, TMethod>(PlanKind.ThrowingCall, union.Rank, union.From, union.To, generic ? facts.MakeGeneric(m.Method, step.To) : m.Method, true)
+                : null;
+        }
+
+        /// <summary>The union failing through <c>DeclaredTypeError(PhpValue, RuntimeMethodHandle, RuntimeTypeHandle, int)</c>.</summary>
+        static ConversionPlan<TType, TMethod> WithDeclarationError(ConversionPlan<TType, TMethod> union, ITypeFacts<TType, TMethod> facts)
+        {
+            var phpvalue = facts.PhpValue;
+            var error = FindUnique(facts.ConversionMethods, m => m.Name == "DeclaredTypeError" && !m.IsTry && m.ExtraParameters == 3 && s_eq.Equals(m.ParameterType, phpvalue), phpvalue, phpvalue);
+
+            return error != null
+                ? new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, union.Rank, union.From, union.To, error.Method, false, union.Steps, union.TypeName)
+                : union;
+        }
+
+        /// <summary>The method name without its version tag: <c>TryCoerceToLong_Php7</c>: <c>TryCoerceToLong</c>.</summary>
+        static string WithoutVersionTag(string name)
+        {
+            var tag = name.IndexOf('_');
+            return tag < 0 ? name : name.Substring(0, tag);
+        }
+
         /// <summary>Whether the conversion may fail: no conversion exists, or its <see cref="WithTypeError"/> form has a conversion that may fail.</summary>
         public static bool MayFail(TType from, TargetType<TType> to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
         {
@@ -873,9 +928,7 @@ namespace Pchp.CodeAnalysis.Semantics
             }
 
             var step = union.Steps[0];
-            var name = facts.MethodName(step.Method);
-            var tag = name.IndexOf('_');
-            var basename = (tag < 0 ? name : name.Substring(0, tag)) + suffix;
+            var basename = WithoutVersionTag(facts.MethodName(step.Method)) + suffix;
 
             var m = FindUnique(facts.ConversionMethods, c =>
                 c.IsTry && c.ExtraParameters == 2 && c.TakesContext && !c.IsGenericDefinition && NameIs(c.Name, basename) &&

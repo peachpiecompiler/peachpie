@@ -299,7 +299,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         {
             var mode = GetArgumentConversionMode(p);
             var elementType = element >= 0 ? ((ArrayTypeSymbol)p.Type).ElementType : null;
-            var site = element >= 0 ? GetParamsElementTypeErrorSite(p, elementType, element) : GetArgumentTypeErrorSite(p);
+            var site = element >= 0 ? GetParamsElementTypeErrorSite(p, elementType, element) : GetLibraryArgumentTypeErrorSite_Php7(DeclaringCompilation, p);
             var target = element >= 0 ? GetParamsElementTarget(elementType) : GetArgumentTarget(p, mode);
 
             if (site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
@@ -309,7 +309,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             if (element >= 0)
             {
-                EmitConvert(expr, target, mode, site: site);
+                EmitConvert(expr, target, mode, error: ConversionError.For(site));
             }
             else
             {

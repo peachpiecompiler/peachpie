@@ -1,0 +1,8 @@
+int|string: u(): Argument #1 ($x) must be of type string|int, array given
+int|string dynamic: u(): Argument #1 ($x) must be of type string|int, array given
+class|int: uc(): Argument #1 ($x) must be of type stdClass|int, array given
+class|int dynamic: uc(): Argument #1 ($x) must be of type stdClass|int, array given
+method int|bool: A::m(): Argument #1 ($x) must be of type int|bool, array given
+method int|bool dynamic: A::m(): Argument #1 ($x) must be of type int|bool, array given
+return int|string: ru(): Return value must be of type string|int, array returned
+return int|string dynamic: ru(): Return value must be of type string|int, array returned

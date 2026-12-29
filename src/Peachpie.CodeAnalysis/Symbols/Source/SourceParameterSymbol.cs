@@ -341,6 +341,12 @@ namespace Pchp.CodeAnalysis.Symbols
                 yield return DeclaringCompilation.CreatePhpDeclaredTypeAttribute(declaredType);
             }
 
+            // [PhpClosureUse]
+            if (Routine is SourceLambdaSymbol lambda && ParameterIndex < lambda.UseParams.Count)
+            {
+                yield return DeclaringCompilation.CreatePhpClosureUseAttribute();
+            }
+
             //
             foreach (var attr in GetAttributes())
             {
