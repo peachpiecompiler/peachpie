@@ -375,7 +375,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>, <see cref="ConversionResolver{TType, TMethod}.ResolveArgumentWarning_Php7"/>):
         /// a failed conversion jumps to <paramref name="warningLabel"/>, with the stack as before the value.
         /// </summary>
-        internal void EmitConvertArgumentOrWarn_Php7(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite site, object warningLabel)
+        /// <returns>The temporary holding the converted value; the caller returns it.</returns>
+        internal LocalDefinition EmitConvertArgumentOrWarn_Php7(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite site, object warningLabel)
         {
             var plan = ConversionResolver<TypeSymbol, MethodSymbol>.ResolveArgumentWarning_Php7(from, to, mode, site.IsArrayCheck_Php7, DeclaringCompilation.Options.LanguageVersion, DeclaringCompilation.Conversions.TypeFacts);
             if (!plan.Exists)
@@ -383,7 +384,32 @@ namespace Pchp.CodeAnalysis.CodeGen
                 throw this.NotImplementedException($"Conversion from '{from}' to '{to.Clr}'");
             }
 
-            EmitConversionPlan(plan, new ConversionError(site, warningLabel));
+            return EmitConversionPlanToTemporary(plan, new ConversionError(site, warningLabel));
+        }
+
+        /// <summary>
+        /// Emits the plan and gives a temporary holding its result. A plan ending with a <see cref="PlanKind.ArgumentWarning"/>
+        /// gives the out variable of its <c>Try*OrWarn</c> call, so the result is not stored again.
+        /// </summary>
+        LocalDefinition EmitConversionPlanToTemporary(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error)
+        {
+            switch (plan.Kind)
+            {
+                case PlanKind.ArgumentWarning:
+                    return EmitArgumentWarningCall(plan, error);
+
+                case PlanKind.Sequence:
+                    for (int i = 0; i < plan.Steps.Length - 1; i++)
+                    {
+                        EmitConversionPlan(plan.Steps[i], error);
+                    }
+                    return EmitConversionPlanToTemporary(plan.Steps[plan.Steps.Length - 1], error);
+
+                default:
+                    var result = GetTemporaryLocal(EmitConversionPlan(plan, error));
+                    _il.EmitLocalStore(result);
+                    return result;
+            }
         }
 
         /// <summary>
@@ -666,6 +692,19 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// </summary>
         TypeSymbol EmitArgumentWarningPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error)
         {
+            var result = EmitArgumentWarningCall(plan, error);
+            _il.EmitLocalLoad(result);
+            ReturnTemporaryLocal(result);
+
+            return plan.To;
+        }
+
+        /// <summary>
+        /// Template: if (!TryXOrWarn(STACK, ctx, argument, "routine", out x)) goto warning;
+        /// </summary>
+        /// <returns>The temporary <c>x</c>; the caller returns it.</returns>
+        LocalDefinition EmitArgumentWarningCall(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error)
+        {
             Debug.Assert(error?.WarningLabel != null);
 
             var result = GetTemporaryLocal(plan.To);
@@ -677,10 +716,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             EmitCall(ILOpCode.Call, plan.Method);
             _il.EmitBranch(ILOpCode.Brfalse, error.WarningLabel);
 
-            _il.EmitLocalLoad(result);
-            ReturnTemporaryLocal(result);
-
-            return plan.To;
+            return result;
         }
 
         /// <summary>

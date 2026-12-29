@@ -254,7 +254,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             var type = method.ContainingType;
             EmitConvert(thisExpr, type);
-            return StoreToTemporary(type, thisExpr.TypeRefMask, temps);
+            return ReadTemporary(StoreToLocal(type), thisExpr.TypeRefMask, temps);
         }
 
         /// <summary>
@@ -268,7 +268,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 var expr = a.Argument.Value;
                 return expr.ConstantValue.HasValue || (a.Parameter != null && a.Parameter.RefKind != RefKind.None && !a.Parameter.IsParams)
                     ? a.Argument
-                    : BoundArgument.Create(StoreToTemporary(Emit(expr), expr.TypeRefMask, temps));
+                    : BoundArgument.Create(ReadTemporary(StoreToLocal(Emit(expr)), expr.TypeRefMask, temps));
             }).ToImmutableArray();
         }
 
@@ -287,17 +287,15 @@ namespace Pchp.CodeAnalysis.CodeGen
                     return arg;
                 }
 
-                var type = element >= 0 ? ((ArrayTypeSymbol)p.Type).ElementType : p.Type;
-                EmitConvertArgumentOrWarn_Php7(p, element, arg.Value, failLbl);
-                return BoundArgument.Create(StoreToTemporary(type, arg.Value.TypeRefMask, temps));
+                return BoundArgument.Create(ReadTemporary(ConvertArgumentToTemporary(p, element, arg.Value, failLbl), arg.Value.TypeRefMask, temps));
             }).ToImmutableArray();
         }
 
         /// <summary>
-        /// Converts the argument <paramref name="expr"/> to <paramref name="p"/>, or to an element of the params array <paramref name="p"/> (<see cref="ConvertsParamsElements"/>) if <paramref name="element"/> is not <c>-1</c>, as <c>EmitCall</c> does;
+        /// Converts the argument <paramref name="expr"/> to <paramref name="p"/>, or to an element of the params array <paramref name="p"/> (<see cref="ConvertsParamsElements"/>) if <paramref name="element"/> is not <c>-1</c>, as <c>EmitCall</c> does, into the temporary it gives;
         /// a failed conversion of an argument that raises the PHP 7 warning (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>) jumps to <paramref name="failLbl"/>.
         /// </summary>
-        void EmitConvertArgumentOrWarn_Php7(ParameterSymbol p, int element, BoundExpression expr, object failLbl)
+        LocalDefinition ConvertArgumentToTemporary(ParameterSymbol p, int element, BoundExpression expr, object failLbl)
         {
             var mode = GetArgumentConversionMode(p);
             var elementType = element >= 0 ? ((ArrayTypeSymbol)p.Type).ElementType : null;
@@ -306,9 +304,10 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             if (site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
             {
-                EmitConvertArgumentOrWarn_Php7(EmitArgumentValue(expr), target, mode, site.Value, failLbl);
+                return EmitConvertArgumentOrWarn_Php7(EmitArgumentValue(expr), target, mode, site.Value, failLbl);
             }
-            else if (element >= 0)
+
+            if (element >= 0)
             {
                 EmitConvert(expr, target, mode, site: site);
             }
@@ -316,6 +315,8 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 EmitLoadArgument(p, expr, null);
             }
+
+            return StoreToLocal(elementType ?? p.Type);
         }
 
         /// <summary>
@@ -332,23 +333,23 @@ namespace Pchp.CodeAnalysis.CodeGen
             return Emit(expr);
         }
 
-        /// <summary>Stores the value on the stack in a new temporary and gives an expression reading it.</summary>
-        BoundExpression StoreToTemporary(TypeSymbol type, TypeRefMask typeHint, List<LocalDefinition> temps)
+        /// <summary>An expression reading the temporary <paramref name="tmp"/>, which is added to <paramref name="temps"/>.</summary>
+        static BoundExpression ReadTemporary(LocalDefinition tmp, TypeRefMask typeHint, List<LocalDefinition> temps)
         {
+            temps.Add(tmp);
             return new BoundVariableRef(new BoundVariableName(new VariableName("<arg>")))
             {
-                Variable = new PlaceReference(new LocalPlace(StoreToLocal(type, temps))),
+                Variable = new PlaceReference(new LocalPlace(tmp)),
                 Access = BoundAccess.Read,
                 TypeRefMask = typeHint,
             };
         }
 
         /// <summary>Stores the value on the stack in a new temporary.</summary>
-        LocalDefinition StoreToLocal(TypeSymbol type, List<LocalDefinition> temps)
+        LocalDefinition StoreToLocal(TypeSymbol type)
         {
             var tmp = GetTemporaryLocal(type);
             _il.EmitLocalStore(tmp);
-            temps.Add(tmp);
             return tmp;
         }
     }
