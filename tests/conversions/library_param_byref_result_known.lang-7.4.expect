@@ -1,0 +1,9 @@
+namespace fallback: [2] strlen() expects parameter 1 to be string, array given
+[8] Only variables should be passed by reference
+NULL
+unpacked: [2] strlen() expects parameter 1 to be string, array given
+[8] Only variables should be passed by reference
+NULL
+not a variable: [8] Only variables should be passed by reference
+int(2)
+Done.

@@ -21,39 +21,6 @@ namespace Pchp.CodeAnalysis.CodeGen
     partial class CodeGenerator
     {
         /// <summary>
-        /// A call whose failed argument conversion jumps to <see cref="FailLabel"/> (with the stack as before the call) instead of throwing.
-        /// </summary>
-        internal sealed class ArgumentFailure
-        {
-            /// <summary>The routine is not called; the call gives <c>NULL</c>.</summary>
-            public readonly object FailLabel;
-
-            /// <summary>Number of values the call pushed on the stack so far (the instance, arguments already loaded); popped on failure.</summary>
-            public int Loaded;
-
-            /// <summary>
-            /// A local with the PHP argument number minus one of an element whose position is known only at run time (<see cref="TypeErrorSite.UnknownArgument"/>):
-            /// the warning gets the number; otherwise <c>null</c>.
-            /// </summary>
-            public readonly LocalDefinition ElementIndex;
-
-            public ArgumentFailure() : this(new object(), 0, null) { }
-
-            ArgumentFailure(object failLabel, int loaded, LocalDefinition elementIndex)
-            {
-                FailLabel = failLabel;
-                Loaded = loaded;
-                ElementIndex = elementIndex;
-            }
-
-            /// <summary>The failure of an element of a params array, with <paramref name="loaded"/> values on the stack: the same call, the same label.</summary>
-            public ArgumentFailure ForElement(int loaded, LocalDefinition elementIndex) => new ArgumentFailure(FailLabel, loaded, elementIndex);
-        }
-
-        /// <summary>The failure of the argument being converted, see <see cref="EmitThrowTypeError"/>; <c>null</c> otherwise.</summary>
-        ArgumentFailure _activeArgumentFailure;
-
-        /// <summary>
         /// A parameter of a library routine whose argument PHP 7 checks with the warning (or <c>TypeError</c>) of <see cref="TypeErrorSite.IsLibraryArgument_Php7"/>:
         /// scalars, strings and arrays passed by value. Other parameters (<c>PhpValue</c>, <c>int|float</c>, objects, classes, resources, callables,
         /// nullable value types, <c>params</c> arrays) keep their conversion.
@@ -112,24 +79,6 @@ namespace Pchp.CodeAnalysis.CodeGen
         static TargetType<TypeSymbol> GetParamsElementTarget(TypeSymbol element) => new TargetType<TypeSymbol>(element, allowsNull: true);
 
         /// <summary>
-        /// Emits the conversion of an element of a params array (<see cref="ConvertsParamsElements"/>) by <paramref name="convert"/>.
-        /// At PHP 7, a failed conversion raises the warning instead of the call (<see cref="EmitConvertArgument"/>), in every mode (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>).
-        /// </summary>
-        /// <param name="loaded">Values on the stack below the element (the instance, the arguments loaded so far, the array being filled and the index).</param>
-        /// <param name="index">The element's position is known only at run time: a local with its PHP argument number minus one (<see cref="ArgumentFailure.ElementIndex"/>).</param>
-        void EmitConvertParamsElement(ParameterSymbol p, ArgumentFailure failure, int loaded, System.Action convert, LocalDefinition index = null)
-        {
-            if (failure != null && IsCheckedParamsElement_Php7(DeclaringCompilation, p))
-            {
-                EmitConvertArgument(failure.ForElement(loaded, index), convert);
-            }
-            else
-            {
-                convert();
-            }
-        }
-
-        /// <summary>
         /// The params parameter of a library routine whose elements PHP 7 checks with the warning of <see cref="TypeErrorSite.IsArrayCheck_Php7"/>
         /// (<c>params PhpArray[]</c>: <c>array_merge</c>, <c>array_map</c>, ...); see <see cref="ConvertsParamsElements"/>.
         /// </summary>
@@ -146,8 +95,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
         /// <summary>
         /// Whether an argument of type <paramref name="mask"/> may not convert to <paramref name="ptype"/>, the type of a parameter (<see cref="IsCheckedLibraryParameter_Php7"/>)
-        /// or of a params element (<see cref="IsCheckedParamsElement_Php7"/>).
-        /// <c>null</c> converts to all of them (as library parameters take it).
+        /// or of a params element (<see cref="IsCheckedParamsElement_Php7"/>): the resolver decides for each type of the mask; <c>null</c> converts (as library parameters take it).
         /// </summary>
         static bool MayFailArgument_Php7(PhpCompilation compilation, TypeRefContext ctx, TypeSymbol ptype, TypeRefMask mask)
         {
@@ -156,31 +104,9 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return true;
             }
 
-            TypeRefMask safe;
-            switch (compilation.Conversions.TypeFacts.Classify(ptype))
-            {
-                case PhpKind.Long:
-                case PhpKind.Int32:
-                    safe = ctx.GetLongTypeMask() | ctx.GetBooleanTypeMask();
-                    break;
-                case PhpKind.Double:
-                    safe = ctx.GetLongTypeMask() | ctx.GetDoubleTypeMask() | ctx.GetBooleanTypeMask();
-                    break;
-                case PhpKind.Boolean:
-                case PhpKind.String:
-                case PhpKind.PhpString:
-                    safe = ctx.GetLongTypeMask() | ctx.GetDoubleTypeMask() | ctx.GetBooleanTypeMask() | ctx.GetStringTypeMask() | ctx.GetWritableStringTypeMask();
-                    break;
-                case PhpKind.PhpArray:
-                    safe = ctx.GetArrayTypeMask();
-                    break;
-                default:
-                    return false;
-            }
-
-            safe |= ctx.GetNullTypeMask();
-
-            return (mask.TypesMask & ~safe.TypesMask) != 0;
+            var to = new TargetType<TypeSymbol>(ptype, allowsNull: true);
+            return ctx.GetTypes(ctx.WithoutNull(mask)).Any(t => ConversionResolver<TypeSymbol, MethodSymbol>.MayFail(
+                t.ResolveRuntimeType(compilation), to, ConversionMode.CoerceInternal, compilation.Options.LanguageVersion, compilation.Conversions.TypeFacts));
         }
 
         /// <summary>
@@ -206,52 +132,43 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return false;
             }
 
-            var ps = method.Parameters;
-            int pi = 0;
-            while (pi < ps.Length && ps[pi].IsImplicitlyDeclared && !ps[pi].IsParams)
+            foreach (var (arg, p, element) in ArgumentParameters(method, args))
             {
-                pi++;
-            }
-
-            for (int ai = 0; ai < args.Length && pi < ps.Length; ai++, pi++)
-            {
-                var p = ps[pi];
-
-                if (args[ai].IsUnpacking)
+                if (p != null && arg.IsUnpacking)
                 {
                     // the values are not known: any parameter from here on
-                    for (; pi < ps.Length; pi++)
-                    {
-                        if (RaisesArgumentWarning_Php7(compilation, strictTypes, ps[pi])) return true;
-                    }
-
-                    return false;
+                    return method.Parameters.Skip(p.Ordinal).Any(q => RaisesArgumentWarning_Php7(compilation, strictTypes, q));
                 }
 
-                if (p.IsParams)
-                {
-                    // the remaining arguments are its elements
-                    if (!IsCheckedParamsElement_Php7(compilation, p))
-                    {
-                        return false;
-                    }
-
-                    var element = ((ArrayTypeSymbol)p.Type).ElementType;
-                    for (; ai < args.Length; ai++)
-                    {
-                        if (args[ai].IsUnpacking || MayFailArgument_Php7(compilation, ctx, element, args[ai].Value.TypeRefMask)) return true;
-                    }
-
-                    return false;
-                }
-
-                if (RaisesArgumentWarning_Php7(compilation, strictTypes, p) && MayFailArgument_Php7(compilation, ctx, p.Type, args[ai].Value.TypeRefMask))
+                if (p != null && RaisesArgumentWarning_Php7(compilation, strictTypes, p) &&
+                    MayFailArgument_Php7(compilation, ctx, element < 0 ? p.Type : ((ArrayTypeSymbol)p.Type).ElementType, arg.Value.TypeRefMask))
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// The parameter of each argument, in order: the implicit parameters are skipped, the params parameter takes the remaining arguments
+        /// (<c>Element</c> is the index among them, otherwise <c>-1</c>), an argument with no parameter has <c>null</c>.
+        /// Ends with an unpacking argument, whose values are not known.
+        /// </summary>
+        static IEnumerable<(BoundArgument Argument, ParameterSymbol Parameter, int Element)> ArgumentParameters(MethodSymbol method, ImmutableArray<BoundArgument> args)
+        {
+            var ps = method.Parameters;
+            var pi = ps.TakeWhile(p => p.IsImplicitlyDeclared && !p.IsParams).Count();
+
+            for (int ai = 0, element = -1; ai < args.Length; ai++)
+            {
+                var p = pi < ps.Length ? ps[pi] : null;
+                if (p != null && p.IsParams) element++; else pi++;
+
+                yield return (args[ai], p, element);
+
+                if (args[ai].IsUnpacking) yield break;
+            }
         }
 
         /// <summary>
@@ -265,29 +182,21 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// Template:
         /// <code>
         /// tmp_this = INSTANCE; tmp_1 = ARG1; ... tmp_n = ARGn;   // all the arguments first (not those passed by reference)
-        /// method(tmp_this, convert(tmp_1), ..., convert(tmp_n))  // a failed conversion: pop, Conversions.ArgumentWarning_Php7(ctx, value, "f() expects ..."), goto fail
-        /// result = (PhpValue)call; goto end;    // a reference type (string, PhpArray, objects) stays as it is
-        /// fail: result = NULL;                   // or null
-        /// end:
+        /// TryX1OrWarn(tmp_1, ctx, 1, "f", out s_1) &amp;&amp; ... &amp;&amp; TryXnOrWarn(tmp_n, ctx, n, "f", out s_n)   // then the conversions, in order
+        ///     ? (PhpValue)method(tmp_this, s_1, ..., s_n)        // a reference type (string, PhpArray, objects) stays as it is
+        ///     : NULL;                                            // or null
         /// </code>
-        /// Arguments unpacked from an array are all evaluated into the array before any conversion, as by <see cref="EmitCall_UnpackingArgs"/>.
+        /// Arguments the routine does not check convert as they do, in their order. A call with unpacked arguments is a call site instead: its binder converts them.
         /// </summary>
         /// <returns>The routine's type if it is a reference type, <c>void</c> if the routine returns <c>void</c>, otherwise <c>PhpValue</c>.</returns>
-        internal TypeSymbol EmitCallArgumentWarnings_Php7(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> arguments, bool unpacking, BoundTypeRef staticType, BoundAccess access)
+        internal TypeSymbol EmitCallArgumentWarnings_Php7(ILOpCode code, MethodSymbol method, BoundExpression thisExpr, ImmutableArray<BoundArgument> arguments, BoundTypeRef staticType, BoundAccess access)
         {
-            var failure = new ArgumentFailure();
+            var failLbl = new object();
             var temps = new List<LocalDefinition>();
 
-            if (!unpacking)
-            {
-                // the instance and the arguments, in order, before any conversion
-                thisExpr = EvaluateToTemporary(thisExpr, method, temps);
-                arguments = EvaluateArgumentsToTemporaries(method, arguments, temps);
-            }
+            thisExpr = EvaluateToTemporary(thisExpr, method, temps);
 
-            var stack = unpacking
-                ? EmitCall_UnpackingArgs(code, method, thisExpr, arguments, staticType, failure)
-                : EmitCall(code, method, thisExpr, arguments, staticType, failure);
+            var stack = EmitCall(code, method, thisExpr, ConvertArgumentsToTemporaries(method, EvaluateArgumentsToTemporaries(method, arguments, temps), failLbl, temps), staticType);
 
             stack = EmitMethodAccess(stack, method, access);
 
@@ -309,7 +218,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
 
             // fail: NULL
-            _il.MarkLabel(failure.FailLabel);
+            _il.MarkLabel(failLbl);
             if (asnull)
             {
                 _il.EmitNullConstant();
@@ -328,7 +237,6 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             return stack;
         }
-
         /// <summary>The instance of an instance method in a temporary, or <c>null</c>.</summary>
         BoundExpression EvaluateToTemporary(BoundExpression thisExpr, MethodSymbol method, List<LocalDefinition> temps)
         {
@@ -346,7 +254,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             var type = method.ContainingType;
             EmitConvert(thisExpr, type);
-            return StoreToTemporary(type, thisExpr.TypeRefMask, temps);
+            return ReadTemporary(StoreToLocal(type), thisExpr.TypeRefMask, temps);
         }
 
         /// <summary>
@@ -355,41 +263,80 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// </summary>
         ImmutableArray<BoundArgument> EvaluateArgumentsToTemporaries(MethodSymbol method, ImmutableArray<BoundArgument> arguments, List<LocalDefinition> temps)
         {
-            var ps = method.Parameters;
-            int pi = 0;
-            while (pi < ps.Length && ps[pi].IsImplicitlyDeclared && !ps[pi].IsParams)
+            return ArgumentParameters(method, arguments).Select(a =>
             {
-                pi++;
-            }
-
-            var result = ImmutableArray.CreateBuilder<BoundArgument>(arguments.Length);
-
-            for (int ai = 0; ai < arguments.Length; ai++, pi++)
-            {
-                var arg = arguments[ai];
-                var p = pi < ps.Length ? ps[pi] : (ps.Length != 0 && ps[ps.Length - 1].IsParams ? ps[ps.Length - 1] : null);
-
-                if (arg.Value.ConstantValue.HasValue || (p != null && p.RefKind != RefKind.None && !p.IsParams))
-                {
-                    result.Add(arg);
-                    continue;
-                }
-
-                var expr = arg.Value;
-                var type = Emit(expr);
-                result.Add(BoundArgument.Create(StoreToTemporary(type, expr.TypeRefMask, temps)));
-            }
-
-            return result.MoveToImmutable();
+                var expr = a.Argument.Value;
+                return expr.ConstantValue.HasValue || (a.Parameter != null && a.Parameter.RefKind != RefKind.None && !a.Parameter.IsParams)
+                    ? a.Argument
+                    : BoundArgument.Create(ReadTemporary(StoreToLocal(Emit(expr)), expr.TypeRefMask, temps));
+            }).ToImmutableArray();
         }
 
-        /// <summary>Stores the value on the stack in a new temporary and gives an expression reading it.</summary>
-        BoundExpression StoreToTemporary(TypeSymbol type, TypeRefMask typeHint, List<LocalDefinition> temps)
+        /// <summary>
+        /// The arguments (<see cref="EvaluateArgumentsToTemporaries"/>) converted to their parameters in temporaries, in order.
+        /// A failed conversion of an argument that raises the PHP 7 warning (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>) jumps to <paramref name="failLbl"/>.
+        /// Arguments passed by reference, and elements of a params array that are not converted (<see cref="ConvertsParamsElements"/>), stay as they are.
+        /// </summary>
+        ImmutableArray<BoundArgument> ConvertArgumentsToTemporaries(MethodSymbol method, ImmutableArray<BoundArgument> arguments, object failLbl, List<LocalDefinition> temps)
         {
-            var tmp = GetTemporaryLocal(type);
-            _il.EmitLocalStore(tmp);
-            temps.Add(tmp);
+            return ArgumentParameters(method, arguments).Select(a =>
+            {
+                var (arg, p, element) = a;
+                if (p == null || (element >= 0 ? !ConvertsParamsElements(p) : p.RefKind != RefKind.None))
+                {
+                    return arg;
+                }
 
+                return BoundArgument.Create(ReadTemporary(ConvertArgumentToTemporary(p, element, arg.Value, failLbl), arg.Value.TypeRefMask, temps));
+            }).ToImmutableArray();
+        }
+
+        /// <summary>
+        /// Converts the argument <paramref name="expr"/> to <paramref name="p"/>, or to an element of the params array <paramref name="p"/> (<see cref="ConvertsParamsElements"/>) if <paramref name="element"/> is not <c>-1</c>, as <c>EmitCall</c> does, into the temporary it gives;
+        /// a failed conversion of an argument that raises the PHP 7 warning (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>) jumps to <paramref name="failLbl"/>.
+        /// </summary>
+        LocalDefinition ConvertArgumentToTemporary(ParameterSymbol p, int element, BoundExpression expr, object failLbl)
+        {
+            var mode = GetArgumentConversionMode(p);
+            var elementType = element >= 0 ? ((ArrayTypeSymbol)p.Type).ElementType : null;
+            var site = element >= 0 ? GetParamsElementTypeErrorSite(p, elementType, element) : GetArgumentTypeErrorSite(p);
+            var target = element >= 0 ? GetParamsElementTarget(elementType) : GetArgumentTarget(p, mode);
+
+            if (site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode))
+            {
+                return EmitConvertArgumentOrWarn_Php7(EmitArgumentValue(expr), target, mode, site.Value, failLbl);
+            }
+
+            if (element >= 0)
+            {
+                EmitConvert(expr, target, mode, site: site);
+            }
+            else
+            {
+                EmitLoadArgument(p, expr, null);
+            }
+
+            return StoreToLocal(elementType ?? p.Type);
+        }
+
+        /// <summary>
+        /// Emits the value of an argument to convert at run time: a constant of its natural type (as <c>EmitConvert</c> converts a constant argument), otherwise the expression.
+        /// </summary>
+        TypeSymbol EmitArgumentValue(BoundExpression expr)
+        {
+            if (expr.ConstantValue.HasValue && NaturalConstantType(expr.ConstantValue.Value) is TypeSymbol natural)
+            {
+                var value = expr.ConstantValue.Value;
+                return value == null ? Emit_PhpValue_Null() : EmitLoadConstant(value, natural);
+            }
+
+            return Emit(expr);
+        }
+
+        /// <summary>An expression reading the temporary <paramref name="tmp"/>, which is added to <paramref name="temps"/>.</summary>
+        static BoundExpression ReadTemporary(LocalDefinition tmp, TypeRefMask typeHint, List<LocalDefinition> temps)
+        {
+            temps.Add(tmp);
             return new BoundVariableRef(new BoundVariableName(new VariableName("<arg>")))
             {
                 Variable = new PlaceReference(new LocalPlace(tmp)),
@@ -398,61 +345,12 @@ namespace Pchp.CodeAnalysis.CodeGen
             };
         }
 
-        /// <summary>
-        /// Converts an argument in the call of <paramref name="failure"/>: a failed conversion of a <see cref="TypeErrorSite.IsLibraryArgument_Php7"/> parameter
-        /// raises the warning and jumps to <see cref="ArgumentFailure.FailLabel"/>.
-        /// </summary>
-        void EmitConvertArgument(ArgumentFailure failure, System.Action convert)
+        /// <summary>Stores the value on the stack in a new temporary.</summary>
+        LocalDefinition StoreToLocal(TypeSymbol type)
         {
-            var saved = _activeArgumentFailure;
-            _activeArgumentFailure = failure;
-            try
-            {
-                convert();
-            }
-            finally
-            {
-                _activeArgumentFailure = saved;
-            }
+            var tmp = GetTemporaryLocal(type);
+            _il.EmitLocalStore(tmp);
+            return tmp;
         }
-
-        /// <summary>
-        /// Instead of throwing (<see cref="EmitThrowTypeError"/>):
-        /// pop the values of the call, <c>Conversions.ArgumentWarning_Php7(ctx, (PhpValue)v, message[, index + 1])</c>, goto fail.
-        /// </summary>
-        void EmitArgumentWarning(ConversionPlan<TypeSymbol, MethodSymbol> plan, LocalDefinition v, string message)
-        {
-            var failure = _activeArgumentFailure;
-
-            for (int i = 0; i < failure.Loaded; i++)
-            {
-                _il.EmitOpCode(ILOpCode.Pop);
-            }
-
-            EmitLoadContext();
-            _il.EmitLocalLoad(v);
-            if (plan.From != CoreTypes.PhpValue)
-            {
-                EmitConvertToPhpValue(plan.From, 0);
-            }
-            _il.EmitStringConstant(message);
-            if (failure.ElementIndex != null)
-            {
-                // the element's argument number, for the message
-                _il.EmitLocalLoad(failure.ElementIndex);
-                _il.EmitIntConstant(1);
-                _il.EmitOpCode(ILOpCode.Add);
-            }
-            EmitCall(ILOpCode.Call, ArgumentWarningMethod_Php7(withNumber: failure.ElementIndex != null));
-
-            _il.EmitBranch(ILOpCode.Br, failure.FailLabel);
-
-            // the code after continues with the values of the call on the stack
-            _il.AdjustStack(failure.Loaded);
-        }
-
-        /// <summary><c>Conversions.ArgumentWarning_Php7(Context, PhpValue, string)</c>, or the overload with the argument number (<c>int</c>).</summary>
-        MethodSymbol ArgumentWarningMethod_Php7(bool withNumber) =>
-            CoreTypes.Conversions.Symbol.GetMembers("ArgumentWarning_Php7").OfType<MethodSymbol>().Single(m => m.ParameterCount == (withNumber ? 4 : 3));
     }
 }

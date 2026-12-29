@@ -26,8 +26,8 @@ namespace Pchp.Core.Dynamic
         /// <param name="value">The value.</param>
         /// <param name="plan">The plan.</param>
         /// <param name="ctx">The context, for plans that take it.</param>
-        /// <param name="typeErrorMessage">Message of the <c>TypeError</c> a <see cref="PlanKind.UnionDispatch"/> throws, or <c>null</c> for the plain one.</param>
-        public static Expression Build(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, string? typeErrorMessage = null)
+        /// <param name="error">What a failed <see cref="PlanKind.UnionDispatch"/> or <see cref="PlanKind.ArgumentWarning"/> does, or <c>null</c> for the plain <c>TypeError</c>.</param>
+        public static Expression Build(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, ConversionError? error = null)
         {
             switch (plan.Kind)
             {
@@ -44,18 +44,21 @@ namespace Pchp.Core.Dynamic
                 case PlanKind.Sequence:
                     foreach (var step in plan.Steps)
                     {
-                        value = Build(value, step, ctx, typeErrorMessage);
+                        value = Build(value, step, ctx, error);
                     }
                     return value;
 
                 case PlanKind.NullCheck:
-                    return NullCheck(value, plan, ctx, typeErrorMessage);
+                    return NullCheck(value, plan, ctx, error);
 
                 case PlanKind.TypeCheck:
-                    return TypeCheck(value, plan, ctx, typeErrorMessage);
+                    return TypeCheck(value, plan, ctx, error);
 
                 case PlanKind.UnionDispatch:
-                    return Union(value, plan, ctx, typeErrorMessage);
+                    return Union(value, plan, ctx, error);
+
+                case PlanKind.ArgumentWarning:
+                    return ArgumentWarning(value, plan, ctx, error!);
 
                 default:
                     throw new ArgumentException($"Conversion from '{plan.From}' to '{plan.To}' does not exist.");
@@ -76,10 +79,10 @@ namespace Pchp.Core.Dynamic
             return Expression.Call(method, args);
         }
 
-        static Expression NullCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, string? typeErrorMessage)
+        static Expression NullCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, ConversionError? error)
         {
             var tmp = Expression.Variable(value.Type, "value");
-            var inner = Build(tmp, plan.Steps[0], ctx, typeErrorMessage);
+            var inner = Build(tmp, plan.Steps[0], ctx, error);
 
             Expression isnull = value.Type == typeof(PhpValue)
                 ? Expression.Property(tmp, nameof(PhpValue.IsNull))
@@ -96,7 +99,7 @@ namespace Pchp.Core.Dynamic
         }
 
         /// <summary>(value.TypeCode == A || value.TypeCode == B ...) ? value : plan(value)</summary>
-        static Expression TypeCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, string? typeErrorMessage)
+        static Expression TypeCheck(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, ConversionError? error)
         {
             var tmp = Expression.Variable(typeof(PhpValue), "value");
             var typecode = Expression.Property(tmp, nameof(PhpValue.TypeCode));
@@ -113,14 +116,14 @@ namespace Pchp.Core.Dynamic
 
             return Expression.Block(typeof(PhpValue), new[] { tmp },
                 Expression.Assign(tmp, value),
-                Expression.Condition(pass!, tmp, Build(tmp, plan.Steps[0], ctx, typeErrorMessage), typeof(PhpValue)));
+                Expression.Condition(pass!, tmp, Build(tmp, plan.Steps[0], ctx, error), typeof(PhpValue)));
         }
 
         /// <summary>
         /// if (TryX(v, [ctx,] out tmp)) return back(tmp); ... throw DeclaredTypeError((PhpValue)v, message);
         /// A single <c>Try*</c> step (<see cref="ConversionResolver{TType, TMethod}.WithTypeError"/>) may convert from and to any type.
         /// </summary>
-        static Expression Union(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, string? typeErrorMessage)
+        static Expression Union(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, ConversionError? error)
         {
             var v = Expression.Variable(plan.From, "value");
             var end = Expression.Label(plan.To, "end");
@@ -138,11 +141,66 @@ namespace Pchp.Core.Dynamic
                     Expression.Return(end, Build(tmp, step.Steps[0], ctx))));
             }
 
-            var message = typeErrorMessage ?? TypeErrorMessages.Plain(plan.TypeName!);
-            body.Add(Expression.Throw(Expression.Call(plan.Method!, ConvertExpression.BindToValue(v), Expression.Constant(message))));
+            body.Add(Expression.Throw(TypeError(plan, ConvertExpression.BindToValue(v), error)));
             body.Add(Expression.Label(end, Expression.Default(plan.To)));
 
             return Expression.Block(plan.To, vars, body);
+        }
+
+        /// <summary>
+        /// DeclaredTypeError((PhpValue)v, message);
+        /// PHP 7, an argument of a library routine: Conversions.ArgumentTypeError_Php7((PhpValue)v, argument, "routine", typeof(T)).
+        /// </summary>
+        static Expression TypeError(ConversionPlan<Type, MethodInfo> plan, Expression value, ConversionError? error) =>
+            error?.Site is TypeErrorSite site
+                ? Expression.Call(s_argumentTypeError, value, error.Argument!, Expression.Constant(site.Routine), Expression.Constant(plan.To.TypeHandle))
+                : Expression.Call(plan.Method!, value, Expression.Constant(error?.Message ?? TypeErrorMessages.Plain(plan.TypeName!)));
+
+        static readonly MethodInfo s_argumentTypeError = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentTypeError_Php7))!;
+
+        /// <summary>Template: TryXOrWarn((PhpValue)value, ctx, argument, "routine", out result) ? result : goto warning</summary>
+        static Expression ArgumentWarning(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, ConversionError error)
+        {
+            var result = Expression.Variable(plan.To, "result");
+            var call = Expression.Call(plan.Method!, ConvertExpression.BindToValue(value), ctx, error.Argument!, Expression.Constant(error.Site!.Value.Routine), result);
+
+            return Expression.Block(plan.To, new[] { result },
+                Expression.Condition(call, result, Expression.Goto(error.WarningLabel!, plan.To)));
+        }
+
+        /// <summary>
+        /// What a failed conversion of an argument does (the compiler's <c>CodeGenerator.ConversionError</c>): throws <c>TypeError</c> with <see cref="Message"/>;
+        /// for an argument of a library routine at PHP 7 (<see cref="TypeErrorSite.IsLibraryArgument_Php7"/>) the runtime words it from the routine and the argument number,
+        /// and a <see cref="PlanKind.ArgumentWarning"/> jumps to <see cref="WarningLabel"/> instead.
+        /// </summary>
+        internal sealed class ConversionError
+        {
+            /// <summary>The message of <c>Conversions.DeclaredTypeError</c> (<see cref="TypeErrorMessages"/>), or <c>null</c>.</summary>
+            public string? Message { get; private set; }
+
+            /// <summary>PHP 7, an argument of a library routine; otherwise <c>null</c>.</summary>
+            public TypeErrorSite? Site { get; private set; }
+
+            /// <summary>The number of the argument of <see cref="Site"/>.</summary>
+            public Expression? Argument { get; private set; }
+
+            /// <summary>The routine is not called, the call gives <c>NULL</c>; or <c>null</c> (<c>TypeError</c>).</summary>
+            public LabelTarget? WarningLabel { get; private set; }
+
+            /// <summary>The error of an argument at <paramref name="site"/>, or <c>null</c> if there is no site.</summary>
+            /// <param name="argument">The argument number if it is known only at run time, otherwise <c>null</c>.</param>
+            /// <param name="warning">PHP 7: the label of a conversion that raises the warning instead of the call, or <c>null</c>.</param>
+            public static ConversionError? For(TypeErrorSite? site, TargetType<Type> target, Expression? argument, LabelTarget? warning)
+            {
+                if (site == null)
+                {
+                    return null;
+                }
+
+                return site.Value.IsLibraryArgument_Php7
+                    ? new ConversionError { Site = site, Argument = argument ?? Expression.Constant(site.Value.Argument), WarningLabel = warning }
+                    : new ConversionError { Message = TypeErrorMessages.For(site.Value, ConversionResolver<Type, MethodInfo>.TypeErrorName(target, RuntimeTypeFacts.Instance)) };
+            }
         }
     }
 }

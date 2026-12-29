@@ -38,7 +38,8 @@ namespace Pchp.Core.Dynamic
         /// <param name="ptype">The parameter type (the element type of a by-ref parameter).</param>
         /// <param name="callsite">Packed <see cref="ConversionCallSite"/> of the call site, <c>0</c> if the call does not come from compiled code.</param>
         /// <param name="ctx">Expression with current context.</param>
-        public static Expression BindArgument(Expression arg, ParameterInfo p, Type ptype, int callsite, Expression ctx)
+        /// <param name="warning">PHP 7: a failed conversion that raises the warning instead of the call jumps there (<see cref="TypeErrorSite.RaisesArgumentWarning_Php7"/>).</param>
+        public static Expression BindArgument(Expression arg, ParameterInfo p, Type ptype, int callsite, Expression ctx, LabelTarget warning = null)
         {
             if (p?.Member is MethodBase method && !(IsNullConstant(arg) && arg.Type == typeof(object)))  // (object)null: a default value of null keeps the CLR rules
             {
@@ -57,16 +58,11 @@ namespace Pchp.Core.Dynamic
                     target = declared;
                 }
 
+                // PHP 7: the warning instead of the call, not TypeError (constructors throw it)
                 var site = ArgumentTypeErrorSite(method, p, ptype, language);
-                var bound = Bind(arg, target, mode, language, ctx, site);
+                var warns = site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode) && !(method is ConstructorInfo);
 
-                if (site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode) && !(method is ConstructorInfo))
-                {
-                    // PHP 7: the warning instead of the call (OverloadBinder catches it), not TypeError
-                    bound = ArgumentWarningRewriter.Instance.Visit(bound);
-                }
-
-                return bound;
+                return Bind(arg, target, mode, language, ctx, ConversionPlanExpression.ConversionError.For(site, target, null, warns ? warning : null));
             }
 
             return Bind(arg, ptype, ctx);
@@ -79,7 +75,7 @@ namespace Pchp.Core.Dynamic
         /// </summary>
         /// <param name="index">0-based index of the element in the params array.</param>
         /// <param name="indexExpr">The index if it is known only at run time, otherwise <c>null</c>.</param>
-        internal static Expression BindParamsElement(Expression arg, ParameterInfo p, Type element, int callsite, Expression ctx, int index, Expression indexExpr = null)
+        internal static Expression BindParamsElement(Expression arg, ParameterInfo p, Type element, int callsite, Expression ctx, LabelTarget warning, int index, Expression indexExpr = null)
         {
             var method = (MethodBase)p.Member;
             var mode = ConversionCallSite.ModeOf(callsite) == ConversionMode.Strict ? ConversionMode.Strict : ConversionMode.CoerceInternal;
@@ -89,18 +85,11 @@ namespace Pchp.Core.Dynamic
                 ? TypeErrorSite.ForLibraryArrayArgument_Php7(TypeErrorRoutineName(method), indexExpr != null ? TypeErrorSite.UnknownArgument : PhpParameterNumber(method, p) + index)
                 : (TypeErrorSite?)null;
 
-            var bound = Bind(arg, new TargetType<Type>(element, allowsNull: true), mode, language, ctx, site);
+            // PHP 7: the warning instead of the call, in every mode; an index known only at run time gives the number
+            var target = new TargetType<Type>(element, allowsNull: true);
+            var number = indexExpr != null ? Expression.Add(indexExpr, Expression.Constant(PhpParameterNumber(method, p))) : null;
 
-            if (site.HasValue)
-            {
-                // PHP 7: the warning instead of the call (OverloadBinder catches it), in every mode; an index known only at run time gives the number
-                var rewriter = indexExpr != null
-                    ? new ArgumentWarningRewriter(Expression.Add(indexExpr, Expression.Constant(PhpParameterNumber(method, p))))
-                    : ArgumentWarningRewriter.Instance;
-                bound = rewriter.Visit(bound);
-            }
-
-            return bound;
+            return Bind(arg, target, mode, language, ctx, ConversionPlanExpression.ConversionError.For(site, target, number, warning));
         }
 
         /// <summary>
@@ -113,66 +102,38 @@ namespace Pchp.Core.Dynamic
             return ps.Length != 0 && ps[ps.Length - 1].ParameterType == typeof(PhpArray[]) && ps[ps.Length - 1].IsDefined(typeof(ParamArrayAttribute), false);
         }
 
-        /// <summary>
-        /// Replaces <c>Conversions.DeclaredTypeError</c> with <c>Conversions.ArgumentWarningError_Php7</c> in the conversion of an argument,
-        /// with the argument number if it is known only at run time (<see cref="TypeErrorSite.UnknownArgument"/>).
-        /// </summary>
-        sealed class ArgumentWarningRewriter : ExpressionVisitor
+        /// <summary>Whether the expression jumps to <paramref name="label"/> (<see cref="BindArgument"/> with a warning label).</summary>
+        internal static bool JumpsTo(Expression expr, LabelTarget label) =>
+            ExpressionFinder.Find(expr, node => node is GotoExpression jump && jump.Target == label);
+
+        /// <summary>Whether the expression calls a method limited to PHP 7 (<c>[PhpLanguageVersion]</c> up to 7.x), as the PHP 7 argument warnings are.</summary>
+        internal static bool HasPhp7Conversion(Expression expr) =>
+            ExpressionFinder.Find(expr, node => node is MethodCallExpression call && call.Method.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max is Version max && LanguageLevelExtensions.ArgumentErrorsWarn(max));
+
+        sealed class ExpressionFinder : ExpressionVisitor
         {
-            public static readonly ArgumentWarningRewriter Instance = new ArgumentWarningRewriter(null);
-
-            static readonly MethodInfo s_declaredTypeError = typeof(Conversions).GetMethod(nameof(Conversions.DeclaredTypeError), new[] { typeof(PhpValue), typeof(string) });
-
-            internal static readonly MethodInfo s_argumentWarningError = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentWarningError_Php7), BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(PhpValue), typeof(string) }, null);
-
-            internal static readonly MethodInfo s_argumentWarningErrorNumbered = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentWarningError_Php7), BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(PhpValue), typeof(string), typeof(int) }, null);
-
-            readonly Expression _number;
-
-            public ArgumentWarningRewriter(Expression number) { _number = number; }
-
-            protected override Expression VisitMethodCall(MethodCallExpression node) =>
-                node.Method != s_declaredTypeError ? base.VisitMethodCall(node)
-                : _number != null ? Expression.Call(s_argumentWarningErrorNumbered, Visit(node.Arguments[0]), Visit(node.Arguments[1]), _number)
-                : Expression.Call(s_argumentWarningError, node.Arguments.Select(Visit));
-
-            /// <summary>Whether <paramref name="method"/> raises the PHP 7 argument warning.</summary>
-            public static bool IsArgumentWarning(MethodInfo method) => method == s_argumentWarningError || method == s_argumentWarningErrorNumbered;
-        }
-
-        /// <summary>Whether the expression contains a conversion that raises the PHP 7 argument warning (<see cref="Conversions.ArgumentWarningError_Php7(PhpValue, string)"/>).</summary>
-        internal static bool HasArgumentWarning(Expression expr) => ArgumentWarningFinder.Find(expr, php7Methods: false);
-
-        /// <summary>Whether the expression calls a method limited to PHP 7 (<c>[PhpLanguageVersion]</c> up to 7.x), or raises the PHP 7 argument warning.</summary>
-        internal static bool HasPhp7Conversion(Expression expr) => ArgumentWarningFinder.Find(expr, php7Methods: true);
-
-        sealed class ArgumentWarningFinder : ExpressionVisitor
-        {
-            readonly bool _php7Methods;
+            readonly Func<Expression, bool> _match;
             bool _found;
 
-            ArgumentWarningFinder(bool php7Methods) { _php7Methods = php7Methods; }
+            ExpressionFinder(Func<Expression, bool> match) { _match = match; }
 
-            /// <param name="php7Methods">Also methods limited to PHP 7 (<c>[PhpLanguageVersion]</c> up to 7.x).</param>
-            public static bool Find(Expression expr, bool php7Methods)
+            /// <summary>Whether <paramref name="expr"/> contains a node that matches.</summary>
+            public static bool Find(Expression expr, Func<Expression, bool> match)
             {
-                var finder = new ArgumentWarningFinder(php7Methods);
+                var finder = new ExpressionFinder(match);
                 finder.Visit(expr);
                 return finder._found;
             }
 
-            public override Expression Visit(Expression node) => _found ? node : base.Visit(node);
-
-            protected override Expression VisitMethodCall(MethodCallExpression node)
+            public override Expression Visit(Expression node)
             {
-                if (ArgumentWarningRewriter.IsArgumentWarning(node.Method) ||
-                    _php7Methods && node.Method.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max is Version max && LanguageLevelExtensions.ArgumentErrorsWarn(max))
+                if (_found || node == null)
                 {
-                    _found = true;
                     return node;
                 }
 
-                return base.VisitMethodCall(node);
+                _found = _match(node);
+                return _found ? node : base.Visit(node);
             }
         }
 
@@ -294,39 +255,50 @@ namespace Pchp.Core.Dynamic
         /// Creates expression that converts <paramref name="arg"/> to <paramref name="target"/> in the given mode.
         /// Conversions the shared resolver decides are built from its plan, others by the CLR interop rules below.
         /// </summary>
-        /// <param name="site">An argument of a user routine, named by the <c>TypeError</c> of a failed conversion.</param>
-        internal static Expression Bind(Expression arg, TargetType<Type> target, ConversionMode mode, Version language, Expression ctx, TypeErrorSite? site = null)
+        /// <param name="error">What a failed conversion of an argument does (<see cref="ConversionPlanExpression.ConversionError.For"/>), or <c>null</c>.</param>
+        internal static Expression Bind(Expression arg, TargetType<Type> target, ConversionMode mode, Version language, Expression ctx, ConversionPlanExpression.ConversionError error = null)
         {
             // dereference
             if (arg.Type == Cache.Types.PhpAlias[0] && target.Clr != Cache.Types.PhpAlias[0])
             {
-                return Bind(Expression.Property(arg, Cache.PhpAlias.Value), target, mode, language, ctx, site);
+                return Bind(Expression.Property(arg, Cache.PhpAlias.Value), target, mode, language, ctx, error);
             }
 
             if (arg.Type == Cache.Types.IndirectLocal && target.Clr != Cache.Types.PhpAlias[0])
             {
                 // Template: arg.GetValue()
-                return Bind(Expression.Call(arg, Cache.IndirectLocal.GetValue), target, mode, language, ctx, site);
+                return Bind(Expression.Call(arg, Cache.IndirectLocal.GetValue), target, mode, language, ctx, error);
             }
 
             if ((arg.Type != target.Clr || target.Members.Length != 0) && UsesResolver(arg, target, mode))
             {
-                var facts = RuntimeTypeFacts.Instance;
-                var plan = ConversionResolver<Type, MethodInfo>.Resolve(arg.Type, target, mode, language, facts);
+                var plan = ResolveArgument(arg.Type, target, mode, language, error);
                 if (plan.Exists)
                 {
-                    string message = null;
-                    if (site.HasValue && mode != ConversionMode.Cast)
-                    {
-                        plan = ConversionResolver<Type, MethodInfo>.WithTypeError(plan, language, facts);
-                        message = TypeErrorMessages.For(site.Value, ConversionResolver<Type, MethodInfo>.TypeErrorName(target, facts));
-                    }
-
-                    return ConversionPlanExpression.Build(arg, plan, ctx, message);
+                    return ConversionPlanExpression.Build(arg, plan, ctx, error);
                 }
             }
 
             return BindClr(arg, target.Clr, ctx);
+        }
+
+        /// <summary>
+        /// The plan of the shared resolver for an argument: with <c>Try*</c> conversions that throw <c>TypeError</c> if <paramref name="error"/> is given,
+        /// at PHP 7 those that raise the warning instead of the call (<see cref="ConversionResolver{TType, TMethod}.ResolveArgumentWarning_Php7"/>).
+        /// </summary>
+        static ConversionPlan<Type, MethodInfo> ResolveArgument(Type from, TargetType<Type> target, ConversionMode mode, Version language, ConversionPlanExpression.ConversionError error)
+        {
+            var facts = RuntimeTypeFacts.Instance;
+
+            if (error?.WarningLabel != null)
+            {
+                return ConversionResolver<Type, MethodInfo>.ResolveArgumentWarning_Php7(from, target, mode, error.Site.Value.IsArrayCheck_Php7, language, facts);
+            }
+
+            var plan = ConversionResolver<Type, MethodInfo>.Resolve(from, target, mode, language, facts);
+            return error != null && mode != ConversionMode.Cast && plan.Exists
+                ? ConversionResolver<Type, MethodInfo>.WithTypeError(plan, language, facts)
+                : plan;
         }
 
         /// <summary>

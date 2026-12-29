@@ -3072,8 +3072,11 @@ namespace Pchp.CodeAnalysis.Semantics
 
             if (opcode != ILOpCode.Newobj && cg.IsArgumentWarningCall_Php7(method, _arguments, Access))
             {
-                // PHP 7: an argument that does not convert raises a warning instead of the call, which gives NULL
-                return (this.ResultType = cg.EmitCallArgumentWarnings_Php7(opcode, method, this.Instance, _arguments, this.HasArgumentsUnpacking, staticType, Access));
+                // PHP 7: an argument that does not convert raises a warning instead of the call, which gives NULL;
+                // unpacked arguments are known at run time, the call site's binder converts them
+                return this.HasArgumentsUnpacking
+                    ? EmitDynamicCall(cg)
+                    : (this.ResultType = cg.EmitCallArgumentWarnings_Php7(opcode, method, this.Instance, _arguments, staticType, Access));
             }
 
             var stacktype = this.HasArgumentsUnpacking
