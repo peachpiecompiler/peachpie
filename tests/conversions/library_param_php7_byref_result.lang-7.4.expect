@@ -1,0 +1,6 @@
+namespace fallback: [2] strlen() expects parameter 1 to be string, array given
+NULL
+unpacked: [2] strlen() expects parameter 1 to be string, array given
+NULL
+ok: int(2)
+Done.
