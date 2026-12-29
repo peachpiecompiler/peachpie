@@ -1,0 +1,27 @@
+function: f(): Argument #1 ($x) must be of type int, array given
+function dynamic: f(): Argument #1 ($x) must be of type int, array given
+namespaced function: N\h(): Argument #1 ($x) must be of type int, array given
+namespaced function dynamic: N\h(): Argument #1 ($x) must be of type int, array given
+instance method: A::m(): Argument #1 ($x) must be of type int, array given
+instance method dynamic: A::m(): Argument #1 ($x) must be of type int, array given
+static method: A::s(): Argument #1 ($x) must be of type int, array given
+static method dynamic: A::s(): Argument #1 ($x) must be of type int, array given
+constructor: A::__construct(): Argument #1 ($x) must be of type int, array given
+constructor dynamic: A::__construct(): Argument #1 ($x) must be of type int, array given
+trait method: B::t(): Argument #1 ($x) must be of type int, array given
+trait method dynamic: B::t(): Argument #1 ($x) must be of type int, array given
+trait method from the trait: B::t(): Argument #1 ($x) must be of type int, array given
+trait method ?int: B::tn(): Argument #1 ($x) must be of type ?int, array given
+trait method ?int dynamic: B::tn(): Argument #1 ($x) must be of type ?int, array given
+trait method return: B::tr(): Return value must be of type ?int, string returned
+omitted default: g(): Argument #1 ($x) must be of type int, array given
+omitted default dynamic: g(): Argument #1 ($x) must be of type int, array given
+?int: n(): Argument #1 ($x) must be of type ?int, array given
+?int dynamic: n(): Argument #1 ($x) must be of type ?int, array given
+class: o(): Argument #1 ($x) must be of type stdClass, array given
+class dynamic: o(): Argument #1 ($x) must be of type stdClass, array given
+?class: on(): Argument #1 ($x) must be of type ?stdClass, array given
+?class dynamic: on(): Argument #1 ($x) must be of type ?stdClass, array given
+return: r(): Return value must be of type int, string returned
+return dynamic: r(): Return value must be of type int, string returned
+return ?int: rn(): Return value must be of type ?int, string returned

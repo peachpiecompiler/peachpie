@@ -1,0 +1,4 @@
+int: f(): Argument #1 ($x) must be of type int, string given
+int dynamic: f(): Argument #1 ($x) must be of type int, string given
+omitted union default: u(): Argument #1 ($x) must be of type string|int, float given
+omitted union default dynamic: u(): Argument #1 ($x) must be of type string|int, float given

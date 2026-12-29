@@ -1,0 +1,3 @@
+closure with use(): Argument 1 passed to {closure}() must be of the type int, array given
+closure with use() dynamic: Argument 1 passed to {closure}() must be of the type int, array given
+closure return: Return value of {closure}() must be of the type int, string returned
