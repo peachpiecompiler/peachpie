@@ -1,0 +1,5 @@
+namespace fallback: TypeError: strlen(): Argument #1 ($string) must be of type string, array given
+unpacked: TypeError: strlen(): Argument #1 ($string) must be of type string, array given
+not a variable: [8] Only variables should be passed by reference
+int(2)
+Done.
