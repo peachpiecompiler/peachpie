@@ -767,8 +767,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Emits conversion of the value on the stack to a declared PHP type, in the given mode.
         /// </summary>
-        /// <param name="site">An argument or a return value of a routine, named by the <c>TypeError</c> of a failed conversion.</param>
-        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite? site = null)
+        /// <param name="error">What a failed conversion of an argument or a return value of a routine does (<see cref="ConversionError"/>), or <c>null</c>.</param>
+        public void EmitConvert(TypeSymbol from, TypeRefMask fromHint, TargetType<TypeSymbol> to, ConversionMode mode, ConversionError error = null)
         {
             Contract.ThrowIfNull(from);
 
@@ -780,7 +780,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             from = EmitSpecialize(from, fromHint);
 
-            if (!TryEmitConversionPlan(from, to, mode, explicitCast: false, site))
+            if (!TryEmitConversionPlan(from, to, mode, explicitCast: false, error))
             {
                 EmitConvert(from, 0, to.Clr, LegacyKindOf(mode), useResolver: false);
             }
@@ -789,8 +789,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Emits expression and converts it to a declared PHP type, in the given mode.
         /// </summary>
-        /// <param name="site">An argument or a return value of a routine, named by the <c>TypeError</c> of a failed conversion.</param>
-        public void EmitConvert(BoundExpression expr, TargetType<TypeSymbol> target, ConversionMode mode, bool notNull = false, TypeErrorSite? site = null)
+        /// <param name="error">What a failed conversion of an argument or a return value of a routine does (<see cref="ConversionError"/>), or <c>null</c>.</param>
+        public void EmitConvert(BoundExpression expr, TargetType<TypeSymbol> target, ConversionMode mode, bool notNull = false, ConversionError error = null)
         {
             Debug.Assert(expr != null);
             var to = target.Clr;
@@ -817,7 +817,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                         ResolveConversion(natural, target, mode).Exists)
                     {
                         var t = value == null ? Emit_PhpValue_Null() : EmitLoadConstant(value, natural);
-                        EmitConvert(t, 0, target, mode, site);
+                        EmitConvert(t, 0, target, mode, error);
                         return;
                     }
 
@@ -832,13 +832,13 @@ namespace Pchp.CodeAnalysis.CodeGen
                     var type = TryEmitVariableSpecialize(place, expr.TypeRefMask);
                     if (type != null)
                     {
-                        EmitConvert(type, 0, target, mode, site);
+                        EmitConvert(type, 0, target, mode, error);
                         return;
                     }
                 }
             }
 
-            EmitConvert(expr.Emit(this), expr.TypeRefMask, target, mode, site);
+            EmitConvert(expr.Emit(this), expr.TypeRefMask, target, mode, error);
         }
 
         /// <summary>CLR type a constant is loaded as before its conversion; <c>PhpValue</c> for <c>null</c>.</summary>

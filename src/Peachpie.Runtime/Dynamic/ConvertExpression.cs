@@ -58,11 +58,14 @@ namespace Pchp.Core.Dynamic
                     target = declared;
                 }
 
-                // PHP 7: the warning instead of the call, not TypeError (constructors throw it)
+                // a user routine: TypeError worded from its metadata; PHP 7, a library routine: the warning instead of the call, not TypeError (constructors throw it)
                 var site = ArgumentTypeErrorSite(method, p, ptype, language);
                 var warns = site.HasValue && site.Value.RaisesArgumentWarning_Php7(mode) && !(method is ConstructorInfo);
+                var error = method.IsUserRoutine() && p.Member == method
+                    ? ConversionPlanExpression.ConversionError.ForDeclaration(p)
+                    : ConversionPlanExpression.ConversionError.For(site, null, warns ? warning : null);
 
-                return Bind(arg, target, mode, language, ctx, ConversionPlanExpression.ConversionError.For(site, target, null, warns ? warning : null));
+                return Bind(arg, target, mode, language, ctx, error);
             }
 
             return Bind(arg, ptype, ctx);
@@ -89,7 +92,7 @@ namespace Pchp.Core.Dynamic
             var target = new TargetType<Type>(element, allowsNull: true);
             var number = indexExpr != null ? Expression.Add(indexExpr, Expression.Constant(PhpParameterNumber(method, p))) : null;
 
-            return Bind(arg, target, mode, language, ctx, ConversionPlanExpression.ConversionError.For(site, target, number, warning));
+            return Bind(arg, target, mode, language, ctx, ConversionPlanExpression.ConversionError.For(site, number, warning));
         }
 
         /// <summary>
@@ -138,31 +141,40 @@ namespace Pchp.Core.Dynamic
         }
 
         /// <summary>
-        /// The parameter of a user routine as PHP names it in a <c>TypeError</c> (<c>f(): Argument #1 ($x)</c>), the same as the compiler names it;
-        /// <c>null</c> for library routines (their argument errors are not worded as PHP's yet).
+        /// At PHP 7, the argument of a library routine as PHP 7 names it (<c>f() expects parameter 1 to be int, string given</c>), as the compiler names it
+        /// (<c>CodeGenerator.GetLibraryArgumentTypeErrorSite_Php7</c>); otherwise <c>null</c>.
         /// </summary>
-        internal static TypeErrorSite? ArgumentTypeErrorSite(MethodBase method, ParameterInfo p, Type ptype = null, Version language = null)
+        internal static TypeErrorSite? ArgumentTypeErrorSite(MethodBase method, ParameterInfo p, Type ptype, Version language)
         {
-            if (p.Member != method)
+            if (p.Member == method && !method.IsUserRoutine() && LanguageLevelExtensions.ArgumentErrorsWarn(language) &&
+                !p.ParameterType.IsByRef && !p.IsDefined(typeof(ParamArrayAttribute), false) && IsCheckedLibraryKind(RuntimeTypeFacts.Instance.Classify(ptype)))
             {
-                return null;
+                return ptype == typeof(PhpArray) && IsArrayCheckRoutine_Php7(method)
+                    ? TypeErrorSite.ForLibraryArrayArgument_Php7(TypeErrorRoutineName(method), PhpParameterNumber(method, p))
+                    : TypeErrorSite.ForLibraryArgument_Php7(TypeErrorRoutineName(method), PhpParameterNumber(method, p), RuntimeTypeFacts.Instance.PhpTypeName(ptype));
             }
 
-            if (!method.IsUserRoutine())
-            {
-                // PHP 7: "f() expects parameter 1 to be int, string given", as the compiler names it (CodeGenerator.GetArgumentTypeErrorSite)
-                if (LanguageLevelExtensions.ArgumentErrorsWarn(language) && ptype != null && !p.ParameterType.IsByRef && !p.IsDefined(typeof(ParamArrayAttribute), false) && IsCheckedLibraryKind(RuntimeTypeFacts.Instance.Classify(ptype)))
-                {
-                    return ptype == typeof(PhpArray) && IsArrayCheckRoutine_Php7(method)
-                        ? TypeErrorSite.ForLibraryArrayArgument_Php7(TypeErrorRoutineName(method), PhpParameterNumber(method, p))
-                        : TypeErrorSite.ForLibraryArgument_Php7(TypeErrorRoutineName(method), PhpParameterNumber(method, p), RuntimeTypeFacts.Instance.PhpTypeName(ptype));
-                }
-
-                return null;
-            }
-
-            return TypeErrorSite.ForArgument(TypeErrorRoutineName(method), PhpParameterNumber(method, p), p.Name);
+            return null;
         }
+
+        /// <summary>
+        /// The <c>TypeError</c> message of the parameter at <paramref name="position"/> of a user routine, or of its return value (<see cref="TypeErrorMessages.ReturnValue"/>),
+        /// with <c>{0}</c> for the value's name: <c>f(): Argument #1 ($x) must be of type int, {0} given</c>.
+        /// </summary>
+        internal static string DeclaredTypeErrorMessage(MethodBase method, int position)
+        {
+            var routine = TypeErrorRoutineName(method);
+            var isReturn = position == TypeErrorMessages.ReturnValue;
+            var p = isReturn ? ((MethodInfo)method).ReturnParameter : method.GetParameters()[position];
+            var site = isReturn ? TypeErrorSite.ForReturn(routine) : TypeErrorSite.ForArgument(routine, PhpParameterNumber(method, p), p.Name);
+
+            return TypeErrorMessages.For(site, DeclaredTypeName(p));
+        }
+
+        /// <summary>The declared PHP type of a parameter or return value as PHP prints it: its <see cref="PhpDeclaredTypeAttribute"/>, or the name of its CLR type.</summary>
+        static string DeclaredTypeName(ParameterInfo p) =>
+            p.GetCustomAttribute<PhpDeclaredTypeAttribute>(inherit: false)?.TypeName ??
+            ConversionResolver<Type, MethodInfo>.TypeErrorName(new TargetType<Type>(p.ParameterType, allowsNull: p.IsNullable()), RuntimeTypeFacts.Instance);
 
         /// <summary>Library parameters PHP 7 checks with the warning (CodeGenerator.IsCheckedLibraryParameter_Php7).</summary>
         static bool IsCheckedLibraryKind(PhpKind kind) => kind switch
@@ -171,22 +183,28 @@ namespace Pchp.Core.Dynamic
             _ => false,
         };
 
-        /// <summary>The number of the parameter among PHP parameters: implicit parameters (Context, &lt;this&gt;, &lt;static&gt;, &lt;closure&gt;, ...) come first.</summary>
+        /// <summary>The number of the parameter among PHP parameters: implicit parameters (Context, &lt;this&gt;, &lt;static&gt;, &lt;closure&gt;, ...) and the variables of a closure's <c>use()</c> come first.</summary>
         static int PhpParameterNumber(MethodBase method, ParameterInfo p)
         {
             var number = 1;
             foreach (var x in method.GetParameters())
             {
                 if (x.Position >= p.Position) break;
-                if (!BinderHelpers.IsImplicitParameter(x) && !x.Name.StartsWith("<", StringComparison.Ordinal)) number++;
+                if (!BinderHelpers.IsImplicitParameter(x) && !x.Name.StartsWith("<", StringComparison.Ordinal) && !x.IsDefined(typeof(PhpClosureUseAttribute), false)) number++;
             }
 
             return number;
         }
 
+        /// <summary>The routine as PHP names it in messages: <c>f</c>, <c>A::m</c>, <c>{closure}</c>; a trait method by the class using the trait (<c>TSelf</c>).</summary>
         static string TypeErrorRoutineName(MethodBase method)
         {
             var type = method.DeclaringType;
+            if (type != null && type.IsGenericType && type.IsDefined(typeof(PhpTraitAttribute), false))
+            {
+                type = type.GetGenericArguments()[0];
+            }
+
             var name = method is ConstructorInfo ? "__construct"
                 : method.Name.StartsWith("anonymous@", StringComparison.Ordinal) ? "{closure}" // a lambda (PHP 8.4 adds the file and line, not done)
                 : method.Name.Replace('.', '\\'); // namespace separator of a global function
@@ -296,9 +314,12 @@ namespace Pchp.Core.Dynamic
             }
 
             var plan = ConversionResolver<Type, MethodInfo>.Resolve(from, target, mode, language, facts);
-            return error != null && mode != ConversionMode.Cast && plan.Exists
-                ? ConversionResolver<Type, MethodInfo>.WithTypeError(plan, language, facts)
-                : plan;
+            if (error == null || mode == ConversionMode.Cast || !plan.Exists)
+            {
+                return plan;
+            }
+
+            return error.Parameter != null ? ConversionResolver<Type, MethodInfo>.WithDeclaredTypeError(plan, language, facts) : ConversionResolver<Type, MethodInfo>.WithTypeError(plan, language, facts);
         }
 
         /// <summary>

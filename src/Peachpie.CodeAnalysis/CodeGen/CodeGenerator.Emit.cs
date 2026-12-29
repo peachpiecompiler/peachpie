@@ -2077,7 +2077,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                         {
                             // the elements of a library routine's params array are its arguments: converted as arguments are
                             result_type = Emit_NewArray(p_element, values.Length, (i) =>
-                                EmitConvert(values[i].Value, GetParamsElementTarget(p_element), GetArgumentConversionMode(p), site: GetParamsElementTypeErrorSite(p, p_element, i)));
+                                EmitConvert(values[i].Value, GetParamsElementTarget(p_element), GetArgumentConversionMode(p), error: ConversionError.For(GetParamsElementTypeErrorSite(p, p_element, i))));
                         }
                         else
                         {
@@ -2822,7 +2822,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 else
                 {
                     var mode = GetArgumentConversionMode(targetp);
-                    EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, site: GetArgumentTypeErrorSite(targetp));
+                    EmitConvert(expr, GetArgumentTarget(targetp, mode), mode, notNull: targetp.HasNotNull, error: GetArgumentError(targetp));
                 }
             }
             else
@@ -2870,7 +2870,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 _il.EmitOpCode(ILOpCode.Ldelem);
                 EmitSymbolToken(arr_element, null);
                 var mode = GetArgumentConversionMode(targetp);
-                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, GetArgumentTypeErrorSite(targetp));
+                EmitConvert(CoreTypes.PhpValue, 0, GetArgumentTarget(targetp, mode), mode, GetArgumentError(targetp));
             }
             else
             {
@@ -2972,7 +2972,7 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             // eventually convert emitted value to target parameter type, in the mode of an argument passed to it
             var mode = GetArgumentConversionMode(targetp);
-            EmitConvert(ptype, 0, GetArgumentTarget(targetp, mode), mode);
+            EmitConvert(ptype, 0, GetArgumentTarget(targetp, mode), mode, GetArgumentError(targetp));
 
             // ref, out
             if (targetp.RefKind == RefKind.Ref || targetp.RefKind == RefKind.Out) // this usually won't happen, ref parameters are not optional

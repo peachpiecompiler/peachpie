@@ -535,18 +535,26 @@ namespace Pchp.CodeAnalysis.Symbols
 
         public override ImmutableArray<AttributeData> GetReturnTypeAttributes()
         {
+            var attributes = ImmutableArray.CreateBuilder<AttributeData>();
+
             if (!ReturnsNull)
             {
                 // [return: Nullable(1)] - does not return null
                 var returnType = this.ReturnType;
                 if (returnType != null && (returnType.IsReferenceType || returnType.Is_PhpValue())) // only if it makes sense to check for NULL
                 {
-                    return ImmutableArray.Create<AttributeData>(DeclaringCompilation.CreateNullableAttribute(NullableContextUtils.NotAnnotatedAttributeValue));
+                    attributes.Add(DeclaringCompilation.CreateNullableAttribute(NullableContextUtils.NotAnnotatedAttributeValue));
                 }
             }
 
-            //
-            return ImmutableArray<AttributeData>.Empty;
+            // [return: PhpDeclaredType] - a PhpValue narrower in PHP (?int, int|string), as a parameter has it
+            var target = CodeGen.CodeGenerator.GetReturnTarget(DeclaringCompilation, this);
+            if (target.HasValue && target.Value.Members.Length != 0)
+            {
+                attributes.Add(DeclaringCompilation.CreatePhpDeclaredTypeAttribute(ConversionResolver<TypeSymbol, MethodSymbol>.DeclaredTypeName(target.Value, DeclaringCompilation.Conversions.TypeFacts)));
+            }
+
+            return attributes.ToImmutable();
         }
 
         internal override ObsoleteAttributeData ObsoleteAttributeData

@@ -1068,6 +1068,46 @@ namespace Pchp.Core
 
         #endregion
 
+        #region Declared types of user routines
+
+        // A parameter or the return value of a user routine converts with XOrThrow: the Try conversion, or TypeError worded from the routine's metadata.
+        // The caller passes the routine, its declaring type (that of a trait method is generic) and the CLR position of the parameter, or TypeErrorMessages.ReturnValue.
+        // The shared resolver finds them by the name of the Try conversion (ConversionResolver.WithDeclaredTypeError).
+
+        [PhpLanguageVersion("8.0", null)]
+        public static long CoerceToLongOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToLong(value, ctx, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        [PhpLanguageVersion(null, "7.4")]
+        public static long CoerceToLongOrThrow_Php7(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToLong_Php7(value, ctx, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        [PhpLanguageVersion("8.0", null)]
+        public static double CoerceToDoubleOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToDouble(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        [PhpLanguageVersion(null, "7.4")]
+        public static double CoerceToDoubleOrThrow_Php7(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToDouble_Php7(value, ctx, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static bool CoerceToBooleanOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToBoolean(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static PhpNumber CoerceToPhpNumberOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToPhpNumber(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static string CoerceToStringOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToString(value, ctx, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static PhpString CoerceToPhpStringOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToPhpString(value, ctx, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static PhpArray CoerceToPhpArrayOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToPhpArray(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static object CoerceToObjectOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryCoerceToObject(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static T CoerceToClassOrThrow<T>(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) where T : class => TryCoerceToClass(value, out T r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static long StrictToLongOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryStrictToLong(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static double StrictToDoubleOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryStrictToDouble(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static bool StrictToBooleanOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryStrictToBoolean(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static PhpNumber StrictToPhpNumberOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryStrictToPhpNumber(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static string StrictToStringOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryStrictToString(value, ctx, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static PhpString StrictToPhpStringOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryStrictToPhpString(value, ctx, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static PhpArray StrictToPhpArrayOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryStrictToPhpArray(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static object StrictToObjectOrThrow(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) => TryStrictToObject(value, out var r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+        public static T StrictToClassOrThrow<T>(PhpValue value, Context ctx, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) where T : class => TryStrictToClass(value, out T r) ? r : throw DeclaredTypeError(value, routine, type, parameter);
+
+        /// <summary>
+        /// <c>TypeError</c> of a value that does not convert to the declared type of the parameter at <paramref name="parameter"/> of <paramref name="routine"/>,
+        /// or of its return value (<see cref="TypeErrorMessages.ReturnValue"/>): <c>f(): Argument #1 ($x) must be of type int, string given</c>. The caller throws it.
+        /// </summary>
+        public static Exception DeclaredTypeError(PhpValue value, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) =>
+            DeclaredTypeError(value, Dynamic.ConvertExpression.DeclaredTypeErrorMessage(System.Reflection.MethodBase.GetMethodFromHandle(routine, type)!, parameter));
+
+        #endregion
+
         #region Strict mode
 
         /// <summary>

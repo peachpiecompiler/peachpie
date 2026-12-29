@@ -1119,6 +1119,7 @@ namespace Pchp.CodeAnalysis.Symbols
                 PhpHiddenAttribute = ct.PhpHiddenAttribute.Ctor();
                 DefaultValueAttribute_string = ct.DefaultValueAttribute.Ctor(ct.String);
                 PhpDeclaredTypeAttribute_string = ct.PhpDeclaredTypeAttribute.Ctor(ct.String);
+                PhpClosureUseAttribute = ct.PhpClosureUseAttribute.Ctor();
                 NullableAttribute_byte = ct.NullableAttribute.Ctor(ct.Byte);
                 NullableContextAttribute_byte = ct.NullableContextAttribute.Ctor(ct.Byte);
 
@@ -1133,7 +1134,7 @@ namespace Pchp.CodeAnalysis.Symbols
                 Blob,
                 IntStringKey_long, IntStringKey_string,
                 ScriptAttribute_string_long, PhpTraitAttribute, PharAttribute_string, PhpTypeAttribute_string_string, PhpTypeAttribute_string_string_byte, PhpFieldsOnlyCtorAttribute, PhpHiddenAttribute,
-                DefaultValueAttribute_string, PhpDeclaredTypeAttribute_string,
+                DefaultValueAttribute_string, PhpDeclaredTypeAttribute_string, PhpClosureUseAttribute,
                 NullableAttribute_byte, NullableContextAttribute_byte,
                 ScriptDiedException, ScriptDiedException_Long, ScriptDiedException_PhpValue
                 ;

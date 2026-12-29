@@ -104,56 +104,33 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// The target of a value returned from this routine, or <c>null</c> if the routine has no declared return type.
         /// </summary>
-        internal TargetType<TypeSymbol>? GetReturnTarget()
-        {
-            var routine = this.Routine;
-            if (routine == null || routine.SyntaxReturnType == null)
-            {
-                return null;
-            }
-
-            return GetDeclaredTarget(DeclaringCompilation, routine.ReturnType, routine.SyntaxReturnType, routine.ContainingType as SourceTypeSymbol, defaultsToNull: false);
-        }
+        internal TargetType<TypeSymbol>? GetReturnTarget() => this.Routine != null ? GetReturnTarget(DeclaringCompilation, this.Routine) : default;
 
         /// <summary>
-        /// The parameter of a user routine of this compilation as PHP names it in a <c>TypeError</c> (<c>f(): Argument #1 ($x)</c>),
-        /// or <c>null</c> for other parameters (library routines, parameters filled from an implicit params array).
+        /// The target of a value returned from <paramref name="routine"/>, or <c>null</c> if the routine has no declared return type.
+        /// Also describes the return value (<c>[return: PhpDeclaredType]</c>).
         /// </summary>
-        internal TypeErrorSite? GetArgumentTypeErrorSite(ParameterSymbol targetp) => GetArgumentTypeErrorSite(DeclaringCompilation, targetp);
+        internal static TargetType<TypeSymbol>? GetReturnTarget(PhpCompilation compilation, SourceRoutineSymbol routine) => routine.SyntaxReturnType != null
+            ? GetDeclaredTarget(compilation, routine.ReturnType, routine.SyntaxReturnType, routine.ContainingType as SourceTypeSymbol, defaultsToNull: false)
+            : default(TargetType<TypeSymbol>?);
 
-        internal static TypeErrorSite? GetArgumentTypeErrorSite(PhpCompilation compilation, ParameterSymbol targetp)
+        /// <summary>
+        /// What a failed conversion of an argument passed to <paramref name="targetp"/> does: for a parameter of a user routine of this compilation,
+        /// <c>TypeError</c> worded by the runtime from the routine's metadata; at PHP 7, for a checked library parameter, PHP 7's <c>TypeError</c> or warning;
+        /// otherwise <c>null</c> (parameters filled from an implicit params array, the other library parameters).
+        /// </summary>
+        internal ConversionError GetArgumentError(ParameterSymbol targetp)
         {
-            var srcp = targetp as SourceParameterSymbol;
-            var classname = default(string);
+            var srcp = targetp as SourceParameterSymbol ?? (targetp.OriginalDefinition as SynthesizedParameterSymbol)?.SourceParameter; // a copy: an overload, a CLR constructor, a trait method in the class using the trait
 
-            if (srcp == null && targetp.OriginalDefinition is SynthesizedParameterSymbol syn && syn.SourceParameter != null)
-            {
-                // a copy of a PHP parameter: an overload, a CLR constructor, a trait method in the class using the trait (PHP names that class)
-                srcp = syn.SourceParameter;
-                if (srcp.Routine.ContainingType.IsTraitType() && targetp.ContainingType is SourceTypeSymbol t && !t.IsTraitType())
-                {
-                    classname = t.FullNameString;
-                }
-            }
+            return srcp != null && srcp.Syntax != null && !srcp.IsFake
+                ? ConversionError.ForDeclaration((MethodSymbol)targetp.ContainingSymbol, targetp.Ordinal)
+                : ConversionError.For(GetLibraryArgumentTypeErrorSite_Php7(DeclaringCompilation, targetp));
+        }
 
-            if (srcp != null && srcp.Syntax != null && !srcp.IsFake)
-            {
-                var number = srcp.ParameterIndex + 1;
-                if (srcp.Routine is SourceLambdaSymbol lambda)
-                {
-                    number -= lambda.UseParams.Count; // the use() variables come first
-                }
-
-                var routine = classname != null ? classname + "::" + srcp.Routine.RoutineName : GetTypeErrorRoutineName(srcp.Routine);
-
-                // a copy converts to its own CLR type; the message names the declared type of the PHP parameter
-                var typename = targetp != srcp
-                    ? ConversionResolver<TypeSymbol, MethodSymbol>.TypeErrorName(GetParameterTarget(compilation, srcp), compilation.Conversions.TypeFacts)
-                    : null;
-
-                return TypeErrorSite.ForArgument(routine, number, srcp.Name, typename);
-            }
-
+        /// <summary>At PHP 7, a library parameter PHP 7 checks as PHP 7 names it (<c>f() expects parameter 1 to be int, string given</c>); otherwise <c>null</c>.</summary>
+        internal static TypeErrorSite? GetLibraryArgumentTypeErrorSite_Php7(PhpCompilation compilation, ParameterSymbol targetp)
+        {
             if (IsCheckedLibraryParameter_Php7(compilation, targetp) && targetp.ContainingSymbol is MethodSymbol method)
             {
                 // PHP 7: "f() expects parameter 1 to be int, string given", the number among the parameters PHP sees
@@ -222,25 +199,9 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
-        /// The return value of this routine as PHP names it in a <c>TypeError</c> (<c>f(): Return value</c>).
+        /// What a failed conversion of a value returned from this routine does: <c>TypeError</c> worded by the runtime from the routine's metadata.
         /// </summary>
-        internal TypeErrorSite? GetReturnTypeErrorSite() => this.Routine is SourceRoutineSymbol routine
-            ? TypeErrorSite.ForReturn(GetTypeErrorRoutineName(routine))
-            : (TypeErrorSite?)null;
-
-        /// <summary>
-        /// The routine as PHP names it in a <c>TypeError</c>: <c>f</c> (with its namespace), <c>A::m</c> (the declaring class, or the trait),
-        /// <c>{closure}</c> (<c>A::{closure}</c> in a class; PHP 8.4 adds the file and line, <c>{closure:FILE:LINE}</c>, which is not done).
-        /// </summary>
-        static string GetTypeErrorRoutineName(SourceRoutineSymbol routine)
-        {
-            var type = routine.ContainingType as SourceTypeSymbol;
-            var name = routine is SourceLambdaSymbol ? "{closure}" : routine.RoutineName;
-
-            return type != null && routine is not SourceFunctionSymbol
-                ? type.FullNameString + "::" + name
-                : name;
-        }
+        internal ConversionError GetReturnError() => this.Routine != null ? ConversionError.ForDeclaration(this.Routine, TypeErrorMessages.ReturnValue) : null;
 
         /// <summary>
         /// A declared PHP type as a conversion target.
@@ -342,8 +303,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <param name="to">The target.</param>
         /// <param name="mode">The conversion mode.</param>
         /// <param name="explicitCast">A PHP cast (<c>(array)$x</c>).</param>
-        /// <param name="site">An argument or a return value of a routine: a failed conversion throws <c>TypeError</c> naming them, as PHP words it.</param>
-        bool TryEmitConversionPlan(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, bool explicitCast, TypeErrorSite? site = null)
+        /// <param name="error">What a failed conversion does (an argument or the return value of a routine), or <c>null</c> for the plain <c>TypeError</c>.</param>
+        bool TryEmitConversionPlan(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, bool explicitCast, ConversionError error = null)
         {
             if (!UsesResolver(from, to, mode, explicitCast))
             {
@@ -356,14 +317,14 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return false;
             }
 
-            ConversionError error = null;
-            if (site.HasValue && mode != ConversionMode.Cast)
+            error = mode != ConversionMode.Cast ? error : null; // a cast fails with its plain TypeError
+            if (error != null)
             {
                 var facts = DeclaringCompilation.Conversions.TypeFacts;
-                plan = ConversionResolver<TypeSymbol, MethodSymbol>.WithTypeError(plan, DeclaringCompilation.Options.LanguageVersion, facts);
-                error = site.Value.IsLibraryArgument_Php7
-                    ? new ConversionError(site.Value, warningLabel: null)
-                    : new ConversionError(TypeErrorMessages.For(site.Value, ConversionResolver<TypeSymbol, MethodSymbol>.TypeErrorName(to, facts)));
+                var language = DeclaringCompilation.Options.LanguageVersion;
+                plan = error.Routine != null
+                    ? ConversionResolver<TypeSymbol, MethodSymbol>.WithDeclaredTypeError(plan, language, facts)
+                    : ConversionResolver<TypeSymbol, MethodSymbol>.WithTypeError(plan, language, facts);
             }
 
             EmitConversionPlan(plan, error);
@@ -413,28 +374,39 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
-        /// What a failed conversion of a plan does: throws <c>TypeError</c> with <see cref="Message"/>; for an argument of a library routine at PHP 7
-        /// (<see cref="TypeErrorSite.IsLibraryArgument_Php7"/>) the runtime words it from the routine and the argument number,
-        /// and a <see cref="PlanKind.ArgumentWarning"/> jumps to <see cref="WarningLabel"/> instead.
+        /// What a failed conversion of a plan does: for a parameter or the return value of a user routine, <c>TypeError</c> the runtime words
+        /// from <see cref="Routine"/> and <see cref="Position"/>; for an argument of a library routine at PHP 7 (<see cref="TypeErrorSite.IsLibraryArgument_Php7"/>),
+        /// PHP 7's <c>TypeError</c>, and a <see cref="PlanKind.ArgumentWarning"/> jumps to <see cref="WarningLabel"/> instead.
         /// </summary>
         internal sealed class ConversionError
         {
-            /// <summary>The message of <c>Conversions.DeclaredTypeError</c> (<see cref="TypeErrorMessages"/>), or <c>null</c>.</summary>
-            public string Message { get; }
+            /// <summary>The user routine, or <c>null</c>.</summary>
+            public MethodSymbol Routine { get; }
 
-            /// <summary>PHP 7, an argument of a library routine; otherwise <c>null</c>.</summary>
+            /// <summary>The CLR position of the parameter of <see cref="Routine"/>, or <see cref="TypeErrorMessages.ReturnValue"/>.</summary>
+            public int Position { get; }
+
+            /// <summary>At PHP 7, an argument of a library routine; otherwise <c>null</c>.</summary>
             public TypeErrorSite? Site { get; }
 
             /// <summary>The routine is not called, the call gives <c>NULL</c>.</summary>
             public object WarningLabel { get; }
 
-            public ConversionError(string message) { Message = message; }
+            ConversionError(MethodSymbol routine, int position)
+            {
+                Routine = routine;
+                Position = position;
+            }
 
             public ConversionError(TypeErrorSite site, object warningLabel)
             {
                 Site = site;
                 WarningLabel = warningLabel;
             }
+
+            public static ConversionError ForDeclaration(MethodSymbol routine, int position) => new ConversionError(routine, position);
+
+            public static ConversionError For(TypeErrorSite? site) => site.HasValue ? new ConversionError(site.Value, warningLabel: null) : null;
         }
 
         /// <summary>
@@ -450,8 +422,8 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// Emits a conversion plan; the value of type <c>plan.From</c> is on the stack.
         /// </summary>
         /// <param name="plan">The plan.</param>
-        /// <param name="error">What a failed <see cref="PlanKind.UnionDispatch"/> or <see cref="PlanKind.ArgumentWarning"/> does,
-        /// or <c>null</c> for <see cref="TypeErrorMessages.Plain"/> with its type name.</param>
+        /// <param name="error">What a failed <see cref="PlanKind.UnionDispatch"/>, <see cref="PlanKind.ThrowingCall"/> or <see cref="PlanKind.ArgumentWarning"/> does;
+        /// <c>null</c> for plans that cannot fail with <c>TypeError</c>.</param>
         internal TypeSymbol EmitConversionPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error = null)
         {
             switch (plan.Kind)
@@ -486,6 +458,9 @@ namespace Pchp.CodeAnalysis.CodeGen
 
                 case PlanKind.ArgumentWarning:
                     return EmitArgumentWarningPlan(plan, error);
+
+                case PlanKind.ThrowingCall:
+                    return EmitThrowingCall(plan, error);
 
                 default:
                     throw this.NotImplementedException($"Conversion from '{plan.From}' to '{plan.To}'");
@@ -602,7 +577,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Template:
         /// v = STACK;
-        /// if (TryStrictToA(v, out a)) result = a; else if ... else if (TryCoerceToX(v, out x)) result = x; else throw DeclaredTypeError(v, "... must be of type A|X, {0} given");
+        /// if (TryStrictToA(v, out a)) result = a; else if ... else if (TryCoerceToX(v, out x)) result = x; else throw DeclaredTypeError((PhpValue)v, routine, type, parameter);
         /// A single <c>Try*</c> step (<see cref="ConversionResolver{TType, TMethod}.WithTypeError"/>) may convert from and to any type.
         /// </summary>
         TypeSymbol EmitUnionPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error)
@@ -640,7 +615,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                 ReturnTemporaryLocal(member);
             }
 
-            // throw DeclaredTypeError((PhpValue)v, "must be of type int|string, {0} given")
+            // throw DeclaredTypeError((PhpValue)v, routine, type, parameter)
             EmitThrowTypeError(plan, v, error);
 
             _il.MarkLabel(endLbl);
@@ -655,7 +630,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <summary>
         /// Template (one step):
         /// v = STACK;
-        /// if (!TryX(v, [ctx,] out x)) throw DeclaredTypeError((PhpValue)v, "f(): Argument #1 ($x) must be of type int, {0} given");
+        /// if (!TryX(v, [ctx,] out x)) throw DeclaredTypeError((PhpValue)v, routine, type, parameter);
         /// back(x)
         /// </summary>
         TypeSymbol EmitTryPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error)
@@ -720,29 +695,52 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
-        /// throw DeclaredTypeError((PhpValue)v, message);
+        /// Template: XOrThrow(STACK, ctx, routine, type, parameter)
+        /// </summary>
+        TypeSymbol EmitThrowingCall(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error)
+        {
+            EmitLoadContext();
+            EmitDeclaration(error);
+            return EmitCall(ILOpCode.Call, plan.Method).Expect(plan.To);
+        }
+
+        /// <summary>
+        /// Template: ldtoken routine; ldtoken type; ldc.i4 parameter (<see cref="ConversionError.Routine"/>, its declaring type, <see cref="ConversionError.Position"/>).
+        /// The type of a trait method is generic (<c>T`1&lt;!TSelf&gt;</c>), so the runtime gets the class using the trait.
+        /// </summary>
+        void EmitDeclaration(ConversionError error)
+        {
+            EmitLoadToken(error.Routine, null);
+            EmitLoadToken(error.Routine.ContainingType, null);
+            _il.EmitIntConstant(error.Position);
+        }
+
+        /// <summary>
+        /// throw DeclaredTypeError((PhpValue)v, routine, type, parameter);
         /// PHP 7, an argument of a library routine: throw Conversions.ArgumentTypeError_Php7((PhpValue)v, argument, "routine", typeof(T));
         /// </summary>
         void EmitThrowTypeError(ConversionPlan<TypeSymbol, MethodSymbol> plan, Microsoft.CodeAnalysis.CodeGen.LocalDefinition v, ConversionError error)
         {
+            if (error == null) throw this.NotImplementedException($"TypeError of '{plan.TypeName}' with no routine");
+
             _il.EmitLocalLoad(v);
             if (plan.From != CoreTypes.PhpValue)
             {
                 EmitConvertToPhpValue(plan.From, 0);
             }
 
-            if (error?.Site != null)
+            if (error.Routine != null)
+            {
+                EmitDeclaration(error);
+                EmitCall(ILOpCode.Call, plan.Method);
+            }
+            else
             {
                 _il.EmitIntConstant(error.Site.Value.Argument);
                 _il.EmitStringConstant(error.Site.Value.Routine);
                 _il.EmitOpCode(ILOpCode.Ldtoken);
                 EmitSymbolToken(plan.To, null);
                 EmitCall(ILOpCode.Call, (MethodSymbol)CoreTypes.Conversions.Symbol.GetMembers("ArgumentTypeError_Php7").Single());
-            }
-            else
-            {
-                _il.EmitStringConstant(error?.Message ?? TypeErrorMessages.Plain(plan.TypeName));
-                EmitCall(ILOpCode.Call, plan.Method);
             }
 
             _il.EmitThrow(false);
