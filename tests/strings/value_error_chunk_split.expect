@@ -1,0 +1,11 @@
+direct length 0: ValueError: chunk_split(): Argument #2 ($length) must be greater than 0
+dynamic length 0: ValueError: chunk_split(): Argument #2 ($length) must be greater than 0
+direct length -1: ValueError: chunk_split(): Argument #2 ($length) must be greater than 0
+dynamic length -1: ValueError: chunk_split(): Argument #2 ($length) must be greater than 0
+direct length 2: string(7) "ab
+c
+"
+dynamic length 2: string(7) "ab
+c
+"
+Done.

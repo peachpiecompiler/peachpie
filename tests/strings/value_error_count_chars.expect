@@ -1,0 +1,7 @@
+direct mode 5: ValueError: count_chars(): Argument #2 ($mode) must be between 0 and 4 (inclusive)
+dynamic mode 5: ValueError: count_chars(): Argument #2 ($mode) must be between 0 and 4 (inclusive)
+direct mode -1: ValueError: count_chars(): Argument #2 ($mode) must be between 0 and 4 (inclusive)
+dynamic mode -1: ValueError: count_chars(): Argument #2 ($mode) must be between 0 and 4 (inclusive)
+direct mode 3: string(3) "abc"
+dynamic mode 3: string(3) "abc"
+Done.

@@ -1,0 +1,11 @@
+direct pad_string empty: ValueError: str_pad(): Argument #3 ($pad_string) must not be empty
+dynamic pad_string empty: ValueError: str_pad(): Argument #3 ($pad_string) must not be empty
+direct pad_string empty, short length: string(3) "abc"
+dynamic pad_string empty, short length: string(3) "abc"
+direct pad_type 7: ValueError: str_pad(): Argument #4 ($pad_type) must be STR_PAD_LEFT, STR_PAD_RIGHT, or STR_PAD_BOTH
+dynamic pad_type 7: ValueError: str_pad(): Argument #4 ($pad_type) must be STR_PAD_LEFT, STR_PAD_RIGHT, or STR_PAD_BOTH
+direct pad_type -1: ValueError: str_pad(): Argument #4 ($pad_type) must be STR_PAD_LEFT, STR_PAD_RIGHT, or STR_PAD_BOTH
+dynamic pad_type -1: ValueError: str_pad(): Argument #4 ($pad_type) must be STR_PAD_LEFT, STR_PAD_RIGHT, or STR_PAD_BOTH
+direct pad_type BOTH: string(5) "--a--"
+dynamic pad_type BOTH: string(5) "--a--"
+Done.

@@ -1,0 +1,17 @@
+direct length 0: [2] str_split(): The length of each segment must be greater than zero
+bool(false)
+dynamic length 0: [2] str_split(): The length of each segment must be greater than zero
+bool(false)
+direct length 2: array(2) {
+  [0]=>
+  string(2) "ab"
+  [1]=>
+  string(1) "c"
+}
+dynamic length 2: array(2) {
+  [0]=>
+  string(2) "ab"
+  [1]=>
+  string(1) "c"
+}
+Done.

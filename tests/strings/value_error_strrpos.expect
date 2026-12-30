@@ -1,0 +1,11 @@
+direct offset 4: ValueError: strrpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+dynamic offset 4: ValueError: strrpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+direct offset -4: ValueError: strrpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+dynamic offset -4: ValueError: strrpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+direct offset 3: bool(false)
+dynamic offset 3: bool(false)
+direct offset -3: int(0)
+dynamic offset -3: int(0)
+direct offset -1: int(3)
+dynamic offset -1: int(3)
+Done.

@@ -1,0 +1,19 @@
+direct offset 4: [2] strpos(): Offset not contained in string
+bool(false)
+dynamic offset 4: [2] strpos(): Offset not contained in string
+bool(false)
+direct offset -4: [2] strpos(): Offset not contained in string
+bool(false)
+dynamic offset -4: [2] strpos(): Offset not contained in string
+bool(false)
+direct offset 1, empty haystack: [2] strpos(): Offset not contained in string
+bool(false)
+dynamic offset 1, empty haystack: [2] strpos(): Offset not contained in string
+bool(false)
+direct offset 3: bool(false)
+dynamic offset 3: bool(false)
+direct offset -1: int(2)
+dynamic offset -1: int(2)
+direct offset -3: int(0)
+dynamic offset -3: int(0)
+Done.

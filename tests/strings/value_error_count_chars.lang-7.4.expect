@@ -1,0 +1,11 @@
+direct mode 5: [2] count_chars(): Unknown mode
+bool(false)
+dynamic mode 5: [2] count_chars(): Unknown mode
+bool(false)
+direct mode -1: [2] count_chars(): Unknown mode
+bool(false)
+dynamic mode -1: [2] count_chars(): Unknown mode
+bool(false)
+direct mode 3: string(3) "abc"
+dynamic mode 3: string(3) "abc"
+Done.

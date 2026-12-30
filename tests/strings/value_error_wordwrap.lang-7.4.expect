@@ -1,0 +1,15 @@
+direct break empty: [2] wordwrap(): Break string cannot be empty
+bool(false)
+dynamic break empty: [2] wordwrap(): Break string cannot be empty
+bool(false)
+direct width 0 and cut: [2] wordwrap(): Can't force cut when width is zero
+bool(false)
+dynamic width 0 and cut: [2] wordwrap(): Can't force cut when width is zero
+bool(false)
+direct width 0: string(5) "ab
+cd"
+dynamic width 0: string(5) "ab
+cd"
+direct width 2 and cut: string(5) "ab|cd"
+dynamic width 2 and cut: string(5) "ab|cd"
+Done.

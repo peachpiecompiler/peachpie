@@ -1,0 +1,15 @@
+direct length 0: [2] chunk_split(): Chunk length should be greater than zero
+bool(false)
+dynamic length 0: [2] chunk_split(): Chunk length should be greater than zero
+bool(false)
+direct length -1: [2] chunk_split(): Chunk length should be greater than zero
+bool(false)
+dynamic length -1: [2] chunk_split(): Chunk length should be greater than zero
+bool(false)
+direct length 2: string(7) "ab
+c
+"
+dynamic length 2: string(7) "ab
+c
+"
+Done.

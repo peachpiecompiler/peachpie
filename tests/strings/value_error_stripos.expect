@@ -1,0 +1,9 @@
+direct offset 4: ValueError: stripos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+dynamic offset 4: ValueError: stripos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+direct offset -4: ValueError: stripos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+dynamic offset -4: ValueError: stripos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+direct offset 3: bool(false)
+dynamic offset 3: bool(false)
+direct offset -1: int(2)
+dynamic offset -1: int(2)
+Done.
