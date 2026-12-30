@@ -171,9 +171,6 @@
   <data name="number_of_elements_not_positive" xml:space="preserve">
     <value>Number of elements must be positive</value>
   </data>
-  <data name="number_of_repetitions_negative" xml:space="preserve">
-    <value>Number of repetitions must be non-negative</value>
-  </data>
   <data name="both_must_be_arrays_or_nonarrays" xml:space="preserve">
     <value />
   </data>

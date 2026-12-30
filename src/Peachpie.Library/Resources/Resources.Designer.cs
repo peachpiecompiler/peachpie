@@ -1249,15 +1249,6 @@ namespace Pchp.Library.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Number of repetitions must be non-negative.
-        /// </summary>
-        public static string number_of_repetitions_negative {
-            get {
-                return ResourceManager.GetString("number_of_repetitions_negative", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Key length cannot be set for the cipher method.
         /// </summary>
         public static string openssl_cannot_set_iv_length {

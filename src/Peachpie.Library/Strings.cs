@@ -787,49 +787,43 @@ namespace Pchp.Library
         /// <summary>
         /// Repeats a string.
         /// </summary>
-        /// <param name="str">The input string, can be both binary and unicode.</param>
-        /// <param name="count">The number of times <paramref name="str"/> should be repeated.</param>
-        /// <returns>The string where <paramref name="str"/> is repeated <paramref name="count"/> times.</returns>
-        /// <remarks>If <paramref name="str"/> is <b>null</b> reference, the function will return an empty string.</remarks>   
-        /// <remarks>If <paramref name="count"/> is set to 0, the function will return <b>null</b> reference.</remarks>   
-        /// <exception cref="PhpException">Thrown if <paramref name="count"/> is negative.</exception>
+        /// <param name="ctx">Runtime context.</param>
+        /// <param name="string">The input string, can be both binary and unicode.</param>
+        /// <param name="times">The number of times <paramref name="string"/> should be repeated.</param>
+        /// <returns>The string where <paramref name="string"/> is repeated <paramref name="times"/> times,
+        /// or <c>null</c> after PHP 7's warning if <paramref name="times"/> is negative.</returns>
         //[PureFunction]
-        public static PhpString str_repeat(PhpString str, int count)
+        public static PhpString? str_repeat(Context ctx, PhpString @string, int times)
         {
-            if (count <= 0)
-            {
-                if (count == 0)
-                {
-                    return string.Empty;
-                }
+            if (times < 0) { ctx.ArgumentValueError(nameof(str_repeat), 2, nameof(times), "must be greater than or equal to 0", "Second argument has to be greater than or equal to 0"); return null; }
 
-                throw new Spl.ValueError(LibResources.number_of_repetitions_negative); // as of PHP8
-                //PhpException.Throw(PhpError.Warning, LibResources.GetString("number_of_repetitions_negative"));
-                //return null;
+            if (times == 0)
+            {
+                return string.Empty;
             }
 
-            if (str.IsEmpty)
+            if (@string.IsEmpty)
             {
                 return PhpString.Empty;
             }
 
-            if (str.ContainsBinaryData)
+            if (@string.ContainsBinaryData)
             {
-                var blob = new PhpString.Blob(count);
+                var blob = new PhpString.Blob(times);
 
-                while (count-- > 0)
+                while (times-- > 0)
                 {
-                    blob.Append(str);
+                    blob.Append(@string);
                 }
 
                 return new PhpString(blob);
             }
             else
             {
-                var unistr = str.ToString(Encoding.UTF8/*does not matter*/);
-                var result = ObjectPools.GetStringBuilder(); // new StringBuilder(count * unistr.Length);
+                var unistr = @string.ToString(Encoding.UTF8/*does not matter*/);
+                var result = ObjectPools.GetStringBuilder(); // new StringBuilder(times * unistr.Length);
 
-                while (count-- > 0)
+                while (times-- > 0)
                 {
                     result.Append(unistr);
                 }
