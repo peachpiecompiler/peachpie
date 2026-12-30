@@ -563,7 +563,7 @@ namespace Pchp.Library
             string haystackstr = haystack.ToString(encoding);
             string needlestr = needle.ToString(encoding);
 
-            return Strings.strrpos(haystackstr, (PhpValue)needlestr);
+            return Strings.strrpos(ctx, haystackstr, (PhpValue)needlestr);
         }
 
         /// <summary>

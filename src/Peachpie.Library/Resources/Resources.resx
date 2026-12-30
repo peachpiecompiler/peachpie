@@ -240,9 +240,6 @@
   <data name="char_range_not_incrementing" xml:space="preserve">
     <value>Invalid '{0}'-range, '{0}'-range needs to be incrementing</value>
   </data>
-  <data name="cut_forced_with_zero_width" xml:space="preserve">
-    <value>Can't force cut when width is zero</value>
-  </data>
   <data name="no_prefix_specified" xml:space="preserve">
     <value />
   </data>
@@ -290,9 +287,6 @@
   </data>
   <data name="unknown_option" xml:space="preserve">
     <value>Configuration option '{0}' is not known</value>
-  </data>
-  <data name="segment_length_not_positive" xml:space="preserve">
-    <value>The length of each segment must be greater than zero</value>
   </data>
   <data name="zero_argument_invalid" xml:space="preserve">
     <value>Zero is not a valid argument number</value>
@@ -551,12 +545,6 @@
   </data>
   <data name="sleep_seconds_less_zero" xml:space="preserve">
     <value>Number of seconds must be greater than or equal to 0</value>
-  </data>
-  <data name="substr_count_length_exceeds" xml:space="preserve">
-    <value>Length value {0} exceeds string length</value>
-  </data>
-  <data name="substr_count_offset_exceeds" xml:space="preserve">
-    <value>Offset value {0} exceeds string length</value>
   </data>
   <data name="substr_count_zero_length" xml:space="preserve">
     <value>Length should be greater than 0</value>

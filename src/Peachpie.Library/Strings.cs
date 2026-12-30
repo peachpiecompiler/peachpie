@@ -207,7 +207,8 @@ namespace Pchp.Library
         /// <summary>
         /// Creates a histogram of character occurence in a string or string of bytes.
         /// </summary>
-        /// <param name="data">The string or bytes to be processed.</param>
+        /// <param name="ctx">Runtime context.</param>
+        /// <param name="string">The string or bytes to be processed.</param>
         /// <param name="mode">Determines the type of result.</param>
         /// <returns>Depending on <paramref name="mode"/> the following is returned:
         /// <list type="bullet">
@@ -218,22 +219,21 @@ namespace Pchp.Library
         /// <item><term>4</term><description>a string containing all not used characters is returned.</description></item>
         /// </list>
         /// </returns>
-        /// <exception cref="PhpException">The <paramref name="mode"/> is invalid.</exception>
-        /// <exception cref="PhpException">The <paramref name="data"/> contains Unicode characters greater than '\u0800'.</exception>
-        public static PhpValue count_chars(byte[] data, int mode)
+        /// <exception cref="PhpException">The <paramref name="string"/> contains Unicode characters greater than '\u0800'.</exception>
+        public static PhpValue count_chars(Context ctx, byte[] @string, int mode)
         {
             try
             {
                 switch (mode)
                 {
-                    case 0: return (PhpValue)new PhpArray(CountBytes(data), 0, 256);
-                    case 1: return (PhpValue)new PhpArray(CountBytes(data), 0, 256, 0, true);
-                    case 2: return (PhpValue)new PhpArray(CountBytes(data), 0, 256, 0, false);
-                    case 3: return PhpValue.Create(new PhpString(GetBytesContained(data, 0, 255)));
-                    case 4: return PhpValue.Create(new PhpString(GetBytesNotContained(data, 0, 255)));
+                    case 0: return (PhpValue)new PhpArray(CountBytes(@string), 0, 256);
+                    case 1: return (PhpValue)new PhpArray(CountBytes(@string), 0, 256, 0, true);
+                    case 2: return (PhpValue)new PhpArray(CountBytes(@string), 0, 256, 0, false);
+                    case 3: return PhpValue.Create(new PhpString(GetBytesContained(@string, 0, 255)));
+                    case 4: return PhpValue.Create(new PhpString(GetBytesNotContained(@string, 0, 255)));
                     default:
-                        PhpException.InvalidArgument(nameof(mode));
-                        return PhpValue.Null;
+                        ctx.ArgumentValueError(nameof(count_chars), 2, nameof(mode), "must be between 0 and 4 (inclusive)", "Unknown mode");
+                        return PhpValue.False;
                 }
             }
             catch (IndexOutOfRangeException)
@@ -408,6 +408,7 @@ namespace Pchp.Library
         /// <summary>
         /// Splits a string by string separators with limited resulting array size.
         /// </summary>
+        /// <param name="ctx">Runtime context.</param>
         /// <param name="separator">The substrings separator. Must not be empty.</param>
         /// <param name="string">The string to be split.</param>
         /// <param name="limit">
@@ -421,15 +422,9 @@ namespace Pchp.Library
         /// </remarks>
         /// <exception cref="PhpException">Thrown if the <paramref name="separator"/> is null or empty or if <paramref name="limit"/>is not positive nor -1.</exception>
         [return: CastToFalse]
-        public static PhpArray explode(string separator, string @string, int limit = int.MaxValue)
+        public static PhpArray explode(Context ctx, string separator, string @string, int limit = int.MaxValue)
         {
-            // validate parameters:
-            if (string.IsNullOrEmpty(separator))
-            {
-                //PhpException.InvalidArgument("separator", LibResources.GetString("arg_null_or_empty"));
-                //return null;
-                throw new ArgumentException();
-            }
+            if (string.IsNullOrEmpty(separator)) { ctx.ArgumentValueError(nameof(explode), 1, nameof(separator), "must not be empty", "Empty delimiter"); return null; }
 
             @string ??= string.Empty;
 
@@ -869,6 +864,7 @@ namespace Pchp.Library
         /// <summary>
         /// Count the number of substring occurrences.
         /// </summary>
+        /// <param name="ctx">Runtime context.</param>
         /// <param name="haystack">The string.</param>
         /// <param name="needle">The substring.</param>
         /// <param name="offset">The relativized offset of the first item of the slice. Zero if missing in overloads</param>
@@ -878,21 +874,12 @@ namespace Pchp.Library
         /// <remarks>
         /// See <see cref="PhpMath.AbsolutizeRange"/> for details about <paramref name="offset"/> and <paramref name="length"/>.
         /// </remarks>
-        /// <exception cref="PhpException">Thrown if <paramref name="needle"/> is null.</exception>
         [return: CastToFalse]
-        public static int substr_count(string haystack, string needle, int offset = 0, int length = int.MaxValue)
+        public static int substr_count(Context ctx, string haystack, string needle, int offset = 0, int length = int.MaxValue)
         {
-            if (string.IsNullOrEmpty(needle))
-            {
-                // Warning: Empty substring
-                PhpException.InvalidArgument(nameof(needle), Resources.LibResources.arg_empty);
-                return -1;
-            }
+            if (string.IsNullOrEmpty(needle)) { ctx.ArgumentValueError(nameof(substr_count), 2, nameof(needle), "must not be empty", "Empty substring"); return -1; }
 
-            if (string.IsNullOrEmpty(haystack))
-            {
-                return 0;
-            }
+            haystack ??= string.Empty;
 
             if (offset < 0)
             {
@@ -900,12 +887,7 @@ namespace Pchp.Library
                 offset = haystack.Length + offset;
             }
 
-            if (offset < 0 || offset > haystack.Length)
-            {
-                // Warning: Offset not contained in string
-                PhpException.Throw(PhpError.Warning, Resources.LibResources.substr_count_offset_exceeds, offset.ToString());
-                return -1;
-            }
+            if (offset < 0 || offset > haystack.Length) { ctx.ArgumentValueError(nameof(substr_count), 3, nameof(offset), "must be contained in argument #1 ($haystack)", "Offset not contained in string"); return -1; }
 
             int end;
 
@@ -929,12 +911,7 @@ namespace Pchp.Library
                 end = haystack.Length + length;
             }
 
-            if (end < 0 || end > haystack.Length)
-            {
-                // Warning: Invalid length value
-                PhpException.Throw(PhpError.Warning, Resources.LibResources.substr_count_length_exceeds, length.ToString());
-                return -1;
-            }
+            if (end < offset || end > haystack.Length) { ctx.ArgumentValueError(nameof(substr_count), 4, nameof(length), "must be contained in argument #1 ($haystack)", "Invalid length value"); return -1; }
 
             //
 
@@ -1355,19 +1332,10 @@ namespace Pchp.Library
         /// <param name="length">Length of chunks <paramref name="string"/> should be split into.</param>
         /// <returns>An array with keys being chunk indexes and values being chunks of <paramref name="length"/>
         /// length.</returns>
-        /// <exception cref="PhpException">The <paramref name="length"/> parameter is not positive (Warning).</exception>
-        // [return: CastToFalse]
+        [return: CastToFalse]
         public static PhpArray str_split(Context ctx, PhpString @string, int length = 1)
         {
-            if (length < 1)
-            {
-                PhpException.Throw(PhpError.Warning, LibResources.segment_length_not_positive);
-
-                // we throw instead of returning FALSE so we don't need [CastToFalse]
-                throw new ArgumentOutOfRangeException(nameof(length), LibResources.segment_length_not_positive);
-
-                //return null; // FALSE
-            }
+            if (length < 1) { ctx.ArgumentValueError(nameof(str_split), 2, nameof(length), "must be greater than 0", "The length of each segment must be greater than zero"); return null; }
             if (@string.IsEmpty)
             {
                 // seems like an inconsistency, but in PHP they really return this for an empty string:
@@ -2722,30 +2690,26 @@ namespace Pchp.Library
         /// <summary>
         /// Splits a string into chunks of a specified length separated by a specified string.
         /// </summary>
-        /// <param name="str">The string to split.</param>
-        /// <param name="chunkLength">The chunk length.</param>
-        /// <param name="endOfChunk">The chunk separator.</param>
-        /// <returns><paramref name="endOfChunk"/> is also appended after the last chunk.</returns>
+        /// <param name="ctx">Runtime context.</param>
+        /// <param name="string">The string to split.</param>
+        /// <param name="length">The chunk length.</param>
+        /// <param name="separator">The chunk separator.</param>
+        /// <returns><paramref name="separator"/> is also appended after the last chunk.</returns>
         [return: CastToFalse]
-        public static string chunk_split(string str, int chunkLength = 76, string endOfChunk = "\r\n")
+        public static string chunk_split(Context ctx, string @string, int length = 76, string separator = "\r\n")
         {
-            if (str == null) return string.Empty;
+            if (length <= 0) { ctx.ArgumentValueError(nameof(chunk_split), 2, nameof(length), "must be greater than 0", "Chunk length should be greater than zero"); return null; }
 
-            if (chunkLength <= 0)
-            {
-                //PhpException.InvalidArgument("chunkLength", LibResources.GetString("arg_negative_or_zero"));
-                //return null;
-                throw new ArgumentException();
-            }
+            if (@string == null) return string.Empty;
 
-            int length = str.Length;
-            StringBuilder result = new StringBuilder(length + (length / chunkLength + 1) * endOfChunk.Length);
+            int strLength = @string.Length;
+            StringBuilder result = new StringBuilder(strLength + (strLength / length + 1) * separator.Length);
 
             // append the chunks one by one to the result
-            for (int i = 0, j = length - chunkLength; i < length; i += chunkLength)
+            for (int i = 0, j = strLength - length; i < strLength; i += length)
             {
-                if (i > j) result.Append(str, i, length - i); else result.Append(str, i, chunkLength);
-                result.Append(endOfChunk);
+                if (i > j) result.Append(@string, i, strLength - i); else result.Append(@string, i, length);
+                result.Append(separator);
             }
 
             return result.ToString();
@@ -4242,38 +4206,30 @@ namespace Pchp.Library
         /// <summary>
         /// Wraps a string to a specified number of characters using a specified string as the break string.
         /// </summary>
-        /// <param name="str">The string to word-wrap.</param>
+        /// <param name="ctx">Runtime context.</param>
+        /// <param name="string">The string to word-wrap.</param>
         /// <param name="width">The desired line length.</param>
         /// <param name="break">The break string.</param>
-        /// <param name="cut">If true, words longer than <paramref name="width"/> will be cut so that no line is longer
+        /// <param name="cut_long_words">If true, words longer than <paramref name="width"/> will be cut so that no line is longer
         /// than <paramref name="width"/>.</param>
         /// <returns>The word-wrapped string.</returns>
         /// <remarks>The only "break-point" character is space (' ').</remarks>
-        /// <exception cref="PhpException">Thrown if the combination of <paramref name="width"/> and <paramref name="cut"/> is invalid.</exception>
         [return: CastToFalse]
-        public static string wordwrap(string str, int width = 75, string @break = "\n", bool cut = false)
+        public static string wordwrap(Context ctx, string @string, int width = 75, string @break = "\n", bool cut_long_words = false)
         {
-            if (string.IsNullOrEmpty(str))
+            if (string.IsNullOrEmpty(@string))
             {
                 return string.Empty;
             }
 
-            if (string.IsNullOrEmpty(@break))
-            {
-                PhpException.Throw(PhpError.Warning, LibResources.arg_empty, nameof(@break));
-                return null; // return FALSE;
-            }
+            if (string.IsNullOrEmpty(@break)) { ctx.ArgumentValueError(nameof(wordwrap), 3, nameof(@break), "must not be empty", "Break string cannot be empty"); return null; }
 
-            if (width == 0 && cut)
-            {
-                PhpException.Throw(PhpError.Warning, LibResources.cut_forced_with_zero_width);
-                return null; // return FALSE;
-            }
+            if (width == 0 && cut_long_words) { ctx.ArgumentValueError(nameof(wordwrap), 4, nameof(cut_long_words), "cannot be true when argument #2 ($width) is 0", "Can't force cut when width is zero"); return null; }
 
             var result = ObjectPools.GetStringBuilder();
 
-            // mimic the strange PHP behaviour when width < 0 and cut is true
-            if (width < 0 && cut)
+            // mimic the strange PHP behaviour when width < 0 and cut_long_words is true
+            if (width < 0 && cut_long_words)
             {
                 result.Append(@break);
                 width = 1;
@@ -4282,14 +4238,14 @@ namespace Pchp.Library
             //
             int lastspace = 0, linestart = 0;
 
-            for (int i = 0; i < str.Length; i++)
+            for (int i = 0; i < @string.Length; i++)
             {
-                var ch = str[i];
+                var ch = @string[i];
 
                 // check there is already an existing break:
-                if (ch == @break[0] && str.AsSpan(i).StartsWith(@break.AsSpan()))
+                if (ch == @break[0] && @string.AsSpan(i).StartsWith(@break.AsSpan()))
                 {
-                    result.Append(str, linestart, i - linestart + @break.Length);
+                    result.Append(@string, linestart, i - linestart + @break.Length);
 
                     lastspace = linestart = i + @break.Length;
                     i = linestart - 1; // ++
@@ -4299,7 +4255,7 @@ namespace Pchp.Library
                 {
                     if (i - linestart >= width)
                     {
-                        result.Append(str, linestart, i - linestart);
+                        result.Append(@string, linestart, i - linestart);
                         result.Append(@break);
 
                         linestart = i + 1;
@@ -4308,25 +4264,25 @@ namespace Pchp.Library
                     lastspace = i;
                 }
                 // cut if there was no space in this line:
-                else if (i - linestart >= width && cut && linestart >= lastspace)
+                else if (i - linestart >= width && cut_long_words && linestart >= lastspace)
                 {
-                    result.Append(str, linestart, i - linestart);
+                    result.Append(@string, linestart, i - linestart);
                     result.Append(@break);
                     lastspace = linestart = i;
                 }
                 // current word exceeds {width}
                 else if (i - linestart >= width && linestart < lastspace)
                 {
-                    result.Append(str, linestart, lastspace - linestart);
+                    result.Append(@string, linestart, lastspace - linestart);
                     result.Append(@break);
                     lastspace = linestart = lastspace + 1;
                 }
             }
 
-            // process the rest of str
-            if (linestart < str.Length)
+            // process the rest of string
+            if (linestart < @string.Length)
             {
-                result.Append(str, linestart, str.Length - linestart);
+                result.Append(@string, linestart, @string.Length - linestart);
             }
 
             //
@@ -4635,14 +4591,14 @@ namespace Pchp.Library
         /// <summary>
         /// Pads a string to certain length with another string.
         /// </summary>
-        /// <param name="str">The string to pad.</param>
-        /// <param name="totalWidth">Desired length of the returned string.</param>
-        /// <param name="paddingString">The string to use as the pad.</param>
-        /// <param name="paddingType">Specifies whether the padding should be done on the left, on the right,
-        /// or on both sides of <paramref name="str"/>.</param>
-        /// <returns><paramref name="str"/> padded with <paramref name="paddingString"/>.</returns>
-        /// <exception cref="PhpException">Thrown if <paramref name="paddingType"/> is invalid or <paramref name="paddingString"/> is null or empty.</exception>
-        public static string str_pad(string str, int totalWidth, string paddingString = " ", PaddingType paddingType = PaddingType.Right)
+        /// <param name="ctx">Runtime context.</param>
+        /// <param name="string">The string to pad.</param>
+        /// <param name="length">Desired length of the returned string.</param>
+        /// <param name="pad_string">The string to use as the pad.</param>
+        /// <param name="pad_type">Specifies whether the padding should be done on the left, on the right,
+        /// or on both sides of <paramref name="string"/>.</param>
+        /// <returns><paramref name="string"/> padded with <paramref name="pad_string"/>.</returns>
+        public static string str_pad(Context ctx, string @string, int length, string pad_string = " ", PaddingType pad_type = PaddingType.Right)
         {
             //PhpBytes binstr = str as PhpBytes;
             //if (str is PhpBytes)
@@ -4718,24 +4674,19 @@ namespace Pchp.Library
             //    return new PhpBytes(result);
             //}
 
-            var unistr = str; // Core.Convert.ObjectToString(str);
+            var unistr = @string;
             if (unistr != null)
             {
-                string uniPaddingString = paddingString; // Core.Convert.ObjectToString(paddingString);
+                string uniPaddingString = pad_string;
 
-                if (string.IsNullOrEmpty(uniPaddingString))
-                {
-                    //PhpException.InvalidArgument("paddingString", LibResources.GetString("arg_null_or_empty"));
-                    //return null;
-                    throw new ArgumentException();
-                }
+                int strLength = unistr.Length;
+                if (length <= strLength) return unistr;
 
-                int length = unistr.Length;
-                if (totalWidth <= length) return unistr;
+                if (string.IsNullOrEmpty(uniPaddingString)) { ctx.ArgumentValueError(nameof(str_pad), 3, nameof(pad_string), "must not be empty", "Padding string cannot be empty"); return null; }
 
-                int pad = totalWidth - length, padLeft = 0, padRight = 0;
+                int pad = length - strLength, padLeft = 0, padRight = 0;
 
-                switch (paddingType)
+                switch (pad_type)
                 {
                     case PaddingType.Left: padLeft = pad; break;
                     case PaddingType.Right: padRight = pad; break;
@@ -4746,9 +4697,8 @@ namespace Pchp.Library
                         break;
 
                     default:
-                        //PhpException.InvalidArgument("paddingType");
-                        //break;
-                        throw new ArgumentException();
+                        ctx.ArgumentValueError(nameof(str_pad), 4, nameof(pad_type), "must be STR_PAD_LEFT, STR_PAD_RIGHT, or STR_PAD_BOTH", "Padding type has to be STR_PAD_LEFT, STR_PAD_RIGHT, or STR_PAD_BOTH");
+                        return null;
                 }
 
                 // if paddingString has length 1, use String.PadLeft and String.PadRight
@@ -4756,8 +4706,8 @@ namespace Pchp.Library
                 if (padStrLength == 1)
                 {
                     char c = uniPaddingString[0];
-                    if (padLeft > 0) unistr = unistr.PadLeft(length + padLeft, c);
-                    if (padRight > 0) unistr = unistr.PadRight(totalWidth, c);
+                    if (padLeft > 0) unistr = unistr.PadLeft(strLength + padLeft, c);
+                    if (padRight > 0) unistr = unistr.PadRight(length, c);
 
                     return unistr;
                 }
@@ -4817,21 +4767,23 @@ namespace Pchp.Library
         /// <summary>
         /// Counts the number of words inside a string.
         /// </summary>
-        /// <param name="str">The string containing words to count.</param>
-        /// <returns>Then number of words inside <paramref name="str"/>. </returns>
-        public static int str_word_count(string str)
+        /// <param name="string">The string containing words to count.</param>
+        /// <returns>Then number of words inside <paramref name="string"/>. </returns>
+        public static int str_word_count(string @string)
         {
-            return CountWords(str, WordCountResult.WordCount, null, null);
+            return CountWords(@string, WordCountResult.WordCount, null, null);
         }
 
         /// <summary>
         /// Counts the number of words inside a string.
         /// </summary>
-        public static PhpValue str_word_count(string str, WordCountResult format = WordCountResult.WordCount, string addWordChars = null)
+        public static PhpValue str_word_count(Context ctx, string @string, WordCountResult format = WordCountResult.WordCount, string characters = null)
         {
+            if (format < WordCountResult.WordCount || format > WordCountResult.PositionsToWordsMapping) { ctx.ArgumentValueError(nameof(str_word_count), 2, nameof(format), "must be a valid format value", $"Invalid format value {(int)format}"); return PhpValue.False; }
+
             var words = (format != WordCountResult.WordCount) ? new PhpArray() : null;
 
-            int count = CountWords(str, format, addWordChars, words);
+            int count = CountWords(@string, format, characters, words);
 
             if (count == -1)
                 return PhpValue.False;
@@ -4937,9 +4889,9 @@ namespace Pchp.Library
         /// <returns>Non-negative integer on success, -1 otherwise.</returns>
         /// <exception cref="PhpException"><paramref name="offset"/> is out of bounds or <paramref name="needle"/> is empty string.</exception>
         [return: CastToFalse]
-        public static int strpos(string haystack, PhpValue needle, int offset = 0)
+        public static int strpos(Context ctx, string haystack, PhpValue needle, int offset = 0)
         {
-            return Strpos(haystack, needle, offset, StringComparison.Ordinal);
+            return Strpos(ctx, nameof(strpos), haystack, needle, offset, StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -4949,9 +4901,9 @@ namespace Pchp.Library
         /// <remarks>See <see cref="strpos"/> for details.</remarks>
         /// <exception cref="PhpException">Thrown if <paramref name="offset"/> is out of bounds or <paramref name="needle"/> is empty string.</exception>
         [return: CastToFalse]
-        public static int stripos(string haystack, PhpValue needle, int offset = 0)
+        public static int stripos(Context ctx, string haystack, PhpValue needle, int offset = 0)
         {
-            return Strpos(haystack, needle, offset, StringComparison.OrdinalIgnoreCase);
+            return Strpos(ctx, nameof(stripos), haystack, needle, offset, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -4969,9 +4921,9 @@ namespace Pchp.Library
         /// <returns>Non-negative integer on success, -1 otherwise.</returns>
         /// <exception cref="PhpException">Thrown if <paramref name="offset"/> is out of bounds or <paramref name="needle"/> is empty string.</exception>
         [return: CastToFalse]
-        public static int strrpos(string haystack, PhpValue needle, int offset = 0)
+        public static int strrpos(Context ctx, string haystack, PhpValue needle, int offset = 0)
         {
-            return Strrpos(haystack, needle, offset, StringComparison.Ordinal);
+            return Strrpos(ctx, nameof(strrpos), haystack, needle, offset, StringComparison.Ordinal);
         }
 
 
@@ -4982,28 +4934,24 @@ namespace Pchp.Library
         /// <remarks>See <see cref="strrpos"/> for details.</remarks>
         /// <exception cref="PhpException">Thrown if <paramref name="offset"/> is out of bounds or <paramref name="needle"/> is empty string.</exception>
         [return: CastToFalse]
-        public static int strripos(string haystack, PhpValue needle, int offset = 0)
+        public static int strripos(Context ctx, string haystack, PhpValue needle, int offset = 0)
         {
-            return Strrpos(haystack, needle, offset, StringComparison.OrdinalIgnoreCase);
+            return Strrpos(ctx, nameof(strripos), haystack, needle, offset, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
         /// Implementation of <c>str[i]pos</c> functions.
         /// </summary>
-        static int Strpos(string haystack, PhpValue needle, int offset, StringComparison comparisonType)
+        static int Strpos(Context ctx, string function, string haystack, PhpValue needle, int offset, StringComparison comparisonType)
         {
-            if (string.IsNullOrEmpty(haystack))
-            {
-                return -1;
-            }
+            haystack ??= string.Empty;
 
-            if (offset < 0 || offset >= haystack.Length)
+            if (offset < -haystack.Length || offset > haystack.Length) { ctx.ArgumentValueError(function, 3, nameof(offset), "must be contained in argument #1 ($haystack)", "Offset not contained in string"); return -1; }
+
+            if (offset < 0) offset += haystack.Length;
+
+            if (offset == haystack.Length)
             {
-                if (offset != haystack.Length)
-                {
-                    throw new ArgumentOutOfRangeException();
-                    //PhpException.InvalidArgument("offset", LibResources.GetString("arg_out_of_bounds"));
-                }
                 return -1;
             }
 
@@ -5027,17 +4975,15 @@ namespace Pchp.Library
         /// <summary>
         /// Implementation of <c>strr[i]pos</c> functions.
         /// </summary>
-        static int Strrpos(string haystack, PhpValue needle, int offset, StringComparison comparisonType)
+        static int Strrpos(Context ctx, string function, string haystack, PhpValue needle, int offset, StringComparison comparisonType)
         {
-            if (String.IsNullOrEmpty(haystack)) return -1;
+            haystack ??= string.Empty;
+
+            if (offset < -haystack.Length || offset > haystack.Length) { ctx.ArgumentValueError(function, 3, nameof(offset), "must be contained in argument #1 ($haystack)", "Offset is greater than the length of haystack string"); return -1; }
+
+            if (haystack.Length == 0) return -1;
 
             int end = haystack.Length - 1;
-            if (offset > end || offset < -end - 1)
-            {
-                throw new ArgumentOutOfRangeException();
-                //PhpException.InvalidArgument("offset", LibResources.GetString("arg_out_of_bounds"));
-                //return -1;
-            }
 
             var str_needle = PhpVariable.ToStringOrNull(needle);
             if (offset < 0)
@@ -5232,25 +5178,20 @@ namespace Pchp.Library
         /// <summary>
         /// Finds first occurence of any of given characters.
         /// </summary>
+        /// <param name="ctx">Runtime context.</param>
         /// <param name="haystack">The string to search in.</param>
-        /// <param name="charList">The characters to search for given as a string.</param>
+        /// <param name="characters">The characters to search for given as a string.</param>
         /// <returns>Part of <paramref name="haystack"/> string from the first occurrence of any of characters contained
-        /// in <paramref name="charList"/> to the end of <paramref name="haystack"/> or <B>null</B> if no character is
+        /// in <paramref name="characters"/> to the end of <paramref name="haystack"/> or <B>null</B> if no character is
         /// found.</returns>
-        /// <exception cref="PhpException">Thrown when <paramref name="charList"/> is empty.</exception>
         [return: CastToFalse]
-        public static string strpbrk(string haystack, string charList)
+        public static string strpbrk(Context ctx, string haystack, string characters)
         {
-            if (charList == null)
-            {
-                throw new ArgumentException();
-                //PhpException.InvalidArgument("charList", LibResources.GetString("arg_empty"));
-                //return null;
-            }
+            if (string.IsNullOrEmpty(characters)) { ctx.ArgumentValueError(nameof(strpbrk), 2, nameof(characters), "must be a non-empty string", "The character list cannot be empty"); return null; }
 
             if (haystack == null) return null;
 
-            int index = haystack.IndexOfAny(charList.ToCharArray());
+            int index = haystack.IndexOfAny(characters.ToCharArray());
             return (index >= 0 ? haystack.Substring(index) : null);
         }
 

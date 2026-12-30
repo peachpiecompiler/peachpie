@@ -602,11 +602,11 @@ namespace Pchp.Library
         #region mb_substr_count
 
         /// <summary>
-        /// Alias to <see cref="Strings.substr_count(string, string, int, int)"/>.
+        /// Alias to <see cref="Strings.substr_count(Context, string, string, int, int)"/>.
         /// </summary>
-        public static int mb_substr_count(string haystack, string needle, string encoding = null)
+        public static int mb_substr_count(Context ctx, string haystack, string needle, string encoding = null)
         {
-            return Strings.substr_count(haystack, needle);
+            return Strings.substr_count(ctx, haystack, needle);
         }
 
         #endregion
