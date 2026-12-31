@@ -46,7 +46,11 @@ namespace Pchp.Core
         {
             Debug.Assert(table.IsShared);
             this.table = this.table.ReleaseRef();
+            OnUnshared();
         }
+
+        /// <summary>Called after the shared table has been separated for a write.</summary>
+        private protected virtual void OnUnshared() { }
 
         #endregion
 

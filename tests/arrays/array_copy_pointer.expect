@@ -1,0 +1,13 @@
+assign: int(2)
+by value: int(2)
+copy moved: int(3)
+original: int(2)
+copy written: int(2)
+original: int(2)
+exhausted copy: bool(false)
+exhausted by value: bool(false)
+exhausted copy written: int(1)
+exhausted original: bool(false)
+removed: int(3)
+clone: int(2)
+Done.

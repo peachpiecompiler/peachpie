@@ -209,8 +209,8 @@ namespace Pchp.Core
         public PhpArray(PhpArray/*!*/array)
             : base(array)
         {
-            //// preserve intrinsic enumerator state
-            //_intrinsicEnumerator = array._intrinsicEnumerator?.WithTable(this); // copies state of intrinsic enumerator or null
+            // preserve the internal pointer (current, next, each, ...)
+            _intrinsicEnumerator = array._intrinsicEnumerator;
         }
 
         /// <summary>
@@ -311,7 +311,7 @@ namespace Pchp.Core
         /// <summary>
         /// Creates copy of this instance using shared underlaying hashtable.
         /// </summary>
-        public PhpArray DeepCopy() => new PhpArray(table.AddRef());
+        public PhpArray DeepCopy() => new PhpArray(this);
 
         /// <summary>
         /// Makes clone of this array with deeply copied values.
@@ -680,6 +680,15 @@ namespace Pchp.Core
         #endregion
 
         #region IPhpEnumerator (IntrinsicEnumerator)
+
+        // as in PHP, separating an exhausted array for a write starts again at the first element
+        private protected override void OnUnshared()
+        {
+            if (!EnsureIntrinsicEnumerator())
+            {
+                _intrinsicEnumerator = 0;
+            }
+        }
 
         private bool EnsureIntrinsicEnumerator() => OrderedDictionary.FastEnumerator.EnsureValid(table, ref _intrinsicEnumerator);
 
