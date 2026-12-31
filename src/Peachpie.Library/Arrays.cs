@@ -522,23 +522,25 @@ namespace Pchp.Library.Standard
         /// Chooses specified number of keys from an array at random.
         /// </summary>
         /// <param name="array">The <see cref="PhpArray"/> from which to choose.</param>
-        /// <param name="count">The number of items to choose.</param>
-        /// <returns>Either <see cref="PhpArray"/> of chosen keys (<paramref name="count"/> &gt; 1) or a single key.</returns>
+        /// <param name="ctx">Current runtime context.</param>
+        /// <param name="num">The number of items to choose.</param>
+        /// <returns>Either <see cref="PhpArray"/> of chosen keys (<paramref name="num"/> &gt; 1) or a single key.</returns>
         /// <remarks>
         /// Items are chosen uniformly in time <I>O(n)</I>, where <I>n</I> is the number of items in the 
         /// <paramref name="array"/> using conveyor belt sampling. 
         /// </remarks>
         /// <exception cref="NullReferenceException"><paramref name="array"/>  is a <B>null</B> reference.</exception>
-        /// <exception cref="PhpException"><paramref name="count"/> is not positive and less 
-        /// than the number of items in <paramref name="array"/>. (Warning)</exception>
-        public static PhpValue array_rand(PhpArray array, int count = 1)
+        public static PhpValue array_rand(Context ctx, PhpArray array, int num = 1)
         {
-            if (count == 1)
+            if (array.Count == 0) { ctx.ArgumentValueError(nameof(array_rand), 1, nameof(array), "must not be empty", "Array is empty"); return PhpValue.Null; }
+            if (num < 1 || num > array.Count) { ctx.ArgumentValueError(nameof(array_rand), 2, nameof(num), "must be between 1 and the number of elements in argument #1 ($array)", "Second argument has to be between 1 and the number of elements in the array"); return PhpValue.Null; }
+
+            if (num == 1)
             {
                 var result = ListPool<PhpValue>.Pool.Get();
                 try
                 {
-                    return RandomSubset(array.Keys, result, count, PhpMath.Generator) ? result[0] : PhpValue.Null;
+                    return RandomSubset(array.Keys, result, num, PhpMath.Generator) ? result[0] : PhpValue.Null;
                 }
                 finally
                 {
@@ -547,8 +549,8 @@ namespace Pchp.Library.Standard
             }
             else
             {
-                var result = new PhpArray(count > 0 ? count : 0);
-                if (RandomSubset(array.Keys, result, count, PhpMath.Generator))
+                var result = new PhpArray(num);
+                if (RandomSubset(array.Keys, result, num, PhpMath.Generator))
                 {
                     //result.InplaceCopyOnReturn = true;
                     return PhpValue.Create(result);
@@ -574,8 +576,6 @@ namespace Pchp.Library.Standard
         /// <returns><B>false</B> on failure.</returns>
         /// <exception cref="PhpException">Either <paramref name="source"/> or <paramref name="result"/> or 
         /// <paramref name="generator"/> is a <B>null</B> reference (Warning)</exception>
-        /// <exception cref="PhpException"><paramref name="count"/> is not positive and less 
-        /// than the number of items in <paramref name="source"/>. (Warning)</exception>
         private static bool RandomSubset(ICollection<IntStringKey> source, IList<PhpValue> result, int count, Random generator)
         {
             if (source == null)
@@ -593,11 +593,7 @@ namespace Pchp.Library.Standard
                 PhpException.ArgumentNull(nameof(generator));
                 return false;
             }
-            if (count < 1 || count > source.Count)
-            {
-                PhpException.InvalidArgument(nameof(count), string.Format(LibResources.number_of_items_not_between_one_and_item_count, count, source.Count));
-                return false;
-            }
+            Debug.Assert(count >= 1 && count <= source.Count);
 
             int n = source.Count;
             using (var iterator = source.GetEnumerator())
@@ -743,30 +739,31 @@ namespace Pchp.Library.Standard
 
         #region array_fill, array_fill_keys, array_pad
 
+        /// <summary>The maximum number of elements of a PHP array (PHP's <c>HT_MAX_SIZE</c> on 64-bit platforms).</summary>
+        const long MaxArraySize = 0x40000000;
+
         /// <summary>
         /// Creates a new array filled with a specified value.
         /// </summary>
-        /// <param name="startIndex">The value of the key of the first item in the array.</param>
+        /// <param name="ctx">Current runtime context.</param>
+        /// <param name="start_index">The value of the key of the first item in the array.</param>
         /// <param name="count">The number of items in the array.</param>
         /// <param name="value">The value copied to all items in the array.</param>
-        /// <returns>The array.</returns>
-        /// <exception cref="PhpException">Thrown if <paramref name="count"/> is not positive.</exception>
-        public static PhpArray array_fill(int startIndex, int count, PhpValue value)
+        /// <returns>The array, or <c>false</c> if <paramref name="count"/> is negative.</returns>
+        [return: CastToFalse]
+        public static PhpArray array_fill(Context ctx, int start_index, int count, PhpValue value)
         {
-            if (count < 0)
-            {
-                PhpException.InvalidArgument(nameof(count), LibResources.arg_negative);
-                return null;
-            }
-            else if (count == 0)
+            if (count < 0) { ctx.ArgumentValueError(nameof(array_fill), 2, nameof(count), "must be greater than or equal to 0", "Number of elements can't be negative"); return null; }
+
+            if (count == 0)
             {
                 return PhpArray.NewEmpty();
             }
             else
             {
                 var result = new PhpArray(count);
-                int last = startIndex + count;
-                for (int i = startIndex; i < last; i++)
+                int last = start_index + count;
+                for (int i = start_index; i < last; i++)
                 {
                     result.Add(i, value.DeepCopy());
                 }
@@ -804,12 +801,14 @@ namespace Pchp.Library.Standard
         /// Values with integer keys that are contained in the source array are inserted to the resulting one with new 
         /// integer keys counted from zero (or from |length| if length negative).
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="array">The source array.</param>
         /// <param name="length">The length of the resulting array.</param>
         /// <param name="value">The value to add in array.</param>
-        /// <returns>Padded array.</returns>
+        /// <returns>Padded array, or <c>false</c> if <paramref name="length"/> exceeds the maximum array size.</returns>
         /// <exception cref="PhpException">The <paramref name="array"/> argument is a <B>null</B> reference.</exception>
-        public static PhpArray array_pad(PhpArray array, int length, PhpValue value)
+        [return: CastToFalse]
+        public static PhpArray array_pad(Context ctx, PhpArray array, long length, PhpValue value)
         {
             if (array == null)
             {
@@ -817,8 +816,10 @@ namespace Pchp.Library.Standard
                 return null;
             }
 
+            if (length < -MaxArraySize || length > MaxArraySize) { ctx.ArgumentValueError(nameof(array_pad), 2, nameof(length), "must not exceed the maximum allowed array size", "You may only pad up to 1048576 elements at a time"); return null; }
+
             // number of items to add:
-            int remains = Math.Abs(length) - array.Count;
+            int remains = (int)Math.Abs(length) - array.Count;
 
             // returns unchanged array (or its deep copy if called from PHP):
             if (remains <= 0)
@@ -902,20 +903,17 @@ namespace Pchp.Library.Standard
         /// <summary>
         /// Creates an array containing range of long integers from the [low;high] interval with arbitrary step.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="low">Lower bound of the interval.</param>
         /// <param name="high">Upper bound of the interval.</param>
-        /// <param name="step">The step. An absolute value is taken if step is zero.</param>
-        /// <returns>The array.</returns>
-        private static PhpArray RangeOfLongInts(long low, long high, long step)
+        /// <param name="step">The step. An absolute value is taken if step is negative.</param>
+        /// <returns>The array, or <c>null</c> if the step is invalid.</returns>
+        private static PhpArray RangeOfLongInts(Context ctx, long low, long high, long step)
         {
-            if (step == 0)
-            {
-                //PhpException.InvalidArgument("step", LibResources.GetString("arg_zero"));
-                //return null;
-                throw new ArgumentException();
-            }
-
             if (step < 0) step = -step;
+
+            var span = unchecked((ulong)(high >= low ? high - low : low - high));
+            if (!IsValidRangeStep(ctx, step, low != high && span < (ulong)step)) return null;
 
             PhpArray result = new PhpArray(unchecked((int)(Math.Abs(high - low) / step + 1)));
 
@@ -934,21 +932,16 @@ namespace Pchp.Library.Standard
         /// <summary>
         /// Creates an array containing range of doubles from the [low;high] interval with arbitrary step.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="low">Lower bound of the interval.</param>
         /// <param name="high">Upper bound of the interval.</param>
         /// <param name="step">The step. An absolute value is taken if step is less than zero.</param>
-        /// <returns>The array.</returns>
-        /// <exception cref="PhpException">Thrown if the <paramref name="step"/> argument is zero.</exception>
-        private static PhpArray RangeOfDoubles(double low, double high, double step)
+        /// <returns>The array, or <c>null</c> if the step is invalid.</returns>
+        private static PhpArray RangeOfDoubles(Context ctx, double low, double high, double step)
         {
-            if (step == 0)
-            {
-                //PhpException.InvalidArgument("step", LibResources.GetString("arg_zero"));
-                //return null;
-                throw new ArgumentException();
-            }
-
             if (step < 0) step = -step;
+
+            if (!IsValidRangeStep(ctx, step, low != high && Math.Abs(high - low) < step)) return null;
 
             PhpArray result = new PhpArray(System.Convert.ToInt32(Math.Abs(high - low) / step) + 1);
 
@@ -967,19 +960,15 @@ namespace Pchp.Library.Standard
         /// <summary>
         /// Creates an array containing range of characters from the [low;high] interval with arbitrary step.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="low">Lower bound of the interval.</param>
         /// <param name="high">Upper bound of the interval.</param>
         /// <param name="step">The step.</param>
-        /// <returns>The array.</returns>
-        /// <exception cref="PhpException">Thrown if the <paramref name="step"/> argument is zero.</exception>
-        private static PhpArray RangeOfChars(char low, char high, int step)
+        /// <returns>The array, or <c>null</c> if the step is zero.</returns>
+        private static PhpArray RangeOfChars(Context ctx, char low, char high, int step)
         {
-            if (step == 0)
-            {
-                //PhpException.InvalidArgument("step", LibResources.GetString("arg_zero"));
-                //step = 1;
-                throw new ArgumentException();
-            }
+            // PHP 7 does not compare the step of a character range with the range
+            if (!IsValidRangeStep(ctx, step, longerThanRange: false)) return null;
 
             if (step < 0) step = -step;
 
@@ -997,30 +986,42 @@ namespace Pchp.Library.Standard
         }
 
         /// <summary>
-        /// Creates an array containing range of elements with step 1.
+        /// Checks the step of <see cref="range(Context, PhpValue, PhpValue, PhpValue)"/>: a zero step, or a step longer than the range, is PHP's value error.
         /// </summary>
-        /// <param name="low">Lower bound of the interval.</param>
-        /// <param name="high">Upper bound of the interval.</param>
-        /// <returns>The array.</returns>
-        public static PhpArray range(long low, long high) => RangeOfLongInts(low, high, 1L);
+        static bool IsValidRangeStep(Context ctx, double step, bool longerThanRange)
+        {
+            const string php7 = "step exceeds the specified range";
+            if (step == 0) { ctx.ArgumentValueError(nameof(range), 3, nameof(step), "cannot be 0", php7); return false; }
+            if (longerThanRange) { ctx.ArgumentValueError(nameof(range), 3, nameof(step), "must be less than the range spanned by argument #1 ($start) and argument #2 ($end)", php7); return false; }
+            return true;
+        }
 
         /// <summary>
         /// Creates an array containing range of elements with step 1.
         /// </summary>
         /// <param name="ctx">Current runtime context.</param>
-        /// <param name="low">Lower bound of the interval.</param>
-        /// <param name="high">Upper bound of the interval.</param>
+        /// <param name="start">Lower bound of the interval.</param>
+        /// <param name="end">Upper bound of the interval.</param>
         /// <returns>The array.</returns>
-        public static PhpArray range(Context ctx, PhpValue low, PhpValue high) => range(ctx, low, high, PhpValue.Create(1));
+        public static PhpArray range(Context ctx, long start, long end) => RangeOfLongInts(ctx, start, end, 1L);
+
+        /// <summary>
+        /// Creates an array containing range of elements with step 1.
+        /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
+        /// <param name="start">Lower bound of the interval.</param>
+        /// <param name="end">Upper bound of the interval.</param>
+        /// <returns>The array.</returns>
+        public static PhpArray range(Context ctx, PhpValue start, PhpValue end) => range(ctx, start, end, PhpValue.Create(1));
 
         /// <summary>
         /// Creates an array containing range of elements with arbitrary step.
         /// </summary>
         /// <param name="ctx">Current runtime context.</param>
-        /// <param name="low">Lower bound of the interval.</param>
-        /// <param name="high">Upper bound of the interval.</param>
+        /// <param name="start">Lower bound of the interval.</param>
+        /// <param name="end">Upper bound of the interval.</param>
         /// <param name="step">The step.</param>
-        /// <returns>The array.</returns>
+        /// <returns>The array, or <c>false</c> if the step is zero or longer than the range.</returns>
         /// <remarks>
         /// Implements PHP awful range function. The result depends on types and 
         /// content of parameters under the following rules:
@@ -1053,17 +1054,17 @@ namespace Pchp.Library.Standard
         ///   </description>     
         /// </item>
         /// </list>
-        /// Moreover, if <paramref name="low"/> is greater than <paramref name="high"/> then descending sequence is generated 
+        /// Moreover, if <paramref name="start"/> is greater than <paramref name="end"/> then descending sequence is generated 
         /// and ascending one otherwise. If <paramref name="step"/> is less than zero than an absolute value is used.
         /// </remarks>
-        /// <exception cref="PhpException">Thrown if the <paramref name="step"/> argument is zero (or its absolute value less than 1 in the case 2).</exception>
-        public static PhpArray range(Context ctx, PhpValue low, PhpValue high, PhpValue step)
+        [return: CastToFalse]
+        public static PhpArray range(Context ctx, PhpValue start, PhpValue end, PhpValue step)
         {
             // converts each parameter to a number, determines what type of number it is (int/double)
             // and whether it wholly represents that number:
             var info_step = step.ToNumber(out var num_step);
-            var info_low = low.ToNumber(out var num_low);
-            var info_high = high.ToNumber(out var num_high);
+            var info_low = start.ToNumber(out var num_low);
+            var info_high = end.ToNumber(out var num_high);
 
             var is_step_double = (info_step & Core.Convert.NumberInfo.Double) != 0;
             var is_low_double = (info_low & Core.Convert.NumberInfo.Double) != 0;
@@ -1076,25 +1077,25 @@ namespace Pchp.Library.Standard
             // at least one parameter is a double or its numeric value is wholly double:
             if (is_low_double && w_low || is_high_double && w_high || is_step_double && w_step)
             {
-                return RangeOfDoubles(num_low.ToDouble(), num_high.ToDouble(), num_step.ToDouble());
+                return RangeOfDoubles(ctx, num_low.ToDouble(), num_high.ToDouble(), num_step.ToDouble());
             }
 
             // at least one bound is wholly integer (doesn't matter what the step is):
             if (!is_low_double && w_low || !is_high_double && w_high)
             {
                 // at least one long integer:
-                return RangeOfLongInts(num_low.ToLong(), num_high.ToLong(), num_step.ToLong());
+                return RangeOfLongInts(ctx, num_low.ToLong(), num_high.ToLong(), num_step.ToLong());
             }
 
             // both bounds are strings which are not wholly representing numbers (other types wholly represents a number):
 
-            string slow = low.ToString(ctx);
-            string shigh = high.ToString(ctx);
+            string slow = start.ToString(ctx);
+            string shigh = end.ToString(ctx);
 
             // because each string doesn't represent a number it isn't empty:
             Debug.Assert(slow != "" && shigh != "");
 
-            return RangeOfChars(slow[0], shigh[0], (int)num_step.ToLong());
+            return RangeOfChars(ctx, slow[0], shigh[0], (int)num_step.ToLong());
         }
 
         #endregion
@@ -2268,14 +2269,17 @@ namespace Pchp.Library.Standard
         /// <summary>
         /// Splits an array into chunks.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="array">The array to be split.</param>
-        /// <param name="size">The number of items in each chunk (except for the last one where can be lesser items).</param>
-        /// <param name="preserveKeys">Whether to preserve keys in chunks.</param>
+        /// <param name="length">The number of items in each chunk (except for the last one where can be lesser items).</param>
+        /// <param name="preserve_keys">Whether to preserve keys in chunks.</param>
         /// <returns>The array containing chunks indexed by integers starting from zero.</returns>
         /// <remarks>Chunks will contain deep copies of <paramref name="array"/> items.</remarks>
-        public static PhpArray array_chunk(PhpArray array, int size, bool preserveKeys = false)
+        public static PhpArray array_chunk(Context ctx, PhpArray array, int length, bool preserve_keys = false)
         {
-            return ChunkInternal(array, size, preserveKeys, true);
+            if (length <= 0) { ctx.ArgumentValueError(nameof(array_chunk), 2, nameof(length), "must be greater than 0", "Size parameter expected to be greater than 0"); return null; }
+
+            return ChunkInternal(array, length, preserve_keys, true);
         }
 
         /// <summary>
@@ -2300,11 +2304,7 @@ namespace Pchp.Library.Standard
                 PhpException.ArgumentNull(nameof(array));
                 return null;
             }
-            if (size <= 0)
-            {
-                PhpException.InvalidArgument(nameof(size), LibResources.arg_negative_or_zero);
-                return null;
-            }
+            Debug.Assert(size > 0);
 
             // nothing to do:
             if (array.Count == 0)
@@ -2626,10 +2626,11 @@ namespace Pchp.Library.Standard
         /// <summary>
         /// Creates an array using one array for its keys and the second for its values.
         /// </summary>
+        /// <param name="ctx">Current runtime context.</param>
         /// <param name="keys">The keys of resulting array.</param>
         /// <param name="values">The values of resulting array.</param>
         /// <returns>An array with keys from <paramref name="keys"/> values and values 
-        /// from <paramref name="values"/> values.</returns>
+        /// from <paramref name="values"/> values, or <c>false</c> if their lengths differ.</returns>
         /// <remarks>
         /// <paramref name="keys"/> and <paramref name="values"/> should have the same length (zero is 
         /// adminssible - an empty array is returned).
@@ -2638,10 +2639,10 @@ namespace Pchp.Library.Standard
         /// If a key is not a legal array key it is skipped.
         /// </remarks>
         /// <exception cref="PhpException"><paramref name="keys"/> or <paramref name="values"/> is a <B>null</B> reference.</exception>
-        /// <exception cref="PhpException"><paramref name="keys"/> and <paramref name="values"/> has different length.</exception>
         /// <remarks>Doesn't dereference PHP references.</remarks>
         //[return: PhpDeepCopy]
-        public static PhpArray array_combine(PhpArray keys, PhpArray values)
+        [return: CastToFalse]
+        public static PhpArray array_combine(Context ctx, PhpArray keys, PhpArray values)
         {
             if (keys == null)
             {
@@ -2655,11 +2656,7 @@ namespace Pchp.Library.Standard
                 return null;
             }
 
-            if (keys.Count != values.Count)
-            {
-                PhpException.Throw(PhpError.Warning, ErrResources.lengths_are_different, nameof(keys), nameof(values));
-                return null;
-            }
+            if (keys.Count != values.Count) { ctx.ArgumentValueError(nameof(array_combine), 1, nameof(keys), "and argument #2 ($values) must have the same number of elements", "Both parameters should have an equal number of elements"); return null; }
 
             IntStringKey key;
 

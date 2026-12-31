@@ -2439,15 +2439,6 @@ namespace Pchp.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The number of items in {0} should be the same as in {1}.
-        /// </summary>
-        public static string lengths_are_different {
-            get {
-                return ResourceManager.GetString("lengths_are_different", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Library assembly &apos;{0}&apos; could not be loaded..
         /// </summary>
         public static string library_assembly_loading_failed {

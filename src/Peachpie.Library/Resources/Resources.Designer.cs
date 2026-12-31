@@ -1231,15 +1231,6 @@ namespace Pchp.Library.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The number of items is {0} but it must be between 1 and array item count {1}.
-        /// </summary>
-        public static string number_of_items_not_between_one_and_item_count {
-            get {
-                return ResourceManager.GetString("number_of_items_not_between_one_and_item_count", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Key length cannot be set for the cipher method.
         /// </summary>
         public static string openssl_cannot_set_iv_length {

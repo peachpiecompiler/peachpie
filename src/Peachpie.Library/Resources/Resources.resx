@@ -246,9 +246,6 @@
   <data name="invalid_type_name" xml:space="preserve">
     <value>Invalid name of type</value>
   </data>
-  <data name="number_of_items_not_between_one_and_item_count" xml:space="preserve">
-    <value>The number of items is {0} but it must be between 1 and array item count {1}</value>
-  </data>
   <data name="neither_string_nor_integer_value" xml:space="preserve">
     <value>Can {0} only string and integer values</value>
   </data>

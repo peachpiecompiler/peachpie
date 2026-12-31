@@ -1191,15 +1191,23 @@ namespace Pchp.Library
         /// <summary>
         /// Find highest value.
         /// </summary>
-        public static PhpValue max(Context ctx, PhpArray values) => FindExtreme(ctx, (values ?? throw ExtremeTypeError(nameof(max))).Values, true);
+        public static PhpValue max(Context ctx, PhpArray value) => ExtremeOfArray(ctx, nameof(max), value ?? throw ExtremeTypeError(nameof(max)), true);
 
         /// <summary>
         /// Find lowest value.
         /// </summary>
-        public static PhpValue min(Context ctx, PhpArray values) => FindExtreme(ctx, (values ?? throw ExtremeTypeError(nameof(min))).Values, false);
+        public static PhpValue min(Context ctx, PhpArray value) => ExtremeOfArray(ctx, nameof(min), value ?? throw ExtremeTypeError(nameof(min)), false);
 
         /// <summary>PHP 8 <c>TypeError</c> of <c>max()</c>/<c>min()</c> with a single <c>null</c> argument.</summary>
         static Exception ExtremeTypeError(string function) => PhpException.TypeErrorException(function + "(): Argument #1 ($value) must be of type array, null given");
+
+        /// <summary>The highest or lowest value in the array argument of <c>max()</c>/<c>min()</c>; an empty array is PHP's value error.</summary>
+        static PhpValue ExtremeOfArray(Context ctx, string function, PhpArray value, bool maximum)
+        {
+            if (value.Count == 0) { ctx.ArgumentValueError(function, 1, nameof(value), "must contain at least one element", "Array must contain at least one element"); return PhpValue.False; }
+
+            return FindExtreme(ctx, value.Values, maximum);
+        }
 
         /// <summary>
         /// Find highest value.
@@ -1220,7 +1228,7 @@ namespace Pchp.Library
         /// <returns>max() returns the numerically highest of the parameter values. If multiple values can be considered of the same size, the one that is listed first will be returned.
         /// When max() is given multiple arrays, the longest array is returned. If all the arrays have the same length, max() will use lexicographic ordering to find the return value.
         /// When given a string it will be cast as an integer when comparing.</returns>
-		public static PhpValue max(Context ctx, params PhpValue[] args) => GetExtreme(ctx, args, true);
+		public static PhpValue max(Context ctx, params PhpValue[] args) => GetExtreme(ctx, nameof(max), args, true);
 
         /// <summary>
         /// Find lowest value.
@@ -1229,16 +1237,16 @@ namespace Pchp.Library
         /// <param name="ctx">Current runtime context.</param>
         /// <param name="args">An array containing the values or values separately.</param>
         /// <returns>min() returns the numerically lowest of the parameter values.</returns>
-		public static PhpValue min(Context ctx, params PhpValue[] args) => GetExtreme(ctx, args, false);
+		public static PhpValue min(Context ctx, params PhpValue[] args) => GetExtreme(ctx, nameof(min), args, false);
 
-        internal static PhpValue GetExtreme(Context ctx, PhpValue[] numbers, bool maximum)
+        internal static PhpValue GetExtreme(Context ctx, string function, PhpValue[] numbers, bool maximum)
         {
             if (numbers.Length == 1)
             {
                 var arr = numbers[0].AsArray();
                 if (arr != null)
                 {
-                    return FindExtreme(ctx, arr.Values, maximum);
+                    return ExtremeOfArray(ctx, function, arr, maximum);
                 }
             }
 
