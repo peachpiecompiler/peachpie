@@ -211,12 +211,6 @@ namespace Pchp.Core
         {
             // preserve the internal pointer (current, next, each, ...)
             _intrinsicEnumerator = array._intrinsicEnumerator;
-
-            // as in PHP, the copy of an exhausted array starts again at the first element
-            if (!EnsureIntrinsicEnumerator())
-            {
-                _intrinsicEnumerator = 0;
-            }
         }
 
         /// <summary>
@@ -686,6 +680,15 @@ namespace Pchp.Core
         #endregion
 
         #region IPhpEnumerator (IntrinsicEnumerator)
+
+        // as in PHP, separating an exhausted array for a write starts again at the first element
+        private protected override void OnUnshared()
+        {
+            if (!EnsureIntrinsicEnumerator())
+            {
+                _intrinsicEnumerator = 0;
+            }
+        }
 
         private bool EnsureIntrinsicEnumerator() => OrderedDictionary.FastEnumerator.EnsureValid(table, ref _intrinsicEnumerator);
 

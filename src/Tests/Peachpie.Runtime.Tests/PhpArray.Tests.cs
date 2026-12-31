@@ -11,12 +11,17 @@ namespace Peachpie.Runtime.Tests
         static bool Next(PhpArray array) => ((IPhpEnumerator)array).MoveNext();
 
         [TestMethod]
-        public void CopyOfExhaustedArrayStartsAtFirstElement()
+        public void WrittenCopyOfExhaustedArrayStartsAtFirstElement()
         {
             var a = PhpArray.New(1, 2);
             while (Next(a)) { }
 
-            Assert.AreEqual(1, Current(a.DeepCopy()));
+            var copy = a.DeepCopy();
+            Assert.IsTrue(((IPhpEnumerator)copy).AtEnd);
+
+            copy.Add(3);
+            Assert.AreEqual(1, Current(copy));
+            Assert.IsTrue(((IPhpEnumerator)a).AtEnd);
         }
 
         [TestMethod]
