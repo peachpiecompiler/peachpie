@@ -1073,9 +1073,6 @@ Additional information:
   <data name="incomparable_arrays_compared" xml:space="preserve">
     <value>Arrays which are incomparable have been compared.</value>
   </data>
-  <data name="lengths_are_different" xml:space="preserve">
-    <value>The number of items in {0} should be the same as in {1}</value>
-  </data>
   <data name="assertion_failed" xml:space="preserve">
     <value>Assertion '{0}' failed</value>
   </data>

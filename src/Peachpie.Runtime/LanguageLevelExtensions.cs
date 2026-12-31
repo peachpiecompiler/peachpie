@@ -35,11 +35,12 @@ namespace Pchp.Core
         /// Reports an invalid argument value of the library routine <paramref name="function"/>: PHP 8's <c>ValueError</c>
         /// "<c>function(): Argument #N ($parameter) reason</c>", or PHP 7's <c>E_WARNING</c> "<c>function(): php7</c>",
         /// after which the routine returns PHP 7's failure value itself.
+        /// A <c>null</c> <paramref name="php7"/> means PHP 7 raised nothing: no warning, and the routine goes on with PHP 7's result.
         /// </summary>
-        public static void ArgumentValueError(this Context ctx, string function, int argument, string parameter, string reason, string php7)
+        public static void ArgumentValueError(this Context ctx, string function, int argument, string parameter, string reason, string? php7)
         {
             if (!ctx.ArgumentErrorsWarn()) throw PhpException.ValueErrorException($"{function}(): Argument #{argument} (${parameter}) {reason}");
-            PhpException.TriggerError(ctx, PhpError.E_WARNING, $"{function}(): {php7}");
+            if (php7 != null) PhpException.TriggerError(ctx, PhpError.E_WARNING, $"{function}(): {php7}");
         }
 
         /// <summary>Whether an implicit conversion of a fractional float to int raises <c>E_DEPRECATED</c> (PHP 8.1).</summary>

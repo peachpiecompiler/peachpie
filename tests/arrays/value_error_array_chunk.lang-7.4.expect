@@ -1,0 +1,33 @@
+direct length 0: [2] array_chunk(): Size parameter expected to be greater than 0
+NULL
+dynamic length 0: [2] array_chunk(): Size parameter expected to be greater than 0
+NULL
+direct length -1: [2] array_chunk(): Size parameter expected to be greater than 0
+NULL
+dynamic length -1: [2] array_chunk(): Size parameter expected to be greater than 0
+NULL
+direct length 1: array(2) {
+  [0]=>
+  array(1) {
+    [0]=>
+    int(1)
+  }
+  [1]=>
+  array(1) {
+    [0]=>
+    int(2)
+  }
+}
+dynamic length 1: array(2) {
+  [0]=>
+  array(1) {
+    [0]=>
+    int(1)
+  }
+  [1]=>
+  array(1) {
+    [0]=>
+    int(2)
+  }
+}
+Done.

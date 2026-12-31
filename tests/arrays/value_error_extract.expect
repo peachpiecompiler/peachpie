@@ -1,0 +1,33 @@
+direct flags 99: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+dynamic flags 99: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+dynamic flags 99 with prefix: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+direct flags 99 with an empty array: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+direct flags -1: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+direct EXTR_PREFIX_ALL without prefix: ValueError: extract(): Argument #3 ($prefix) is required when using this extract type
+dynamic EXTR_PREFIX_ALL without prefix: ValueError: extract(): Argument #3 ($prefix) is required when using this extract type
+direct EXTR_PREFIX_SAME | EXTR_REFS without prefix: ValueError: extract(): Argument #3 ($prefix) is required when using this extract type
+direct EXTR_PREFIX_ALL with prefix: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(1)
+}
+direct EXTR_IF_EXISTS without prefix: array(2) {
+  [0]=>
+  int(0)
+  [1]=>
+  bool(false)
+}
+direct EXTR_SKIP without prefix: array(2) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(2)
+}
+direct default flags: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(1)
+}
+Done.

@@ -1,0 +1,7 @@
+direct EXTR_PREFIX_ALL with null prefix: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(1)
+}
+Done.

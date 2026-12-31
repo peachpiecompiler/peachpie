@@ -1,0 +1,41 @@
+direct flags 99: [2] extract(): Invalid extract type
+NULL
+dynamic flags 99: [2] extract(): Invalid extract type
+NULL
+dynamic flags 99 with prefix: [2] extract(): Invalid extract type
+NULL
+direct flags 99 with an empty array: [2] extract(): Invalid extract type
+NULL
+direct flags -1: [2] extract(): Invalid extract type
+NULL
+direct EXTR_PREFIX_ALL without prefix: [2] extract(): specified extract type requires the prefix parameter
+NULL
+dynamic EXTR_PREFIX_ALL without prefix: [2] extract(): specified extract type requires the prefix parameter
+NULL
+direct EXTR_PREFIX_SAME | EXTR_REFS without prefix: [2] extract(): specified extract type requires the prefix parameter
+NULL
+direct EXTR_PREFIX_ALL with prefix: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(1)
+}
+direct EXTR_IF_EXISTS without prefix: array(2) {
+  [0]=>
+  int(0)
+  [1]=>
+  bool(false)
+}
+direct EXTR_SKIP without prefix: array(2) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(2)
+}
+direct default flags: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(1)
+}
+Done.

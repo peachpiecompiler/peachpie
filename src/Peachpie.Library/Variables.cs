@@ -738,36 +738,54 @@ namespace Pchp.Library
         /// </summary>
         /// <param name="ctx">Runtime context.</param>
         /// <param name="locals">The table of defined variables.</param>
-        /// <param name="vars">The <see cref="PhpArray"/> containing names of variables and values to be assigned to them.</param>
-        /// <param name="type">The type of the extraction.</param>
-        /// <param name="prefix">The prefix (can be a <B>null</B> reference) of variables names.</param>
-        /// <returns>The number of variables actually affected by the extraction.</returns>
-        /// <exception cref="PhpException"><paramref name="type"/> is invalid.</exception>
-        /// <exception cref="PhpException"><paramref name="vars"/> is a <B>null</B> reference.</exception>
+        /// <param name="array">The <see cref="PhpArray"/> containing names of variables and values to be assigned to them.</param>
+        /// <param name="flags">The type of the extraction.</param>
+        /// <returns>The number of variables actually affected by the extraction, or <c>null</c> if <paramref name="flags"/> is invalid or requires the prefix.</returns>
+        public static int? extract(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.Locals)] PhpArray locals, PhpArray array, ExtractType flags = ExtractType.Overwrite)
+            => Extract(ctx, locals, array, flags, prefix: null);
+
+        /// <summary>
+        /// Import variables into the current variables table from an array, prefixing their names as <paramref name="flags"/> says.
+        /// </summary>
+        /// <param name="ctx">Runtime context.</param>
+        /// <param name="locals">The table of defined variables.</param>
+        /// <param name="array">The <see cref="PhpArray"/> containing names of variables and values to be assigned to them.</param>
+        /// <param name="flags">The type of the extraction.</param>
+        /// <param name="prefix">The prefix of variables names; <c>null</c> is the empty prefix.</param>
+        /// <returns>The number of variables actually affected by the extraction, or <c>null</c> if <paramref name="flags"/> is invalid.</returns>
+        public static int? extract(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.Locals)] PhpArray locals, PhpArray array, ExtractType flags, string prefix)
+            => Extract(ctx, locals, array, flags, prefix ?? string.Empty);
+
+        /// <summary>
+        /// The body of <c>extract</c>; a <c>null</c> <paramref name="prefix"/> means the prefix argument was not passed.
+        /// </summary>
         /// <exception cref="InvalidCastException">Some key of <paramref name="locals"/> is not type of <see cref="string"/>.</exception>
-        public static int extract(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.Locals)] PhpArray locals, PhpArray vars, ExtractType type = ExtractType.Overwrite, string prefix = null)
+        static int? Extract(Context ctx, PhpArray locals, PhpArray array, ExtractType flags, string prefix)
         {
-            if (vars == null)
+            if (array == null)
             {
                 //PhpException.ArgumentNull("vars");
                 //return 0;
-                throw new ArgumentNullException(nameof(vars));
-            }
-
-            if (vars.Count == 0)
-            {
-                return 0;
+                throw new ArgumentNullException(nameof(array));
             }
 
             // unfortunately, type contains flags are combined with enumeration: 
-            bool refs = (type & ExtractType.Refs) != 0;
-            type &= ExtractType.NonFlags;
+            bool refs = (flags & ExtractType.Refs) != 0;
+            var type = flags & ExtractType.NonFlags;
+
+            if (type > ExtractType.IfExists) { ctx.ArgumentValueError(nameof(extract), 2, nameof(flags), "must be a valid extract type", "Invalid extract type"); return null; }
+            if (type >= ExtractType.PrefixSame && type <= ExtractType.PrefixIfExists && prefix == null) { ctx.ArgumentValueError(nameof(extract), 3, nameof(prefix), "is required when using this extract type", "specified extract type requires the prefix parameter"); return null; }
+
+            if (array.Count == 0)
+            {
+                return 0;
+            }
 
             //
             //
             //
             int extracted_count = 0;
-            var enumerator = vars.GetFastEnumerator();
+            var enumerator = array.GetFastEnumerator();
             while (enumerator.MoveNext())
             {
                 var name = enumerator.CurrentKey.ToString();
@@ -832,9 +850,7 @@ namespace Pchp.Library
                         break;
 
                     default:
-                        throw new ArgumentException(nameof(type));
-                        //PhpException.InvalidArgument("type", LibResources.GetString("arg_invalid_value"));
-                        //return 0;
+                        throw new ArgumentException(nameof(flags));
                 }
 
                 // invalid names are skipped:

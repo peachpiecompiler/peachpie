@@ -1,0 +1,19 @@
+direct count -1: ValueError: array_fill(): Argument #2 ($count) must be greater than or equal to 0
+dynamic count -1: ValueError: array_fill(): Argument #2 ($count) must be greater than or equal to 0
+direct count 0: array(0) {
+}
+dynamic count 0: array(0) {
+}
+direct count 2: array(2) {
+  [5]=>
+  string(1) "x"
+  [6]=>
+  string(1) "x"
+}
+dynamic count 2: array(2) {
+  [5]=>
+  string(1) "x"
+  [6]=>
+  string(1) "x"
+}
+Done.

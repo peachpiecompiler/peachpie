@@ -1,0 +1,23 @@
+-- valid flags
+library int parameter: string(1) "a"
+library string parameter: int(1)
+library PhpValue parameter: int(1)
+??: int(1)
+isset: bool(true)
+=== null: bool(false)
+concatenation: string(3) "<1>"
+arithmetic: int(2)
+user int parameter: int(1)
+-- flags 99
+library int parameter: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+library string parameter: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+library PhpValue parameter: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+??: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+isset: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+=== null: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+concatenation: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+arithmetic: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+user ?int parameter: ValueError: extract(): Argument #2 ($flags) must be a valid extract type
+user int parameter, flags 99: ValueError
+user int return value, flags 99: ValueError
+Done.

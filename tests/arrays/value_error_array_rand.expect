@@ -1,0 +1,25 @@
+direct num 0: ValueError: array_rand(): Argument #2 ($num) must be between 1 and the number of elements in argument #1 ($array)
+dynamic num 0: ValueError: array_rand(): Argument #2 ($num) must be between 1 and the number of elements in argument #1 ($array)
+direct num 5: ValueError: array_rand(): Argument #2 ($num) must be between 1 and the number of elements in argument #1 ($array)
+dynamic num 5: ValueError: array_rand(): Argument #2 ($num) must be between 1 and the number of elements in argument #1 ($array)
+direct num -1: ValueError: array_rand(): Argument #2 ($num) must be between 1 and the number of elements in argument #1 ($array)
+dynamic num -1: ValueError: array_rand(): Argument #2 ($num) must be between 1 and the number of elements in argument #1 ($array)
+direct empty array: ValueError: array_rand(): Argument #1 ($array) must not be empty
+dynamic empty array: ValueError: array_rand(): Argument #1 ($array) must not be empty
+direct empty array, num 0: ValueError: array_rand(): Argument #1 ($array) must not be empty
+dynamic empty array, num 0: ValueError: array_rand(): Argument #1 ($array) must not be empty
+direct num 1: bool(true)
+dynamic num 1: bool(true)
+direct num 2: array(2) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(1)
+}
+dynamic num 2: array(2) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(1)
+}
+Done.

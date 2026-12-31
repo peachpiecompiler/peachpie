@@ -1,0 +1,35 @@
+direct num 0: [2] array_rand(): Second argument has to be between 1 and the number of elements in the array
+NULL
+dynamic num 0: [2] array_rand(): Second argument has to be between 1 and the number of elements in the array
+NULL
+direct num 5: [2] array_rand(): Second argument has to be between 1 and the number of elements in the array
+NULL
+dynamic num 5: [2] array_rand(): Second argument has to be between 1 and the number of elements in the array
+NULL
+direct num -1: [2] array_rand(): Second argument has to be between 1 and the number of elements in the array
+NULL
+dynamic num -1: [2] array_rand(): Second argument has to be between 1 and the number of elements in the array
+NULL
+direct empty array: [2] array_rand(): Array is empty
+NULL
+dynamic empty array: [2] array_rand(): Array is empty
+NULL
+direct empty array, num 0: [2] array_rand(): Array is empty
+NULL
+dynamic empty array, num 0: [2] array_rand(): Array is empty
+NULL
+direct num 1: bool(true)
+dynamic num 1: bool(true)
+direct num 2: array(2) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(1)
+}
+dynamic num 2: array(2) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(1)
+}
+Done.

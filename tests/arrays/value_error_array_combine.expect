@@ -1,0 +1,19 @@
+direct lengths differ: ValueError: array_combine(): Argument #1 ($keys) and argument #2 ($values) must have the same number of elements
+dynamic lengths differ: ValueError: array_combine(): Argument #1 ($keys) and argument #2 ($values) must have the same number of elements
+direct both empty: array(0) {
+}
+dynamic both empty: array(0) {
+}
+direct same length: array(2) {
+  ["a"]=>
+  int(1)
+  ["b"]=>
+  int(2)
+}
+dynamic same length: array(2) {
+  ["a"]=>
+  int(1)
+  ["b"]=>
+  int(2)
+}
+Done.

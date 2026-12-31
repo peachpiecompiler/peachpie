@@ -1,0 +1,39 @@
+direct length 99999999999: ValueError: array_pad(): Argument #2 ($length) must not exceed the maximum allowed array size
+dynamic length 99999999999: ValueError: array_pad(): Argument #2 ($length) must not exceed the maximum allowed array size
+direct length -99999999999: ValueError: array_pad(): Argument #2 ($length) must not exceed the maximum allowed array size
+dynamic length -99999999999: ValueError: array_pad(): Argument #2 ($length) must not exceed the maximum allowed array size
+direct length PHP_INT_MIN: ValueError: array_pad(): Argument #2 ($length) must not exceed the maximum allowed array size
+dynamic length PHP_INT_MIN: ValueError: array_pad(): Argument #2 ($length) must not exceed the maximum allowed array size
+direct length 3: array(3) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(0)
+  [2]=>
+  int(0)
+}
+dynamic length 3: array(3) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(0)
+  [2]=>
+  int(0)
+}
+direct length -3: array(3) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(0)
+  [2]=>
+  int(1)
+}
+dynamic length -3: array(3) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(0)
+  [2]=>
+  int(1)
+}
+Done.

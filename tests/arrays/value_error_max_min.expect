@@ -1,0 +1,11 @@
+direct max []: ValueError: max(): Argument #1 ($value) must contain at least one element
+dynamic max []: ValueError: max(): Argument #1 ($value) must contain at least one element
+direct min []: ValueError: min(): Argument #1 ($value) must contain at least one element
+dynamic min []: ValueError: min(): Argument #1 ($value) must contain at least one element
+direct max of an untyped empty array: ValueError: max(): Argument #1 ($value) must contain at least one element
+direct min of an untyped empty array: ValueError: min(): Argument #1 ($value) must contain at least one element
+direct max [1, 3, 2]: int(3)
+dynamic max [1, 3, 2]: int(3)
+direct min [1, 3, 2]: int(1)
+dynamic min [1, 3, 2]: int(1)
+Done.

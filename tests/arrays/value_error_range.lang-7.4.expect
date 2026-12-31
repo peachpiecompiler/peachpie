@@ -1,0 +1,105 @@
+direct int step 0: [2] range(): step exceeds the specified range
+bool(false)
+dynamic int step 0: [2] range(): step exceeds the specified range
+bool(false)
+direct int step 5: [2] range(): step exceeds the specified range
+bool(false)
+dynamic int step 5: [2] range(): step exceeds the specified range
+bool(false)
+direct int step 5 descending: [2] range(): step exceeds the specified range
+bool(false)
+dynamic int step 5 descending: [2] range(): step exceeds the specified range
+bool(false)
+direct int step -5 descending: [2] range(): step exceeds the specified range
+bool(false)
+dynamic int step -5 descending: [2] range(): step exceeds the specified range
+bool(false)
+direct int equal bounds step 0: [2] range(): step exceeds the specified range
+bool(false)
+dynamic int equal bounds step 0: [2] range(): step exceeds the specified range
+bool(false)
+direct int equal bounds step 5: array(1) {
+  [0]=>
+  int(1)
+}
+dynamic int equal bounds step 5: array(1) {
+  [0]=>
+  int(1)
+}
+direct int step 2: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(3)
+}
+dynamic int step 2: array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(3)
+}
+direct float step 0: [2] range(): step exceeds the specified range
+bool(false)
+dynamic float step 0: [2] range(): step exceeds the specified range
+bool(false)
+direct float step 5: [2] range(): step exceeds the specified range
+bool(false)
+dynamic float step 5: [2] range(): step exceeds the specified range
+bool(false)
+direct float equal bounds step 0: array(1) {
+  [0]=>
+  float(1)
+}
+dynamic float equal bounds step 0: array(1) {
+  [0]=>
+  float(1)
+}
+direct float step 0.5: array(3) {
+  [0]=>
+  float(1)
+  [1]=>
+  float(1.5)
+  [2]=>
+  float(2)
+}
+dynamic float step 0.5: array(3) {
+  [0]=>
+  float(1)
+  [1]=>
+  float(1.5)
+  [2]=>
+  float(2)
+}
+direct numeric string step 0: [2] range(): step exceeds the specified range
+bool(false)
+dynamic numeric string step 0: [2] range(): step exceeds the specified range
+bool(false)
+direct char step 0: [2] range(): step exceeds the specified range
+bool(false)
+dynamic char step 0: [2] range(): step exceeds the specified range
+bool(false)
+direct char equal bounds step 0: array(1) {
+  [0]=>
+  string(1) "a"
+}
+dynamic char equal bounds step 0: array(1) {
+  [0]=>
+  string(1) "a"
+}
+direct char step 1: array(3) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+  [2]=>
+  string(1) "c"
+}
+dynamic char step 1: array(3) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+  [2]=>
+  string(1) "c"
+}
+Done.
