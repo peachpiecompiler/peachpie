@@ -1,0 +1,21 @@
+-- times 2
+library string parameter: string(2) "AA"
+library int parameter: string(2) "42"
+library PhpValue parameter: int(77)
+??: string(2) "aa"
+isset: bool(true)
+=== null: bool(false)
+concatenation: string(4) "<aa>"
+-- times -1
+library string parameter: ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0
+library int parameter: ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0
+library PhpValue parameter: ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0
+??: ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0
+isset: ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0
+=== null: ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0
+concatenation: ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0
+user string parameter: string(2) "aa"
+user string parameter, times -1: ValueError
+user string return value, times -1: ValueError
+user ?string parameter, times -1: ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0
+Done.

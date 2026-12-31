@@ -1,0 +1,5 @@
+direct empty needle: ValueError: mb_substr_count(): Argument #2 ($needle) must not be empty
+dynamic empty needle: ValueError: mb_substr_count(): Argument #2 ($needle) must not be empty
+direct needle b: int(2)
+dynamic needle b: int(2)
+Done.
