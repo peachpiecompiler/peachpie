@@ -6,6 +6,7 @@
 arrays/array_unique.php array_unique.expect #1211
 arrays/list_002.php list_002.expect #1211
 arrays/max_key.php max_key.expect #1211
+arrays/value_error_extract_known.php value_error_extract_known.expect #1215
 classes/chaining_test.php chaining_test.expect #1211
 classes/iterators_006.php iterators_006.expect #1211
 classes/overloading_011.php overloading_011.expect #1211

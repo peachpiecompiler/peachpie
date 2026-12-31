@@ -32,6 +32,8 @@ direct float step 0: ValueError: range(): Argument #3 ($step) cannot be 0
 dynamic float step 0: ValueError: range(): Argument #3 ($step) cannot be 0
 direct float step 5: ValueError: range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)
 dynamic float step 5: ValueError: range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)
+direct float equal bounds step 0: ValueError: range(): Argument #3 ($step) cannot be 0
+dynamic float equal bounds step 0: ValueError: range(): Argument #3 ($step) cannot be 0
 direct float step 0.5: array(3) {
   [0]=>
   float(1)
@@ -52,6 +54,8 @@ direct numeric string step 0: ValueError: range(): Argument #3 ($step) cannot be
 dynamic numeric string step 0: ValueError: range(): Argument #3 ($step) cannot be 0
 direct char step 0: ValueError: range(): Argument #3 ($step) cannot be 0
 dynamic char step 0: ValueError: range(): Argument #3 ($step) cannot be 0
+direct char equal bounds step 0: ValueError: range(): Argument #3 ($step) cannot be 0
+dynamic char equal bounds step 0: ValueError: range(): Argument #3 ($step) cannot be 0
 direct char step 1: array(3) {
   [0]=>
   string(1) "a"

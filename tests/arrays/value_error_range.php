@@ -30,12 +30,16 @@ t("direct float step 0", function () { return range(1.0, 3.0, 0.0); });
 t("dynamic float step 0", function () { $f = d(); return $f(1.0, 3.0, 0.0); });
 t("direct float step 5", function () { return range(1.5, 3.0, 5.0); });
 t("dynamic float step 5", function () { $f = d(); return $f(1.5, 3.0, 5.0); });
+t("direct float equal bounds step 0", function () { return range(1.0, 1.0, 0); });
+t("dynamic float equal bounds step 0", function () { $f = d(); return $f(1.0, 1.0, 0); });
 t("direct float step 0.5", function () { return range(1.0, 2.0, 0.5); });
 t("dynamic float step 0.5", function () { $f = d(); return $f(1.0, 2.0, 0.5); });
 t("direct numeric string step 0", function () { return range("1", "3", "0"); });
 t("dynamic numeric string step 0", function () { $f = d(); return $f("1", "3", "0"); });
 t("direct char step 0", function () { return range("a", "c", 0); });
 t("dynamic char step 0", function () { $f = d(); return $f("a", "c", 0); });
+t("direct char equal bounds step 0", function () { return range('a', 'a', 0); });
+t("dynamic char equal bounds step 0", function () { $f = d(); return $f('a', 'a', 0); });
 t("direct char step 1", function () { return range("a", "c", 1); });
 t("dynamic char step 1", function () { $f = d(); return $f("a", "c", 1); });
 

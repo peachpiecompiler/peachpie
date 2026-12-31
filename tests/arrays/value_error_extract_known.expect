@@ -1,0 +1,8 @@
+direct EXTR_PREFIX_ALL with null prefix: [8192] extract(): Passing null to parameter #3 ($prefix) of type string is deprecated
+array(2) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(1)
+}
+Done.

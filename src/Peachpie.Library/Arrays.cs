@@ -913,7 +913,7 @@ namespace Pchp.Library.Standard
             if (step < 0) step = -step;
 
             var span = unchecked((ulong)(high >= low ? high - low : low - high));
-            if (!IsValidRangeStep(ctx, step, low != high && span < (ulong)step)) return null;
+            if (!IsValidRangeStep(ctx, step, low != high && span < (ulong)step, php7AcceptsZeroStep: false)) return null;
 
             PhpArray result = new PhpArray(unchecked((int)(Math.Abs(high - low) / step + 1)));
 
@@ -941,7 +941,8 @@ namespace Pchp.Library.Standard
         {
             if (step < 0) step = -step;
 
-            if (!IsValidRangeStep(ctx, step, low != high && Math.Abs(high - low) < step)) return null;
+            if (!IsValidRangeStep(ctx, step, low != high && Math.Abs(high - low) < step, php7AcceptsZeroStep: low == high)) return null;
+            if (low == high) return PhpArray.New(low);
 
             PhpArray result = new PhpArray(System.Convert.ToInt32(Math.Abs(high - low) / step) + 1);
 
@@ -968,7 +969,8 @@ namespace Pchp.Library.Standard
         private static PhpArray RangeOfChars(Context ctx, char low, char high, int step)
         {
             // PHP 7 does not compare the step of a character range with the range
-            if (!IsValidRangeStep(ctx, step, longerThanRange: false)) return null;
+            if (!IsValidRangeStep(ctx, step, longerThanRange: false, php7AcceptsZeroStep: low == high)) return null;
+            if (low == high) return PhpArray.New(low.ToString());
 
             if (step < 0) step = -step;
 
@@ -987,11 +989,12 @@ namespace Pchp.Library.Standard
 
         /// <summary>
         /// Checks the step of <see cref="range(Context, PhpValue, PhpValue, PhpValue)"/>: a zero step, or a step longer than the range, is PHP's value error.
+        /// With <paramref name="php7AcceptsZeroStep"/> (a float or character range with equal ends), PHP 7 accepts a zero step silently.
         /// </summary>
-        static bool IsValidRangeStep(Context ctx, double step, bool longerThanRange)
+        static bool IsValidRangeStep(Context ctx, double step, bool longerThanRange, bool php7AcceptsZeroStep)
         {
             const string php7 = "step exceeds the specified range";
-            if (step == 0) { ctx.ArgumentValueError(nameof(range), 3, nameof(step), "cannot be 0", php7); return false; }
+            if (step == 0) { ctx.ArgumentValueError(nameof(range), 3, nameof(step), "cannot be 0", php7AcceptsZeroStep ? null : php7); return php7AcceptsZeroStep; }
             if (longerThanRange) { ctx.ArgumentValueError(nameof(range), 3, nameof(step), "must be less than the range spanned by argument #1 ($start) and argument #2 ($end)", php7); return false; }
             return true;
         }

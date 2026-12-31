@@ -46,6 +46,14 @@ direct float step 5: [2] range(): step exceeds the specified range
 bool(false)
 dynamic float step 5: [2] range(): step exceeds the specified range
 bool(false)
+direct float equal bounds step 0: array(1) {
+  [0]=>
+  float(1)
+}
+dynamic float equal bounds step 0: array(1) {
+  [0]=>
+  float(1)
+}
 direct float step 0.5: array(3) {
   [0]=>
   float(1)
@@ -70,6 +78,14 @@ direct char step 0: [2] range(): step exceeds the specified range
 bool(false)
 dynamic char step 0: [2] range(): step exceeds the specified range
 bool(false)
+direct char equal bounds step 0: array(1) {
+  [0]=>
+  string(1) "a"
+}
+dynamic char equal bounds step 0: array(1) {
+  [0]=>
+  string(1) "a"
+}
 direct char step 1: array(3) {
   [0]=>
   string(1) "a"
