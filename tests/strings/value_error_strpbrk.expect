@@ -1,0 +1,5 @@
+direct characters empty: ValueError: strpbrk(): Argument #2 ($characters) must be a non-empty string
+dynamic characters empty: ValueError: strpbrk(): Argument #2 ($characters) must be a non-empty string
+direct characters b: string(2) "bc"
+dynamic characters b: string(2) "bc"
+Done.

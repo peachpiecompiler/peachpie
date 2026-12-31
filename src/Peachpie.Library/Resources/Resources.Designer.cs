@@ -439,15 +439,6 @@ namespace Pchp.Library.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Can&apos;t force cut when width is zero.
-        /// </summary>
-        public static string cut_forced_with_zero_width {
-            get {
-                return ResourceManager.GetString("cut_forced_with_zero_width", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Database selection failed: {0}.
         /// </summary>
         public static string database_selection_failed {
@@ -1249,15 +1240,6 @@ namespace Pchp.Library.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Number of repetitions must be non-negative.
-        /// </summary>
-        public static string number_of_repetitions_negative {
-            get {
-                return ResourceManager.GetString("number_of_repetitions_negative", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Key length cannot be set for the cipher method.
         /// </summary>
         public static string openssl_cannot_set_iv_length {
@@ -1474,15 +1456,6 @@ namespace Pchp.Library.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The length of each segment must be greater than zero.
-        /// </summary>
-        public static string segment_length_not_positive {
-            get {
-                return ResourceManager.GetString("segment_length_not_positive", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to PhpFormatter does not support serialization binders..
         /// </summary>
         public static string serialization_binder_unsupported {
@@ -1632,24 +1605,6 @@ namespace Pchp.Library.Resources {
         public static string streaming_context_unsupported {
             get {
                 return ResourceManager.GetString("streaming_context_unsupported", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Length value {0} exceeds string length.
-        /// </summary>
-        public static string substr_count_length_exceeds {
-            get {
-                return ResourceManager.GetString("substr_count_length_exceeds", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Offset value {0} exceeds string length.
-        /// </summary>
-        public static string substr_count_offset_exceeds {
-            get {
-                return ResourceManager.GetString("substr_count_offset_exceeds", resourceCulture);
             }
         }
         

@@ -1,0 +1,31 @@
+-- times 2
+library string parameter: string(2) "AA"
+library int parameter: string(2) "42"
+library PhpValue parameter: int(77)
+??: string(2) "aa"
+isset: bool(true)
+=== null: bool(false)
+concatenation: string(4) "<aa>"
+-- times -1
+library string parameter: [2] str_repeat(): Second argument has to be greater than or equal to 0
+string(0) ""
+library int parameter: [2] str_repeat(): Second argument has to be greater than or equal to 0
+string(2) "00"
+library PhpValue parameter: [2] str_repeat(): Second argument has to be greater than or equal to 0
+int(0)
+??: [2] str_repeat(): Second argument has to be greater than or equal to 0
+string(4) "dflt"
+isset: [2] str_repeat(): Second argument has to be greater than or equal to 0
+bool(false)
+=== null: [2] str_repeat(): Second argument has to be greater than or equal to 0
+bool(true)
+concatenation: [2] str_repeat(): Second argument has to be greater than or equal to 0
+string(2) "<>"
+user string parameter: string(2) "aa"
+[2] str_repeat(): Second argument has to be greater than or equal to 0
+user string parameter, times -1: TypeError
+[2] str_repeat(): Second argument has to be greater than or equal to 0
+user string return value, times -1: TypeError
+user ?string parameter, times -1: [2] str_repeat(): Second argument has to be greater than or equal to 0
+NULL
+Done.

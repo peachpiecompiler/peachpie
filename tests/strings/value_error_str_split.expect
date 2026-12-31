@@ -1,0 +1,15 @@
+direct length 0: ValueError: str_split(): Argument #2 ($length) must be greater than 0
+dynamic length 0: ValueError: str_split(): Argument #2 ($length) must be greater than 0
+direct length 2: array(2) {
+  [0]=>
+  string(2) "ab"
+  [1]=>
+  string(1) "c"
+}
+dynamic length 2: array(2) {
+  [0]=>
+  string(2) "ab"
+  [1]=>
+  string(1) "c"
+}
+Done.

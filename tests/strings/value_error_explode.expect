@@ -1,0 +1,15 @@
+direct separator empty: ValueError: explode(): Argument #1 ($separator) must not be empty
+dynamic separator empty: ValueError: explode(): Argument #1 ($separator) must not be empty
+direct separator ,: array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+dynamic separator ,: array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+Done.

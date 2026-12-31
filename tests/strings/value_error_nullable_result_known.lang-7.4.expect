@@ -1,0 +1,3 @@
+[2] str_repeat(): Second argument has to be greater than or equal to 0
+TypeError: Argument 1 passed to strings\value_error_nullable_result_known\user_string() must be of the type string, null given, called in /home/rakazo/peachpie/tests/strings/value_error_nullable_result_known.php on line 9
+Done.

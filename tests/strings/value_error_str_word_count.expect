@@ -1,0 +1,19 @@
+direct format 3: ValueError: str_word_count(): Argument #2 ($format) must be a valid format value
+dynamic format 3: ValueError: str_word_count(): Argument #2 ($format) must be a valid format value
+direct format -1: ValueError: str_word_count(): Argument #2 ($format) must be a valid format value
+dynamic format -1: ValueError: str_word_count(): Argument #2 ($format) must be a valid format value
+direct format 3, empty string: ValueError: str_word_count(): Argument #2 ($format) must be a valid format value
+dynamic format 3, empty string: ValueError: str_word_count(): Argument #2 ($format) must be a valid format value
+direct format 1: array(2) {
+  [0]=>
+  string(2) "ab"
+  [1]=>
+  string(2) "cd"
+}
+dynamic format 1: array(2) {
+  [0]=>
+  string(2) "ab"
+  [1]=>
+  string(2) "cd"
+}
+Done.

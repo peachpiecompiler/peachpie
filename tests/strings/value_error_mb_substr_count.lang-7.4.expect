@@ -1,0 +1,7 @@
+direct empty needle: [2] mb_substr_count(): Empty substring
+bool(false)
+dynamic empty needle: [2] mb_substr_count(): Empty substring
+bool(false)
+direct needle b: int(2)
+dynamic needle b: int(2)
+Done.

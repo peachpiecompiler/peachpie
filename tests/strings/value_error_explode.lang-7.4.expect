@@ -1,0 +1,17 @@
+direct separator empty: [2] explode(): Empty delimiter
+bool(false)
+dynamic separator empty: [2] explode(): Empty delimiter
+bool(false)
+direct separator ,: array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+dynamic separator ,: array(2) {
+  [0]=>
+  string(1) "a"
+  [1]=>
+  string(1) "b"
+}
+Done.

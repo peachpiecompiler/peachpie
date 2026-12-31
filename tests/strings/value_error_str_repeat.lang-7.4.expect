@@ -1,0 +1,9 @@
+direct -1: [2] str_repeat(): Second argument has to be greater than or equal to 0
+NULL
+dynamic -1: [2] str_repeat(): Second argument has to be greater than or equal to 0
+NULL
+direct 0: string(0) ""
+dynamic 0: string(0) ""
+direct 2: string(4) "abab"
+dynamic 2: string(4) "abab"
+Done.

@@ -1,0 +1,19 @@
+direct needle empty: ValueError: substr_count(): Argument #2 ($needle) must not be empty
+dynamic needle empty: ValueError: substr_count(): Argument #2 ($needle) must not be empty
+direct offset 4: ValueError: substr_count(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+dynamic offset 4: ValueError: substr_count(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+direct offset -4: ValueError: substr_count(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+dynamic offset -4: ValueError: substr_count(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+direct offset 1, empty haystack: ValueError: substr_count(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+dynamic offset 1, empty haystack: ValueError: substr_count(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
+direct length 4: ValueError: substr_count(): Argument #4 ($length) must be contained in argument #1 ($haystack)
+dynamic length 4: ValueError: substr_count(): Argument #4 ($length) must be contained in argument #1 ($haystack)
+direct length -4: ValueError: substr_count(): Argument #4 ($length) must be contained in argument #1 ($haystack)
+dynamic length -4: ValueError: substr_count(): Argument #4 ($length) must be contained in argument #1 ($haystack)
+direct length -3 after offset 1: ValueError: substr_count(): Argument #4 ($length) must be contained in argument #1 ($haystack)
+dynamic length -3 after offset 1: ValueError: substr_count(): Argument #4 ($length) must be contained in argument #1 ($haystack)
+direct offset 1 length -1: int(0)
+dynamic offset 1 length -1: int(0)
+direct offset 0 length 0: int(0)
+dynamic offset 0 length 0: int(0)
+Done.

@@ -1,0 +1,13 @@
+direct offset 4: [2] strripos(): Offset is greater than the length of haystack string
+bool(false)
+dynamic offset 4: [2] strripos(): Offset is greater than the length of haystack string
+bool(false)
+direct offset -4: [2] strripos(): Offset is greater than the length of haystack string
+bool(false)
+dynamic offset -4: [2] strripos(): Offset is greater than the length of haystack string
+bool(false)
+direct offset 3: bool(false)
+dynamic offset 3: bool(false)
+direct offset -3: int(0)
+dynamic offset -3: int(0)
+Done.

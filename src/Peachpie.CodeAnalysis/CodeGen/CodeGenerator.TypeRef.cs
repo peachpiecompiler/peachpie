@@ -112,7 +112,8 @@ namespace Pchp.CodeAnalysis.CodeGen
             return
                 type.IsReferenceType ||
                 type == CoreTypes.PhpValue ||
-                type == CoreTypes.PhpAlias;
+                type == CoreTypes.PhpAlias ||
+                type.IsNullableType();
         }
 
         /// <summary>

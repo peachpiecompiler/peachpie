@@ -339,6 +339,11 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// <returns>The temporary holding the converted value; the caller returns it.</returns>
         internal LocalDefinition EmitConvertArgumentOrWarn_Php7(TypeSymbol from, TargetType<TypeSymbol> to, ConversionMode mode, TypeErrorSite site, object warningLabel)
         {
+            if (from.IsNullableType())
+            {
+                from = EmitNullableCastToNull(from, false); // HasValue ? Value : NULL, the plan converts a PhpValue
+            }
+
             var plan = ConversionResolver<TypeSymbol, MethodSymbol>.ResolveArgumentWarning_Php7(from, to, mode, site.IsArrayCheck_Php7, DeclaringCompilation.Options.LanguageVersion, DeclaringCompilation.Conversions.TypeFacts);
             if (!plan.Exists)
             {

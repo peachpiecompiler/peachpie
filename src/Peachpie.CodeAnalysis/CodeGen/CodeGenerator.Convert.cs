@@ -780,6 +780,11 @@ namespace Pchp.CodeAnalysis.CodeGen
 
             from = EmitSpecialize(from, fromHint);
 
+            if (from.IsNullableType())
+            {
+                from = EmitNullableCastToNull(from, false); // HasValue ? Value : NULL, the plan converts a PhpValue
+            }
+
             if (!TryEmitConversionPlan(from, to, mode, explicitCast: false, error))
             {
                 EmitConvert(from, 0, to.Clr, LegacyKindOf(mode), useResolver: false);

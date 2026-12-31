@@ -1,0 +1,25 @@
+direct format 3: [2] str_word_count(): Invalid format value 3
+bool(false)
+dynamic format 3: [2] str_word_count(): Invalid format value 3
+bool(false)
+direct format -1: [2] str_word_count(): Invalid format value -1
+bool(false)
+dynamic format -1: [2] str_word_count(): Invalid format value -1
+bool(false)
+direct format 3, empty string: [2] str_word_count(): Invalid format value 3
+bool(false)
+dynamic format 3, empty string: [2] str_word_count(): Invalid format value 3
+bool(false)
+direct format 1: array(2) {
+  [0]=>
+  string(2) "ab"
+  [1]=>
+  string(2) "cd"
+}
+dynamic format 1: array(2) {
+  [0]=>
+  string(2) "ab"
+  [1]=>
+  string(2) "cd"
+}
+Done.

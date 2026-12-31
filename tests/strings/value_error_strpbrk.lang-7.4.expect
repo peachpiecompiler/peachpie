@@ -1,0 +1,7 @@
+direct characters empty: [2] strpbrk(): The character list cannot be empty
+bool(false)
+dynamic characters empty: [2] strpbrk(): The character list cannot be empty
+bool(false)
+direct characters b: string(2) "bc"
+dynamic characters b: string(2) "bc"
+Done.

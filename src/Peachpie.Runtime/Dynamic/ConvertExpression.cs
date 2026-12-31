@@ -405,11 +405,14 @@ namespace Pchp.Core.Dynamic
             // from Nullable<T>
             if (arg.Type.IsNullable_T(out var T))
             {
-                // Template: arg.HasValue ? arg.Value : NULL
-                return Expression.Condition(
-                    test: Expression.Property(arg, "HasValue"),
-                    ifTrue: Bind(Expression.Call(arg, arg.Type.GetMethod("GetValueOrDefault", Array.Empty<Type>())), target, ctx),
-                    ifFalse: Bind(Expression.Field(null, Cache.Properties.PhpValue_Null), target, ctx));
+                // Template: { tmp = arg; tmp.HasValue ? tmp.Value : NULL }, arg evaluated once and kept out of a member access (it may contain a try)
+                var tmp = Expression.Variable(arg.Type);
+                return Expression.Block(new[] { tmp },
+                    Expression.Assign(tmp, arg),
+                    Expression.Condition(
+                        test: Expression.Property(tmp, "HasValue"),
+                        ifTrue: Bind(Expression.Call(tmp, arg.Type.GetMethod("GetValueOrDefault", Array.Empty<Type>())), target, ctx),
+                        ifFalse: Bind(Expression.Field(null, Cache.Properties.PhpValue_Null), target, ctx)));
             }
 
             // from (object)null

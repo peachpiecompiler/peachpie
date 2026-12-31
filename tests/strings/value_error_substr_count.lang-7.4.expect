@@ -1,0 +1,33 @@
+direct needle empty: [2] substr_count(): Empty substring
+bool(false)
+dynamic needle empty: [2] substr_count(): Empty substring
+bool(false)
+direct offset 4: [2] substr_count(): Offset not contained in string
+bool(false)
+dynamic offset 4: [2] substr_count(): Offset not contained in string
+bool(false)
+direct offset -4: [2] substr_count(): Offset not contained in string
+bool(false)
+dynamic offset -4: [2] substr_count(): Offset not contained in string
+bool(false)
+direct offset 1, empty haystack: [2] substr_count(): Offset not contained in string
+bool(false)
+dynamic offset 1, empty haystack: [2] substr_count(): Offset not contained in string
+bool(false)
+direct length 4: [2] substr_count(): Invalid length value
+bool(false)
+dynamic length 4: [2] substr_count(): Invalid length value
+bool(false)
+direct length -4: [2] substr_count(): Invalid length value
+bool(false)
+dynamic length -4: [2] substr_count(): Invalid length value
+bool(false)
+direct length -3 after offset 1: [2] substr_count(): Invalid length value
+bool(false)
+dynamic length -3 after offset 1: [2] substr_count(): Invalid length value
+bool(false)
+direct offset 1 length -1: int(0)
+dynamic offset 1 length -1: int(0)
+direct offset 0 length 0: int(0)
+dynamic offset 0 length 0: int(0)
+Done.
