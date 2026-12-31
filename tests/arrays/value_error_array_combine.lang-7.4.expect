@@ -1,0 +1,21 @@
+direct lengths differ: [2] array_combine(): Both parameters should have an equal number of elements
+bool(false)
+dynamic lengths differ: [2] array_combine(): Both parameters should have an equal number of elements
+bool(false)
+direct both empty: array(0) {
+}
+dynamic both empty: array(0) {
+}
+direct same length: array(2) {
+  ["a"]=>
+  int(1)
+  ["b"]=>
+  int(2)
+}
+dynamic same length: array(2) {
+  ["a"]=>
+  int(1)
+  ["b"]=>
+  int(2)
+}
+Done.

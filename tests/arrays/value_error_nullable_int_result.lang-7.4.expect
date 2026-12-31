@@ -1,0 +1,34 @@
+-- valid flags
+library int parameter: string(1) "a"
+library string parameter: int(1)
+library PhpValue parameter: int(1)
+??: int(1)
+isset: bool(true)
+=== null: bool(false)
+concatenation: string(3) "<1>"
+arithmetic: int(2)
+user int parameter: int(1)
+-- flags 99
+library int parameter: [2] extract(): Invalid extract type
+string(0) ""
+library string parameter: [2] extract(): Invalid extract type
+int(0)
+library PhpValue parameter: [2] extract(): Invalid extract type
+int(0)
+??: [2] extract(): Invalid extract type
+string(4) "dflt"
+isset: [2] extract(): Invalid extract type
+bool(false)
+=== null: [2] extract(): Invalid extract type
+bool(true)
+concatenation: [2] extract(): Invalid extract type
+string(2) "<>"
+arithmetic: [2] extract(): Invalid extract type
+int(1)
+user ?int parameter: [2] extract(): Invalid extract type
+NULL
+[2] extract(): Invalid extract type
+user int parameter, flags 99: TypeError
+[2] extract(): Invalid extract type
+user int return value, flags 99: TypeError
+Done.

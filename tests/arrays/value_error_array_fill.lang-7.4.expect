@@ -1,0 +1,21 @@
+direct count -1: [2] array_fill(): Number of elements can't be negative
+bool(false)
+dynamic count -1: [2] array_fill(): Number of elements can't be negative
+bool(false)
+direct count 0: array(0) {
+}
+dynamic count 0: array(0) {
+}
+direct count 2: array(2) {
+  [5]=>
+  string(1) "x"
+  [6]=>
+  string(1) "x"
+}
+dynamic count 2: array(2) {
+  [5]=>
+  string(1) "x"
+  [6]=>
+  string(1) "x"
+}
+Done.

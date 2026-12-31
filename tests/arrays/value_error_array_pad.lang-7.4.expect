@@ -1,0 +1,45 @@
+direct length 99999999999: [2] array_pad(): You may only pad up to 1048576 elements at a time
+bool(false)
+dynamic length 99999999999: [2] array_pad(): You may only pad up to 1048576 elements at a time
+bool(false)
+direct length -99999999999: [2] array_pad(): You may only pad up to 1048576 elements at a time
+bool(false)
+dynamic length -99999999999: [2] array_pad(): You may only pad up to 1048576 elements at a time
+bool(false)
+direct length PHP_INT_MIN: [2] array_pad(): You may only pad up to 1048576 elements at a time
+bool(false)
+dynamic length PHP_INT_MIN: [2] array_pad(): You may only pad up to 1048576 elements at a time
+bool(false)
+direct length 3: array(3) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(0)
+  [2]=>
+  int(0)
+}
+dynamic length 3: array(3) {
+  [0]=>
+  int(1)
+  [1]=>
+  int(0)
+  [2]=>
+  int(0)
+}
+direct length -3: array(3) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(0)
+  [2]=>
+  int(1)
+}
+dynamic length -3: array(3) {
+  [0]=>
+  int(0)
+  [1]=>
+  int(0)
+  [2]=>
+  int(1)
+}
+Done.
