@@ -748,17 +748,20 @@ namespace Pchp.Library
             return Math.Log10(number);
         }
 
-        public static double log(double number)
+        public static double log(double num)
         {
-            return Math.Log(number);
+            return Math.Log(num);
         }
 
         /// <summary>
-        /// If the optional <paramref name="base"/> parameter is specified, log() returns log(<paramref name="base"/>) <paramref name="number"/>, otherwise log() returns the natural logarithm of <paramref name="number"/>.
+        /// If the optional <paramref name="base"/> parameter is specified, log() returns log(<paramref name="base"/>) <paramref name="num"/>, otherwise log() returns the natural logarithm of <paramref name="num"/>.
         /// </summary>
-        public static double log(double number, double @base)
+        /// <returns>The logarithm, or <c>null</c> (<c>FALSE</c> in PHP) after PHP 7's warning if <paramref name="base"/> is not positive.</returns>
+        [return: CastToFalse]
+        public static double? log(Context ctx, double num, double @base)
         {
-            return Math.Log(number, @base);
+            if (@base <= 0) { ctx.ArgumentValueError(nameof(log), 2, nameof(@base), "must be greater than 0", "base must be greater than 0"); return null; }
+            return Math.Log(num, @base);
         }
 
         /// <summary>

@@ -1,0 +1,34 @@
+-- base 2
+library float parameter: float(3)
+library int parameter: string(3) "aaa"
+library PhpValue parameter: int(3)
+??: float(3)
+isset: bool(true)
+=== false: bool(false)
+concatenation: string(3) "<3>"
+arithmetic: float(4)
+user float parameter: float(3)
+-- base 0
+library float parameter: [2] log(): base must be greater than 0
+float(0)
+library int parameter: [2] log(): base must be greater than 0
+string(0) ""
+library PhpValue parameter: [2] log(): base must be greater than 0
+int(0)
+??: [2] log(): base must be greater than 0
+bool(false)
+isset: [2] log(): base must be greater than 0
+bool(true)
+=== false: [2] log(): base must be greater than 0
+bool(true)
+concatenation: [2] log(): base must be greater than 0
+string(2) "<>"
+arithmetic: [2] log(): base must be greater than 0
+int(1)
+user float parameter: [2] log(): base must be greater than 0
+float(0)
+user ?float parameter: [2] log(): base must be greater than 0
+float(0)
+user float return value: [2] log(): base must be greater than 0
+float(0)
+Done.
