@@ -3173,9 +3173,9 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// The body of <c>hash_init</c> (<see cref="HashPhp7.hash_init"/>, <see cref="HashPhp8.hash_init"/>):
-        /// the hashing context, or <c>null</c> after PHP 7's warning.
+        /// The body of <c>hash_init</c> (<see cref="HashPhp7.hash_init"/>, <see cref="HashPhp8.hash_init"/>).
         /// </summary>
+        /// <returns>The hashing context, or <c>null</c> after PHP 7's warning.</returns>
         internal static HashContext HashInit(Context ctx, string algo, HashInitOptions flags, byte[] key)
         {
             var factory = FindAlgorithm(ctx, nameof(HashPhp8.hash_init), algo);
@@ -3417,9 +3417,9 @@ namespace Pchp.Library
         #region hash, hash_file
 
         /// <summary>
-        /// The body of <c>hash</c> (<see cref="HashPhp7.hash"/>, <see cref="HashPhp8.hash"/>):
-        /// the hash of <paramref name="data"/>, or <c>default</c> after PHP 7's warning.
+        /// The body of <c>hash</c> (<see cref="HashPhp7.hash"/>, <see cref="HashPhp8.hash"/>).
         /// </summary>
+        /// <returns>The message digest, or <c>default</c> after PHP 7's warning.</returns>
         internal static PhpString Hash(Context ctx, string algo, byte[] data, bool binary)
         {
             var factory = FindAlgorithm(ctx, nameof(HashPhp8.hash), algo);
@@ -3454,7 +3454,7 @@ namespace Pchp.Library
         #region hash_hmac_algos, hash_hmac, hash_hmac_file
 
         /// <summary>
-        /// Return a list of registered hashing algorithms suitable for <see cref="hash_hmac(string, byte[], byte[], bool)"/>.
+        /// Return a list of registered hashing algorithms suitable for <see cref="HashPhp8.hash_hmac"/>.
         /// </summary>
         /// <returns>Zero-based indexed array of names of hashing algorithms.</returns>
         public static PhpArray hash_hmac_algos()
@@ -3477,9 +3477,9 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// The body of <c>hash_hmac</c> (<see cref="HashPhp7.hash_hmac"/>, <see cref="HashPhp8.hash_hmac"/>):
-        /// the HMAC of <paramref name="data"/>, or <c>default</c> after PHP 7's warning.
+        /// The body of <c>hash_hmac</c> (<see cref="HashPhp7.hash_hmac"/>, <see cref="HashPhp8.hash_hmac"/>).
         /// </summary>
+        /// <returns>The message digest, or <c>default</c> after PHP 7's warning.</returns>
         internal static PhpString HashHmac(Context ctx, string algo, byte[] data, byte[] key, bool binary)
         {
             var factory = FindCryptographicAlgorithm(ctx, nameof(HashPhp8.hash_hmac), algo);
@@ -3545,9 +3545,9 @@ namespace Pchp.Library
         #region hash_pbkdf2
 
         /// <summary>
-        /// The body of <c>hash_pbkdf2</c> (<see cref="HashPhp7.hash_pbkdf2"/>, <see cref="HashPhp8.hash_pbkdf2"/>):
-        /// a PBKDF2 key derivation of a supplied password, or <c>default</c> after PHP 7's warning.
+        /// The body of <c>hash_pbkdf2</c> (<see cref="HashPhp7.hash_pbkdf2"/>, <see cref="HashPhp8.hash_pbkdf2"/>).
         /// </summary>
+        /// <returns>The derived key, or <c>default</c> after PHP 7's warning.</returns>
         internal static PhpString HashPbkdf2(Context ctx, string algo, byte[] password, byte[] salt, int iterations, int length, bool binary)
         {
             var algFactory = FindCryptographicAlgorithm(ctx, nameof(HashPhp8.hash_pbkdf2), algo);

@@ -733,11 +733,9 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// The body of <c>extract</c> (<see cref="StandardPhp7"/>, <see cref="StandardPhp8"/>): imports variables into <paramref name="locals"/> from <paramref name="array"/>.
-        /// A <c>null</c> <paramref name="prefix"/> means the prefix argument was not passed.
+        /// The body of <c>extract</c> (<see cref="StandardPhp7"/>, <see cref="StandardPhp8"/>). A <c>null</c> <paramref name="prefix"/> means the prefix argument was not passed.
         /// </summary>
-        /// <returns>The number of variables actually affected by the extraction, or <c>null</c> after PHP 7's warning if <paramref name="flags"/> is invalid or requires the prefix.</returns>
-        /// <exception cref="InvalidCastException">Some key of <paramref name="locals"/> is not type of <see cref="string"/>.</exception>
+        /// <returns>The number of variables affected, or <c>null</c> after PHP 7's warning.</returns>
         internal static int? Extract(Context ctx, PhpArray locals, PhpArray array, ExtractType flags, string prefix)
         {
             if (array == null)

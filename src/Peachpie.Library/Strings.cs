@@ -406,21 +406,9 @@ namespace Pchp.Library
         #region explode, implode
 
         /// <summary>
-        /// Splits a string by string separators with limited resulting array size.
+        /// The body of <c>explode</c> (<see cref="StandardPhp7.explode"/>, <see cref="StandardPhp8.explode"/>).
         /// </summary>
-        /// <param name="ctx">Runtime context.</param>
-        /// <param name="separator">The substrings separator. Must not be empty.</param>
-        /// <param name="string">The string to be split.</param>
-        /// <param name="limit">
-        /// The maximum number of elements in the resultant array. Zero value is treated in the same way as 1.
-        /// If negative, then the number of separators found in the string + 1 is added to the limit.
-        /// </param>
-        /// <returns>The array of strings.</returns>
-        /// <remarks>
-        /// If <paramref name="string"/> is empty an array consisting of exactly one empty string is returned.
-        /// If <paramref name="limit"/> is zero
-        /// </remarks>
-        /// <exception cref="PhpException">Thrown if the <paramref name="separator"/> is null or empty or if <paramref name="limit"/>is not positive nor -1.</exception>
+        /// <returns>The array of strings, or <c>null</c> after PHP 7's warning.</returns>
         internal static PhpArray Explode(Context ctx, string separator, string @string, int limit = int.MaxValue)
         {
             if (string.IsNullOrEmpty(separator)) { ctx.ArgumentValueError(nameof(StandardPhp8.explode), 1, nameof(separator), "must not be empty", "Empty delimiter"); return null; }
@@ -779,13 +767,9 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// Repeats a string.
+        /// The body of <c>str_repeat</c> (<see cref="StandardPhp7.str_repeat"/>, <see cref="StandardPhp8.str_repeat"/>).
         /// </summary>
-        /// <param name="ctx">Runtime context.</param>
-        /// <param name="string">The input string, can be both binary and unicode.</param>
-        /// <param name="times">The number of times <paramref name="string"/> should be repeated.</param>
-        /// <returns>The string where <paramref name="string"/> is repeated <paramref name="times"/> times,
-        /// or <c>null</c> after PHP 7's warning if <paramref name="times"/> is negative.</returns>
+        /// <returns>The repeated string, or <c>null</c> after PHP 7's warning.</returns>
         //[PureFunction]
         internal static PhpString? StrRepeat(Context ctx, PhpString @string, int times)
         {
@@ -861,18 +845,9 @@ namespace Pchp.Library
         #region substr_count, substr_replace, substr_compare
 
         /// <summary>
-        /// Count the number of substring occurrences.
+        /// The body of <c>substr_count</c> (<see cref="StandardPhp7.substr_count"/>, <see cref="StandardPhp8.substr_count"/>).
         /// </summary>
-        /// <param name="ctx">Runtime context.</param>
-        /// <param name="haystack">The string.</param>
-        /// <param name="needle">The substring.</param>
-        /// <param name="offset">The relativized offset of the first item of the slice. Zero if missing in overloads</param>
-        /// <param name="length">The relativized length of the slice. Infinity if missing in overloads.</param>
-        /// <returns>The number of <paramref name="needle"/> occurences in <paramref name="haystack"/>.</returns>
-        /// <example>"aba" has one occurence in "ababa".</example>
-        /// <remarks>
-        /// See <see cref="PhpMath.AbsolutizeRange"/> for details about <paramref name="offset"/> and <paramref name="length"/>.
-        /// </remarks>
+        /// <returns>The number of occurrences, or <c>-1</c> (<c>FALSE</c>) after PHP 7's warning.</returns>
         internal static int SubstrCount(Context ctx, string haystack, string needle, int offset = 0, int length = int.MaxValue)
         {
             if (string.IsNullOrEmpty(needle)) { ctx.ArgumentValueError(nameof(StandardPhp8.substr_count), 2, nameof(needle), "must not be empty", "Empty substring"); return -1; }
@@ -1323,13 +1298,9 @@ namespace Pchp.Library
         //}
 
         /// <summary>
-        /// Converts a string to an array.
+        /// The body of <c>str_split</c> (<see cref="StandardPhp7.str_split"/>, <see cref="StandardPhp8.str_split"/>).
         /// </summary>
-        /// <param name="ctx">Current context. Cannot be <c>null</c>.</param>
-        /// <param name="string">The string to split.</param>
-        /// <param name="length">Length of chunks <paramref name="string"/> should be split into.</param>
-        /// <returns>An array with keys being chunk indexes and values being chunks of <paramref name="length"/>
-        /// length.</returns>
+        /// <returns>The chunks, or <c>null</c> after PHP 7's warning.</returns>
         internal static PhpArray StrSplit(Context ctx, PhpString @string, int length = 1)
         {
             if (length < 1) { ctx.ArgumentValueError(nameof(StandardPhp8.str_split), 2, nameof(length), "must be greater than 0", "The length of each segment must be greater than zero"); return null; }
@@ -2685,13 +2656,9 @@ namespace Pchp.Library
         #region chunk_split
 
         /// <summary>
-        /// Splits a string into chunks of a specified length separated by a specified string.
+        /// The body of <c>chunk_split</c> (<see cref="StandardPhp7.chunk_split"/>, <see cref="StandardPhp8.chunk_split"/>).
         /// </summary>
-        /// <param name="ctx">Runtime context.</param>
-        /// <param name="string">The string to split.</param>
-        /// <param name="length">The chunk length.</param>
-        /// <param name="separator">The chunk separator.</param>
-        /// <returns><paramref name="separator"/> is also appended after the last chunk.</returns>
+        /// <returns>The chunked string, or <c>null</c> after PHP 7's warning.</returns>
         internal static string ChunkSplit(Context ctx, string @string, int length = 76, string separator = "\r\n")
         {
             if (length <= 0) { ctx.ArgumentValueError(nameof(StandardPhp8.chunk_split), 2, nameof(length), "must be greater than 0", "Chunk length should be greater than zero"); return null; }
@@ -4200,16 +4167,9 @@ namespace Pchp.Library
         #region wordwrap
 
         /// <summary>
-        /// Wraps a string to a specified number of characters using a specified string as the break string.
+        /// The body of <c>wordwrap</c> (<see cref="StandardPhp7.wordwrap"/>, <see cref="StandardPhp8.wordwrap"/>).
         /// </summary>
-        /// <param name="ctx">Runtime context.</param>
-        /// <param name="string">The string to word-wrap.</param>
-        /// <param name="width">The desired line length.</param>
-        /// <param name="break">The break string.</param>
-        /// <param name="cut_long_words">If true, words longer than <paramref name="width"/> will be cut so that no line is longer
-        /// than <paramref name="width"/>.</param>
-        /// <returns>The word-wrapped string.</returns>
-        /// <remarks>The only "break-point" character is space (' ').</remarks>
+        /// <returns>The word-wrapped string, or <c>null</c> after PHP 7's warning.</returns>
         internal static string WordWrap(Context ctx, string @string, int width = 75, string @break = "\n", bool cut_long_words = false)
         {
             if (string.IsNullOrEmpty(@string))

@@ -743,13 +743,9 @@ namespace Pchp.Library.Standard
         const long MaxArraySize = 0x40000000;
 
         /// <summary>
-        /// Creates a new array filled with a specified value.
+        /// The body of <c>array_fill</c> (<see cref="StandardPhp7.array_fill"/>, <see cref="StandardPhp8.array_fill"/>).
         /// </summary>
-        /// <param name="ctx">Current runtime context.</param>
-        /// <param name="start_index">The value of the key of the first item in the array.</param>
-        /// <param name="count">The number of items in the array.</param>
-        /// <param name="value">The value copied to all items in the array.</param>
-        /// <returns>The array, or <c>false</c> if <paramref name="count"/> is negative.</returns>
+        /// <returns>The array, or <c>null</c> after PHP 7's warning.</returns>
         internal static PhpArray ArrayFill(Context ctx, int start_index, int count, PhpValue value)
         {
             if (count < 0) { ctx.ArgumentValueError(nameof(StandardPhp8.array_fill), 2, nameof(count), "must be greater than or equal to 0", "Number of elements can't be negative"); return null; }
@@ -795,17 +791,9 @@ namespace Pchp.Library.Standard
         }
 
         /// <summary>
-        /// Pads array to the specified length with a value.
-        /// If the length is negative adds |length| elements at beginning otherwise adds elements at the end.
-        /// Values with integer keys that are contained in the source array are inserted to the resulting one with new 
-        /// integer keys counted from zero (or from |length| if length negative).
+        /// The body of <c>array_pad</c> (<see cref="StandardPhp7.array_pad"/>, <see cref="StandardPhp8.array_pad"/>).
         /// </summary>
-        /// <param name="ctx">Current runtime context.</param>
-        /// <param name="array">The source array.</param>
-        /// <param name="length">The length of the resulting array.</param>
-        /// <param name="value">The value to add in array.</param>
-        /// <returns>Padded array, or <c>false</c> if <paramref name="length"/> exceeds the maximum array size.</returns>
-        /// <exception cref="PhpException">The <paramref name="array"/> argument is a <B>null</B> reference.</exception>
+        /// <returns>The padded array, or <c>null</c> after PHP 7's warning or if <paramref name="array"/> is <c>null</c>.</returns>
         internal static PhpArray ArrayPad(Context ctx, PhpArray array, long length, PhpValue value)
         {
             if (array == null)
@@ -1016,48 +1004,9 @@ namespace Pchp.Library.Standard
         public static PhpArray range(Context ctx, PhpValue start, PhpValue end) => Range(ctx, start, end, PhpValue.Create(1));
 
         /// <summary>
-        /// Creates an array containing range of elements with arbitrary step.
+        /// The body of <c>range</c> (<see cref="StandardPhp7.range"/>, <see cref="StandardPhp8.range"/>).
         /// </summary>
-        /// <param name="ctx">Current runtime context.</param>
-        /// <param name="start">Lower bound of the interval.</param>
-        /// <param name="end">Upper bound of the interval.</param>
-        /// <param name="step">The step.</param>
-        /// <returns>The array, or <c>false</c> if the step is zero or longer than the range.</returns>
-        /// <remarks>
-        /// Implements PHP awful range function. The result depends on types and 
-        /// content of parameters under the following rules:
-        /// <list type="number">
-        /// <item>
-        ///   <description>
-        ///   If at least one parameter (low, high or step) is of type double or is a string wholly representing 
-        ///       double value (i.e. whole string is converted to a number and no chars remains, 
-        ///       e.g. "1.5" is wholly representing but the value "1.5x" is not)
-        ///    than
-        ///       range of double values is generated with a step treated as a double value
-        ///       (e.g. <c>range("1x","2.5x","0.5") = array(1.0, 1.5, 2.0, 2.5)</c> etc.)
-        ///    otherwise 
-        ///   </description>
-        /// </item>
-        /// <item>
-        ///   <description>
-        ///    if at least one bound (i.e. low or high parameter) is of type int or is a string wholly representing
-        ///       integer value 
-        ///    than 
-        ///       range of integer values is generated with a step treated as integer value
-        ///       (e.g. <c>range("1x","2","1.5") = array(1, 2, 3, 4)</c> etc.)
-        ///    otherwise
-        ///   </description>
-        /// </item>
-        /// <item>
-        ///   <description>
-        ///    low and high are both non-empty strings (otherwise one of the two previous conditions would be true),
-        ///    so the first characters of these strings are taken and a sequence of characters is generated.
-        ///   </description>     
-        /// </item>
-        /// </list>
-        /// Moreover, if <paramref name="start"/> is greater than <paramref name="end"/> then descending sequence is generated 
-        /// and ascending one otherwise. If <paramref name="step"/> is less than zero than an absolute value is used.
-        /// </remarks>
+        /// <returns>The array, or <c>null</c> after PHP 7's warning.</returns>
         internal static PhpArray Range(Context ctx, PhpValue start, PhpValue end, PhpValue step)
         {
             // converts each parameter to a number, determines what type of number it is (int/double)
@@ -2624,22 +2573,9 @@ namespace Pchp.Library.Standard
         }
 
         /// <summary>
-        /// Creates an array using one array for its keys and the second for its values.
+        /// The body of <c>array_combine</c> (<see cref="StandardPhp7.array_combine"/>, <see cref="StandardPhp8.array_combine"/>).
         /// </summary>
-        /// <param name="ctx">Current runtime context.</param>
-        /// <param name="keys">The keys of resulting array.</param>
-        /// <param name="values">The values of resulting array.</param>
-        /// <returns>An array with keys from <paramref name="keys"/> values and values 
-        /// from <paramref name="values"/> values, or <c>false</c> if their lengths differ.</returns>
-        /// <remarks>
-        /// <paramref name="keys"/> and <paramref name="values"/> should have the same length (zero is 
-        /// adminssible - an empty array is returned).
-        /// Keys are converted using <see cref="PHP.Core.Convert.ObjectToArrayKey"/> before hashed to resulting array.
-        /// If more keys has the same value after conversion the last one is used.
-        /// If a key is not a legal array key it is skipped.
-        /// </remarks>
-        /// <exception cref="PhpException"><paramref name="keys"/> or <paramref name="values"/> is a <B>null</B> reference.</exception>
-        /// <remarks>Doesn't dereference PHP references.</remarks>
+        /// <returns>The combined array, or <c>null</c> after PHP 7's warning or if an argument is <c>null</c>.</returns>
         //[return: PhpDeepCopy]
         internal static PhpArray ArrayCombine(Context ctx, PhpArray keys, PhpArray values)
         {
