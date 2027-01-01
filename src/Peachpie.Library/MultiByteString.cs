@@ -15,7 +15,7 @@ namespace Pchp.Library
     [PhpExtension(ExtensionName, Registrator = typeof(Registrator))]
     public static class MultiByteString
     {
-        const string ExtensionName = "mbstring";
+        internal const string ExtensionName = "mbstring";
 
         #region MbConfig, Options
 
@@ -602,13 +602,12 @@ namespace Pchp.Library
         #region mb_substr_count
 
         /// <summary>
-        /// Alias to <see cref="Strings.substr_count(Context, string, string, int, int)"/>.
+        /// Alias to <see cref="Strings.SubstrCount(Context, string, string, int, int)"/>.
         /// </summary>
-        [return: CastToFalse]
-        public static int mb_substr_count(Context ctx, string haystack, string needle, string encoding = null)
+        internal static int MbSubstrCount(Context ctx, string haystack, string needle, string encoding = null)
         {
-            if (string.IsNullOrEmpty(needle)) { ctx.ArgumentValueError(nameof(mb_substr_count), 2, nameof(needle), "must not be empty", "Empty substring"); return -1; }
-            return Strings.substr_count(ctx, haystack, needle);
+            if (string.IsNullOrEmpty(needle)) { ctx.ArgumentValueError(nameof(MbstringPhp8.mb_substr_count), 2, nameof(needle), "must not be empty", "Empty substring"); return -1; }
+            return Strings.SubstrCount(ctx, haystack, needle);
         }
 
         #endregion
@@ -623,11 +622,10 @@ namespace Pchp.Library
         /// <summary>
         /// Performs string splitting to an array of defined size chunks.
         /// </summary>
-        [return: CastToFalse]
-        public static PhpArray mb_str_split(Context ctx, PhpString @string, int length = 1, string encoding = null)
+        internal static PhpArray MbStrSplit(Context ctx, PhpString @string, int length = 1, string encoding = null)
         {
-            if (length < 1) { ctx.ArgumentValueError(nameof(mb_str_split), 2, nameof(length), "must be greater than 0", "The length of each segment must be greater than zero"); return null; }
-            return Strings.str_split(ctx, @string, length);
+            if (length < 1) { ctx.ArgumentValueError(nameof(MbstringPhp8.mb_str_split), 2, nameof(length), "must be greater than 0", "The length of each segment must be greater than zero"); return null; }
+            return Strings.StrSplit(ctx, @string, length);
 
             // NOTE: then we should encode it back to byte[] using:
             // Encoding encode = GetEncoding(encoding) ?? ctx.Configuration.Get<MbConfig>().InternalEncoding

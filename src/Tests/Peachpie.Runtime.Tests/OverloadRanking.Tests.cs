@@ -106,6 +106,7 @@ namespace Peachpie.Runtime.Tests
                 .Where(t => t.DeclaringType == null && t.IsAbstract && t.IsSealed && !t.IsDefined(typeof(PhpHiddenAttribute), false))
                 .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
                 .Where(m => !m.IsSpecialName && !m.IsDefined(typeof(PhpHiddenAttribute), false))
+                .Where(m => m.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max == null) // the latest level; a PHP 7 form has a twin of the same name in the PHP 8 container
                 .GroupBy(m => m.Name, StringComparer.OrdinalIgnoreCase);
             foreach (var g in functions.OrderBy(g => g.Key, StringComparer.Ordinal))
             {

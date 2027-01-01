@@ -750,10 +750,9 @@ namespace Pchp.Library.Standard
         /// <param name="count">The number of items in the array.</param>
         /// <param name="value">The value copied to all items in the array.</param>
         /// <returns>The array, or <c>false</c> if <paramref name="count"/> is negative.</returns>
-        [return: CastToFalse]
-        public static PhpArray array_fill(Context ctx, int start_index, int count, PhpValue value)
+        internal static PhpArray ArrayFill(Context ctx, int start_index, int count, PhpValue value)
         {
-            if (count < 0) { ctx.ArgumentValueError(nameof(array_fill), 2, nameof(count), "must be greater than or equal to 0", "Number of elements can't be negative"); return null; }
+            if (count < 0) { ctx.ArgumentValueError(nameof(StandardPhp8.array_fill), 2, nameof(count), "must be greater than or equal to 0", "Number of elements can't be negative"); return null; }
 
             if (count == 0)
             {
@@ -807,8 +806,7 @@ namespace Pchp.Library.Standard
         /// <param name="value">The value to add in array.</param>
         /// <returns>Padded array, or <c>false</c> if <paramref name="length"/> exceeds the maximum array size.</returns>
         /// <exception cref="PhpException">The <paramref name="array"/> argument is a <B>null</B> reference.</exception>
-        [return: CastToFalse]
-        public static PhpArray array_pad(Context ctx, PhpArray array, long length, PhpValue value)
+        internal static PhpArray ArrayPad(Context ctx, PhpArray array, long length, PhpValue value)
         {
             if (array == null)
             {
@@ -816,7 +814,7 @@ namespace Pchp.Library.Standard
                 return null;
             }
 
-            if (length < -MaxArraySize || length > MaxArraySize) { ctx.ArgumentValueError(nameof(array_pad), 2, nameof(length), "must not exceed the maximum allowed array size", "You may only pad up to 1048576 elements at a time"); return null; }
+            if (length < -MaxArraySize || length > MaxArraySize) { ctx.ArgumentValueError(nameof(StandardPhp8.array_pad), 2, nameof(length), "must not exceed the maximum allowed array size", "You may only pad up to 1048576 elements at a time"); return null; }
 
             // number of items to add:
             int remains = (int)Math.Abs(length) - array.Count;
@@ -988,14 +986,14 @@ namespace Pchp.Library.Standard
         }
 
         /// <summary>
-        /// Checks the step of <see cref="range(Context, PhpValue, PhpValue, PhpValue)"/>: a zero step, or a step longer than the range, is PHP's value error.
+        /// Checks the step of <see cref="Range(Context, PhpValue, PhpValue, PhpValue)"/>: a zero step, or a step longer than the range, is PHP's value error.
         /// With <paramref name="php7AcceptsZeroStep"/> (a float or character range with equal ends), PHP 7 accepts a zero step silently.
         /// </summary>
         static bool IsValidRangeStep(Context ctx, double step, bool longerThanRange, bool php7AcceptsZeroStep)
         {
             const string php7 = "step exceeds the specified range";
-            if (step == 0) { ctx.ArgumentValueError(nameof(range), 3, nameof(step), "cannot be 0", php7AcceptsZeroStep ? null : php7); return php7AcceptsZeroStep; }
-            if (longerThanRange) { ctx.ArgumentValueError(nameof(range), 3, nameof(step), "must be less than the range spanned by argument #1 ($start) and argument #2 ($end)", php7); return false; }
+            if (step == 0) { ctx.ArgumentValueError(nameof(StandardPhp8.range), 3, nameof(step), "cannot be 0", php7AcceptsZeroStep ? null : php7); return php7AcceptsZeroStep; }
+            if (longerThanRange) { ctx.ArgumentValueError(nameof(StandardPhp8.range), 3, nameof(step), "must be less than the range spanned by argument #1 ($start) and argument #2 ($end)", php7); return false; }
             return true;
         }
 
@@ -1015,7 +1013,7 @@ namespace Pchp.Library.Standard
         /// <param name="start">Lower bound of the interval.</param>
         /// <param name="end">Upper bound of the interval.</param>
         /// <returns>The array.</returns>
-        public static PhpArray range(Context ctx, PhpValue start, PhpValue end) => range(ctx, start, end, PhpValue.Create(1));
+        public static PhpArray range(Context ctx, PhpValue start, PhpValue end) => Range(ctx, start, end, PhpValue.Create(1));
 
         /// <summary>
         /// Creates an array containing range of elements with arbitrary step.
@@ -1060,8 +1058,7 @@ namespace Pchp.Library.Standard
         /// Moreover, if <paramref name="start"/> is greater than <paramref name="end"/> then descending sequence is generated 
         /// and ascending one otherwise. If <paramref name="step"/> is less than zero than an absolute value is used.
         /// </remarks>
-        [return: CastToFalse]
-        public static PhpArray range(Context ctx, PhpValue start, PhpValue end, PhpValue step)
+        internal static PhpArray Range(Context ctx, PhpValue start, PhpValue end, PhpValue step)
         {
             // converts each parameter to a number, determines what type of number it is (int/double)
             // and whether it wholly represents that number:
@@ -2644,8 +2641,7 @@ namespace Pchp.Library.Standard
         /// <exception cref="PhpException"><paramref name="keys"/> or <paramref name="values"/> is a <B>null</B> reference.</exception>
         /// <remarks>Doesn't dereference PHP references.</remarks>
         //[return: PhpDeepCopy]
-        [return: CastToFalse]
-        public static PhpArray array_combine(Context ctx, PhpArray keys, PhpArray values)
+        internal static PhpArray ArrayCombine(Context ctx, PhpArray keys, PhpArray values)
         {
             if (keys == null)
             {
@@ -2659,7 +2655,7 @@ namespace Pchp.Library.Standard
                 return null;
             }
 
-            if (keys.Count != values.Count) { ctx.ArgumentValueError(nameof(array_combine), 1, nameof(keys), "and argument #2 ($values) must have the same number of elements", "Both parameters should have an equal number of elements"); return null; }
+            if (keys.Count != values.Count) { ctx.ArgumentValueError(nameof(StandardPhp8.array_combine), 1, nameof(keys), "and argument #2 ($values) must have the same number of elements", "Both parameters should have an equal number of elements"); return null; }
 
             IntStringKey key;
 

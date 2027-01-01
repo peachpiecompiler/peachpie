@@ -34,6 +34,51 @@ namespace Pchp.Library
         /// <returns>The result of the comparison, or <c>NULL</c> if <paramref name="operator"/> is not a comparison operator.</returns>
         [PhpLanguageVersion(null, "7.4")]
         public static bool? version_compare(Context ctx, string version1, string version2, string @operator) => Standard.Miscellaneous.VersionCompare(ctx, version1, version2, @operator);
+
+        [PhpLanguageVersion(null, "7.4")]
+        public static int? extract(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.Locals)] PhpArray locals, PhpArray array, ExtractType flags = ExtractType.Overwrite) => Variables.Extract(ctx, locals, array, flags, prefix: null);
+
+        /// <param name="prefix">The prefix of variable names; <c>null</c> is the empty prefix.</param>
+        [PhpLanguageVersion(null, "7.4")]
+        public static int? extract(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.Locals)] PhpArray locals, PhpArray array, ExtractType flags, string prefix) => Variables.Extract(ctx, locals, array, flags, prefix ?? string.Empty);
+        [PhpLanguageVersion(null, "7.4")]
+        public static PhpString? str_repeat(Context ctx, PhpString @string, int times) => Strings.StrRepeat(ctx, @string, times);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static PhpArray explode(Context ctx, string separator, string @string, int limit = int.MaxValue) => Strings.Explode(ctx, separator, @string, limit);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static int substr_count(Context ctx, string haystack, string needle, int offset = 0, int length = int.MaxValue) => Strings.SubstrCount(ctx, haystack, needle, offset, length);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static PhpArray str_split(Context ctx, PhpString @string, int length = 1) => Strings.StrSplit(ctx, @string, length);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static string chunk_split(Context ctx, string @string, int length = 76, string separator = "\r\n") => Strings.ChunkSplit(ctx, @string, length, separator);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static string wordwrap(Context ctx, string @string, int width = 75, string @break = "\n", bool cut_long_words = false) => Strings.WordWrap(ctx, @string, width, @break, cut_long_words);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static PhpArray array_fill(Context ctx, int start_index, int count, PhpValue value) => Standard.Arrays.ArrayFill(ctx, start_index, count, value);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static PhpArray array_pad(Context ctx, PhpArray array, long length, PhpValue value) => Standard.Arrays.ArrayPad(ctx, array, length, value);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static PhpArray range(Context ctx, PhpValue start, PhpValue end, PhpValue step) => Standard.Arrays.Range(ctx, start, end, step);
+
+        [PhpLanguageVersion(null, "7.4")]
+        [return: CastToFalse]
+        public static PhpArray array_combine(Context ctx, PhpArray keys, PhpArray values) => Standard.Arrays.ArrayCombine(ctx, keys, values);
     }
 
     /// <summary>
@@ -60,5 +105,41 @@ namespace Pchp.Library
         /// <returns>The <c>int</c> comparison if <paramref name="operator"/> is <c>null</c> (PHP 8's <c>?string $operator</c>), else the <c>bool</c> result of the operator.</returns>
         [PhpLanguageVersion("8.0", null)]
         public static PhpValue version_compare(Context ctx, string version1, string version2, string @operator) => @operator == null ? Standard.Miscellaneous.version_compare(version1, version2) : Standard.Miscellaneous.VersionCompare(ctx, version1, version2, @operator).Value;
+
+        [PhpLanguageVersion("8.0", null)]
+        public static int extract(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.Locals)] PhpArray locals, PhpArray array, ExtractType flags = ExtractType.Overwrite) => Variables.Extract(ctx, locals, array, flags, prefix: null).Value;
+
+        /// <param name="prefix">The prefix of variable names; <c>null</c> is the empty prefix.</param>
+        [PhpLanguageVersion("8.0", null)]
+        public static int extract(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.Locals)] PhpArray locals, PhpArray array, ExtractType flags, string prefix) => Variables.Extract(ctx, locals, array, flags, prefix ?? string.Empty).Value;
+        [PhpLanguageVersion("8.0", null)]
+        public static PhpString str_repeat(Context ctx, PhpString @string, int times) => Strings.StrRepeat(ctx, @string, times).Value;
+
+        [PhpLanguageVersion("8.0", null)]
+        public static PhpArray explode(Context ctx, string separator, string @string, int limit = int.MaxValue) => Strings.Explode(ctx, separator, @string, limit);
+
+        [PhpLanguageVersion("8.0", null)]
+        public static int substr_count(Context ctx, string haystack, string needle, int offset = 0, int length = int.MaxValue) => Strings.SubstrCount(ctx, haystack, needle, offset, length);
+
+        [PhpLanguageVersion("8.0", null)]
+        public static PhpArray str_split(Context ctx, PhpString @string, int length = 1) => Strings.StrSplit(ctx, @string, length);
+
+        [PhpLanguageVersion("8.0", null)]
+        public static string chunk_split(Context ctx, string @string, int length = 76, string separator = "\r\n") => Strings.ChunkSplit(ctx, @string, length, separator);
+
+        [PhpLanguageVersion("8.0", null)]
+        public static string wordwrap(Context ctx, string @string, int width = 75, string @break = "\n", bool cut_long_words = false) => Strings.WordWrap(ctx, @string, width, @break, cut_long_words);
+
+        [PhpLanguageVersion("8.0", null)]
+        public static PhpArray array_fill(Context ctx, int start_index, int count, PhpValue value) => Standard.Arrays.ArrayFill(ctx, start_index, count, value);
+
+        [PhpLanguageVersion("8.0", null)]
+        public static PhpArray array_pad(Context ctx, PhpArray array, long length, PhpValue value) => Standard.Arrays.ArrayPad(ctx, array, length, value);
+
+        [PhpLanguageVersion("8.0", null)]
+        public static PhpArray range(Context ctx, PhpValue start, PhpValue end, PhpValue step) => Standard.Arrays.Range(ctx, start, end, step);
+
+        [PhpLanguageVersion("8.0", null)]
+        public static PhpArray array_combine(Context ctx, PhpArray keys, PhpArray values) => Standard.Arrays.ArrayCombine(ctx, keys, values);
     }
 }
