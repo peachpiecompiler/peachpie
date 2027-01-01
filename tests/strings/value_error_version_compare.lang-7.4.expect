@@ -1,0 +1,9 @@
+direct operator ??: NULL
+dynamic operator ??: NULL
+direct operator <: bool(true)
+dynamic operator <: bool(true)
+direct operator ne: bool(false)
+dynamic operator ne: bool(false)
+direct two arguments: int(-1)
+dynamic two arguments: int(-1)
+Done.

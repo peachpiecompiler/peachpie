@@ -1,0 +1,25 @@
+direct component 99: [2] parse_url(): Invalid URL component identifier 99
+bool(false)
+dynamic component 99: [2] parse_url(): Invalid URL component identifier 99
+bool(false)
+direct host: string(1) "a"
+dynamic host: string(1) "a"
+direct port missing: NULL
+dynamic port missing: NULL
+direct component -1: array(3) {
+  ["scheme"]=>
+  string(4) "http"
+  ["host"]=>
+  string(1) "a"
+  ["path"]=>
+  string(1) "/"
+}
+dynamic component -1: array(3) {
+  ["scheme"]=>
+  string(4) "http"
+  ["host"]=>
+  string(1) "a"
+  ["path"]=>
+  string(1) "/"
+}
+Done.

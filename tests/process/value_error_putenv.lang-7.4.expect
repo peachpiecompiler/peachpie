@@ -1,0 +1,11 @@
+direct no name: [2] putenv(): Invalid parameter syntax
+bool(false)
+dynamic no name: [2] putenv(): Invalid parameter syntax
+bool(false)
+direct empty: [2] putenv(): Invalid parameter syntax
+bool(false)
+dynamic empty: [2] putenv(): Invalid parameter syntax
+bool(false)
+direct valid: bool(true)
+dynamic valid: bool(true)
+Done.

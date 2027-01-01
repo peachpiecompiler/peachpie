@@ -1,0 +1,17 @@
+direct from base 1: [2] base_convert(): Invalid `from base' (1)
+bool(false)
+dynamic from base 1: [2] base_convert(): Invalid `from base' (1)
+bool(false)
+direct to base 37: [2] base_convert(): Invalid `to base' (37)
+bool(false)
+dynamic to base 37: [2] base_convert(): Invalid `to base' (37)
+bool(false)
+direct from base 0: [2] base_convert(): Invalid `from base' (0)
+bool(false)
+dynamic from base 0: [2] base_convert(): Invalid `from base' (0)
+bool(false)
+direct valid: string(8) "11111111"
+dynamic valid: string(8) "11111111"
+direct valid 36: string(4) "1295"
+dynamic valid 36: string(4) "1295"
+Done.

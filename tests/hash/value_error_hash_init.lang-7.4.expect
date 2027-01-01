@@ -1,0 +1,20 @@
+direct valid: string(32) "d41d8cd98f00b204e9800998ecf8427e"
+dynamic valid: string(32) "d41d8cd98f00b204e9800998ecf8427e"
+direct valid HMAC: bool(true)
+direct unknown: [2] hash_init(): Unknown hashing algorithm: nope
+bool(false)
+dynamic unknown: [2] hash_init(): Unknown hashing algorithm: nope
+bool(false)
+direct HMAC without key: [2] hash_init(): HMAC requested without a key
+bool(false)
+dynamic HMAC without key: [2] hash_init(): HMAC requested without a key
+bool(false)
+direct HMAC non-cryptographic: [2] hash_init(): HMAC requested with a non-cryptographic hashing algorithm: crc32
+bool(false)
+dynamic HMAC non-cryptographic: [2] hash_init(): HMAC requested with a non-cryptographic hashing algorithm: crc32
+bool(false)
+direct unknown HMAC: [2] hash_init(): Unknown hashing algorithm: nope
+bool(false)
+dynamic unknown HMAC: [2] hash_init(): Unknown hashing algorithm: nope
+bool(false)
+Done.
