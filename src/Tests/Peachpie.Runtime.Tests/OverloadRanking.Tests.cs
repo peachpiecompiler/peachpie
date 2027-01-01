@@ -100,17 +100,21 @@ namespace Peachpie.Runtime.Tests
                 return false;
             }
 
+            // The ranking is within one language level: a form limited to earlier levels ([PhpLanguageVersion] with a Max)
+            // has a twin with the same PHP parameters in the later level's container, and is ranked once, as that twin.
+            static bool IsEarlierLevelTwin(MethodInfo m, IEnumerable<MethodInfo> group)
+                => m.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max != null && group.Any(o => o != m && Sig(o) == Sig(m));
+
             // functions
             var lib = typeof(Pchp.Library.Strings).Assembly;
             var functions = lib.GetExportedTypes()
                 .Where(t => t.DeclaringType == null && t.IsAbstract && t.IsSealed && !t.IsDefined(typeof(PhpHiddenAttribute), false))
                 .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
                 .Where(m => !m.IsSpecialName && !m.IsDefined(typeof(PhpHiddenAttribute), false))
-                .Where(m => m.GetCustomAttribute<PhpLanguageVersionAttribute>()?.Max == null) // the latest level; a PHP 7 form has a twin of the same name in the PHP 8 container
                 .GroupBy(m => m.Name, StringComparer.OrdinalIgnoreCase);
             foreach (var g in functions.OrderBy(g => g.Key, StringComparer.Ordinal))
             {
-                var ms = g.ToArray();
+                var ms = g.Where(m => !IsEarlierLevelTwin(m, g)).ToArray();
                 if (ms.Length > 1 && TypeDiffers(ms)) yield return (g.Key, ms);
             }
 
