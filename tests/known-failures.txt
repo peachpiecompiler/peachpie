@@ -72,6 +72,7 @@ strings/json_006.php json_006.expect #1211
 strings/number_format.php number_format.expect #1211
 strings/substr_operations.php substr_operations.expect #1211
 strings/value_error_nullable_result_known.php value_error_nullable_result_known.lang-7.4.expect #1330
+strings/value_error_version_compare_known.php value_error_version_compare_known.lang-7.4.expect #1343
 strings/vsprintf_001.php vsprintf_001.expect #1211
 variables/chains_001.php chains_001.expect #1211
 variables/get_resource_type_001.php get_resource_type_001.expect #1211

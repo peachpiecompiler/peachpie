@@ -24,7 +24,10 @@ t("dynamic operator ne", function () { $f = d('version_compare'); return $f("1.0
 t("direct two arguments", function () { return version_compare("1", "2"); });
 t("dynamic two arguments", function () { $f = d('version_compare'); return $f("1", "2"); });
 
-foreach ([null, "", "l", "lt", "??"] as $op) {
+// The dynamic call with a null operator is in value_error_version_compare_known (#1343).
+$op = null;
+t("direct operator NULL", function () use ($op) { return version_compare("1", "2", $op); });
+foreach (["", "l", "lt", "??"] as $op) {
     $label = var_export($op, true);
     t("direct operator $label", function () use ($op) { return version_compare("1", "2", $op); });
     t("dynamic operator $label", function () use ($op) { $f = d('version_compare'); return $f("1", "2", $op); });

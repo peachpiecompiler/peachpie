@@ -7,7 +7,6 @@ dynamic operator ne: bool(false)
 direct two arguments: int(-1)
 dynamic two arguments: int(-1)
 direct operator NULL: int(-1)
-dynamic operator NULL: int(-1)
 direct operator '': ValueError: version_compare(): Argument #3 ($operator) must be a valid comparison operator
 dynamic operator '': ValueError: version_compare(): Argument #3 ($operator) must be a valid comparison operator
 direct operator 'l': ValueError: version_compare(): Argument #3 ($operator) must be a valid comparison operator
