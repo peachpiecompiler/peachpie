@@ -654,11 +654,9 @@ namespace Pchp.Library.Standard
         }
 
         /// <summary>
-        /// The body of the three-argument <c>version_compare</c> (<see cref="StandardPhp7.version_compare"/>, <see cref="StandardPhp8.version_compare"/>):
-        /// compares two "PHP-standardized" version number strings with <paramref name="operator"/>.
-        /// An operator that is not a comparison operator is a <c>ValueError</c> at PHP 8; PHP 7 silently uses the first operator
-        /// in <see cref="s_php7Operators"/> that <paramref name="operator"/> is a prefix of (<c>null</c> counts as <c>""</c>), else returns <c>null</c>.
+        /// The body of <c>version_compare</c> (<see cref="StandardPhp7.version_compare"/>, <see cref="StandardPhp8.version_compare"/>).
         /// </summary>
+        /// <returns>The result of the comparison. An operator that is not a comparison operator is a <c>ValueError</c> at PHP 8; PHP 7 silently uses the first operator in <see cref="s_php7Operators"/> that <paramref name="operator"/> is a prefix of (<c>null</c> counts as <c>""</c>), else the result is <c>null</c>.</returns>
         internal static bool? VersionCompare(Context ctx, string version1, string version2, string @operator)
         {
             var compare = version_compare(version1, version2);
@@ -717,9 +715,9 @@ namespace Pchp.Library.Standard
         #region usleep, sleep
 
         /// <summary>
-        /// The body of <c>usleep</c> (<see cref="StandardPhp7.usleep"/>, <see cref="StandardPhp8.usleep"/>):
-        /// delays execution in microseconds, or returns <c>false</c> after PHP 7's warning if <paramref name="microseconds"/> is negative.
+        /// The body of <c>usleep</c> (<see cref="StandardPhp7.usleep"/>, <see cref="StandardPhp8.usleep"/>).
         /// </summary>
+        /// <returns><c>true</c>, or <c>false</c> after PHP 7's warning.</returns>
         internal static bool USleep(Context ctx, long microseconds)
         {
             if (microseconds < 0) { ctx.ArgumentValueError(nameof(StandardPhp8.usleep), 1, nameof(microseconds), "must be greater than or equal to 0", "Number of microseconds must be greater than or equal to 0"); return false; }
@@ -728,9 +726,9 @@ namespace Pchp.Library.Standard
         }
 
         /// <summary>
-        /// The body of <c>sleep</c> (<see cref="StandardPhp7.sleep"/>, <see cref="StandardPhp8.sleep"/>):
-        /// delays execution and returns <c>0</c>, or <c>null</c> after PHP 7's warning if <paramref name="seconds"/> is negative.
+        /// The body of <c>sleep</c> (<see cref="StandardPhp7.sleep"/>, <see cref="StandardPhp8.sleep"/>).
         /// </summary>
+        /// <returns><c>0</c>, or <c>null</c> after PHP 7's warning.</returns>
         internal static int? Sleep(Context ctx, long seconds)
         {
             if (seconds < 0) { ctx.ArgumentValueError(nameof(StandardPhp8.sleep), 1, nameof(seconds), "must be greater than or equal to 0", "Number of seconds must be greater than or equal to 0"); return null; }

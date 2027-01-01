@@ -284,9 +284,9 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// The body of the two-argument <c>mt_rand</c> (<see cref="StandardPhp7.mt_rand"/>, <see cref="StandardPhp8.mt_rand"/>):
-        /// a random value between <paramref name="min"/> and <paramref name="max"/>, or <c>null</c> after PHP 7's warning if <paramref name="max"/> is smaller.
+        /// The body of <c>mt_rand</c> (<see cref="StandardPhp7.mt_rand"/>, <see cref="StandardPhp8.mt_rand"/>).
         /// </summary>
+        /// <returns>The random integer, or <c>null</c> after PHP 7's warning.</returns>
         internal static int? MtRand(Context ctx, int min, int max) // TODO: long min, long max, mt_getrandmax
         {
             if (max < min) { ctx.ArgumentValueError(nameof(mt_rand), 2, nameof(max), "must be greater than or equal to argument #1 ($min)", $"max({max}) is smaller than min({min})"); return null; }
@@ -573,10 +573,9 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// The body of <c>base_convert</c> (<see cref="StandardPhp7.base_convert"/>, <see cref="StandardPhp8.base_convert"/>):
-        /// <paramref name="num"/> in base <paramref name="from_base"/> converted to base <paramref name="to_base"/>,
-        /// or <c>null</c> after PHP 7's warning if a base is not between 2 and 36.
+        /// The body of <c>base_convert</c> (<see cref="StandardPhp7.base_convert"/>, <see cref="StandardPhp8.base_convert"/>).
         /// </summary>
+        /// <returns>The converted number, or <c>null</c> after PHP 7's warning.</returns>
         internal static string BaseConvert(Context ctx, string num, int from_base, int to_base)
         {
             if (from_base < 2 || from_base > 36) { ctx.ArgumentValueError(nameof(StandardPhp8.base_convert), 2, nameof(from_base), "must be between 2 and 36 (inclusive)", $"Invalid `from base' ({from_base})"); return null; }
@@ -745,9 +744,9 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// The body of the two-argument <c>log</c> (<see cref="StandardPhp7.log"/>, <see cref="StandardPhp8.log"/>):
-        /// log(<paramref name="base"/>) <paramref name="num"/>, or <c>null</c> after PHP 7's warning if <paramref name="base"/> is not positive.
+        /// The body of <c>log</c> (<see cref="StandardPhp7.log"/>, <see cref="StandardPhp8.log"/>).
         /// </summary>
+        /// <returns>The logarithm, or <c>null</c> after PHP 7's warning.</returns>
         internal static double? Log(Context ctx, double num, double @base)
         {
             if (@base <= 0) { ctx.ArgumentValueError(nameof(log), 2, nameof(@base), "must be greater than 0", "base must be greater than 0"); return null; }

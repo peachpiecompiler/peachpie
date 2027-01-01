@@ -1,0 +1,9 @@
+direct array_combine(null, []): [2] array_combine() expects parameter 1 to be array, null given
+NULL
+direct array_pad(null, 2, 0): [2] array_pad() expects parameter 1 to be array, null given
+NULL
+dynamic array_combine(null, []): [2] array_combine() expects parameter 1 to be array, null given
+NULL
+dynamic array_pad(null, 2, 0): [2] array_pad() expects parameter 1 to be array, null given
+NULL
+Done.

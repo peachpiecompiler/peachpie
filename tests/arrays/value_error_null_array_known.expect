@@ -1,0 +1,5 @@
+direct array_combine(null, []): TypeError: array_combine(): Argument #1 ($keys) must be of type array, null given
+direct array_pad(null, 2, 0): TypeError: array_pad(): Argument #1 ($array) must be of type array, null given
+dynamic array_combine(null, []): TypeError: array_combine(): Argument #1 ($keys) must be of type array, null given
+dynamic array_pad(null, 2, 0): TypeError: array_pad(): Argument #1 ($array) must be of type array, null given
+Done.
