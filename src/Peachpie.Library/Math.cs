@@ -168,7 +168,7 @@ namespace Pchp.Library
         /// <param name="min">The lowest value to return.</param>
         /// <param name="max">The highest value to return.</param>
         /// <returns>A pseudo random value between min and max, inclusive. </returns>
-        public static int rand(int min, int max) => mt_rand(min, max);
+        public static int rand(int min, int max) => (min < max) ? MTGenerator.Next(min, max) : MTGenerator.Next(max, min);
 
         /// <summary>
         /// Generate a unique ID.
@@ -283,9 +283,14 @@ namespace Pchp.Library
             return MTGenerator.Next();
         }
 
-        public static int mt_rand(int min, int max) // TODO: long min, long max, mt_getrandmax
+        /// <summary>
+        /// The body of the two-argument <c>mt_rand</c> (<see cref="StandardPhp7.mt_rand"/>, <see cref="StandardPhp8.mt_rand"/>):
+        /// a random value between <paramref name="min"/> and <paramref name="max"/>, or <c>null</c> after PHP 7's warning if <paramref name="max"/> is smaller.
+        /// </summary>
+        internal static int? MtRand(Context ctx, int min, int max) // TODO: long min, long max, mt_getrandmax
         {
-            return (min < max) ? MTGenerator.Next(min, max) : MTGenerator.Next(max, min);
+            if (max < min) { ctx.ArgumentValueError(nameof(mt_rand), 2, nameof(max), "must be greater than or equal to argument #1 ($min)", $"max({max}) is smaller than min({min})"); return null; }
+            return MTGenerator.Next(min, max);
         }
 
         /// <summary>
@@ -488,12 +493,6 @@ namespace Pchp.Library
                 return 0.0;
             }
 
-            if (fromBase < 2 || fromBase > 36)
-            {
-                PhpException.InvalidArgument(nameof(fromBase), Resources.Resources.arg_out_of_bounds);
-                return 0.0;
-            }
-
             double fnum = 0;
             for (int i = 0; i < number.Length; i++)
             {
@@ -545,12 +544,6 @@ namespace Pchp.Library
 
         private static string DoubleToBase(double number, int toBase)
         {
-            if (toBase < 2 || toBase > 36)
-            {
-                PhpException.InvalidArgument(nameof(toBase), Resources.LibResources.arg_out_of_bounds);
-                return null; // FALSE
-            }
-
             // Don't try to convert infinity or NaN:
             if (double.IsInfinity(number) || double.IsNaN(number))
             {
@@ -580,23 +573,21 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// Convert a number between arbitrary bases.
-        /// Returns a string containing number represented in base tobase. The base in which number is given is specified in <paramref name="fromBase"/>. Both <paramref name="fromBase"/> and <paramref name="toBase"/> have to be between 2 and 36, inclusive. Digits in numbers with a base higher than 10 will be represented with the letters a-z, with a meaning 10, b meaning 11 and z meaning 35.
+        /// The body of <c>base_convert</c> (<see cref="StandardPhp7.base_convert"/>, <see cref="StandardPhp8.base_convert"/>):
+        /// <paramref name="num"/> in base <paramref name="from_base"/> converted to base <paramref name="to_base"/>,
+        /// or <c>null</c> after PHP 7's warning if a base is not between 2 and 36.
         /// </summary>
-        /// <param name="number">The number to convert</param>
-        /// <param name="fromBase">The base <paramref name="number"/> is in.</param>
-        /// <param name="toBase">The base to convert <paramref name="number"/> to</param>
-        /// <returns><paramref name="number"/> converted to base <paramref name="toBase"/>.</returns>
-		[return: CastToFalse]
-        public static string base_convert(string number, int fromBase, int toBase)
+        internal static string BaseConvert(Context ctx, string num, int from_base, int to_base)
         {
-            if (number == null)
+            if (from_base < 2 || from_base > 36) { ctx.ArgumentValueError(nameof(StandardPhp8.base_convert), 2, nameof(from_base), "must be between 2 and 36 (inclusive)", $"Invalid `from base' ({from_base})"); return null; }
+            if (to_base < 2 || to_base > 36) { ctx.ArgumentValueError(nameof(StandardPhp8.base_convert), 3, nameof(to_base), "must be between 2 and 36 (inclusive)", $"Invalid `to base' ({to_base})"); return null; }
+
+            if (num == null)
             {
                 return "0";
             }
 
-            var value = BaseToDouble(number, fromBase);
-            return DoubleToBase(value, toBase);
+            return DoubleToBase(BaseToDouble(num, from_base), to_base);
         }
 
         #endregion
@@ -754,11 +745,10 @@ namespace Pchp.Library
         }
 
         /// <summary>
-        /// If the optional <paramref name="base"/> parameter is specified, log() returns log(<paramref name="base"/>) <paramref name="num"/>, otherwise log() returns the natural logarithm of <paramref name="num"/>.
+        /// The body of the two-argument <c>log</c> (<see cref="StandardPhp7.log"/>, <see cref="StandardPhp8.log"/>):
+        /// log(<paramref name="base"/>) <paramref name="num"/>, or <c>null</c> after PHP 7's warning if <paramref name="base"/> is not positive.
         /// </summary>
-        /// <returns>The logarithm, or <c>null</c> (<c>FALSE</c> in PHP) after PHP 7's warning if <paramref name="base"/> is not positive.</returns>
-        [return: CastToFalse]
-        public static double? log(Context ctx, double num, double @base)
+        internal static double? Log(Context ctx, double num, double @base)
         {
             if (@base <= 0) { ctx.ArgumentValueError(nameof(log), 2, nameof(@base), "must be greater than 0", "base must be greater than 0"); return null; }
             return Math.Log(num, @base);
@@ -886,22 +876,22 @@ namespace Pchp.Library
         /// <summary>
         /// Rounds a float.
         /// </summary>
-        /// <param name="number">The value to round.</param>
+        /// <param name="num">The value to round.</param>
         /// <returns>The rounded value.</returns>
-		public static double round(double number)
+		public static double round(double num)
         {
-            return RoundInternal(number, RoundMode.HalfUp);
+            return RoundInternal(num, RoundMode.HalfUp);
         }
 
         /// <summary>
         /// Rounds a float.
         /// </summary>
-        /// <param name="number">The value to round.</param>
+        /// <param name="num">The value to round.</param>
         /// <param name="precision">The optional number of decimal digits to round to. Can be less than zero to ommit digits at the end. Default is <c>0</c>.</param>
         /// <returns>The rounded value.</returns>
-        public static double round(double number, int precision /*= 0*/)
+        public static double round(double num, int precision /*= 0*/)
         {
-            return round(number, precision, RoundMode.HalfUp);
+            return Round(num, precision, RoundMode.HalfUp);
         }
 
         /// <summary>
@@ -1070,11 +1060,24 @@ namespace Pchp.Library
         /// <summary>
         /// Rounds a float.
         /// </summary>
-        /// <param name="number">The value to round.</param>
+        /// <param name="ctx">Current runtime context.</param>
+        /// <param name="num">The value to round.</param>
         /// <param name="precision">The optional number of decimal digits to round to. Can be less than zero to ommit digits at the end. Default is <c>0</c>.</param>
-        /// <param name="mode">One of PHP_ROUND_HALF_UP, PHP_ROUND_HALF_DOWN, PHP_ROUND_HALF_EVEN, or PHP_ROUND_HALF_ODD. Default is <c>PHP_ROUND_HALF_UP</c>.</param>
+        /// <param name="mode">One of PHP_ROUND_HALF_UP, PHP_ROUND_HALF_DOWN, PHP_ROUND_HALF_EVEN, or PHP_ROUND_HALF_ODD. Default is <c>PHP_ROUND_HALF_UP</c>.
+        /// PHP 7 rounds half up with any other mode.</param>
         /// <returns>The rounded value.</returns>
-        public static double round(double number, int precision = 0, RoundMode mode = RoundMode.HalfUp)
+        public static double round(Context ctx, double num, int precision = 0, RoundMode mode = RoundMode.HalfUp)
+        {
+            if (!IsValidRoundMode(mode)) ctx.ArgumentValueError(nameof(round), 3, nameof(mode), "must be a valid rounding mode (RoundingMode::*)", php7: null);
+            return Round(num, precision, mode);
+        }
+
+        /// <summary>
+        /// Whether <paramref name="mode"/> is a rounding mode of PHP 8.4, whose <c>RoundingMode</c> also has the modes 5 to 8 (not implemented here, they round half up).
+        /// </summary>
+        static bool IsValidRoundMode(RoundMode mode) => mode >= RoundMode.HalfUp && (int)mode <= 8;
+
+        static double Round(double number, int precision, RoundMode mode)
         {
             if (Double.IsInfinity(number) || Double.IsNaN(number) || number == default(double))
                 return number;

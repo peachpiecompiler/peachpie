@@ -627,9 +627,9 @@ namespace Pchp.Library
                 method = aliasedname;
             }
 
-            if (HashPhpResource.HashAlgorithms.ContainsKey(method)) // Supported in Hash.cs
+            if (HashPhpResource.HashAlgorithms.TryGetValue(method, out var factory)) // Supported in Hash.cs
             {
-                return PhpHash.hash(method, data, raw_output);
+                return PhpHash.Digest(new HashContext(factory()), data, raw_output);
             }
             else
             {

@@ -254,7 +254,7 @@ namespace Pchp.Library
 		/// </param>
         /// <param name="component">Specify one of PHP_URL_SCHEME, PHP_URL_HOST, PHP_URL_PORT, PHP_URL_USER, PHP_URL_PASS, PHP_URL_PATH, PHP_URL_QUERY or PHP_URL_FRAGMENT to retrieve just a specific URL component as a string (except when PHP_URL_PORT is given, in which case the return value will be an integer).</param>
         /// <returns>The URL component or <c>NULL</c> if the requested component is not parsed.</returns>
-		public static PhpValue parse_url(string url, int component)
+		public static PhpValue parse_url(Context ctx, string url, int component)
         {
             var item = PhpValue.Null;
 
@@ -280,8 +280,8 @@ namespace Pchp.Library
                         case PHP_URL_USER: item = array["user"]; break;
 
                         default:
-                            //PhpException.Throw(PhpError.Warning, LibResources.GetString("arg_invalid_value", "component", component));                        
-                            throw new ArgumentException(nameof(component));
+                            ctx.ArgumentValueError(nameof(parse_url), 2, nameof(component), $"must be a valid URL component identifier, {component} given", $"Invalid URL component identifier {component}");
+                            return PhpValue.False;
                     }
                 }
             }

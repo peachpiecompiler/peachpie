@@ -36,24 +36,21 @@ namespace Pchp.Library
         /// Retrieves an argument passed to the current user-function.
         /// </summary>
         /// <remarks><seealso cref="PhpStack.GetArgument"/></remarks>
-        public static PhpValue func_get_arg([ImportValue(ImportValueAttribute.ValueSpec.CallerArgs)] PhpValue[] args, int arg_num)
+        public static PhpValue func_get_arg(Context ctx, [ImportValue(ImportValueAttribute.ValueSpec.CallerArgs)] PhpValue[] args, int position)
         {
-            // checks correctness of the argument:
-            if (arg_num < 0)
-            {
-                PhpException.InvalidArgument(nameof(arg_num), LibResources.arg_negative);
-                return PhpValue.False;
-            }
+            if (position < 0) { ctx.ArgumentValueError(nameof(func_get_arg), 1, nameof(position), "must be greater than or equal to 0", " The argument number should be >= 0"); return PhpValue.False; }
 
-            if (args == null || arg_num >= args.Length)
+            if (args == null)
             {
                 // Argument #{0} not passed to the function/method
-                PhpException.Throw(PhpError.Warning, Core.Resources.ErrResources.argument_not_passed_to_function, arg_num.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                PhpException.Throw(PhpError.Warning, Core.Resources.ErrResources.argument_not_passed_to_function, position.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 return PhpValue.False;
             }
 
+            if (position >= args.Length) { ctx.ArgumentValueError(nameof(func_get_arg), 1, nameof(position), "must be less than the number of the arguments passed to the currently executed function", $" Argument {position} not passed to function"); return PhpValue.False; }
+
             //
-            return args[arg_num].DeepCopy();
+            return args[position].DeepCopy();
         }
 
         /// <summary>

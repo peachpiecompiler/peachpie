@@ -988,15 +988,6 @@ namespace Pchp.Library.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Invalid name of type.
-        /// </summary>
-        public static string invalid_type_name {
-            get {
-                return ResourceManager.GetString("invalid_type_name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Not a valid URL, unable to parse ({0}).
         /// </summary>
         public static string invalid_url {

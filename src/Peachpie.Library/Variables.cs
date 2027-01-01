@@ -336,50 +336,49 @@ namespace Pchp.Library
         /// Sets variable's type.
         /// </summary>
         /// <param name="ctx">Current runtime context.</param>
-        /// <param name="variable">The variable.</param>
+        /// <param name="var">The variable.</param>
         /// <param name="type">The string identifying a new type. See PHP manual for details.</param>
         /// <returns>Whether <paramref name="type"/> is valid type identifier.</returns>
-        /// <exception cref="PhpException"><paramref name="type"/> has invalid value.</exception>
-        public static bool settype(Context ctx, ref PhpValue variable, string type)
+        public static bool settype(Context ctx, ref PhpValue @var, string type)
         {
             switch (type.ToLowerInvariant())
             {
                 case "bool":
                 case "boolean":
-                    variable = PhpValue.Create(variable.ToBoolean());
+                    @var = PhpValue.Create(@var.ToBoolean());
                     return true;
 
                 case "int":
                 case "integer":
-                    variable = PhpValue.Create(variable.ToLong());
+                    @var = PhpValue.Create(@var.ToLong());
                     return true;
 
                 case "float":
                 case "double":
-                    variable = PhpValue.Create(variable.ToDouble());
+                    @var = PhpValue.Create(@var.ToDouble());
                     return true;
 
                 case "string":
-                    if (variable.TypeCode != PhpTypeCode.MutableString)    // already a string with possible binary data
+                    if (@var.TypeCode != PhpTypeCode.MutableString)    // already a string with possible binary data
                     {
-                        variable = PhpValue.Create(variable.ToString(ctx));
+                        @var = PhpValue.Create(@var.ToString(ctx));
                     }
                     return true;
 
                 case "array":
-                    variable = PhpValue.Create(variable.ToArray());
+                    @var = PhpValue.Create(@var.ToArray());
                     return true;
 
                 case "object":
-                    variable = PhpValue.FromClass(variable.ToClass());
+                    @var = PhpValue.FromClass(@var.ToClass());
                     return true;
 
                 case "null":
-                    variable = PhpValue.Null;
+                    @var = PhpValue.Null;
                     return true;
             }
 
-            PhpException.InvalidArgument(nameof(type), Resources.LibResources.invalid_type_name);
+            ctx.ArgumentValueError(nameof(settype), 2, nameof(type), "must be a valid type", "Invalid type");
             return false;
         }
 

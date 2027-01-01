@@ -3172,35 +3172,56 @@ namespace Pchp.Library
                 : null;
         }
 
-        //[return: CastToFalse]
-        public static HashContext hash_init(string algo, HashInitOptions options = HashInitOptions.HASH_DEFAULT, byte[] key = null)
+        /// <summary>
+        /// The body of <c>hash_init</c> (<see cref="HashPhp7.hash_init"/>, <see cref="HashPhp8.hash_init"/>):
+        /// the hashing context, or <c>null</c> after PHP 7's warning.
+        /// </summary>
+        internal static HashContext HashInit(Context ctx, string algo, HashInitOptions flags, byte[] key)
         {
-            if ((options & HashInitOptions.HASH_HMAC) != 0)
-            {
-                if (key == null || key.Length == 0)
-                {
-                    PhpException.Throw(PhpError.Warning, "HMAC requested without a key");   // TODO: to resources
-                    return null;
-                }
-            }
-            else
-            {
-                key = null;
-            }
+            var factory = FindAlgorithm(ctx, nameof(HashPhp8.hash_init), algo);
+            if (factory == null) return null;
 
-            if (HashPhpResource.HashAlgorithms.TryGetValue(algo, out var algFactory))
-            {
-                //
-                // create the hashing algorithm context
-                //
-                return new HashContext(Initialize(algFactory(), key));
-            }
-            else
-            {
-                PhpException.Throw(PhpError.Warning, "Unknown hashing algorithm: " + algo);   // TODO: to resources
-                return null;
-            }
+            var hmac = (flags & HashInitOptions.HASH_HMAC) != 0;
+            if (hmac && !IsCryptographic(algo)) { ctx.ArgumentValueError(nameof(HashPhp8.hash_init), 1, nameof(algo), "must be a cryptographic hashing algorithm if HMAC is requested", "HMAC requested with a non-cryptographic hashing algorithm: " + algo); return null; }
+            if (hmac && (key == null || key.Length == 0)) { ctx.ArgumentValueError(nameof(HashPhp8.hash_init), 3, nameof(key), "must not be empty when HMAC is requested", "HMAC requested without a key"); return null; }
+
+            return new HashContext(Initialize(factory(), hmac ? key : null));
         }
+
+        /// <summary>
+        /// The factory of the hashing algorithm <paramref name="algo"/>, or <c>null</c> after the error of <paramref name="function"/>.
+        /// </summary>
+        static HashPhpResource.HashAlgFactory FindAlgorithm(Context ctx, string function, string algo)
+        {
+            if (HashPhpResource.HashAlgorithms.TryGetValue(algo, out var factory)) return factory;
+            ctx.ArgumentValueError(function, 1, nameof(algo), "must be a valid hashing algorithm", "Unknown hashing algorithm: " + algo);
+            return null;
+        }
+
+        /// <summary>
+        /// The factory of the cryptographic hashing algorithm <paramref name="algo"/> (for HMAC), or <c>null</c> after the error of <paramref name="function"/>.
+        /// </summary>
+        static HashPhpResource.HashAlgFactory FindCryptographicAlgorithm(Context ctx, string function, string algo)
+        {
+            HashPhpResource.HashAlgorithms.TryGetValue(algo, out var factory);
+            if (factory != null && IsCryptographic(algo)) return factory;
+            ctx.ArgumentValueError(function, 1, nameof(algo), "must be a valid cryptographic hashing algorithm", (factory == null ? "Unknown hashing algorithm: " : "Non-cryptographic hashing algorithm: ") + algo);
+            return null;
+        }
+
+        /// <summary>
+        /// Whether the known hashing algorithm <paramref name="algo"/> is cryptographic, so suitable for HMAC.
+        /// </summary>
+        static bool IsCryptographic(string algo) =>
+            algo.StartsWith("sha", StringComparison.OrdinalIgnoreCase) ||
+            algo.StartsWith("md", StringComparison.OrdinalIgnoreCase) ||
+            algo.StartsWith("ripemd", StringComparison.OrdinalIgnoreCase) ||
+            algo.StartsWith("blake2", StringComparison.OrdinalIgnoreCase) ||
+            algo.StartsWith("tiger", StringComparison.OrdinalIgnoreCase) ||
+            algo.StartsWith("haval", StringComparison.OrdinalIgnoreCase) ||
+            algo.StartsWith("gost", StringComparison.OrdinalIgnoreCase) ||
+            algo.StartsWith("snefru", StringComparison.OrdinalIgnoreCase) ||
+            algo.StartsWith("whirlpool", StringComparison.OrdinalIgnoreCase);
 
         static HashPhpResource Initialize(HashPhpResource h, byte[] hmac_key = null)
         {
@@ -3395,28 +3416,37 @@ namespace Pchp.Library
 
         #region hash, hash_file
 
-        [return: CastToFalse]
-        public static PhpString hash(string algo, byte[] data, bool raw_output = false)
+        /// <summary>
+        /// The body of <c>hash</c> (<see cref="HashPhp7.hash"/>, <see cref="HashPhp8.hash"/>):
+        /// the hash of <paramref name="data"/>, or <c>default</c> after PHP 7's warning.
+        /// </summary>
+        internal static PhpString Hash(Context ctx, string algo, byte[] data, bool binary)
         {
-            var h = hash_init(algo);
-            if (h == null || !hash_update(h, data))
-            {
-                return default(PhpString);
-            }
-
-            return hash_final(h, raw_output);
+            var factory = FindAlgorithm(ctx, nameof(HashPhp8.hash), algo);
+            return factory != null ? Digest(new HashContext(factory()), data, binary) : default;
         }
 
+        /// <summary>
+        /// The hash of <paramref name="data"/> by the new context <paramref name="h"/>.
+        /// </summary>
+        internal static PhpString Digest(HashContext h, byte[] data, bool binary) => hash_update(h, data) ? hash_final(h, binary) : default;
+
         [return: CastToFalse]
-        public static PhpString hash_file(Context ctx, string algo, string filename, bool raw_output = false)
+        public static PhpString hash_file(Context ctx, string algo, string filename, bool binary = false)
         {
-            var h = hash_init(algo);
-            if (h == null || !hash_update_file(ctx, h, filename))
+            var factory = FindAlgorithm(ctx, nameof(hash_file), algo);
+            if (factory == null)
             {
                 return default; // FALSE
             }
 
-            return hash_final(h, raw_output);
+            var h = new HashContext(factory());
+            if (!hash_update_file(ctx, h, filename))
+            {
+                return default; // FALSE
+            }
+
+            return hash_final(h, binary);
         }
 
         #endregion
@@ -3435,15 +3465,7 @@ namespace Pchp.Library
 
             foreach (var algo in HashPhpResource.HashAlgorithms.Keys)
             {
-                if (algo.StartsWith("sha", StringComparison.OrdinalIgnoreCase) ||
-                    algo.StartsWith("md", StringComparison.OrdinalIgnoreCase) ||
-                    algo.StartsWith("ripemd", StringComparison.OrdinalIgnoreCase) ||
-                    algo.StartsWith("blake2", StringComparison.OrdinalIgnoreCase) ||
-                    algo.StartsWith("tiger", StringComparison.OrdinalIgnoreCase) ||
-                    algo.StartsWith("haval", StringComparison.OrdinalIgnoreCase) ||
-                    algo.StartsWith("gost", StringComparison.OrdinalIgnoreCase) ||
-                    algo.StartsWith("snefru", StringComparison.OrdinalIgnoreCase) ||
-                    algo.StartsWith("whirlpool", StringComparison.OrdinalIgnoreCase))
+                if (IsCryptographic(algo))
                 {
                     result.Add(algo);
                 }
@@ -3454,17 +3476,20 @@ namespace Pchp.Library
             return result;
         }
 
-        [return: CastToFalse]
-        public static PhpString hash_hmac(string algo, byte[] data, byte[] key, bool raw_output = false)
+        /// <summary>
+        /// The body of <c>hash_hmac</c> (<see cref="HashPhp7.hash_hmac"/>, <see cref="HashPhp8.hash_hmac"/>):
+        /// the HMAC of <paramref name="data"/>, or <c>default</c> after PHP 7's warning.
+        /// </summary>
+        internal static PhpString HashHmac(Context ctx, string algo, byte[] data, byte[] key, bool binary)
         {
-            var context = hash_init(algo, HashInitOptions.HASH_HMAC, key);
-            if (context == null || !context.HashAlgorithm.Update(data))
-            {
-                return default; // FALSE
-            }
-
-            return hash_final(context, raw_output);
+            var factory = FindCryptographicAlgorithm(ctx, nameof(HashPhp8.hash_hmac), algo);
+            return factory != null ? Digest(NewHmacContext(factory, key), data, binary) : default;
         }
+
+        /// <summary>
+        /// A new HMAC context; an empty <paramref name="key"/> is allowed.
+        /// </summary>
+        static HashContext NewHmacContext(HashPhpResource.HashAlgFactory factory, byte[] key) => new HashContext(Initialize(factory(), key ?? Array.Empty<byte>()));
 
         static byte[] hash_hmac(HashPhpResource h, byte[] data, byte[] key)
         {
@@ -3473,15 +3498,21 @@ namespace Pchp.Library
         }
 
         [return: CastToFalse]
-        public static PhpString hash_hmac_file(Context ctx, string algo, string filename, byte[] key, bool raw_output = false)
+        public static PhpString hash_hmac_file(Context ctx, string algo, string filename, byte[] key, bool binary = false)
         {
-            var h = hash_init(algo, HashInitOptions.HASH_HMAC, key);
-            if (h == null || !hash_update_file(ctx, h, filename))
+            var factory = FindCryptographicAlgorithm(ctx, nameof(hash_hmac_file), algo);
+            if (factory == null)
             {
                 return default; // FALSE
             }
 
-            return hash_final(h, raw_output);
+            var h = NewHmacContext(factory, key);
+            if (!hash_update_file(ctx, h, filename))
+            {
+                return default; // FALSE
+            }
+
+            return hash_final(h, binary);
         }
 
         #endregion
@@ -3514,14 +3545,15 @@ namespace Pchp.Library
         #region hash_pbkdf2
 
         /// <summary>
-        /// Generate a PBKDF2 key derivation of a supplied password.
+        /// The body of <c>hash_pbkdf2</c> (<see cref="HashPhp7.hash_pbkdf2"/>, <see cref="HashPhp8.hash_pbkdf2"/>):
+        /// a PBKDF2 key derivation of a supplied password, or <c>default</c> after PHP 7's warning.
         /// </summary>
-        public static PhpString hash_pbkdf2(string algo, byte[] password, byte[] salt, int iterations, int length = 0, bool raw_output = false)
+        internal static PhpString HashPbkdf2(Context ctx, string algo, byte[] password, byte[] salt, int iterations, int length, bool binary)
         {
-            if (!HashPhpResource.HashAlgorithms.TryGetValue(algo, out HashPhpResource.HashAlgFactory algFactory))
-            {
-                throw new ArgumentException();
-            }
+            var algFactory = FindCryptographicAlgorithm(ctx, nameof(HashPhp8.hash_pbkdf2), algo);
+            if (algFactory == null) return default;
+            if (iterations <= 0) { ctx.ArgumentValueError(nameof(HashPhp8.hash_pbkdf2), 4, nameof(iterations), "must be greater than 0", "Iterations must be a positive integer: " + iterations); return default; }
+            if (length < 0) { ctx.ArgumentValueError(nameof(HashPhp8.hash_pbkdf2), 5, nameof(length), "must be greater than or equal to 0", "Length must be greater than or equal to 0: " + length); return default; }
 
             var h = algFactory();
 
@@ -3564,7 +3596,7 @@ namespace Pchp.Library
             var hash = result.ToBytes(Encoding.ASCII); // no encoding needed
 
             var bytes_count = length <= 0 ? h.BlockSize : length;
-            if (!raw_output) bytes_count /= 2;
+            if (!binary) bytes_count /= 2;
 
             if (hash.Length > bytes_count)
             {
@@ -3574,7 +3606,7 @@ namespace Pchp.Library
             }
 
             //
-            return raw_output
+            return binary
                 ? new PhpString(hash)
                 : new PhpString(StringUtils.BinToHex(hash));
         }
