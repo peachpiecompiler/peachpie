@@ -57,7 +57,8 @@ namespace Pchp.Library
         [PhpLanguageVersion("8.0", null)]
         public static void usleep(Context ctx, long microseconds) => Standard.Miscellaneous.USleep(ctx, microseconds);
 
+        /// <returns>The <c>int</c> comparison if <paramref name="operator"/> is <c>null</c> (PHP 8's <c>?string $operator</c>), else the <c>bool</c> result of the operator.</returns>
         [PhpLanguageVersion("8.0", null)]
-        public static bool version_compare(Context ctx, string version1, string version2, string @operator) => Standard.Miscellaneous.VersionCompare(ctx, version1, version2, @operator).Value;
+        public static PhpValue version_compare(Context ctx, string version1, string version2, string @operator) => @operator == null ? Standard.Miscellaneous.version_compare(version1, version2) : Standard.Miscellaneous.VersionCompare(ctx, version1, version2, @operator).Value;
     }
 }

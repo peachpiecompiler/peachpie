@@ -655,13 +655,30 @@ namespace Pchp.Library.Standard
 
         /// <summary>
         /// The body of the three-argument <c>version_compare</c> (<see cref="StandardPhp7.version_compare"/>, <see cref="StandardPhp8.version_compare"/>):
-        /// compares two "PHP-standardized" version number strings with <paramref name="operator"/>,
-        /// or returns <c>null</c> (silently at PHP 7) if <paramref name="operator"/> is not a comparison operator.
+        /// compares two "PHP-standardized" version number strings with <paramref name="operator"/>.
+        /// An operator that is not a comparison operator is a <c>ValueError</c> at PHP 8; PHP 7 silently uses the first operator
+        /// in <see cref="s_php7Operators"/> that <paramref name="operator"/> is a prefix of (<c>null</c> counts as <c>""</c>), else returns <c>null</c>.
         /// </summary>
         internal static bool? VersionCompare(Context ctx, string version1, string version2, string @operator)
         {
             var compare = version_compare(version1, version2);
+            var result = CompareByOperator(compare, @operator);
+            if (result.HasValue) return result;
 
+            ctx.ArgumentValueError(nameof(version_compare), 3, nameof(@operator), "must be a valid comparison operator", php7: null);
+            var php7Operator = Array.Find(s_php7Operators, op => op.StartsWith(@operator ?? string.Empty, StringComparison.Ordinal));
+            return php7Operator != null ? CompareByOperator(compare, php7Operator) : null;
+        }
+
+        /// <summary>The comparison operators in the order PHP 7 tries them (ext/standard/versioning.c).</summary>
+        static readonly string[] s_php7Operators = { "<", "lt", "<=", "le", ">", "gt", ">=", "ge", "==", "=", "eq", "!=", "<>", "ne" };
+
+        /// <summary>
+        /// The result of <paramref name="compare"/> (a <c>version_compare</c> result) under <paramref name="operator"/>,
+        /// or <c>null</c> if <paramref name="operator"/> is not a comparison operator.
+        /// </summary>
+        static bool? CompareByOperator(int compare, string @operator)
+        {
             switch (@operator)
             {
                 case "<":
@@ -683,10 +700,9 @@ namespace Pchp.Library.Standard
                 case "!=":
                 case "<>":
                 case "ne": return compare != 0;
-            }
 
-            ctx.ArgumentValueError(nameof(version_compare), 3, nameof(@operator), "must be a valid comparison operator", php7: null);
-            return null;
+                default: return null;
+            }
         }
 
         /// <summary>
