@@ -46,30 +46,26 @@ namespace Pchp.Library
         /// Sets an environment variable of the current process.
         /// </summary>
         /// <param name="ctx">Runtime context.</param>
-        /// <param name="setting">String in format "{name}={value}".</param>
-        public static bool putenv(Context ctx, string setting)
+        /// <param name="assignment">String in format "{name}={value}".</param>
+        public static bool putenv(Context ctx, string assignment)
         {
+            if (string.IsNullOrEmpty(assignment) || assignment[0] == '=') { ctx.ArgumentValueError(nameof(putenv), 1, nameof(assignment), "must have a valid syntax", "Invalid parameter syntax"); return false; }
+
             if (ctx.IsWebApplication)
             {
                 PhpException.Throw(PhpError.Warning, Resources.LibResources.function_disallowed_in_web_context);
                 return false;
             }
 
-            if (string.IsNullOrEmpty(setting))
-            {
-                PhpException.InvalidArgument(nameof(setting), Resources.LibResources.arg_null_or_empty);
-                return false;
-            }
-
-            int separator_pos = setting.IndexOf('=');
+            int separator_pos = assignment.IndexOf('=');
             if (separator_pos == -1)
             {
-                PhpException.Throw(PhpError.Warning, Resources.LibResources.arg_invalid_value, nameof(setting), setting);
+                PhpException.Throw(PhpError.Warning, Resources.LibResources.arg_invalid_value, nameof(assignment), assignment);
                 return false;
             }
 
-            var name = setting.Substring(0, separator_pos);
-            var value = setting.Substring(separator_pos + 1);
+            var name = assignment.Substring(0, separator_pos);
+            var value = assignment.Substring(separator_pos + 1);
 
             try
             {

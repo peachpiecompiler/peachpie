@@ -1,0 +1,7 @@
+direct no name: ValueError: putenv(): Argument #1 ($assignment) must have a valid syntax
+dynamic no name: ValueError: putenv(): Argument #1 ($assignment) must have a valid syntax
+direct empty: ValueError: putenv(): Argument #1 ($assignment) must have a valid syntax
+dynamic empty: ValueError: putenv(): Argument #1 ($assignment) must have a valid syntax
+direct valid: bool(true)
+dynamic valid: bool(true)
+Done.

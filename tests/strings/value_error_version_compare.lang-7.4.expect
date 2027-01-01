@@ -1,0 +1,25 @@
+direct operator ??: NULL
+dynamic operator ??: NULL
+direct operator <: bool(true)
+dynamic operator <: bool(true)
+direct operator ne: bool(false)
+dynamic operator ne: bool(false)
+direct two arguments: int(-1)
+dynamic two arguments: int(-1)
+direct operator NULL: bool(true)
+direct operator '': bool(true)
+dynamic operator '': bool(true)
+direct operator 'l': bool(true)
+dynamic operator 'l': bool(true)
+direct operator 'lt': bool(true)
+dynamic operator 'lt': bool(true)
+direct operator '??': NULL
+dynamic operator '??': NULL
+direct literal null: bool(true)
+direct literal '': bool(true)
+direct literal 'l': bool(true)
+direct in if: string(4) "then"
+dynamic in if: string(4) "else"
+direct to user bool: bool(true)
+dynamic to user bool: bool(false)
+Done.

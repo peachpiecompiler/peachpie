@@ -654,12 +654,31 @@ namespace Pchp.Library.Standard
         }
 
         /// <summary>
-        /// Compares two "PHP-standardized" version number strings.
+        /// The body of the three-argument <c>version_compare</c> (<see cref="StandardPhp7.version_compare"/>, <see cref="StandardPhp8.version_compare"/>):
+        /// compares two "PHP-standardized" version number strings with <paramref name="operator"/>.
+        /// An operator that is not a comparison operator is a <c>ValueError</c> at PHP 8; PHP 7 silently uses the first operator
+        /// in <see cref="s_php7Operators"/> that <paramref name="operator"/> is a prefix of (<c>null</c> counts as <c>""</c>), else returns <c>null</c>.
         /// </summary>
-        public static bool version_compare(string version1, string version2, string @operator)
+        internal static bool? VersionCompare(Context ctx, string version1, string version2, string @operator)
         {
             var compare = version_compare(version1, version2);
+            var result = CompareByOperator(compare, @operator);
+            if (result.HasValue) return result;
 
+            ctx.ArgumentValueError(nameof(version_compare), 3, nameof(@operator), "must be a valid comparison operator", php7: null);
+            var php7Operator = Array.Find(s_php7Operators, op => op.StartsWith(@operator ?? string.Empty, StringComparison.Ordinal));
+            return php7Operator != null ? CompareByOperator(compare, php7Operator) : null;
+        }
+
+        /// <summary>The comparison operators in the order PHP 7 tries them (ext/standard/versioning.c).</summary>
+        static readonly string[] s_php7Operators = { "<", "lt", "<=", "le", ">", "gt", ">=", "ge", "==", "=", "eq", "!=", "<>", "ne" };
+
+        /// <summary>
+        /// The result of <paramref name="compare"/> (a <c>version_compare</c> result) under <paramref name="operator"/>,
+        /// or <c>null</c> if <paramref name="operator"/> is not a comparison operator.
+        /// </summary>
+        static bool? CompareByOperator(int compare, string @operator)
+        {
             switch (@operator)
             {
                 case "<":
@@ -681,9 +700,9 @@ namespace Pchp.Library.Standard
                 case "!=":
                 case "<>":
                 case "ne": return compare != 0;
-            }
 
-            throw new ArgumentException();  // TODO: return NULL
+                default: return null;
+            }
         }
 
         /// <summary>
@@ -698,21 +717,23 @@ namespace Pchp.Library.Standard
         #region usleep, sleep
 
         /// <summary>
-        /// Delay execution in microseconds.
+        /// The body of <c>usleep</c> (<see cref="StandardPhp7.usleep"/>, <see cref="StandardPhp8.usleep"/>):
+        /// delays execution in microseconds, or returns <c>false</c> after PHP 7's warning if <paramref name="microseconds"/> is negative.
         /// </summary>
-        public static void usleep(long micro_seconds)
+        internal static bool USleep(Context ctx, long microseconds)
         {
-            if (micro_seconds < 0) throw new ArgumentOutOfRangeException();
-            System.Threading.Thread.Sleep((int)(micro_seconds / 1000L));
+            if (microseconds < 0) { ctx.ArgumentValueError(nameof(StandardPhp8.usleep), 1, nameof(microseconds), "must be greater than or equal to 0", "Number of microseconds must be greater than or equal to 0"); return false; }
+            System.Threading.Thread.Sleep((int)(microseconds / 1000L));
+            return true;
         }
 
         /// <summary>
-        /// Delay execution.
+        /// The body of <c>sleep</c> (<see cref="StandardPhp7.sleep"/>, <see cref="StandardPhp8.sleep"/>):
+        /// delays execution and returns <c>0</c>, or <c>null</c> after PHP 7's warning if <paramref name="seconds"/> is negative.
         /// </summary>
-        //[return: CastToFalse]
-        public static int sleep(long seconds)
+        internal static int? Sleep(Context ctx, long seconds)
         {
-            if (seconds < 0) throw new ArgumentOutOfRangeException();
+            if (seconds < 0) { ctx.ArgumentValueError(nameof(StandardPhp8.sleep), 1, nameof(seconds), "must be greater than or equal to 0", "Number of seconds must be greater than or equal to 0"); return null; }
             System.Threading.Thread.Sleep((int)(seconds * 1000L));
             return 0;
         }
@@ -720,10 +741,11 @@ namespace Pchp.Library.Standard
         /// <summary>
         /// Delay for a number of seconds and nanoseconds.
         /// </summary>
-        //[return: CastToFalse]
-        public static bool time_nanosleep(long seconds, long nanoseconds)
+        /// <returns><c>true</c>, or <c>false</c> after PHP 7's warning if an argument is negative.</returns>
+        public static bool time_nanosleep(Context ctx, long seconds, long nanoseconds)
         {
-            if (seconds < 0 || nanoseconds < 0) throw new ArgumentOutOfRangeException();
+            if (seconds < 0) { ctx.ArgumentValueError(nameof(time_nanosleep), 1, nameof(seconds), "must be greater than or equal to 0", "The seconds value must be greater than 0"); return false; }
+            if (nanoseconds < 0) { ctx.ArgumentValueError(nameof(time_nanosleep), 2, nameof(nanoseconds), "must be greater than or equal to 0", "The nanoseconds value must be greater than 0"); return false; }
             System.Threading.Thread.Sleep((int)(seconds * 1000L + nanoseconds / 1000000L));
             return true;
         }

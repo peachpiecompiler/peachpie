@@ -1,0 +1,17 @@
+direct sleep -1: ValueError: sleep(): Argument #1 ($seconds) must be greater than or equal to 0
+dynamic sleep -1: ValueError: sleep(): Argument #1 ($seconds) must be greater than or equal to 0
+direct sleep 0: int(0)
+dynamic sleep 0: int(0)
+direct usleep -1: ValueError: usleep(): Argument #1 ($microseconds) must be greater than or equal to 0
+dynamic usleep -1: ValueError: usleep(): Argument #1 ($microseconds) must be greater than or equal to 0
+direct usleep 0: NULL
+dynamic usleep 0: NULL
+direct time_nanosleep seconds: ValueError: time_nanosleep(): Argument #1 ($seconds) must be greater than or equal to 0
+dynamic time_nanosleep seconds: ValueError: time_nanosleep(): Argument #1 ($seconds) must be greater than or equal to 0
+direct time_nanosleep nanoseconds: ValueError: time_nanosleep(): Argument #2 ($nanoseconds) must be greater than or equal to 0
+dynamic time_nanosleep nanoseconds: ValueError: time_nanosleep(): Argument #2 ($nanoseconds) must be greater than or equal to 0
+direct time_nanosleep both: ValueError: time_nanosleep(): Argument #1 ($seconds) must be greater than or equal to 0
+dynamic time_nanosleep both: ValueError: time_nanosleep(): Argument #1 ($seconds) must be greater than or equal to 0
+direct time_nanosleep 0: bool(true)
+dynamic time_nanosleep 0: bool(true)
+Done.

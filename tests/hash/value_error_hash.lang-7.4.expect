@@ -1,0 +1,45 @@
+direct hash unknown: [2] hash(): Unknown hashing algorithm: nope
+bool(false)
+dynamic hash unknown: [2] hash(): Unknown hashing algorithm: nope
+bool(false)
+direct hash valid: string(32) "0cc175b9c0f1b6a831c399e269772661"
+dynamic hash valid: string(32) "0cc175b9c0f1b6a831c399e269772661"
+direct hash_file unknown: [2] hash_file(): Unknown hashing algorithm: nope
+bool(false)
+dynamic hash_file unknown: [2] hash_file(): Unknown hashing algorithm: nope
+bool(false)
+direct hash_hmac unknown: [2] hash_hmac(): Unknown hashing algorithm: nope
+bool(false)
+dynamic hash_hmac unknown: [2] hash_hmac(): Unknown hashing algorithm: nope
+bool(false)
+direct hash_hmac non-cryptographic: [2] hash_hmac(): Non-cryptographic hashing algorithm: crc32
+bool(false)
+dynamic hash_hmac non-cryptographic: [2] hash_hmac(): Non-cryptographic hashing algorithm: crc32
+bool(false)
+direct hash_hmac valid: string(32) "ddcf3d210049e7135f61affae73731cd"
+dynamic hash_hmac valid: string(32) "ddcf3d210049e7135f61affae73731cd"
+direct hash_hmac empty key: string(32) "3673438f11d71c21a9b8b59232a3dd61"
+dynamic hash_hmac empty key: string(32) "3673438f11d71c21a9b8b59232a3dd61"
+direct hash_hmac_file unknown: [2] hash_hmac_file(): Unknown hashing algorithm: nope
+bool(false)
+dynamic hash_hmac_file unknown: [2] hash_hmac_file(): Unknown hashing algorithm: nope
+bool(false)
+direct hash_pbkdf2 unknown: [2] hash_pbkdf2(): Unknown hashing algorithm: nope
+bool(false)
+dynamic hash_pbkdf2 unknown: [2] hash_pbkdf2(): Unknown hashing algorithm: nope
+bool(false)
+direct hash_pbkdf2 non-cryptographic: [2] hash_pbkdf2(): Non-cryptographic hashing algorithm: crc32
+bool(false)
+dynamic hash_pbkdf2 non-cryptographic: [2] hash_pbkdf2(): Non-cryptographic hashing algorithm: crc32
+bool(false)
+direct hash_pbkdf2 iterations 0: [2] hash_pbkdf2(): Iterations must be a positive integer: 0
+bool(false)
+dynamic hash_pbkdf2 iterations 0: [2] hash_pbkdf2(): Iterations must be a positive integer: 0
+bool(false)
+direct hash_pbkdf2 length -1: [2] hash_pbkdf2(): Length must be greater than or equal to 0: -1
+bool(false)
+dynamic hash_pbkdf2 length -1: [2] hash_pbkdf2(): Length must be greater than or equal to 0: -1
+bool(false)
+direct hash_pbkdf2 valid: int(8)
+dynamic hash_pbkdf2 valid: int(8)
+Done.

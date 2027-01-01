@@ -1,0 +1,19 @@
+direct base 0: [2] log(): base must be greater than 0
+bool(false)
+dynamic base 0: [2] log(): base must be greater than 0
+bool(false)
+direct base -1: [2] log(): base must be greater than 0
+bool(false)
+dynamic base -1: [2] log(): base must be greater than 0
+bool(false)
+direct base 2: float(3)
+dynamic base 2: float(3)
+direct negative result: float(-2)
+dynamic negative result: float(-2)
+direct NAN: float(NAN)
+dynamic NAN: float(NAN)
+direct base 1: float(NAN)
+dynamic base 1: float(NAN)
+direct natural: float(1)
+dynamic natural: float(1)
+Done.

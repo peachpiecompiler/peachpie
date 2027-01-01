@@ -1,0 +1,11 @@
+direct nonsense: [2] settype(): Invalid type
+int(1)
+bool(false)
+dynamic nonsense: [2] settype(): Invalid type
+int(1)
+bool(false)
+direct INT: int(5)
+bool(true)
+direct null: NULL
+bool(true)
+Done.

@@ -1,0 +1,27 @@
+direct sleep -1: [2] sleep(): Number of seconds must be greater than or equal to 0
+bool(false)
+dynamic sleep -1: [2] sleep(): Number of seconds must be greater than or equal to 0
+bool(false)
+direct sleep 0: int(0)
+dynamic sleep 0: int(0)
+direct usleep -1: [2] usleep(): Number of microseconds must be greater than or equal to 0
+bool(false)
+dynamic usleep -1: [2] usleep(): Number of microseconds must be greater than or equal to 0
+bool(false)
+direct usleep 0: NULL
+dynamic usleep 0: NULL
+direct time_nanosleep seconds: [2] time_nanosleep(): The seconds value must be greater than 0
+bool(false)
+dynamic time_nanosleep seconds: [2] time_nanosleep(): The seconds value must be greater than 0
+bool(false)
+direct time_nanosleep nanoseconds: [2] time_nanosleep(): The nanoseconds value must be greater than 0
+bool(false)
+dynamic time_nanosleep nanoseconds: [2] time_nanosleep(): The nanoseconds value must be greater than 0
+bool(false)
+direct time_nanosleep both: [2] time_nanosleep(): The seconds value must be greater than 0
+bool(false)
+dynamic time_nanosleep both: [2] time_nanosleep(): The seconds value must be greater than 0
+bool(false)
+direct time_nanosleep 0: bool(true)
+dynamic time_nanosleep 0: bool(true)
+Done.

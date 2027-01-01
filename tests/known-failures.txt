@@ -49,6 +49,7 @@ functions/usort_callback_throws.php usort_callback_throws.expect #1289
 gd/gd_imageaffinematrixget001.php gd_imageaffinematrixget001.expect #1211
 hash/crypt_001.php crypt_001.expect #1211
 hash/password_get_info_002.php password_get_info_002.expect #1211
+math/value_error_log_known.php value_error_log_known.expect #1215
 operators/array_operand_003.php array_operand_003.expect #1261
 operators/array_operand_006.php array_operand_006.expect #1296
 operators/array_operand_006.php array_operand_006.lang-7.4.expect #1296 #1297
@@ -71,6 +72,7 @@ strings/json_006.php json_006.expect #1211
 strings/number_format.php number_format.expect #1211
 strings/substr_operations.php substr_operations.expect #1211
 strings/value_error_nullable_result_known.php value_error_nullable_result_known.lang-7.4.expect #1330
+strings/value_error_version_compare_known.php value_error_version_compare_known.lang-7.4.expect #1343
 strings/vsprintf_001.php vsprintf_001.expect #1211
 variables/chains_001.php chains_001.expect #1211
 variables/get_resource_type_001.php get_resource_type_001.expect #1211
@@ -78,6 +80,8 @@ variables/globals_001.php globals_001.expect #1211
 variables/globals_003.php globals_003.expect #1211
 variables/unset_002.php unset_002.expect #1211
 variables/unset_003.php unset_003.expect #1211
+variables/value_error_settype_known.php value_error_settype_known.expect #1244
+variables/value_error_settype_known.php value_error_settype_known.lang-7.4.expect #1244
 web/parse_url.php parse_url.expect #1211
 xml/dom_006.php dom_006.expect #1211
 xml/xinclude_006.php xinclude_006.expect #1211

@@ -1,0 +1,9 @@
+direct nonsense: int(1)
+ValueError: settype(): Argument #2 ($type) must be a valid type
+dynamic nonsense: int(1)
+ValueError: settype(): Argument #2 ($type) must be a valid type
+direct INT: int(5)
+bool(true)
+direct null: NULL
+bool(true)
+Done.

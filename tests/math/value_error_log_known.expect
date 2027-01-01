@@ -1,0 +1,3 @@
+direct base null: [8192] log(): Passing null to parameter #2 ($base) of type float is deprecated
+ValueError: log(): Argument #2 ($base) must be greater than 0
+Done.

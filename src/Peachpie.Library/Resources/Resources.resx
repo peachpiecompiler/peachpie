@@ -243,9 +243,6 @@
   <data name="no_prefix_specified" xml:space="preserve">
     <value />
   </data>
-  <data name="invalid_type_name" xml:space="preserve">
-    <value>Invalid name of type</value>
-  </data>
   <data name="neither_string_nor_integer_value" xml:space="preserve">
     <value>Can {0} only string and integer values</value>
   </data>

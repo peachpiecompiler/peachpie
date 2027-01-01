@@ -1,0 +1,12 @@
+direct valid: string(32) "d41d8cd98f00b204e9800998ecf8427e"
+dynamic valid: string(32) "d41d8cd98f00b204e9800998ecf8427e"
+direct valid HMAC: bool(true)
+direct unknown: ValueError: hash_init(): Argument #1 ($algo) must be a valid hashing algorithm
+dynamic unknown: ValueError: hash_init(): Argument #1 ($algo) must be a valid hashing algorithm
+direct HMAC without key: ValueError: hash_init(): Argument #3 ($key) must not be empty when HMAC is requested
+dynamic HMAC without key: ValueError: hash_init(): Argument #3 ($key) must not be empty when HMAC is requested
+direct HMAC non-cryptographic: ValueError: hash_init(): Argument #1 ($algo) must be a cryptographic hashing algorithm if HMAC is requested
+dynamic HMAC non-cryptographic: ValueError: hash_init(): Argument #1 ($algo) must be a cryptographic hashing algorithm if HMAC is requested
+direct unknown HMAC: ValueError: hash_init(): Argument #1 ($algo) must be a valid hashing algorithm
+dynamic unknown HMAC: ValueError: hash_init(): Argument #1 ($algo) must be a valid hashing algorithm
+Done.

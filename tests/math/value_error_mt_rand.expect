@@ -1,0 +1,12 @@
+direct valid: bool(true)
+dynamic valid: bool(true)
+direct rand swaps: bool(true)
+dynamic rand swaps: bool(true)
+direct no arguments: bool(true)
+direct max < min: ValueError: mt_rand(): Argument #2 ($max) must be greater than or equal to argument #1 ($min)
+dynamic max < min: ValueError: mt_rand(): Argument #2 ($max) must be greater than or equal to argument #1 ($min)
+direct max == min: int(3)
+dynamic max == min: int(3)
+direct negative: int(-3)
+dynamic negative: int(-3)
+Done.

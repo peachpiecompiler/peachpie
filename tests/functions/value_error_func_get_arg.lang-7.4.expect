@@ -1,0 +1,7 @@
+not passed: [2] func_get_arg():  Argument 5 not passed to function
+bool(false)
+negative: [2] func_get_arg():  The argument number should be >= 0
+bool(false)
+passed: int(0)
+last passed: string(1) "b"
+Done.
