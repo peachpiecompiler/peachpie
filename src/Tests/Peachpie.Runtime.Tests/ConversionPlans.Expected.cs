@@ -32,17 +32,17 @@ Cast long -> PhpArray: PhpArray.op_Explicit(Int64)
 Cast long -> object: Sequence(PhpValue.op_Implicit(Int64), Conversions.CastToObject(PhpValue))
 Cast long -> stdClass: None
 Cast long -> PhpResource: None
-Cast int -> bool: None
-Cast int -> long: None
+Cast int -> bool: Sequence(NumericIL, Conversions.CastToBoolean(Int64))
+Cast int -> long: NumericIL
 Cast int -> int: Identity
-Cast int -> double: None
-Cast int -> string: None
-Cast int -> PhpString: None
-Cast int -> PhpNumber: None
-Cast int -> PhpValue: None
+Cast int -> double: Sequence(NumericIL, NumericIL)
+Cast int -> string: Sequence(NumericIL, Conversions.CastToString(Int64))
+Cast int -> PhpString: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CastToPhpString(PhpValue, Context)))
+Cast int -> PhpNumber: Sequence(NumericIL, PhpNumber.op_Implicit(Int64))
+Cast int -> PhpValue: Sequence(NumericIL, PhpValue.op_Implicit(Int64))
 Cast int -> PhpAlias: None
-Cast int -> PhpArray: None
-Cast int -> object: None
+Cast int -> PhpArray: Sequence(NumericIL, PhpArray.op_Explicit(Int64))
+Cast int -> object: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CastToObject(PhpValue)))
 Cast int -> stdClass: None
 Cast int -> PhpResource: None
 Cast double -> bool: Conversions.CastToBoolean(Double)
@@ -201,19 +201,19 @@ Coerce long -> PhpArray: Sequence(PhpValue.op_Implicit(Int64), Conversions.Coerc
 Coerce long -> object: Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToObject(PhpValue))
 Coerce long -> stdClass: Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToClass<stdClass>(PhpValue))
 Coerce long -> PhpResource: Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToResource(PhpValue))
-Coerce int -> bool: None
-Coerce int -> long: None
+Coerce int -> bool: Sequence(NumericIL, Conversions.CoerceToBoolean(Int64))
+Coerce int -> long: NumericIL
 Coerce int -> int: Identity
-Coerce int -> double: None
-Coerce int -> string: None
-Coerce int -> PhpString: None
-Coerce int -> PhpNumber: None
-Coerce int -> PhpValue: None
+Coerce int -> double: Sequence(NumericIL, NumericIL)
+Coerce int -> string: Sequence(NumericIL, Conversions.CoerceToString(Int64))
+Coerce int -> PhpString: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToPhpString(PhpValue, Context)))
+Coerce int -> PhpNumber: Sequence(NumericIL, PhpNumber.op_Implicit(Int64))
+Coerce int -> PhpValue: Sequence(NumericIL, PhpValue.op_Implicit(Int64))
 Coerce int -> PhpAlias: None
-Coerce int -> PhpArray: None
-Coerce int -> object: None
-Coerce int -> stdClass: None
-Coerce int -> PhpResource: None
+Coerce int -> PhpArray: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToPhpArray(PhpValue)))
+Coerce int -> object: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToObject(PhpValue)))
+Coerce int -> stdClass: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToClass<stdClass>(PhpValue)))
+Coerce int -> PhpResource: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToResource(PhpValue)))
 Coerce double -> bool: Conversions.CoerceToBoolean(Double)
 Coerce double -> long: Conversions.CoerceToLong(Double, Context)
 Coerce double -> int: Sequence(Conversions.CoerceToLong(Double, Context), NumericIL)
@@ -370,19 +370,19 @@ CoerceInternal long -> PhpArray: Sequence(PhpValue.op_Implicit(Int64), Conversio
 CoerceInternal long -> object: Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToObject(PhpValue))
 CoerceInternal long -> stdClass: Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToClass<stdClass>(PhpValue))
 CoerceInternal long -> PhpResource: Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToResource(PhpValue))
-CoerceInternal int -> bool: None
-CoerceInternal int -> long: None
+CoerceInternal int -> bool: Sequence(NumericIL, Conversions.CoerceToBoolean(Int64))
+CoerceInternal int -> long: NumericIL
 CoerceInternal int -> int: Identity
-CoerceInternal int -> double: None
-CoerceInternal int -> string: None
-CoerceInternal int -> PhpString: None
-CoerceInternal int -> PhpNumber: None
-CoerceInternal int -> PhpValue: None
+CoerceInternal int -> double: Sequence(NumericIL, NumericIL)
+CoerceInternal int -> string: Sequence(NumericIL, Conversions.CoerceToString(Int64))
+CoerceInternal int -> PhpString: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceInternalToPhpString(PhpValue, Context)))
+CoerceInternal int -> PhpNumber: Sequence(NumericIL, PhpNumber.op_Implicit(Int64))
+CoerceInternal int -> PhpValue: Sequence(NumericIL, PhpValue.op_Implicit(Int64))
 CoerceInternal int -> PhpAlias: None
-CoerceInternal int -> PhpArray: None
-CoerceInternal int -> object: None
-CoerceInternal int -> stdClass: None
-CoerceInternal int -> PhpResource: None
+CoerceInternal int -> PhpArray: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToPhpArray(PhpValue)))
+CoerceInternal int -> object: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToObject(PhpValue)))
+CoerceInternal int -> stdClass: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToClass<stdClass>(PhpValue)))
+CoerceInternal int -> PhpResource: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.CoerceToResource(PhpValue)))
 CoerceInternal double -> bool: Conversions.CoerceToBoolean(Double)
 CoerceInternal double -> long: Conversions.CoerceToLong(Double, Context)
 CoerceInternal double -> int: Sequence(Conversions.CoerceToLong(Double, Context), NumericIL)
@@ -539,19 +539,19 @@ Strict long -> PhpArray: Sequence(PhpValue.op_Implicit(Int64), Conversions.Stric
 Strict long -> object: Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToObject(PhpValue))
 Strict long -> stdClass: Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToClass<stdClass>(PhpValue))
 Strict long -> PhpResource: Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToResource(PhpValue))
-Strict int -> bool: None
-Strict int -> long: None
+Strict int -> bool: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToBoolean(PhpValue)))
+Strict int -> long: NumericIL
 Strict int -> int: Identity
-Strict int -> double: None
-Strict int -> string: None
-Strict int -> PhpString: None
-Strict int -> PhpNumber: None
-Strict int -> PhpValue: None
+Strict int -> double: Sequence(NumericIL, NumericIL)
+Strict int -> string: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToString(PhpValue, Context)))
+Strict int -> PhpString: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToPhpString(PhpValue, Context)))
+Strict int -> PhpNumber: Sequence(NumericIL, PhpNumber.op_Implicit(Int64))
+Strict int -> PhpValue: Sequence(NumericIL, PhpValue.op_Implicit(Int64))
 Strict int -> PhpAlias: None
-Strict int -> PhpArray: None
-Strict int -> object: None
-Strict int -> stdClass: None
-Strict int -> PhpResource: None
+Strict int -> PhpArray: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToPhpArray(PhpValue)))
+Strict int -> object: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToObject(PhpValue)))
+Strict int -> stdClass: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToClass<stdClass>(PhpValue)))
+Strict int -> PhpResource: Sequence(NumericIL, Sequence(PhpValue.op_Implicit(Int64), Conversions.StrictToResource(PhpValue)))
 Strict double -> bool: Sequence(PhpValue.op_Implicit(Double), Conversions.StrictToBoolean(PhpValue))
 Strict double -> long: Sequence(PhpValue.op_Implicit(Double), Conversions.StrictToLong(PhpValue))
 Strict double -> int: Sequence(Sequence(PhpValue.op_Implicit(Double), Conversions.StrictToLong(PhpValue)), NumericIL)

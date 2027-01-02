@@ -424,12 +424,30 @@ namespace Pchp.CodeAnalysis.Semantics
 
         public static ConversionPlan<TType, TMethod> Resolve(TType from, TargetType<TType> to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
         {
+            if (facts.Classify(from) == PhpKind.Int32 && !s_eq.Equals(from, to.Clr))
+            {
+                return WidenedInt32(from, Resolve(facts.Long, to, mode, language, facts), facts);
+            }
+
             if (to.Members.Length != 0)
             {
                 return ResolveDeclared(from, to, mode, language, facts);
             }
 
             return ResolveSingle(from, to.Clr, to.AllowsNull, mode, language, facts);
+        }
+
+        /// <summary>
+        /// A CLR <c>int</c> (a library's return value) is a PHP <c>int</c>: <c>conv.i8</c>, then the plan from <c>long</c>.
+        /// </summary>
+        static ConversionPlan<TType, TMethod> WidenedInt32(TType from, ConversionPlan<TType, TMethod> fromlong, ITypeFacts<TType, TMethod> facts)
+        {
+            if (!fromlong.Exists) return None(from, fromlong.To);
+
+            var widen = new ConversionPlan<TType, TMethod>(PlanKind.NumericIL, ConversionRank.Lossless, from, facts.Long);
+            return fromlong.Kind == PlanKind.Identity
+                ? widen
+                : new ConversionPlan<TType, TMethod>(PlanKind.Sequence, fromlong.Rank, from, fromlong.To, steps: new[] { widen, fromlong });
         }
 
         static ConversionPlan<TType, TMethod> None(TType from, TType to) => new ConversionPlan<TType, TMethod>(PlanKind.None, ConversionRank.None, from, to);
@@ -845,7 +863,14 @@ namespace Pchp.CodeAnalysis.Semantics
         /// any other <see cref="PlanKind.UnionDispatch"/> failing through <c>Exception DeclaredTypeError(PhpValue value, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter)</c>.
         /// </summary>
         public static ConversionPlan<TType, TMethod> WithDeclaredTypeError(ConversionPlan<TType, TMethod> plan, Version? language, ITypeFacts<TType, TMethod> facts) =>
-            Rewrite(WithTypeError(plan, language, facts), p => p.Kind == PlanKind.UnionDispatch ? ThrowingForm(p, language, facts) ?? WithDeclarationError(p, facts) : null);
+            Rewrite(WithTypeError(plan, language, facts), p => p.Kind == PlanKind.UnionDispatch ? ThrowingForm(p, language, facts) ?? WithDeclarationError(p, facts, extraParameters: 3) : null);
+
+        /// <summary>
+        /// The plan of a value stored to a typed property: conversions keep their own plain <c>TypeError</c>, a <see cref="PlanKind.UnionDispatch"/> fails through
+        /// <c>Exception DeclaredTypeError(PhpValue value, RuntimeFieldHandle field, RuntimeTypeHandle type)</c>, which the runtime words from the property's <c>[PhpDeclaredType]</c>.
+        /// </summary>
+        public static ConversionPlan<TType, TMethod> WithPropertyTypeError(ConversionPlan<TType, TMethod> plan, ITypeFacts<TType, TMethod> facts) =>
+            Rewrite(plan, p => p.Kind == PlanKind.UnionDispatch ? WithDeclarationError(p, facts, extraParameters: 2) : null);
 
         /// <summary>A <see cref="PlanKind.UnionDispatch"/> of one <c>Try*</c> step as <see cref="PlanKind.ThrowingCall"/>, or <c>null</c>.</summary>
         static ConversionPlan<TType, TMethod>? ThrowingForm(ConversionPlan<TType, TMethod> union, Version? language, ITypeFacts<TType, TMethod> facts)
@@ -867,11 +892,14 @@ namespace Pchp.CodeAnalysis.Semantics
                 : null;
         }
 
-        /// <summary>The union failing through <c>DeclaredTypeError(PhpValue, RuntimeMethodHandle, RuntimeTypeHandle, int)</c>.</summary>
-        static ConversionPlan<TType, TMethod> WithDeclarationError(ConversionPlan<TType, TMethod> union, ITypeFacts<TType, TMethod> facts)
+        /// <summary>
+        /// The union failing through the <c>DeclaredTypeError</c> of a declaration: <c>(PhpValue, RuntimeMethodHandle, RuntimeTypeHandle, int)</c> of a routine (3 extra parameters),
+        /// <c>(PhpValue, RuntimeFieldHandle, RuntimeTypeHandle)</c> of a property (2).
+        /// </summary>
+        static ConversionPlan<TType, TMethod> WithDeclarationError(ConversionPlan<TType, TMethod> union, ITypeFacts<TType, TMethod> facts, int extraParameters)
         {
             var phpvalue = facts.PhpValue;
-            var error = FindUnique(facts.ConversionMethods, m => m.Name == "DeclaredTypeError" && !m.IsTry && m.ExtraParameters == 3 && s_eq.Equals(m.ParameterType, phpvalue), phpvalue, phpvalue);
+            var error = FindUnique(facts.ConversionMethods, m => m.Name == "DeclaredTypeError" && !m.IsTry && m.ExtraParameters == extraParameters && s_eq.Equals(m.ParameterType, phpvalue), phpvalue, phpvalue);
 
             return error != null
                 ? new ConversionPlan<TType, TMethod>(PlanKind.UnionDispatch, union.Rank, union.From, union.To, error.Method, false, union.Steps, union.TypeName)

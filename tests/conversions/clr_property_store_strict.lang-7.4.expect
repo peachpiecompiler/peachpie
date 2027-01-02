@@ -1,0 +1,8 @@
+int property = 5 => int(5)
+int property = "5" => !TypeError
+int property = "abc" => !TypeError
+int property = 1.5 => !TypeError
+int property = null => !TypeError
+int property = true => !TypeError
+($sb->Capacity = 40) => int(40)
+int property += 2 => int(32)

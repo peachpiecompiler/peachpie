@@ -1,0 +1,10 @@
+($p->i = 5) => int(5)
+($p->i = "5") => !TypeError
+($p->i += 2) => int(7)
+($p->i .= "2") => !TypeError
+($p->f = 5) => float(5)
+(P::$sf = 5) => float(5)
+$a = $b = $p->f = 9 => float(9) float(9)
+($p->n = null) => NULL
+($p->s = 12) => !TypeError
+($p->s .= 2) => string(2) "12"

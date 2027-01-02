@@ -1,0 +1,12 @@
+untyped receiver int = "5" => int(5)
+$p->$name int = "5" => int(5)
+P::$$name int = "5" => int(5)
+trait method int = "5" => int(5)
+untyped receiver int = "abc" => !TypeError
+$p->$name int = "abc" => !TypeError
+P::$$name int = "abc" => !TypeError
+trait method int = "abc" => !TypeError
+untyped receiver int = null => !TypeError
+$p->$name int = null => !TypeError
+P::$$name int = null => !TypeError
+trait method int = null => !TypeError

@@ -359,7 +359,7 @@ namespace Pchp.Core.Dynamic
 
             if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void ||
                 fk == PhpKind.Context || tk == PhpKind.Context || tk == PhpKind.PhpAlias || fk == PhpKind.PhpAlias ||
-                fk == PhpKind.Int32) // CLR int values keep the CLR interop rules
+                (fk == PhpKind.Int32 && mode == ConversionMode.Cast)) // casts of CLR int values keep the CLR interop rules
             {
                 return false;
             }

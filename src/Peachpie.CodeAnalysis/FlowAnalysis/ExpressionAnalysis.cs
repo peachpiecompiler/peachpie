@@ -476,10 +476,19 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
             Visit(x.Target, targetaccess);
 
             //
-            x.TypeRefMask = x.Value.TypeRefMask;
+            x.TypeRefMask = StoredValueMask(x.Target, x.Value.TypeRefMask);
 
             return default;
         }
+
+        /// <summary>
+        /// The type of the value stored to <paramref name="target"/>, the value of the assignment: a typed property, or a field or a property of a .NET class,
+        /// converts the value (<see cref="IConvertingReference"/>), so it has the type of the target; otherwise it is <paramref name="value"/>.
+        /// </summary>
+        TypeRefMask StoredValueMask(BoundReferenceExpression target, TypeRefMask value) =>
+            target is BoundFieldRef { BoundReference: IConvertingReference place } && CodeGenerator.ConvertsStores(DeclaringCompilation, place)
+                ? target.TypeRefMask
+                : value;
 
         public override T VisitCompoundAssign(BoundCompoundAssignEx x)
         {
@@ -497,7 +506,7 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
             x.Target.Access = x.Target.Access.WithRead();
 
             //
-            x.TypeRefMask = tmp.TypeRefMask;
+            x.TypeRefMask = StoredValueMask(x.Target, tmp.TypeRefMask);
 
             return default;
         }
@@ -804,7 +813,7 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
 
             //
             x.Target.Access = x.Target.Access.WithRead();   // put read access back to the target
-            x.TypeRefMask = x.IsPostfix ? sourcetype : resulttype;
+            x.TypeRefMask = x.IsPostfix ? sourcetype : StoredValueMask(x.Target, resulttype);
 
             // We expect that an incrementation doesn't change the property of being less than the max long value,
             // it needs to be restored due to the write access of the target variable

@@ -1,0 +1,40 @@
+int|string = "5" => string(1) "5"
+int|float = "5" => int(5)
+?string = "5" => string(1) "5"
+static int|string = "5" => string(1) "5"
+promoted int = "5" => int(5)
+promoted int|string = "5" => string(1) "5"
+int|string = "abc" => string(3) "abc"
+int|float = "abc" => !TypeError
+?string = "abc" => string(3) "abc"
+static int|string = "abc" => string(3) "abc"
+promoted int = "abc" => !TypeError
+promoted int|string = "abc" => string(3) "abc"
+int|string = 1.5 => int(1) +D
+int|float = 1.5 => float(1.5)
+?string = 1.5 => string(3) "1.5"
+static int|string = 1.5 => int(1) +D
+promoted int = 1.5 => int(1) +D
+promoted int|string = 1.5 => int(1) +D
+int|string = null => !TypeError
+int|float = null => !TypeError
+?string = null => NULL
+static int|string = null => !TypeError
+promoted int = null => !TypeError
+promoted int|string = null => !TypeError
+int|string = true => int(1)
+int|float = true => int(1)
+?string = true => string(1) "1"
+static int|string = true => int(1)
+promoted int = true => int(1)
+promoted int|string = true => int(1)
+int|string = [] => !TypeError
+int|float = [] => !TypeError
+?string = [] => !TypeError
+static int|string = [] => !TypeError
+promoted int = [] => !TypeError
+promoted int|string = [] => !TypeError
+int|string .= "x" => string(2) "3x"
+int|float /= 2 => float(1.5)
+list() int|string = 1.5 => int(1) +D
+new P("5", 1.5) => int(5) int(1) +D

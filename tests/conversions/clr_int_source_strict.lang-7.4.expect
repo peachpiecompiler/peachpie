@@ -1,0 +1,15 @@
+string param <- strlen => !TypeError
+?string param <- strlen => !TypeError
+float param <- strlen => float(2)
+bool param <- strlen => !TypeError
+int param <- strlen => int(2)
+string return <- strlen => !TypeError
+?string return <- strlen => !TypeError
+float return <- strlen => float(2)
+bool return <- strlen => !TypeError
+int return <- strlen => int(2)
+string property <- strlen => !TypeError
+?string property <- strlen => !TypeError
+float property <- strlen => float(2)
+bool property <- strlen => !TypeError
+int property <- strlen => int(2)

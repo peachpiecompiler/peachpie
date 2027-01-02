@@ -1,0 +1,9 @@
+redeclared int = "5" => int(5)
+redeclared int = "abc" => !TypeError
+redeclared int = 1.5 => int(1) +D
+redeclared int = null => !TypeError
+redeclared int = true => int(1)
+redeclared ($b->i = "7") => int(7)
+redeclared += "2" => int(5)
+redeclared .= "2" => int(32)
+redeclared ++ => int(4)

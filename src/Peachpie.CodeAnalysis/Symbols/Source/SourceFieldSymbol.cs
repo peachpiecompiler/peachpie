@@ -41,7 +41,7 @@ namespace Pchp.CodeAnalysis.Symbols
             }
         }
 
-        bool IPhpPropertySymbol.RequiresContext => this.Initializer != null && this.Initializer.RequiresContext;
+        bool IPhpPropertySymbol.RequiresContext => RequiresContext;
 
         TypeSymbol IPhpPropertySymbol.DeclaringType => _containingType;
 
@@ -156,7 +156,10 @@ namespace Pchp.CodeAnalysis.Symbols
                             type, this.DeclaredAccessibility,
                             getter: getter,
                             setter: setter
-                        );
+                        )
+                        {
+                            AccessedField = OverridenDefinition,
+                        };
 
                     Interlocked.CompareExchange(ref _fieldAccessorProperty, fieldAccessorProperty, null);
                 }
@@ -229,6 +232,21 @@ namespace Pchp.CodeAnalysis.Symbols
 
         public override ImmutableArray<AttributeData> GetAttributes() => _attributes;
 
+        internal override IEnumerable<AttributeData> GetCustomAttributesToEmit(CommonModuleCompilationState compilationState)
+        {
+            // [PhpDeclaredType]
+            var declaredType = PhpDeclaredTypeName;
+            if (declaredType != null)
+            {
+                yield return DeclaringCompilation.CreatePhpDeclaredTypeAttribute(declaredType);
+            }
+
+            foreach (var attr in GetAttributes())
+            {
+                yield return attr;
+            }
+        }
+
         #endregion
 
         internal override ConstantValue GetConstantValue(bool earlyDecodingWellKnownAttributes)
@@ -275,6 +293,31 @@ namespace Pchp.CodeAnalysis.Symbols
 
             // default
             return DeclaringCompilation.CoreTypes.PhpValue;
+        }
+
+        /// <summary>
+        /// The declared type of the property or the class constant, or <c>null</c>.
+        /// </summary>
+        internal TypeRef SyntaxTypeRef => _typeRef;
+
+        /// <summary>
+        /// The declared PHP type of a typed property (<c>int</c>, <c>?int</c>, <c>string|int</c>), as PHP prints it; the type its stores are converted to.
+        /// <c>null</c> for other fields. Emitted as <c>[PhpDeclaredType]</c>.
+        /// </summary>
+        internal string PhpDeclaredTypeName
+        {
+            get
+            {
+                if (_fieldKind == PhpPropertyKind.ClassConstant)
+                {
+                    return null;
+                }
+
+                var target = CodeGen.CodeGenerator.GetFieldTarget(DeclaringCompilation, this);
+                return target.Members.Length != 0
+                    ? ConversionResolver<TypeSymbol, MethodSymbol>.DeclaredTypeName(target, DeclaringCompilation.Conversions.TypeFacts)
+                    : null;
+            }
         }
 
         /// <summary>
