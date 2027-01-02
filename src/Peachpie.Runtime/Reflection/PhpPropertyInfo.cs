@@ -599,12 +599,12 @@ namespace Pchp.Core.Reflection
         public abstract void SetValue(Context ctx, object instance, PhpValue value);
 
         /// <summary>
-        /// Sets new value; with <paramref name="coerce"/>, converted to the type of a typed property or of a .NET field or property first,
-        /// in the coercive typing mode, as PHP's reflection does (<c>ReflectionProperty::setValue()</c>): may throw <c>TypeError</c>.
+        /// Sets new value converted to the store target (the type of a typed property or of a .NET field or property) in the coercive mode,
+        /// as PHP's reflection does (<c>ReflectionProperty::setValue()</c>); throws PHP's <c>TypeError</c> if the value cannot be converted.
         /// </summary>
-        public void SetValue(Context ctx, object instance, PhpValue value, bool coerce)
+        public void SetValueCoerced(Context ctx, object instance, PhpValue value)
         {
-            SetValue(ctx, instance, coerce && Member != null ? StoreConversion(ctx, value) : value);
+            SetValue(ctx, instance, Member != null ? StoreConversion(ctx, value) : value);
         }
 
         /// <summary>The value converted to the property's store target (<see cref="ConvertExpression.BindStore"/>) in the coercive mode.</summary>

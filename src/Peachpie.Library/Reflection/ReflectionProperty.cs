@@ -153,7 +153,7 @@ namespace Pchp.Library.Reflection
         /// <param name="value">New property value.</param>
         public virtual void setValue(Context ctx, object @object, PhpValue value)
         {
-            _pinfo.SetValue(ctx, @object, value, coerce: true);
+            _pinfo.SetValueCoerced(ctx, @object, value);
         }
 
         /// <summary>

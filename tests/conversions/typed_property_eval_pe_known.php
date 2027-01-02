@@ -1,7 +1,7 @@
 <?php
 namespace conversions\typed_property_eval_pe_known;
 
-// A store from eval() code with strict_types=1 to a typed property of a class of the main script: #1239
+// A store from eval() code with strict_types=1 to a typed property of a class of the main script: #1360
 // The eval() code is compiled against the main script's assembly: the field of LooseP comes from metadata, whose [PhpDeclaredType] the compiler does not read,
 // so the store is not converted (an untyped receiver goes through the runtime binder, which converts: typed_property_eval).
 $GLOBALS['__w'] = [];
