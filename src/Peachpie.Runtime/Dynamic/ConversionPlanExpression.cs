@@ -153,10 +153,12 @@ namespace Pchp.Core.Dynamic
 
         /// <summary>
         /// DeclaredTypeError((PhpValue)v, message);
+        /// A typed property: Conversions.PropertyTypeError((PhpValue)v, property).
         /// PHP 7, an argument of a library routine: Conversions.ArgumentTypeError_Php7((PhpValue)v, argument, "routine", typeof(T)).
         /// </summary>
         static Expression TypeError(ConversionPlan<Type, MethodInfo> plan, Expression value, ConversionError? error) =>
             error?.Parameter != null ? Expression.Call(plan.Method!, new[] { value }.Concat(Declaration(error.Parameter)))
+            : error?.Property != null ? Expression.Call(s_propertyTypeError, value, Expression.Constant(error.Property, typeof(MemberInfo)))
             : error?.Site is TypeErrorSite site
                 ? Expression.Call(s_argumentTypeError, value, error.Argument!, Expression.Constant(site.Routine), Expression.Constant(plan.To.TypeHandle))
                 : Expression.Call(plan.Method!, value, Expression.Constant(TypeErrorMessages.Plain(plan.TypeName!)));
@@ -168,6 +170,8 @@ namespace Pchp.Core.Dynamic
         };
 
         static readonly MethodInfo s_argumentTypeError = typeof(Conversions).GetMethod(nameof(Conversions.ArgumentTypeError_Php7))!;
+
+        static readonly MethodInfo s_propertyTypeError = typeof(Conversions).GetMethod(nameof(Conversions.PropertyTypeError), BindingFlags.Static | BindingFlags.NonPublic)!;
 
         /// <summary>Template: TryXOrWarn((PhpValue)value, ctx, argument, "routine", out result) ? result : goto warning</summary>
         static Expression ArgumentWarning(Expression value, ConversionPlan<Type, MethodInfo> plan, Expression ctx, ConversionError error)
@@ -189,6 +193,9 @@ namespace Pchp.Core.Dynamic
             /// <summary>The parameter of a user routine, or <c>null</c>.</summary>
             public ParameterInfo? Parameter { get; private set; }
 
+            /// <summary>The field or the property of a typed property a value is stored to, or <c>null</c>.</summary>
+            public MemberInfo? Property { get; private set; }
+
             /// <summary>At PHP 7, an argument of a library routine; otherwise <c>null</c>.</summary>
             public TypeErrorSite? Site { get; private set; }
 
@@ -200,6 +207,9 @@ namespace Pchp.Core.Dynamic
 
             /// <summary>The error of an argument passed to the parameter <paramref name="p"/> of a user routine.</summary>
             public static ConversionError ForDeclaration(ParameterInfo p) => new ConversionError { Parameter = p };
+
+            /// <summary>The error of a value stored to the typed property <paramref name="property"/>, worded from its <see cref="PhpDeclaredTypeAttribute"/>.</summary>
+            public static ConversionError ForProperty(MemberInfo property) => new ConversionError { Property = property };
 
             /// <summary>The error of an argument of a library routine at <paramref name="site"/>, or <c>null</c> if there is no site.</summary>
             /// <param name="argument">The argument number if it is known only at run time, otherwise <c>null</c>.</param>

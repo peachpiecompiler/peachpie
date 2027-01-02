@@ -29,6 +29,13 @@ namespace Pchp.CodeAnalysis.Symbols
                     ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty
                 );
             }
+
+            // [PhpDeclaredType] of the accessed typed property, to which the runtime binder converts a value stored through this property
+            var declaredType = (AccessedField as SourceFieldSymbol ?? (AccessedField as SynthesizedTraitFieldSymbol)?.TraitSourceField)?.PhpDeclaredTypeName;
+            if (declaredType != null)
+            {
+                yield return DeclaringCompilation.CreatePhpDeclaredTypeAttribute(declaredType);
+            }
         }
 
         public SynthesizedPropertySymbol(NamedTypeSymbol containing, string name, bool isStatic, TypeSymbol type, Accessibility accessibility, MethodSymbol getter, MethodSymbol setter, bool phphidden = false)

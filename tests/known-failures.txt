@@ -36,12 +36,8 @@ conversions/numeric_notice_php7_nullable_lib.php numeric_notice_php7_nullable_li
 conversions/strict_call_user_func.php strict_call_user_func.expect #1215
 conversions/strict_callback.php strict_callback.expect #1215
 conversions/strict_lib_func.php strict_lib_func.expect #1238
-conversions/typed_property_dyn_strict_known.php typed_property_dyn_strict_known.expect #1239
-conversions/typed_property_dyn_strict_known.php typed_property_dyn_strict_known.lang-7.4.expect #1239
-conversions/typed_property_dynamic_known.php typed_property_dynamic_known.expect #1239
-conversions/typed_property_dynamic_known.php typed_property_dynamic_known.lang-7.4.expect #1239
-conversions/typed_property_eval_known.php typed_property_eval_known.expect #1239
-conversions/typed_property_eval_known.php typed_property_eval_known.lang-7.4.expect #1239
+conversions/typed_property_eval_pe_known.php typed_property_eval_pe_known.expect #1360
+conversions/typed_property_eval_pe_known.php typed_property_eval_pe_known.lang-7.4.expect #1360
 conversions/typeerror_declared.php typeerror_declared.lang-7.4.expect #1330
 conversions/typeerror_declared_known.php typeerror_declared_known.expect #1331
 conversions/typeerror_declared_known.php typeerror_declared_known.lang-7.4.expect #1330

@@ -96,6 +96,39 @@ namespace Pchp.Core.Dynamic
         }
 
         /// <summary>
+        /// Creates expression that converts a value stored to the property <paramref name="member"/> to its <see cref="StoreTarget"/>, as a direct store does
+        /// (the compiler's <c>CodeGenerator.EmitConvertToStoreTarget</c>): in the mode of the file of the assignment, as an argument to a user routine;
+        /// a union fails with the <c>TypeError</c> of the property. The value of an untyped property is returned as it is.
+        /// </summary>
+        /// <param name="callsite">Packed <see cref="ConversionCallSite"/> of the store; <c>0</c> for a store by the runtime itself (reflection): coercive, the language version of the property's module.</param>
+        internal static Expression BindStore(Expression value, MemberInfo member, int callsite, Expression ctx)
+        {
+            if (!(StoreTarget(member) is TargetType<Type> target))
+            {
+                return value;
+            }
+
+            var mode = ConversionCallSite.ModeOf(callsite) == ConversionMode.Strict ? ConversionMode.Strict : ConversionMode.Coerce;
+            var language = callsite != 0 ? ConversionCallSite.LanguageOf(callsite) : LanguageVersionOf(member.DeclaringType);
+            var error = target.Members.Length != 0 ? ConversionPlanExpression.ConversionError.ForProperty(member) : null;
+
+            return Bind(value, target, mode, language, ctx, error);
+        }
+
+        /// <summary>
+        /// The target of a value stored to a field or a property (the compiler's <c>CodeGenerator.GetFieldTarget</c>): the declared PHP type of a typed PHP property
+        /// (<see cref="PhpDeclaredTypeAttribute"/>), the CLR type of a field or a property of a .NET class; <c>null</c> for an untyped property (stored as it is).
+        /// </summary>
+        internal static TargetType<Type>? StoreTarget(MemberInfo member)
+        {
+            var type = member is FieldInfo f ? f.FieldType : member is PropertyInfo p ? p.PropertyType : null;
+
+            return type == typeof(PhpValue) ? DeclaredTarget(member.GetCustomAttribute<PhpDeclaredTypeAttribute>(inherit: false)?.TypeName)
+                : type != null ? new TargetType<Type>(type, allowsNull: true)
+                : (TargetType<Type>?)null;
+        }
+
+        /// <summary>
         /// A library routine whose last parameter is <c>params PhpArray[]</c>: PHP 7 checks its array arguments in the body (<see cref="TypeErrorSite.IsArrayCheck_Php7"/>),
         /// as the compiler decides it (<c>CodeGenerator.IsArrayCheckRoutine_Php7</c>).
         /// </summary>
@@ -222,9 +255,11 @@ namespace Pchp.Core.Dynamic
         /// or <c>null</c> if there is none or it names a type not checked here (classes, <c>object</c>, <c>mixed</c>, ...);
         /// such parameters keep the callee's own (coercive) check.
         /// </summary>
-        internal static TargetType<Type>? DeclaredTarget(ParameterInfo p)
+        internal static TargetType<Type>? DeclaredTarget(ParameterInfo p) => DeclaredTarget(p.GetCustomAttribute<PhpDeclaredTypeAttribute>(inherit: false)?.TypeName);
+
+        /// <summary>A declared PHP type (<see cref="PhpDeclaredTypeAttribute.TypeName"/>) as a target of a <see cref="PhpValue"/>, or <c>null</c> (see <see cref="DeclaredTarget(ParameterInfo)"/>).</summary>
+        static TargetType<Type>? DeclaredTarget(string name)
         {
-            var name = p.GetCustomAttribute<PhpDeclaredTypeAttribute>(inherit: false)?.TypeName;
             if (string.IsNullOrEmpty(name))
             {
                 return null;
@@ -314,7 +349,7 @@ namespace Pchp.Core.Dynamic
             }
 
             var plan = ConversionResolver<Type, MethodInfo>.Resolve(from, target, mode, language, facts);
-            if (error == null || mode == ConversionMode.Cast || !plan.Exists)
+            if (error == null || error.Property != null || mode == ConversionMode.Cast || !plan.Exists) // a property: conversions keep their own TypeError, a union fails with the property's
             {
                 return plan;
             }

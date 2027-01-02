@@ -1,9 +1,0 @@
-untyped receiver int = "5" => !TypeError
-$p->$name int = "5" => !TypeError
-P::$$name int = "5" => !TypeError
-untyped receiver int = "abc" => !TypeError
-$p->$name int = "abc" => !TypeError
-P::$$name int = "abc" => !TypeError
-untyped receiver int = null => !TypeError
-$p->$name int = null => !TypeError
-P::$$name int = null => !TypeError

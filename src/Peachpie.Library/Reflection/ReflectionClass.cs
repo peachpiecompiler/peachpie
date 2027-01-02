@@ -385,7 +385,7 @@ namespace Pchp.Library.Reflection
         public void setStaticPropertyValue(Context ctx, string name, PhpValue def_value)
         {
             var prop = _tinfo.GetDeclaredProperty(name) ?? throw new ReflectionException();
-            prop.SetValue(ctx, null, def_value);
+            prop.SetValueCoerced(ctx, null, def_value);
         }
 
         public PhpArray getTraitAliases() { throw new NotImplementedException(); }

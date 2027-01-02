@@ -1,0 +1,23 @@
+untyped receiver long field = "5" => int(5)
+$z->$name int field = "5" => int(5)
+untyped receiver int property = "5" => int(5)
+$sb->$name int property = "5" => int(5)
+untyped receiver long field = "abc" => !TypeError
+$z->$name int field = "abc" => !TypeError
+untyped receiver int property = "abc" => !TypeError
+$sb->$name int property = "abc" => !TypeError
+untyped receiver long field = 1.5 => int(1) +D
+$z->$name int field = 1.5 => int(1) +D
+untyped receiver int property = 1.5 => int(1) +D
+$sb->$name int property = 1.5 => int(1) +D
+untyped receiver long field = null => !TypeError
+$z->$name int field = null => !TypeError
+untyped receiver int property = null => !TypeError
+$sb->$name int property = null => !TypeError
+untyped receiver long field = true => int(1)
+$z->$name int field = true => int(1)
+untyped receiver int property = true => int(1)
+$sb->$name int property = true => int(1)
+($z->$name = "5") => int(5)
+$z->$name .= "2" => int(32)
+$sb->$name++ => int(31)
