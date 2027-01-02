@@ -246,13 +246,6 @@ namespace Pchp.CodeAnalysis.CodeGen
                 return stack;
             }
 
-            if (stack.SpecialType == SpecialType.System_Int32)
-            {
-                // a CLR int (a small literal, a library's return value) is a PHP int
-                _il.EmitOpCode(ILOpCode.Conv_i8);
-                stack = CoreTypes.Long;
-            }
-
             var target = place.GetStoreTarget(DeclaringCompilation);
             EmitConvert(stack, 0, target, GetFieldStoreConversionMode(), target.Members.Length != 0 ? ConversionError.ForProperty(place.StoreField) : null);
             return target.Clr;
@@ -325,7 +318,7 @@ namespace Pchp.CodeAnalysis.CodeGen
             var tk = facts.Classify(to.Clr);
 
             if (fk == PhpKind.Other || tk == PhpKind.Other || fk == PhpKind.Void || tk == PhpKind.Void || tk == PhpKind.PhpAlias ||
-                fk == PhpKind.Int32) // CLR int values (library return values) keep the code in EmitConvert
+                (fk == PhpKind.Int32 && mode == ConversionMode.Cast)) // casts of CLR int values (library return values) keep the code in EmitConvert
             {
                 return false;
             }

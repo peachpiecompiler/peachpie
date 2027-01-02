@@ -424,12 +424,30 @@ namespace Pchp.CodeAnalysis.Semantics
 
         public static ConversionPlan<TType, TMethod> Resolve(TType from, TargetType<TType> to, ConversionMode mode, Version? language, ITypeFacts<TType, TMethod> facts)
         {
+            if (facts.Classify(from) == PhpKind.Int32 && !s_eq.Equals(from, to.Clr))
+            {
+                return WidenedInt32(from, Resolve(facts.Long, to, mode, language, facts), facts);
+            }
+
             if (to.Members.Length != 0)
             {
                 return ResolveDeclared(from, to, mode, language, facts);
             }
 
             return ResolveSingle(from, to.Clr, to.AllowsNull, mode, language, facts);
+        }
+
+        /// <summary>
+        /// A CLR <c>int</c> (a library's return value) is a PHP <c>int</c>: <c>conv.i8</c>, then the plan from <c>long</c>.
+        /// </summary>
+        static ConversionPlan<TType, TMethod> WidenedInt32(TType from, ConversionPlan<TType, TMethod> fromlong, ITypeFacts<TType, TMethod> facts)
+        {
+            if (!fromlong.Exists) return None(from, fromlong.To);
+
+            var widen = new ConversionPlan<TType, TMethod>(PlanKind.NumericIL, ConversionRank.Lossless, from, facts.Long);
+            return fromlong.Kind == PlanKind.Identity
+                ? widen
+                : new ConversionPlan<TType, TMethod>(PlanKind.Sequence, fromlong.Rank, from, fromlong.To, steps: new[] { widen, fromlong });
         }
 
         static ConversionPlan<TType, TMethod> None(TType from, TType to) => new ConversionPlan<TType, TMethod>(PlanKind.None, ConversionRank.None, from, to);

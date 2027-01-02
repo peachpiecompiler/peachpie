@@ -1,0 +1,15 @@
+string param <- strlen => string(1) "2"
+?string param <- strlen => string(1) "2"
+float param <- strlen => float(2)
+bool param <- strlen => bool(true)
+int param <- strlen => int(2)
+string return <- strlen => string(1) "2"
+?string return <- strlen => string(1) "2"
+float return <- strlen => float(2)
+bool return <- strlen => bool(true)
+int return <- strlen => int(2)
+string property <- strlen => string(1) "2"
+?string property <- strlen => string(1) "2"
+float property <- strlen => float(2)
+bool property <- strlen => bool(true)
+int property <- strlen => int(2)
