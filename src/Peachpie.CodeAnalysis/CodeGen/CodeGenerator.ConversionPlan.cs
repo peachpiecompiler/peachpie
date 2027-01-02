@@ -224,6 +224,41 @@ namespace Pchp.CodeAnalysis.CodeGen
         }
 
         /// <summary>
+        /// Whether a value stored to <paramref name="place"/> is converted (<see cref="EmitConvertToStoreTarget"/>): a typed property, or a field or a property
+        /// of a .NET class that is not a <c>PhpValue</c>. Such a place is not changed in place (<c>.=</c>), since the stored value has to be converted.
+        /// </summary>
+        internal static bool ConvertsStores(PhpCompilation compilation, IConvertingReference place)
+        {
+            var target = place.GetStoreTarget(compilation);
+            return target.Members.Length != 0 || target.Clr != compilation.CoreTypes.PhpValue;
+        }
+
+        /// <summary>
+        /// Converts the value on the stack stored to <paramref name="place"/> to its target (<see cref="IConvertingReference.GetStoreTarget"/>),
+        /// in the mode of the file of the assignment, as an argument to a user routine; a union fails with the <c>TypeError</c> of the property.
+        /// The value of an untyped property is stored as it is.
+        /// </summary>
+        /// <returns>The type of the value on the stack.</returns>
+        internal TypeSymbol EmitConvertToStoreTarget(IConvertingReference place, TypeSymbol stack)
+        {
+            if (!ConvertsStores(DeclaringCompilation, place))
+            {
+                return stack;
+            }
+
+            if (stack.SpecialType == SpecialType.System_Int32)
+            {
+                // a CLR int (a small literal, a library's return value) is a PHP int
+                _il.EmitOpCode(ILOpCode.Conv_i8);
+                stack = CoreTypes.Long;
+            }
+
+            var target = place.GetStoreTarget(DeclaringCompilation);
+            EmitConvert(stack, 0, target, GetFieldStoreConversionMode(), target.Members.Length != 0 ? ConversionError.ForProperty(place.StoreField) : null);
+            return target.Clr;
+        }
+
+        /// <summary>
         /// A declared PHP type as a conversion target.
         /// </summary>
         static TargetType<TypeSymbol> GetDeclaredTarget(PhpCompilation compilation, TypeSymbol clr, Ast.TypeRef hint, SourceTypeSymbol self, bool defaultsToNull)
@@ -342,8 +377,8 @@ namespace Pchp.CodeAnalysis.CodeGen
             {
                 var facts = DeclaringCompilation.Conversions.TypeFacts;
                 var language = DeclaringCompilation.Options.LanguageVersion;
-                plan = error.Routine != null
-                    ? ConversionResolver<TypeSymbol, MethodSymbol>.WithDeclaredTypeError(plan, language, facts)
+                plan = error.Field != null ? ConversionResolver<TypeSymbol, MethodSymbol>.WithPropertyTypeError(plan, facts)
+                    : error.Routine != null ? ConversionResolver<TypeSymbol, MethodSymbol>.WithDeclaredTypeError(plan, language, facts)
                     : ConversionResolver<TypeSymbol, MethodSymbol>.WithTypeError(plan, language, facts);
             }
 
@@ -400,13 +435,16 @@ namespace Pchp.CodeAnalysis.CodeGen
 
         /// <summary>
         /// What a failed conversion of a plan does: for a parameter or the return value of a user routine, <c>TypeError</c> the runtime words
-        /// from <see cref="Routine"/> and <see cref="Position"/>; for an argument of a library routine at PHP 7 (<see cref="TypeErrorSite.IsLibraryArgument_Php7"/>),
+        /// from <see cref="Routine"/> and <see cref="Position"/>; for a value stored to a typed property, a union's <c>TypeError</c> the runtime words from <see cref="Field"/>; for an argument of a library routine at PHP 7 (<see cref="TypeErrorSite.IsLibraryArgument_Php7"/>),
         /// PHP 7's <c>TypeError</c>, and a <see cref="PlanKind.ArgumentWarning"/> jumps to <see cref="WarningLabel"/> instead.
         /// </summary>
         internal sealed class ConversionError
         {
             /// <summary>The user routine, or <c>null</c>.</summary>
             public MethodSymbol Routine { get; }
+
+            /// <summary>The typed property, or <c>null</c>.</summary>
+            public FieldSymbol Field { get; }
 
             /// <summary>The CLR position of the parameter of <see cref="Routine"/>, or <see cref="TypeErrorMessages.ReturnValue"/>.</summary>
             public int Position { get; }
@@ -423,6 +461,11 @@ namespace Pchp.CodeAnalysis.CodeGen
                 Position = position;
             }
 
+            ConversionError(FieldSymbol field)
+            {
+                Field = field;
+            }
+
             public ConversionError(TypeErrorSite site, object warningLabel)
             {
                 Site = site;
@@ -430,6 +473,8 @@ namespace Pchp.CodeAnalysis.CodeGen
             }
 
             public static ConversionError ForDeclaration(MethodSymbol routine, int position) => new ConversionError(routine, position);
+
+            public static ConversionError ForProperty(FieldSymbol field) => new ConversionError(field);
 
             public static ConversionError For(TypeErrorSite? site) => site.HasValue ? new ConversionError(site.Value, warningLabel: null) : null;
         }
@@ -448,7 +493,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// </summary>
         /// <param name="plan">The plan.</param>
         /// <param name="error">What a failed <see cref="PlanKind.UnionDispatch"/>, <see cref="PlanKind.ThrowingCall"/> or <see cref="PlanKind.ArgumentWarning"/> does;
-        /// <c>null</c> for the plain <c>TypeError</c> (a union) and for plans that cannot fail with <c>TypeError</c>.</param>
+        /// <c>null</c> for plans that cannot fail with <c>TypeError</c>.</param>
         internal TypeSymbol EmitConversionPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error = null)
         {
             switch (plan.Kind)
@@ -742,21 +787,24 @@ namespace Pchp.CodeAnalysis.CodeGen
 
         /// <summary>
         /// throw DeclaredTypeError((PhpValue)v, routine, type, parameter);
-        /// with no <paramref name="error"/>: throw DeclaredTypeError((PhpValue)v, message);
+        /// a typed property: throw DeclaredTypeError((PhpValue)v, field, type);
         /// PHP 7, an argument of a library routine: throw Conversions.ArgumentTypeError_Php7((PhpValue)v, argument, "routine", typeof(T));
         /// </summary>
         void EmitThrowTypeError(ConversionPlan<TypeSymbol, MethodSymbol> plan, Microsoft.CodeAnalysis.CodeGen.LocalDefinition v, ConversionError error)
         {
+            if (error == null) throw this.NotImplementedException($"TypeError of '{plan.TypeName}' with no routine");
+
             _il.EmitLocalLoad(v);
             if (plan.From != CoreTypes.PhpValue)
             {
                 EmitConvertToPhpValue(plan.From, 0);
             }
 
-            if (error == null)
+            if (error.Field != null)
             {
-                // the plain TypeError, with no declaration: DeclaredTypeError((PhpValue)v, "must be of type T, {0} given")
-                _il.EmitStringConstant(TypeErrorMessages.Plain(plan.TypeName));
+                _il.EmitOpCode(ILOpCode.Ldtoken);
+                EmitSymbolToken(error.Field, null);
+                EmitLoadToken(error.Field.ContainingType, null);
                 EmitCall(ILOpCode.Call, plan.Method);
             }
             else if (error.Routine != null)

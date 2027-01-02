@@ -1106,6 +1106,13 @@ namespace Pchp.Core
         public static Exception DeclaredTypeError(PhpValue value, RuntimeMethodHandle routine, RuntimeTypeHandle type, int parameter) =>
             DeclaredTypeError(value, Dynamic.ConvertExpression.DeclaredTypeErrorMessage(System.Reflection.MethodBase.GetMethodFromHandle(routine, type)!, parameter));
 
+        /// <summary>
+        /// <c>TypeError</c> of a value that does not convert to the declared type of a property, read from the field's <see cref="PhpDeclaredTypeAttribute"/>:
+        /// <c>must be of type string|int, array given</c>. The caller throws it.
+        /// </summary>
+        public static Exception DeclaredTypeError(PhpValue value, RuntimeFieldHandle field, RuntimeTypeHandle type) =>
+            DeclaredTypeError(value, TypeErrorMessages.Plain(System.Reflection.CustomAttributeExtensions.GetCustomAttribute<PhpDeclaredTypeAttribute>(System.Reflection.FieldInfo.GetFieldFromHandle(field, type))!.TypeName));
+
         #endregion
 
         #region Strict mode

@@ -57,5 +57,20 @@ namespace Pchp.CodeAnalysis.Symbols
         }
         
         internal override TypeSymbol GetFieldType(ConsList<FieldSymbol> fieldsBeingBound) => ((Symbol)_traitmember).GetTypeOrReturnType();
+
+        internal override IEnumerable<AttributeData> GetCustomAttributesToEmit(CommonModuleCompilationState compilationState)
+        {
+            // [PhpDeclaredType] as declared in the trait
+            var declaredType = TraitSourceField?.PhpDeclaredTypeName;
+            if (declaredType != null)
+            {
+                yield return DeclaringCompilation.CreatePhpDeclaredTypeAttribute(declaredType);
+            }
+
+            foreach (var attr in base.GetCustomAttributesToEmit(compilationState))
+            {
+                yield return attr;
+            }
+        }
     }
 }

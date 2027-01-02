@@ -448,6 +448,44 @@ namespace Pchp.CodeAnalysis.Semantics
             lhs.Dispose();
         }
 
+        /// <summary>
+        /// Stores the value on the stack into the variable; with <paramref name="keepValue"/>, the value as stored is left on the stack,
+        /// converted to the target of an <see cref="IConvertingReference"/> (the value of an assignment to a typed property is the converted value).
+        /// </summary>
+        /// <returns>The type of the value left on the stack, or <c>null</c>.</returns>
+        public static TypeSymbol EmitStore(this IVariableReference target, CodeGenerator cg, ref LhsStack lhs, TypeSymbol stack, BoundAccess access, bool keepValue)
+        {
+            if (!keepValue)
+            {
+                target.EmitStore(cg, ref lhs, stack, access);
+                return null;
+            }
+
+            var converting = access.IsWriteRef ? null : target as IConvertingReference; // a reference is stored as it is
+            if (converting != null)
+            {
+                stack = cg.EmitConvertToStoreTarget(converting, stack);
+            }
+
+            var tmp = cg.GetTemporaryLocal(stack, false);
+            cg.Builder.EmitOpCode(ILOpCode.Dup);
+            cg.Builder.EmitLocalStore(tmp);
+
+            if (converting != null)
+            {
+                converting.EmitStoreConverted(cg, ref lhs, stack, access);
+            }
+            else
+            {
+                target.EmitStore(cg, ref lhs, stack, access);
+            }
+
+            cg.Builder.EmitLocalLoad(tmp);
+            cg.ReturnTemporaryLocal(tmp);
+
+            return stack;
+        }
+
         public static LhsStack EmitReceiver(CodeGenerator cg, Symbol symbol, TypeSymbol receiver)
         {
             //
@@ -604,6 +642,24 @@ namespace Pchp.CodeAnalysis.Semantics
         /// </summary>
         /// <returns>Loaded value (by ref).</returns>
         TypeSymbol EmitLoadAddress(CodeGenerator cg, ref LhsStack lhs);
+    }
+
+    /// <summary>
+    /// A field or a property whose stored value is converted (<see cref="CodeGenerator.EmitConvertToStoreTarget"/>): to the declared type of a typed property,
+    /// or to the CLR type of a field or a property of a .NET class, in the mode of the file of the assignment.
+    /// <see cref="IVariableReference.EmitStore"/> converts the value and stores it; an assignment whose value is used converts it first,
+    /// so its value is the value stored (<see cref="VariableReferenceExtensions.EmitStore(IVariableReference, CodeGenerator, ref LhsStack, TypeSymbol, BoundAccess, bool)"/>).
+    /// </summary>
+    interface IConvertingReference : IVariableReference
+    {
+        /// <summary>The target a stored value is converted to (<see cref="CodeGenerator.GetFieldTarget"/>).</summary>
+        TargetType<TypeSymbol> GetStoreTarget(PhpCompilation compilation);
+
+        /// <summary>The field of a typed property, whose declaration words the <c>TypeError</c> of a union; <c>null</c> for a property of a .NET class.</summary>
+        FieldSymbol StoreField { get; }
+
+        /// <summary>Stores the value on the stack, converted by <see cref="CodeGenerator.EmitConvertToStoreTarget"/>.</summary>
+        void EmitStoreConverted(CodeGenerator cg, ref LhsStack lhs, TypeSymbol stack, BoundAccess access);
     }
 
     #endregion
@@ -1414,7 +1470,7 @@ namespace Pchp.CodeAnalysis.Semantics
 
     #region Fields, Properties
 
-    class FieldReference : IVariableReference
+    class FieldReference : IConvertingReference
     {
         public BoundExpression Receiver { get; } // can be null
 
@@ -1477,38 +1533,20 @@ namespace Pchp.CodeAnalysis.Semantics
 
             if (stack != null && !access.IsWriteRef)
             {
-                stack = EmitConvertToFieldTarget(cg, stack);
+                stack = cg.EmitConvertToStoreTarget(this, stack);
             }
 
+            EmitStoreConverted(cg, ref lhs, stack, access);
+        }
+
+        public void EmitStoreConverted(CodeGenerator cg, ref LhsStack lhs, TypeSymbol stack, BoundAccess access)
+        {
             new FieldPlace_Raw(Field, cg.Module).EmitStore(cg, ref lhs, stack, access);
         }
 
-        /// <summary>
-        /// Converts the value on the stack to the declared type of the property, or to the CLR type of a field of a .NET class,
-        /// in the mode of the file of the assignment. The value of an untyped property is stored as it is.
-        /// </summary>
-        /// <returns>The type of the value on the stack.</returns>
-        TypeSymbol EmitConvertToFieldTarget(CodeGenerator cg, TypeSymbol stack)
-        {
-            if (!ConvertsStores(cg.DeclaringCompilation))
-            {
-                return stack;
-            }
+        public TargetType<TypeSymbol> GetStoreTarget(PhpCompilation compilation) => CodeGenerator.GetFieldTarget(compilation, Field);
 
-            var target = CodeGenerator.GetFieldTarget(cg.DeclaringCompilation, Field);
-            cg.EmitConvert(stack, 0, target, cg.GetFieldStoreConversionMode());
-            return target.Clr;
-        }
-
-        /// <summary>
-        /// Whether a value stored to the field is converted (<see cref="EmitConvertToFieldTarget"/>): a typed property, or a field of a .NET class
-        /// that is not a <c>PhpValue</c>. Such a field is not changed in place (<c>.=</c>), since the stored value has to be converted.
-        /// </summary>
-        public bool ConvertsStores(PhpCompilation compilation)
-        {
-            var target = CodeGenerator.GetFieldTarget(compilation, Field);
-            return target.Members.Length != 0 || target.Clr != compilation.CoreTypes.PhpValue;
-        }
+        public FieldSymbol StoreField => (FieldSymbol)FieldPlace_Raw.GetRealDefinition(Field);
 
         public TypeSymbol EmitLoadValue(CodeGenerator cg, ref LhsStack lhs, BoundAccess access)
         {
@@ -1563,7 +1601,7 @@ namespace Pchp.CodeAnalysis.Semantics
         }
     }
 
-    class PropertyReference : IVariableReference
+    class PropertyReference : IConvertingReference
     {
         public BoundExpression Receiver { get; } // can be null
 
@@ -1602,6 +1640,27 @@ namespace Pchp.CodeAnalysis.Semantics
         }
 
         public void EmitStore(CodeGenerator cg, ref LhsStack lhs, TypeSymbol stack, BoundAccess access)
+        {
+            if (stack != null)
+            {
+                stack = cg.EmitConvertToStoreTarget(this, stack);
+            }
+
+            EmitStoreConverted(cg, ref lhs, stack, access);
+        }
+
+        /// <summary>
+        /// The field of the redeclared PHP property the synthesized accessor stores to (<see cref="SourceFieldSymbol.FieldAccessorProperty"/>),
+        /// or <c>null</c> for a property of a .NET class, whose target is the CLR type of the setter's value.
+        /// </summary>
+        public FieldSymbol StoreField => (Property as SynthesizedPropertySymbol)?.AccessedField;
+
+        public TargetType<TypeSymbol> GetStoreTarget(PhpCompilation compilation) =>
+            StoreField != null
+                ? CodeGenerator.GetFieldTarget(compilation, StoreField)
+                : new TargetType<TypeSymbol>(Property.SetMethod.Parameters[0].Type, allowsNull: true);
+
+        public void EmitStoreConverted(CodeGenerator cg, ref LhsStack lhs, TypeSymbol stack, BoundAccess access)
         {
             var setter = Property.SetMethod;
             var type = setter.Parameters[0].Type;

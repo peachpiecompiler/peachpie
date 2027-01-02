@@ -1,0 +1,31 @@
+int|string = 5 => int(5)
+int|string|null = 5 => int(5)
+static int|float = 5 => int(5)
+trait int|string = 5 => int(5)
+int|string = "5" => string(1) "5"
+int|string|null = "5" => string(1) "5"
+static int|float = "5" => int(5)
+trait int|string = "5" => string(1) "5"
+int|string = 1.5 => int(1) +D
+int|string|null = 1.5 => int(1) +D
+static int|float = 1.5 => float(1.5)
+trait int|string = 1.5 => int(1) +D
+int|string = "x" => string(1) "x"
+int|string|null = "x" => string(1) "x"
+static int|float = "x" => !TypeError
+trait int|string = "x" => string(1) "x"
+int|string = true => int(1)
+int|string|null = true => int(1)
+static int|float = true => int(1)
+trait int|string = true => int(1)
+int|string = null => !TypeError
+int|string|null = null => NULL
+static int|float = null => !TypeError
+trait int|string = null => !TypeError
+int|string = [] => !TypeError
+int|string|null = [] => !TypeError
+static int|float = [] => !TypeError
+trait int|string = [] => !TypeError
+($p->u = 1.0) => int(1)
+($p->u = []) => !TypeError
+TypeError message => names the type

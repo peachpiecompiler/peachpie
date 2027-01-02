@@ -46,6 +46,12 @@ namespace Pchp.CodeAnalysis.Symbols
 
         public bool IsPhpHidden { get; }
 
+        /// <summary>
+        /// The field of a PHP property this property accesses (<see cref="SourceFieldSymbol.FieldAccessorProperty"/>), or <c>null</c>.
+        /// A value stored through the property is converted to the property's declared type.
+        /// </summary>
+        public FieldSymbol AccessedField { get; set; }
+
         public override Symbol ContainingSymbol => _containing;
 
         public override Accessibility DeclaredAccessibility => _accessibility;

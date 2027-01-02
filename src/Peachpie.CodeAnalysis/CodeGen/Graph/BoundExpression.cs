@@ -4030,9 +4030,6 @@ namespace Pchp.CodeAnalysis.Semantics
             Debug.Assert(target_place != null);
             Debug.Assert(target_place.Type == null || target_place.Type.SpecialType != SpecialType.System_Void);
 
-            // T tmp; // in case access is Read
-            LocalDefinition tmp = null;
-
             // <target> = <value>
             var lhs = target_place.EmitStorePreamble(cg, Target.TargetAccess());
 
@@ -4042,7 +4039,7 @@ namespace Pchp.CodeAnalysis.Semantics
                 t_value != cg.CoreTypes.PhpAlias &&
                 !Value.Access.IsReadRef &&
                 Access.IsNone &&
-                !(target_place is FieldReference field && field.ConvertsStores(cg.DeclaringCompilation))) // the field's store converts in the file's mode
+                !(target_place is IConvertingReference converting && CodeGenerator.ConvertsStores(cg.DeclaringCompilation, converting))) // the store converts in the file's mode
             {
                 // we can convert more efficiently here
                 cg.EmitConvert(Value, t_value);
@@ -4060,43 +4057,17 @@ namespace Pchp.CodeAnalysis.Semantics
             }
 
             //
-            if (Access.IsNone)
-            {
-                // nothing
-            }
-            else if (Access.IsRead)
-            {
-                tmp = cg.GetTemporaryLocal(t_value, false);
-                cg.Builder.EmitOpCode(ILOpCode.Dup);
-                cg.Builder.EmitLocalStore(tmp);
-            }
-            else
+            if (!Access.IsNone && !Access.IsRead)
             {
                 throw ExceptionUtilities.UnexpectedValue(Access);
             }
 
-            target_place.EmitStore(cg, ref lhs, t_value, Target.Access);
+            t_value = target_place.EmitStore(cg, ref lhs, t_value, Target.Access, keepValue: Access.IsRead);
 
             lhs.Dispose();
 
             //
-            if (Access.IsNone)
-            {
-                t_value = cg.CoreTypes.Void;
-            }
-            else if (Access.IsRead)
-            {
-                Debug.Assert(tmp != null);
-                cg.Builder.EmitLocalLoad(tmp);
-            }
-
-            if (tmp != null)
-            {
-                cg.ReturnTemporaryLocal(tmp);
-            }
-
-            //
-            return t_value;
+            return t_value ?? cg.CoreTypes.Void;
         }
     }
 
@@ -4149,7 +4120,7 @@ namespace Pchp.CodeAnalysis.Semantics
             bool inplace = false;
             var lhs = default(LhsStack);
 
-            if (target_place.HasAddress && target_place.Type != null && !(target_place is FieldReference field && field.ConvertsStores(cg.DeclaringCompilation)))
+            if (target_place.HasAddress && target_place.Type != null && !(target_place is IConvertingReference converting && CodeGenerator.ConvertsStores(cg.DeclaringCompilation, converting)))
             {
                 // we can perform in-place concatenation
 
@@ -4220,32 +4191,16 @@ namespace Pchp.CodeAnalysis.Semantics
 
                 // STACK: PhpString
 
-                LocalDefinition tmp = null;
-
-                if (access.IsRead)
-                {
-                    tmp = cg.GetTemporaryLocal(result_type, false);
-                    cg.Builder.EmitOpCode(ILOpCode.Dup);
-                    cg.Builder.EmitLocalStore(tmp);
-                }
-
                 if (!inplace)
                 {
-                    target_place.EmitStore(cg, ref lhs, result_type, target.Access);
+                    result_type = target_place.EmitStore(cg, ref lhs, result_type, target.Access, keepValue: access.IsRead);
                     lhs.Dispose();
                 }
-                else
-                {
-                    cg.Builder.EmitOpCode(ILOpCode.Pop);
-                }
 
-                // STACK: void
+                // STACK: void, or the value if read
 
                 if (access.IsRead)
                 {
-                    Debug.Assert(tmp != null);
-                    cg.Builder.EmitLoad(tmp);
-                    cg.ReturnTemporaryLocal(tmp);
                     return result_type;
                 }
             }
@@ -4328,24 +4283,12 @@ namespace Pchp.CodeAnalysis.Semantics
                     throw ExceptionUtilities.UnexpectedValue(this.Operation);
             }
 
-            LocalDefinition tmp = null;
-
-            if (Access.IsRead)
-            {
-                tmp = cg.GetTemporaryLocal(result_type, false);
-                cg.Builder.EmitOpCode(ILOpCode.Dup);
-                cg.Builder.EmitLocalStore(tmp);
-            }
-
-            target_place.EmitStore(cg, ref lhs, result_type, Target.Access);
+            result_type = target_place.EmitStore(cg, ref lhs, result_type, Target.Access, keepValue: Access.IsRead);
             lhs.Dispose();
 
             //
             if (Access.IsRead)
             {
-                Debug.Assert(tmp != null);
-                cg.Builder.EmitLoad(tmp);
-                cg.ReturnTemporaryLocal(tmp);
                 return result_type;
             }
             else if (Access.IsNone)
@@ -4418,21 +4361,16 @@ namespace Pchp.CodeAnalysis.Semantics
                 op_type = BoundBinaryEx.EmitSub(cg, target_load_type, this.Value, target_place.Type);
             }
 
-            if (read && IsPrefix)
-            {
-                // store value of result
-                // <temp> = TARGET
-                cg.EmitOpCode(ILOpCode.Dup);
-                tempvar = cg.GetTemporaryLocal(op_type);
-                cg.Builder.EmitLocalStore(tempvar);
-            }
-
-            //
-            target_place.EmitStore(cg, ref lhs, op_type, Target.Access);
+            // store, with the value of the result if prefix
+            var stored_type = target_place.EmitStore(cg, ref lhs, op_type, Target.Access, keepValue: read && IsPrefix);
 
             lhs.Dispose();
 
-            if (read)
+            if (read && IsPrefix)
+            {
+                result_type = stored_type;
+            }
+            else if (read)
             {
                 Debug.Assert(tempvar != null);
 

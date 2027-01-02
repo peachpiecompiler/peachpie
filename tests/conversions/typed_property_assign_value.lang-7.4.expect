@@ -1,0 +1,16 @@
+($p->i = "5") => int(5)
+($p->i .= "2") => int(32)
+($p->i += "2") => int(7)
+(P::$st = "5") => int(5)
+(P::$st .= "1") => int(21)
+$a = $b = $p->i = "9" => int(9) int(9)
+($p->n = "3") => int(3)
+($p->n = null) => NULL
+($p->f = 5) => float(5)
+($p->f = "1.5") => float(1.5)
+($p->s = 12) => string(2) "12"
+($p->s .= 2) => string(2) "12"
+($p->s = "5") ++ => string(1) "6"
+($p->s = 1.5) => string(3) "1.5"
+($p->i = "abc") => !TypeError
+trait ($p->ti = "5") => int(5)

@@ -59,7 +59,7 @@ namespace Pchp.CodeAnalysis.Symbols
                 // INITIALIZER
                 if (InitializerTarget is TargetType<TypeSymbol> target)
                 {
-                    cg.EmitConvert(this.Initializer, target, cg.GetFieldStoreConversionMode());
+                    cg.EmitConvert(this.Initializer, target, cg.GetFieldStoreConversionMode(), error: CodeGenerator.ConversionError.ForProperty((FieldSymbol)FieldPlace_Raw.GetRealDefinition(this)));
                 }
                 else
                 {

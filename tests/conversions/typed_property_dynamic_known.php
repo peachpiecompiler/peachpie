@@ -10,7 +10,13 @@ function row(string $name, callable $fn) {
     echo "$name => ", str_replace("\n", " ", $s), $GLOBALS['__w'] ? ' +' . implode(',', array_unique($GLOBALS['__w'])) : '', "\n";
 }
 
+trait T {
+    public int $ti = 0;
+    function setTi($v) { $this->ti = $v; return $this->ti; } // $this of a trait: the runtime binder stores
+}
+
 class P {
+    use T;
     public int $i = 0;
     public static int $st = 0;
 }
@@ -22,4 +28,5 @@ foreach (['"5"' => "5", '"abc"' => "abc", 'null' => null] as $k => $v) {
     row("untyped receiver int = $k", function () use ($v) { untyped(new P, $v); });
     row("\$p->\$name int = $k", function () use ($v) { $p = new P; $n = 'i'; $p->$n = $v; var_dump($p->i); });
     row("P::\$\$name int = $k", function () use ($v) { $n = 'st'; P::$$n = $v; var_dump(P::$st); });
+    row("trait method int = $k", function () use ($v) { $p = new P; var_dump($p->setTi($v)); });
 }

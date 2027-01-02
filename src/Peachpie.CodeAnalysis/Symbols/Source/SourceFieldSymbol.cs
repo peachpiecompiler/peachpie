@@ -156,7 +156,10 @@ namespace Pchp.CodeAnalysis.Symbols
                             type, this.DeclaredAccessibility,
                             getter: getter,
                             setter: setter
-                        );
+                        )
+                        {
+                            AccessedField = OverridenDefinition,
+                        };
 
                     Interlocked.CompareExchange(ref _fieldAccessorProperty, fieldAccessorProperty, null);
                 }
