@@ -1,0 +1,12 @@
+long field = "5" => int(5)
+int field = "5" => int(5)
+long field = "abc" => !TypeError
+int field = "abc" => !TypeError
+long field = 1.5 => int(1)
+int field = 1.5 => int(1)
+long field = null => !TypeError
+int field = null => !TypeError
+long field = true => int(1)
+int field = true => int(1)
+long field .= "2" => int(32)
+long field++ => int(4)

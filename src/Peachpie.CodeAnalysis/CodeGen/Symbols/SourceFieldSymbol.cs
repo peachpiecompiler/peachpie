@@ -15,7 +15,16 @@ namespace Pchp.CodeAnalysis.Symbols
         /// <summary>
         /// Whteher the field initializer requires a reference to current <c>Context</c>.
         /// </summary>
-        internal bool RequiresContext => this.Initializer != null && this.Initializer.RequiresContext;
+        internal bool RequiresContext => this.Initializer != null && (this.Initializer.RequiresContext || InitializerTarget.HasValue);
+
+        /// <summary>
+        /// The declared type of a typed property bound to a <c>Context</c>, to which its initializer is converted (the conversion may need the <c>Context</c>);
+        /// <c>null</c> for untyped properties, class constants and app-static fields, whose initializer keeps the CLR type of the field.
+        /// </summary>
+        TargetType<TypeSymbol>? InitializerTarget =>
+            (_fieldKind == PhpPropertyKind.InstanceField || _fieldKind == PhpPropertyKind.StaticField) && PhpDeclaredTypeName != null
+                ? CodeGenerator.GetFieldTarget(DeclaringCompilation, this)
+                : default(TargetType<TypeSymbol>?);
 
         /// <summary>
         /// Gets value indicating whether the field has to be contained in <see cref="SynthesizedStaticFieldsHolder"/>.
@@ -48,7 +57,14 @@ namespace Pchp.CodeAnalysis.Symbols
                 cg.EmitSequencePoint(this.Initializer.PhpSyntax);
                 
                 // INITIALIZER
-                cg.EmitConvert(this.Initializer, fldplace.Type);
+                if (InitializerTarget is TargetType<TypeSymbol> target)
+                {
+                    cg.EmitConvert(this.Initializer, target, cg.GetFieldStoreConversionMode());
+                }
+                else
+                {
+                    cg.EmitConvert(this.Initializer, fldplace.Type);
+                }
 
                 if (cg.EmitPdbSequencePoints)
                 {

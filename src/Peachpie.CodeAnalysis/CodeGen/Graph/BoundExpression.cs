@@ -4041,7 +4041,8 @@ namespace Pchp.CodeAnalysis.Semantics
                 t_value != cg.CoreTypes.PhpValue &&
                 t_value != cg.CoreTypes.PhpAlias &&
                 !Value.Access.IsReadRef &&
-                Access.IsNone)
+                Access.IsNone &&
+                !(target_place is FieldReference field && field.ConvertsStores(cg.DeclaringCompilation))) // the field's store converts in the file's mode
             {
                 // we can convert more efficiently here
                 cg.EmitConvert(Value, t_value);
@@ -4148,7 +4149,7 @@ namespace Pchp.CodeAnalysis.Semantics
             bool inplace = false;
             var lhs = default(LhsStack);
 
-            if (target_place.HasAddress && target_place.Type != null)
+            if (target_place.HasAddress && target_place.Type != null && !(target_place is FieldReference field && field.ConvertsStores(cg.DeclaringCompilation)))
             {
                 // we can perform in-place concatenation
 

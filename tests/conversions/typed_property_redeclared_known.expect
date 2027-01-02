@@ -1,0 +1,2 @@
+redeclared int = "5" => int(5)
+redeclared int = "abc" => !TypeError

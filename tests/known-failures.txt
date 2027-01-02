@@ -19,7 +19,6 @@ conversions/coercive_call_user_func.php coercive_call_user_func.expect #1215
 conversions/coercive_callback.php coercive_callback.expect #1215
 conversions/coercive_dynamic_call.php coercive_dynamic_call.expect #1215
 conversions/coercive_lib_func.php coercive_lib_func.expect #1238
-conversions/coercive_property.php coercive_property.expect #1239
 conversions/deprecated_float_to_int_location.php deprecated_float_to_int_location.expect #1276
 conversions/deprecated_float_to_int_variadic.php deprecated_float_to_int_variadic.expect #1275
 conversions/dynamic_substr_false.php dynamic_substr_false.expect #1295
@@ -37,7 +36,16 @@ conversions/numeric_notice_php7_nullable_lib.php numeric_notice_php7_nullable_li
 conversions/strict_call_user_func.php strict_call_user_func.expect #1215
 conversions/strict_callback.php strict_callback.expect #1215
 conversions/strict_lib_func.php strict_lib_func.expect #1238
-conversions/strict_property.php strict_property.expect #1239
+conversions/typed_property_assign_value_known.php typed_property_assign_value_known.expect #1239
+conversions/typed_property_assign_value_known.php typed_property_assign_value_known.lang-7.4.expect #1239
+conversions/typed_property_dyn_strict_known.php typed_property_dyn_strict_known.expect #1239
+conversions/typed_property_dyn_strict_known.php typed_property_dyn_strict_known.lang-7.4.expect #1239
+conversions/typed_property_dynamic_known.php typed_property_dynamic_known.expect #1239
+conversions/typed_property_dynamic_known.php typed_property_dynamic_known.lang-7.4.expect #1239
+conversions/typed_property_eval_known.php typed_property_eval_known.expect #1239
+conversions/typed_property_eval_known.php typed_property_eval_known.lang-7.4.expect #1239
+conversions/typed_property_redeclared_known.php typed_property_redeclared_known.expect #1239
+conversions/typed_property_redeclared_known.php typed_property_redeclared_known.lang-7.4.expect #1239
 conversions/typeerror_declared.php typeerror_declared.lang-7.4.expect #1330
 conversions/typeerror_declared_known.php typeerror_declared_known.expect #1331
 conversions/typeerror_declared_known.php typeerror_declared_known.lang-7.4.expect #1330

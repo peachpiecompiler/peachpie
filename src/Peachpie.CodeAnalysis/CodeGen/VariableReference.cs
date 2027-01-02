@@ -1475,7 +1475,39 @@ namespace Pchp.CodeAnalysis.Semantics
                 throw ExceptionUtilities.Unreachable; // cannot assign to const and analysis should report it already
             }
 
+            if (stack != null && !access.IsWriteRef)
+            {
+                stack = EmitConvertToFieldTarget(cg, stack);
+            }
+
             new FieldPlace_Raw(Field, cg.Module).EmitStore(cg, ref lhs, stack, access);
+        }
+
+        /// <summary>
+        /// Converts the value on the stack to the declared type of the property, or to the CLR type of a field of a .NET class,
+        /// in the mode of the file of the assignment. The value of an untyped property is stored as it is.
+        /// </summary>
+        /// <returns>The type of the value on the stack.</returns>
+        TypeSymbol EmitConvertToFieldTarget(CodeGenerator cg, TypeSymbol stack)
+        {
+            if (!ConvertsStores(cg.DeclaringCompilation))
+            {
+                return stack;
+            }
+
+            var target = CodeGenerator.GetFieldTarget(cg.DeclaringCompilation, Field);
+            cg.EmitConvert(stack, 0, target, cg.GetFieldStoreConversionMode());
+            return target.Clr;
+        }
+
+        /// <summary>
+        /// Whether a value stored to the field is converted (<see cref="EmitConvertToFieldTarget"/>): a typed property, or a field of a .NET class
+        /// that is not a <c>PhpValue</c>. Such a field is not changed in place (<c>.=</c>), since the stored value has to be converted.
+        /// </summary>
+        public bool ConvertsStores(PhpCompilation compilation)
+        {
+            var target = CodeGenerator.GetFieldTarget(compilation, Field);
+            return target.Members.Length != 0 || target.Clr != compilation.CoreTypes.PhpValue;
         }
 
         public TypeSymbol EmitLoadValue(CodeGenerator cg, ref LhsStack lhs, BoundAccess access)

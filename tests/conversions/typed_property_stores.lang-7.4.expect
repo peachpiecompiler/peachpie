@@ -1,0 +1,59 @@
+int = "5" => int(5)
+?int = "5" => int(5)
+float = "5" => float(5)
+string = "5" => string(1) "5"
+bool = "5" => bool(true)
+static int = "5" => int(5)
+trait int = "5" => int(5)
+int = "abc" => !TypeError
+?int = "abc" => !TypeError
+float = "abc" => !TypeError
+string = "abc" => string(3) "abc"
+bool = "abc" => bool(true)
+static int = "abc" => !TypeError
+trait int = "abc" => !TypeError
+int = 1.5 => int(1)
+?int = 1.5 => int(1)
+float = 1.5 => float(1.5)
+string = 1.5 => string(3) "1.5"
+bool = 1.5 => bool(true)
+static int = 1.5 => int(1)
+trait int = 1.5 => int(1)
+int = null => !TypeError
+?int = null => NULL
+float = null => !TypeError
+string = null => !TypeError
+bool = null => !TypeError
+static int = null => !TypeError
+trait int = null => !TypeError
+int = true => int(1)
+?int = true => int(1)
+float = true => float(1)
+string = true => string(1) "1"
+bool = true => bool(true)
+static int = true => int(1)
+trait int = true => int(1)
+int = [] => !TypeError
+?int = [] => !TypeError
+float = [] => !TypeError
+string = [] => !TypeError
+bool = [] => !TypeError
+static int = [] => !TypeError
+trait int = [] => !TypeError
+initializer float = 1 => float(1)
+initializer ?int = null => NULL
+int .= "2" => int(32)
+int .= "x" => int(3) +N
+string .= 2 => string(2) "a2"
+int += 1.5 => int(4)
+int /= 2 => int(1)
+float += 1 => float(2)
+static int .= "2" => int(32)
+static int .= "x" => int(3) +N
+int++ => int(4)
+--int => int(2)
+?int null ++ => int(1)
+static int++ => int(4)
+list() int, ?int = "8", "9" => int(8) int(9)
+list() int = "x" => !TypeError
+list() static int = "7" => int(7)

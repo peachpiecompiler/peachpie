@@ -49,6 +49,12 @@ namespace Pchp.CodeAnalysis.CodeGen
         internal ConversionMode GetParameterCheckConversionMode() => ConversionMode.Coerce;
 
         /// <summary>
+        /// Conversion mode of a value stored to a property or a field from this routine:
+        /// the <c>strict_types</c> of the file of the assignment, as for an argument to a user routine.
+        /// </summary>
+        internal ConversionMode GetFieldStoreConversionMode() => IsStrictTypes ? ConversionMode.Strict : ConversionMode.Coerce;
+
+        /// <summary>
         /// Loads the packed <see cref="ConversionCallSite"/> constant of a dynamic call site in this routine:
         /// the caller's mode and the language version of this module, so the runtime binder converts the arguments as a direct call would.
         /// The mode is the calling file's <c>strict_types</c>: <see cref="ConversionMode.Strict"/> or <see cref="ConversionMode.Coerce"/>.
@@ -202,6 +208,20 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// What a failed conversion of a value returned from this routine does: <c>TypeError</c> worded by the runtime from the routine's metadata.
         /// </summary>
         internal ConversionError GetReturnError() => this.Routine != null ? ConversionError.ForDeclaration(this.Routine, TypeErrorMessages.ReturnValue) : null;
+
+        /// <summary>
+        /// The target of a value stored to <paramref name="field"/>: for a PHP property, its CLR type and its declared PHP types
+        /// (<c>PhpValue</c> with <c>int</c>, <c>?int</c>, <c>int|string</c>), a property of a trait as declared in the trait; for other fields (a .NET class), its CLR type.
+        /// Also describes the property (<c>[PhpDeclaredType]</c>).
+        /// </summary>
+        internal static TargetType<TypeSymbol> GetFieldTarget(PhpCompilation compilation, FieldSymbol field)
+        {
+            var declaration = field as SourceFieldSymbol ?? (field as SynthesizedTraitFieldSymbol)?.TraitSourceField;
+
+            return declaration != null
+                ? GetDeclaredTarget(compilation, field.Type, declaration.SyntaxTypeRef, ((IPhpPropertySymbol)field).DeclaringType as SourceTypeSymbol, defaultsToNull: false)
+                : new TargetType<TypeSymbol>(field.Type, allowsNull: true);
+        }
 
         /// <summary>
         /// A declared PHP type as a conversion target.
@@ -428,7 +448,7 @@ namespace Pchp.CodeAnalysis.CodeGen
         /// </summary>
         /// <param name="plan">The plan.</param>
         /// <param name="error">What a failed <see cref="PlanKind.UnionDispatch"/>, <see cref="PlanKind.ThrowingCall"/> or <see cref="PlanKind.ArgumentWarning"/> does;
-        /// <c>null</c> for plans that cannot fail with <c>TypeError</c>.</param>
+        /// <c>null</c> for the plain <c>TypeError</c> (a union) and for plans that cannot fail with <c>TypeError</c>.</param>
         internal TypeSymbol EmitConversionPlan(ConversionPlan<TypeSymbol, MethodSymbol> plan, ConversionError error = null)
         {
             switch (plan.Kind)
@@ -722,19 +742,24 @@ namespace Pchp.CodeAnalysis.CodeGen
 
         /// <summary>
         /// throw DeclaredTypeError((PhpValue)v, routine, type, parameter);
+        /// with no <paramref name="error"/>: throw DeclaredTypeError((PhpValue)v, message);
         /// PHP 7, an argument of a library routine: throw Conversions.ArgumentTypeError_Php7((PhpValue)v, argument, "routine", typeof(T));
         /// </summary>
         void EmitThrowTypeError(ConversionPlan<TypeSymbol, MethodSymbol> plan, Microsoft.CodeAnalysis.CodeGen.LocalDefinition v, ConversionError error)
         {
-            if (error == null) throw this.NotImplementedException($"TypeError of '{plan.TypeName}' with no routine");
-
             _il.EmitLocalLoad(v);
             if (plan.From != CoreTypes.PhpValue)
             {
                 EmitConvertToPhpValue(plan.From, 0);
             }
 
-            if (error.Routine != null)
+            if (error == null)
+            {
+                // the plain TypeError, with no declaration: DeclaredTypeError((PhpValue)v, "must be of type T, {0} given")
+                _il.EmitStringConstant(TypeErrorMessages.Plain(plan.TypeName));
+                EmitCall(ILOpCode.Call, plan.Method);
+            }
+            else if (error.Routine != null)
             {
                 EmitDeclaration(error);
                 EmitCall(ILOpCode.Call, plan.Method);

@@ -27,6 +27,9 @@ namespace Pchp.CodeAnalysis.Symbols
         bool RequiresHolder => PhpFieldSymbolExtension.RequiresHolder(this, _traitmember.FieldKind);
 
         readonly IPhpPropertySymbol _traitmember;
+
+        /// <summary>The property as declared in the trait, or <c>null</c>.</summary>
+        internal SourceFieldSymbol TraitSourceField => (_traitmember as FieldSymbol)?.OriginalDefinition as SourceFieldSymbol;
         readonly FieldSymbol _traitInstanceField;
 
         public SynthesizedTraitFieldSymbol(SourceTypeSymbol containing, FieldSymbol traitInstanceField, IPhpPropertySymbol sourceField)

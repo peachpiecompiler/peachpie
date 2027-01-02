@@ -1110,7 +1110,8 @@ namespace Pchp.CodeAnalysis.Symbols
                             (p.ConstructorPropertyFlags & PhpMemberAttributes.VisibilityMask).GetAccessibility(),
                             phpdoc: null,
                             kind: PhpPropertyKind.InstanceField,
-                            initializer: null); // passed as argument
+                            initializer: null, // passed as argument
+                            typeRef: p.TypeHint);
                     }
                 }
             }

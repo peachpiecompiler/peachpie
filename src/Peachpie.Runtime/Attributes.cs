@@ -477,11 +477,11 @@ namespace Pchp.Core
     }
 
     /// <summary>
-    /// The declared PHP type of a parameter or a return value whose CLR type is <see cref="PhpValue"/> and the PHP type is narrower,
-    /// such as <c>?int</c> or <c>string|int</c>, as PHP prints it in a <c>TypeError</c> message.
+    /// The declared PHP type of a parameter, a return value or a property whose CLR type is <see cref="PhpValue"/> and the PHP type is narrower,
+    /// such as <c>int</c>, <c>?int</c> or <c>string|int</c>, as PHP prints it in a <c>TypeError</c> message.
     /// Emitted by the compiler; the runtime words <c>TypeError</c> messages with it, and the binder checks arguments of a call from a file with <c>strict_types=1</c>.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.ReturnValue, AllowMultiple = false, Inherited = false)]
+    [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.ReturnValue | AttributeTargets.Field, AllowMultiple = false, Inherited = false)]
     public sealed class PhpDeclaredTypeAttribute : Attribute
     {
         /// <summary>

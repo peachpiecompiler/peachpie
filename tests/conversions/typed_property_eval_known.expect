@@ -1,0 +1,8 @@
+strict class, loose store = "5" => int(5)
+strict class, own method = "5" => !TypeError
+loose class, strict store = "5" => !TypeError
+loose class, own method = "5" => int(5)
+strict class, loose store = "abc" => !TypeError
+strict class, own method = "abc" => !TypeError
+loose class, strict store = "abc" => !TypeError
+loose class, own method = "abc" => !TypeError
