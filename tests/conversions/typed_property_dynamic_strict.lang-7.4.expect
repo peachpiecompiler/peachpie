@@ -1,0 +1,85 @@
+untyped receiver int = "5" => !TypeError
+$p->$name int = "5" => !TypeError
+$p->$name ?int = "5" => !TypeError
+$p->$name float = "5" => !TypeError
+$p->$name string = "5" => string(1) "5"
+$p->$name bool = "5" => !TypeError
+$p->$name redeclared int = "5" => !TypeError
+P::$$name int = "5" => !TypeError
+trait method int = "5" => !TypeError
+ReflectionProperty::setValue int = "5" => int(5)
+ReflectionClass::setStaticPropertyValue int = "5" => int(5)
+untyped receiver int = "abc" => !TypeError
+$p->$name int = "abc" => !TypeError
+$p->$name ?int = "abc" => !TypeError
+$p->$name float = "abc" => !TypeError
+$p->$name string = "abc" => string(3) "abc"
+$p->$name bool = "abc" => !TypeError
+$p->$name redeclared int = "abc" => !TypeError
+P::$$name int = "abc" => !TypeError
+trait method int = "abc" => !TypeError
+ReflectionProperty::setValue int = "abc" => !TypeError
+ReflectionClass::setStaticPropertyValue int = "abc" => !TypeError
+untyped receiver int = 1.5 => !TypeError
+$p->$name int = 1.5 => !TypeError
+$p->$name ?int = 1.5 => !TypeError
+$p->$name float = 1.5 => float(1.5)
+$p->$name string = 1.5 => !TypeError
+$p->$name bool = 1.5 => !TypeError
+$p->$name redeclared int = 1.5 => !TypeError
+P::$$name int = 1.5 => !TypeError
+trait method int = 1.5 => !TypeError
+ReflectionProperty::setValue int = 1.5 => int(1)
+ReflectionClass::setStaticPropertyValue int = 1.5 => int(1)
+untyped receiver int = null => !TypeError
+$p->$name int = null => !TypeError
+$p->$name ?int = null => NULL
+$p->$name float = null => !TypeError
+$p->$name string = null => !TypeError
+$p->$name bool = null => !TypeError
+$p->$name redeclared int = null => !TypeError
+P::$$name int = null => !TypeError
+trait method int = null => !TypeError
+ReflectionProperty::setValue int = null => !TypeError
+ReflectionClass::setStaticPropertyValue int = null => !TypeError
+untyped receiver int = true => !TypeError
+$p->$name int = true => !TypeError
+$p->$name ?int = true => !TypeError
+$p->$name float = true => !TypeError
+$p->$name string = true => !TypeError
+$p->$name bool = true => bool(true)
+$p->$name redeclared int = true => !TypeError
+P::$$name int = true => !TypeError
+trait method int = true => !TypeError
+ReflectionProperty::setValue int = true => int(1)
+ReflectionClass::setStaticPropertyValue int = true => int(1)
+untyped receiver int = [] => !TypeError
+$p->$name int = [] => !TypeError
+$p->$name ?int = [] => !TypeError
+$p->$name float = [] => !TypeError
+$p->$name string = [] => !TypeError
+$p->$name bool = [] => !TypeError
+$p->$name redeclared int = [] => !TypeError
+P::$$name int = [] => !TypeError
+trait method int = [] => !TypeError
+ReflectionProperty::setValue int = [] => !TypeError
+ReflectionClass::setStaticPropertyValue int = [] => !TypeError
+untyped receiver (= "5") => !TypeError
+($p->$name = "5") => !TypeError
+($p->$name = 5) string => !TypeError
+(P::$$name = "7") => !TypeError
+$a = $b = $p->$name = "9" => !TypeError
+$p->$name .= "2" => !TypeError
+($p->$name .= "2") => !TypeError
+$p->$name .= "x" => !TypeError
+$p->$name += 1.5 => !TypeError
+($p->$name += "2") => int(5)
+$p->$name string .= 2 => string(2) "a2"
+$p->$name++ => int(4)
+(--$p->$name) => int(2)
+?int $p->$name null ++ => int(1)
+P::$$name .= "2" => !TypeError
+P::$$name++ => int(4)
+untyped receiver .= "2" => !TypeError
+list() $p->$name = "8" => !TypeError
+list() $p->$name = "x" => !TypeError

@@ -98,11 +98,11 @@ namespace Pchp.Core.Dynamic
                 b => new GetFieldBinder(b._name, b._h1, b._h2, (AccessMask)(b._type >> 3)));
         }
 
-        public static CallSiteBinder SetField(string name, RuntimeTypeHandle classContext, AccessMask access)
+        public static CallSiteBinder SetField(string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType, AccessMask access, int callsite)
         {
             return _bindersCache.GetOrAdd(
-                new BinderKey(((int)access << 3) + 5, name, null, classContext),
-                b => new SetFieldBinder(b._name, b._h1, (AccessMask)(b._type >> 3)));
+                new BinderKey(((int)access << 3) + 5, name, null, classContext, returnType, callsite: callsite),
+                b => new SetFieldBinder(b._name, b._h1, b._h2, (AccessMask)(b._type >> 3), b._callsite));
         }
 
         public static CallSiteBinder GetClassConst(string name, RuntimeTypeHandle classContext, RuntimeTypeHandle returnType, AccessMask access)

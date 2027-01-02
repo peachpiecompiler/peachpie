@@ -483,12 +483,13 @@ namespace Pchp.CodeAnalysis.FlowAnalysis
 
         /// <summary>
         /// The type of the value stored to <paramref name="target"/>, the value of the assignment: a typed property, or a field or a property of a .NET class,
-        /// converts the value (<see cref="IConvertingReference"/>), so it has the type of the target; otherwise it is <paramref name="value"/>.
+        /// converts the value (<see cref="IConvertingReference"/>), so it has the type of the target; a property stored by the runtime binder may be converted, so any type;
+        /// otherwise it is <paramref name="value"/>.
         /// </summary>
         TypeRefMask StoredValueMask(BoundReferenceExpression target, TypeRefMask value) =>
-            target is BoundFieldRef { BoundReference: IConvertingReference place } && CodeGenerator.ConvertsStores(DeclaringCompilation, place)
-                ? target.TypeRefMask
-                : value;
+            target is BoundFieldRef { BoundReference: IConvertingReference place } && CodeGenerator.ConvertsStores(DeclaringCompilation, place) ? target.TypeRefMask
+            : target is BoundFieldRef { BoundReference: IndirectProperty } ? TypeRefMask.AnyType
+            : value;
 
         public override T VisitCompoundAssign(BoundCompoundAssignEx x)
         {

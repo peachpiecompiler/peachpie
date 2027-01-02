@@ -1,0 +1,29 @@
+$p->$name int|string = 5 => int(5)
+$p->$name ?float = 5 => float(5)
+P::$$name int|bool = 5 => int(5)
+ReflectionProperty::setValue int|string = 5 => int(5)
+$p->$name int|string = "5" => string(1) "5"
+$p->$name ?float = "5" => float(5)
+P::$$name int|bool = "5" => int(5)
+ReflectionProperty::setValue int|string = "5" => string(1) "5"
+$p->$name int|string = "abc" => string(3) "abc"
+$p->$name ?float = "abc" => !TypeError
+P::$$name int|bool = "abc" => bool(true)
+ReflectionProperty::setValue int|string = "abc" => string(3) "abc"
+$p->$name int|string = 1.5 => int(1) +D
+$p->$name ?float = 1.5 => float(1.5)
+P::$$name int|bool = 1.5 => int(1) +D
+ReflectionProperty::setValue int|string = 1.5 => int(1) +D
+$p->$name int|string = null => !TypeError
+$p->$name ?float = null => NULL
+P::$$name int|bool = null => !TypeError
+ReflectionProperty::setValue int|string = null => !TypeError
+$p->$name int|string = true => int(1)
+$p->$name ?float = true => float(1)
+P::$$name int|bool = true => bool(true)
+ReflectionProperty::setValue int|string = true => int(1)
+$p->$name int|string = [] => !TypeError
+$p->$name ?float = [] => !TypeError
+P::$$name int|bool = [] => !TypeError
+ReflectionProperty::setValue int|string = [] => !TypeError
+($p->$name = 1.5) int|string => int(1) +D

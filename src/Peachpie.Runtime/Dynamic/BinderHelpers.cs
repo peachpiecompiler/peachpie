@@ -857,6 +857,18 @@ namespace Pchp.Core.Dynamic
             return false;
         }
 
+        /// <summary>
+        /// The value stored by <paramref name="access"/> to the property <paramref name="name"/>: converted to the store target of a declared property (<see cref="ConvertExpression.BindStore"/>),
+        /// otherwise as it is (a reference, a runtime property, <c>__set</c>).
+        /// </summary>
+        /// <param name="callsite">Packed <see cref="ConversionCallSite"/> of the store.</param>
+        public static Expression BindStoredValue(PhpTypeInfo type, Type classCtx, bool @static, string name, Expression value, AccessMask access, int callsite, Expression ctx)
+        {
+            return !access.WriteAlias() && TryResolveDeclaredProperty(type, classCtx, @static, name, out var prop) && prop.Member != null
+                ? ConvertExpression.BindStore(value, prop.Member, callsite, ctx)
+                : value;
+        }
+
         static Expression/*!*/BindInvalidPropertyAccess(string className, string propName, Type classCtx, PhpPropertyInfo candidate)
         {
             // This is an exception since we are accessing a CLR object for sure.

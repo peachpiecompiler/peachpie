@@ -461,6 +461,11 @@ namespace Pchp.CodeAnalysis.Semantics
                 return null;
             }
 
+            if (target is IndirectProperty indirect && !access.IsWriteRef)
+            {
+                return indirect.EmitStoreAndLoadValue(cg, ref lhs, stack, access); // the runtime binder converts the value
+            }
+
             var converting = access.IsWriteRef ? null : target as IConvertingReference; // a reference is stored as it is
             if (converting != null)
             {
@@ -1841,6 +1846,20 @@ namespace Pchp.CodeAnalysis.Semantics
 
         public void EmitStore(CodeGenerator cg, ref LhsStack lhs, TypeSymbol stack, BoundAccess access)
         {
+            EmitStoreCall(cg, stack, cg.CoreTypes.Void);
+        }
+
+        /// <summary>
+        /// Stores the value on the stack and leaves the value of the assignment on the stack: the value as the binder stored it (converted to the type of a typed property).
+        /// </summary>
+        /// <returns>The type of the value on the stack.</returns>
+        public TypeSymbol EmitStoreAndLoadValue(CodeGenerator cg, ref LhsStack lhs, TypeSymbol stack, BoundAccess access)
+        {
+            return EmitStoreCall(cg, stack, cg.CoreTypes.PhpValue);
+        }
+
+        TypeSymbol EmitStoreCall(CodeGenerator cg, TypeSymbol stack, TypeSymbol return_type)
+        {
             Debug.Assert(_lazyStoreCallSite != null);
 
             // Template: Invoke(TInstance, Context, [string name], [value])
@@ -1856,7 +1875,7 @@ namespace Pchp.CodeAnalysis.Semantics
                 _lazyStoreCallSite.Arguments,
                 _lazyStoreCallSite.ArgumentsRefKinds,
                 null,
-                cg.CoreTypes.Void);
+                return_type);
 
             cg.EmitCall(ILOpCode.Callvirt, functype.DelegateInvokeMethod);
 
@@ -1864,9 +1883,13 @@ namespace Pchp.CodeAnalysis.Semantics
             {
                 cctor.Builder.EmitStringConstant(this.NameValueOpt);
                 cctor.EmitLoadToken(cg.CallerType, null);           // class context
+                cctor.EmitLoadToken(return_type, null);             // void, or the value of the assignment
                 cctor.Builder.EmitIntConstant((int)Access.Flags);   // flags
+                cctor.EmitLoadConversionCallSite();                 // conversion mode and language version
                 cctor.EmitCall(ILOpCode.Call, cg.CoreMethods.Dynamic.SetFieldBinder);
             });
+
+            return return_type;
         }
     }
 

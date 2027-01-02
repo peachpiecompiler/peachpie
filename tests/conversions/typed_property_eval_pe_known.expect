@@ -1,0 +1,2 @@
+loose class, strict store = "5" => !TypeError
+loose class, strict store = "abc" => !TypeError

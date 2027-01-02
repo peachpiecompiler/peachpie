@@ -599,6 +599,31 @@ namespace Pchp.Core.Reflection
         public abstract void SetValue(Context ctx, object instance, PhpValue value);
 
         /// <summary>
+        /// Sets new value; with <paramref name="coerce"/>, converted to the type of a typed property or of a .NET field or property first,
+        /// in the coercive typing mode, as PHP's reflection does (<c>ReflectionProperty::setValue()</c>): may throw <c>TypeError</c>.
+        /// </summary>
+        public void SetValue(Context ctx, object instance, PhpValue value, bool coerce)
+        {
+            SetValue(ctx, instance, coerce && Member != null ? StoreConversion(ctx, value) : value);
+        }
+
+        /// <summary>The value converted to the property's store target (<see cref="ConvertExpression.BindStore"/>) in the coercive mode.</summary>
+        PhpValue StoreConversion(Context ctx, PhpValue value)
+        {
+            if (_lazyStoreConversion == null)
+            {
+                var pctx = Expression.Parameter(typeof(Context));
+                var pvalue = Expression.Parameter(typeof(PhpValue));
+                var converted = ConvertExpression.BindToValue(ConvertExpression.BindStore(pvalue, Member!, 0, pctx));
+
+                _lazyStoreConversion = Expression.Lambda<Func<Context, PhpValue, PhpValue>>(converted, pctx, pvalue).Compile();
+            }
+
+            return _lazyStoreConversion(ctx, value);
+        }
+        Func<Context, PhpValue, PhpValue>? _lazyStoreConversion;
+
+        /// <summary>
         /// Gets accessibility attributes.
         /// </summary>
         public abstract FieldAttributes Attributes { get; }

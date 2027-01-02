@@ -95,6 +95,7 @@ namespace Pchp.CodeAnalysis.CodeGen
                     using (var cctor_cg = new CodeGenerator(cctor, cg.Module, cg.Diagnostics, cg.DeclaringCompilation.Options.OptimizationLevel, false, _factory._container, null, null, cg.Routine)
                     {
                         CallerType = cg.CallerType,
+                        ContainingFile = cg.ContainingFile, // the strict_types of the call site (EmitLoadConversionCallSite), also outside a routine
                     })
                     {
                         binder_builder(cctor_cg);

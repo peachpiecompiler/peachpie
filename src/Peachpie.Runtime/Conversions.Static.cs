@@ -1111,7 +1111,14 @@ namespace Pchp.Core
         /// <c>must be of type string|int, array given</c>. The caller throws it.
         /// </summary>
         public static Exception DeclaredTypeError(PhpValue value, RuntimeFieldHandle field, RuntimeTypeHandle type) =>
-            DeclaredTypeError(value, TypeErrorMessages.Plain(System.Reflection.CustomAttributeExtensions.GetCustomAttribute<PhpDeclaredTypeAttribute>(System.Reflection.FieldInfo.GetFieldFromHandle(field, type))!.TypeName));
+            PropertyTypeError(value, System.Reflection.FieldInfo.GetFieldFromHandle(field, type));
+
+        /// <summary>
+        /// <c>TypeError</c> of a value that does not convert to the declared type of a property (a field, or the property accessing a redeclared one),
+        /// read from its <see cref="PhpDeclaredTypeAttribute"/>. The runtime binder throws it.
+        /// </summary>
+        internal static Exception PropertyTypeError(PhpValue value, System.Reflection.MemberInfo property) =>
+            DeclaredTypeError(value, TypeErrorMessages.Plain(System.Reflection.CustomAttributeExtensions.GetCustomAttribute<PhpDeclaredTypeAttribute>(property)!.TypeName));
 
         #endregion
 
